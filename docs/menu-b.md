@@ -8,27 +8,37 @@ proposta B (scelta)» y «Serate · come gestire Ci vado…» (la Prova del swip
 
 Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el navegador.
 
-## ▶ Dónde lo dejamos (27/11, sesión cortada por el límite de uso)
+## ▶ Dónde lo dejamos (27/11, noche) — seguimos el 28/11
 
-Commits en `feature/menu-b` (sin push): `a12c3aa` fuera /menu · `735363e` barra abajo + /tu · `0acd7c5` Serate (/serate) ·
-`ac3e51d` mapa (chip Scuole, cards compactas, barra oculta con card abierta) · `09da5e8` swipe en Serate.
+Rama `feature/menu-b`, 6 commits sin push, **todo compila** y los tests pasan (solo falla `app.spec.ts`, lo de
+Transloco de siempre):
+`a12c3aa` fuera /menu · `735363e` barra abajo + /tu · `0acd7c5` Serate (/serate) · `ac3e51d` mapa (chip Scuole,
+cards compactas, barra oculta con card abierta) · `09da5e8` swipe en Serate · `3092a26` fila del swipe igual a la Prova.
 **Nada se ha visto todavía en el navegador.** `environment.ts` tiene un cambio local del usuario (`social: true`) que
-nunca se incluye en los commits.
+nunca se incluye en los commits (`git add -A -- . ':!src/environments/environment.ts'`).
 
-**Hecho después (27/11):** la fila del swipe igualada a la Prova del canvas (colores sólidos debajo, crema y fucsia;
-marcas ✓ crema, ♥ fucsia y «Cerco qualcuno» ámbar en el flyer; destellos oro/rosa; se hunde al mantener; 4 líneas de
-texto; los chips dentro de la tarjeta). `SwipeRow` lleva su propio `injectPartnerMark` y pinta `GoingChips` dentro;
-`NightSummary` queda solo para el carrusel del mapa.
-
-**Después:** fase 5 (punto en el tab Tu), el toast «Lo sai? Dalla lista basta scorrere», y probar todo en el móvil
-(ver «Qué probar» abajo). Al final, comparar la home prerenderizada con `main` otra vez y merge cuando el usuario diga.
+**Plan del 28/11, en este orden:**
+1. **Fase 5**: el punto en el tab Tu (barra de abajo) cuando la solicitud de organizador se aprueba o se rechaza, hasta
+   que abre Tu. Mirar `watchOrganizerRequest` (core/services/organizer-request-watcher.ts) y `acknowledge` de la
+   solicitud antes de inventar estado nuevo. Y el toast «Lo sai? Dalla lista basta scorrere» en la página de la serata
+   (una vez, al decir Ci vado desde ahí), si sigue haciendo falta.
+2. **Limpieza de código**: repasar todo el diff de la rama contra `main` (`git diff main --stat`) buscando duplicados,
+   imports y estilos sin uso, comentarios que aún hablen del drawer o de /menu
+   (`grep -rn "drawer|/menu|menu's" src/app`), clases `.drawer-*` que ya nadie use, y el «Lista» de la rail (hoy
+   la rail lleva Serate a /serate; /lista solo desde Mappa | Lista). `/simplify` puede ayudar.
+3. **Control de errores**: `/code-review` de la rama; luego probar en el móvil con la lista de abajo; arreglar lo que
+   salga; comparar otra vez la home prerenderizada con `main` (los dos con `build:staging`, head idéntico; el
+   script de comparación estaba en el scratchpad: `<title>`, metas, links, JSON-LD y el texto del body); `pnpm build`
+   de producción.
+4. Merge a `main` cuando el usuario lo diga (él hace el push).
 
 **Qué probar en el móvil:** barra abajo y header (el «+» solo con organizador/admin), /tu en las 4 variantes (usuario sin
 solicitud, en revisión, rechazada, organizador/admin), Serate (Filtri con ciudad/km/orden, días compartidos con el mapa,
 «Ci vai» arriba, «Stasera è tranquilla»), /lista desde Mappa | Lista (sin cambios), mapa (chip Scuole, carrusel de 64px
 encima de la barra, la barra se esconde con una serata abierta), swipe (scroll vertical suave, umbral 90px, mantener
-pulsado sin menú del navegador, chips deslizables, la sbirciata solo las primeras visitas), y que las barras sticky
-(serata, formularios, «Salva») queden encima de la barra de abajo.
+pulsado sin menú del navegador, chips deslizables sin mover la fila, la sbirciata solo las primeras visitas, colores como
+en la Prova), y que las barras sticky (serata, formularios, «Salva») queden encima de la barra de abajo. Sin sesión: la
+barra igual, Amici y Le tue serate abren el login.
 
 ## Decisiones (27/11)
 

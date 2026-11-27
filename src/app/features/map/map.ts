@@ -72,6 +72,7 @@ import { MapPinIcons } from './map-pin-icons';
 import { MapPlaceholder } from './map-placeholder';
 import { MapSheet } from './map-sheet/map-sheet';
 import { MapToolbar } from './map-toolbar/map-toolbar';
+import { TabBarState } from '../../shared/navbar/tab-bar-state';
 
 /** Fallback view when there's no city yet to centre on: Milano, zoomed to city level. */
 const DEFAULT_CENTER = MILAN_CENTER;
@@ -209,6 +210,8 @@ function soonestOnTop(events: readonly EventCardDto[], now: number): Map<string,
     '[style.--map-inset-top]': "insets().top + 'px'",
     '[style.--map-inset-bottom]': "insets().bottom + 'px'",
     '[style.--map-inset-left]': "insets().left + 'px'",
+    // The bottom bar steps aside while a card is open: the map takes its place.
+    '[style.--bottom-inset]': "cardOpen() ? 'env(safe-area-inset-bottom)' : null",
   },
 })
 export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
@@ -257,6 +260,9 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   while away on the venue's page (keepAlive), so its card is still open on
   the way back. */
   protected readonly selectedVenue = signal<VenueMapPinDto | null>(null);
+  /** A night or a place open in the sheet: the phones' bottom bar hides meanwhile (TabBarState). */
+  protected readonly cardOpen = computed(() => this.selectedEvent() !== null || this.selectedVenue() !== null);
+  private readonly tabBar = inject(TabBarState);
 
   /** True when the backend hit its limit and some events may be missing. */
   protected readonly truncated = signal(false);
@@ -447,6 +453,9 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   private onScreen = true;
 
   constructor() {
+    // The open card has the screen's bottom to itself.
+    effect(() => this.tabBar.hidden.set(this.cardOpen()));
+
     // Client-only: the HTTP transfer cache isn't picking these up, so
     // fetching them during SSR too just means fetching them twice (see
     // events/Leaflet below, which already avoid this the same way). Both are
@@ -526,6 +535,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   }
 
   ngOnDestroy(): void {
+    this.tabBar.hidden.set(false);
     if (this.locateMessageTimer) clearTimeout(this.locateMessageTimer);
     this.map?.remove();
     // Nulled so a basemap still loading (see showBaseLayer) sees the page is gone.
@@ -539,6 +549,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
    * handler stand down. */
   onRouteDetached(): void {
     this.onScreen = false;
+    this.tabBar.hidden.set(false);
   }
 
   /** Back on screen: resync what may have changed meanwhile — the container's
@@ -549,6 +560,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
    * up. The theme needs nothing here: its effect runs as soon as the view is
    * checked again. */
   onRouteAttached(): void {
+    this.tabBar.hidden.set(this.cardOpen());
     const map = this.map;
     let moved = false;
     if (map) {

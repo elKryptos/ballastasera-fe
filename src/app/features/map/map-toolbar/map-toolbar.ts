@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ALL_PLACES_QUERY, EVENT_TYPE_LABELS } from '../../../core/config/map-pins';
 import { EventFiltersService } from '../../../core/services/event-filters.service';
 import { DateRangeChips } from '../../../shared/event-filters/date-range-chips';
+import { VenuePinIcon } from '../../../shared/event-filters/pin-icons';
 import { ViewSwitch } from '../../../shared/event-filters/view-switch';
 import { LAYER_CHIPS, LAYER_OPTIONS, MapLayer } from '../map-layer';
 
@@ -15,8 +16,8 @@ interface ActiveChip {
 }
 
 /**
- * The map's top bar: Mappa | Lista, the Filtri button with the day chips next
- * to it, and — only while any is on — one removable chip per active filter
+ * The map's top bar: Mappa | Lista, the Filtri button (on phones with Scuole, the
+ * schools' layer at a tap, beside it) and the day chips next to it, and — only while any is on — one removable chip per active filter
  * plus "Azzera". Floating straight on the map on phones; the top card of the
  * left-hand panel from md up, where what the map shows (Serate | Locali e
  * scuole | Scuole | Entrambi) gets a switch of its own, one click away instead
@@ -27,7 +28,7 @@ interface ActiveChip {
  */
 @Component({
   selector: 'app-map-toolbar',
-  imports: [DateRangeChips, ViewSwitch, NgTemplateOutlet],
+  imports: [DateRangeChips, ViewSwitch, NgTemplateOutlet, VenuePinIcon],
   templateUrl: './map-toolbar.html',
   host: { class: 'block' },
 })
@@ -57,7 +58,8 @@ export class MapToolbar {
 
   protected readonly chips = computed<ActiveChip[]>(() => {
     const chips: ActiveChip[] = [];
-    const layerLabel = LAYER_CHIPS[this.layer()];
+    // "Solo scuole" is the Scuole chip, pressed, on phones: no chip of its own there.
+    const layerLabel = this.layer() === 'schools' ? null : LAYER_CHIPS[this.layer()];
     if (layerLabel) {
       chips.push({ key: 'layer', label: layerLabel, remove: () => this.layerChanged.emit('events'), mobileOnly: true });
     }

@@ -43,7 +43,10 @@ Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el
    (`NextNight`: la próxima serata con ✓ entre las de la ciudad, sin llamada nueva; sus amigos con `friends-going`),
    cards compactas por día con «N ci vanno», «Stasera è tranquilla» con Tutte y nada esta noche. Compila y pasan los
    tests; **falta verlo en el navegador**. El ✓/♥ desde la card llega con el swipe (fase 4).
-3. `[ ]` **Mappa**: chip «Scuole», carrusel compacto encima de la barra, la barra se esconde con una serata abierta.
+3. `[~]` **Mappa**: chip «Scuole» junto a Filtri en móvil (la capa «Scuole», que ya existía; su chip «Solo scuole» se
+   quita ahí), carrusel compacto (cards de 64px, `shared/night-summary`, la misma card que Serate, con el día delante
+   de la hora), y la barra de abajo se esconde con una serata o un lugar abiertos (`TabBarState`; el mapa ocupa su
+   sitio con `--bottom-inset`). Compila y pasan los tests; **falta verlo en el navegador**.
 4. `[ ]` **Swipe** en la lista (la Prova): Ci vado / Mi piace, chips después de Ci vado, mantener pulsado,
    la sbirciata la primera vez.
 5. `[ ]` **Punto en Tu** cuando la solicitud de organizador se aprueba o se rechaza.

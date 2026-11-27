@@ -81,50 +81,17 @@
       </div>
       }
     </div>
-    } @else if (showsEvents() && cards().length) {
-    <!-- A sideways row on phones (snapping card by card), a list from md up. -->
+    } @else if (showsEvents() && events().length) {
+    <!-- A sideways row on phones (snapping card by card), a list from md up: the compact cards the
+        Serate tab has too (NightSummary), each with its day, since the row mixes days. -->
     <ul
-      class="ev-scroll-row flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-0.5 pb-1 md:snap-none md:flex-col md:overflow-x-visible">
-      @for (card of cards(); track card.event.id) {
-      <li class="w-72 shrink-0 snap-start md:w-auto">
+      class="ev-scroll-row flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pt-0.5 pb-1 md:snap-none md:flex-col md:overflow-x-visible">
+      @for (event of events(); track event.id) {
+      <li class="w-59 shrink-0 snap-start md:w-auto">
         <button type="button"
-          class="flex w-full cursor-pointer gap-3 rounded-2xl border border-(--ev-edge) bg-(--ev-raised) p-3 text-left transition-colors hover:border-(--ev-primary)"
-          (click)="eventSelected.emit(card.event)">
-          <!-- The flyer (or the type's pin) on the left, where the open card and
-              the list's cards have it: the card's height, 3:4 at the least.
-              Absolute, so the picture's own size never stretches the card. -->
-          <span class="relative flex min-h-32 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-(--ev-edge) bg-(--ev-surface)"
-            aria-hidden="true">
-            @if (card.event.flyerUrl; as flyer) {
-            <img class="absolute inset-0 size-full object-cover" [src]="flyer" alt="" loading="lazy" decoding="async" />
-            } @else {
-            <app-event-pin-icon [type]="card.event.eventType" [size]="32" />
-            }
-          </span>
-          <span class="flex min-w-0 flex-1 flex-col gap-1">
-            <!-- No type dot: the flyer or the type's pin, on the left, says it. -->
-            <span class="flex items-center gap-1.5 text-[0.6875rem] font-extrabold tracking-[0.04em] text-(--ev-soft) uppercase tabular-nums">
-              @if (card.live) {
-              <span class="inline-flex items-center gap-1 rounded-md bg-live px-1.5 py-px text-white">
-                <span class="live-dot size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-                {{ card.when }}
-              </span>
-              } @else {
-              {{ card.when }}
-              }
-            </span>
-            <span class="line-clamp-2 font-display text-base leading-tight font-extrabold">{{ card.event.title }}</span>
-            <app-event-place [venue]="card.event.venueName" [address]="card.address" [town]="card.town" />
-            <!-- Who's going beside the price, as on the open card: their faces (or the count in words,
-                nobody showing a face), nothing at 0. -->
-            <span class="flex items-center gap-2 text-[0.8125rem] text-(--ev-soft) tabular-nums">
-              <app-event-price class="text-sm font-extrabold" [event]="card.event" />
-              @if (card.event.goingCount; as going) {
-              <span aria-hidden="true">·</span>
-              <app-going-faces [avatars]="card.event.goingAvatars" [count]="going" ring="var(--ev-raised)" />
-              }
-            </span>
-          </span>
+          class="flex h-16 w-full cursor-pointer items-center rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) py-1.5 pr-2.5 pl-1.5 text-(--ev-text) transition-colors hover:border-(--ev-primary)"
+          (click)="eventSelected.emit(event)">
+          <app-night-summary class="[--flyer-h:3.25rem] [--flyer-w:2.5rem]" [event]="event" [now]="now()" withDay />
         </button>
       </li>
       }

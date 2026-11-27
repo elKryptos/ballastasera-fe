@@ -85,7 +85,7 @@
 <!-- The phones' way around (canvas "Menu rivisto", proposta B): Serate, Mappa, Amici, Le tue serate and
     Tu, where the rest of the menu is. The same bar signed out: Amici and Le tue serate ask to sign in
     first, and come back there after. -->
-<nav aria-label="Navigazione" class="tab-bar md:hidden">
+<nav aria-label="Navigazione" class="tab-bar md:hidden" [class.tab-bar-hidden]="tabBarHidden()" [attr.inert]="tabBarHidden() ? '' : null">
   <ng-template #tab let-icon="icon" let-label="label">
     <span class="tab-icon"><app-nav-icon [name]="icon" class="size-5.5" /></span>
     {{ label }}

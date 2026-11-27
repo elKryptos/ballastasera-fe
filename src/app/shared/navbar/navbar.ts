@@ -16,6 +16,7 @@ import { HalloweenBats, HalloweenWeb } from '../season/halloween';
 import { ViceDefs, ViceHorizon, ViceStars } from '../season/vice';
 import { NavMenu } from './nav-menu/nav-menu';
 import { injectBellLabel, injectPublishUrl } from './nav-state';
+import { TabBarState } from './tab-bar-state';
 
 /**
  * Site navigation. On phones: a top bar (the logo, the "+" to publish for organizers and admins, the
@@ -64,6 +65,8 @@ export class Navbar {
   protected readonly publishUrl = injectPublishUrl();
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();
+  /** The map's open card has the bottom bar step aside (TabBarState). */
+  protected readonly tabBarHidden = inject(TabBarState).hidden;
   /** "Le tue serate" and "Amici" stay marked on any of their tabs (?tab=…). */
   protected readonly anyTab = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' } as const;
 

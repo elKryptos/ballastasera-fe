@@ -46,8 +46,15 @@
   </div>
 
   <div class="flex items-center">
-    <div class="pl-4 md:hidden">
+    <!-- Phones: Filtri, then the schools at a tap (the "Scuole" layer), before the days. -->
+    <div class="flex gap-2 pl-4 md:hidden">
       <ng-container [ngTemplateOutlet]="filtersButton" />
+      <button type="button"
+        class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-semibold text-(--ev-text) shadow-(--ev-chip-shadow) aria-pressed:border-(--ev-primary) aria-pressed:bg-(--ev-primary) aria-pressed:text-(--ev-on-primary)"
+        [attr.aria-pressed]="layer() === 'schools'" (click)="layerChanged.emit(layer() === 'schools' ? 'events' : 'schools')">
+        <app-venue-pin-icon type="SCHOOL" [size]="14" />
+        Scuole
+      </button>
     </div>
     <app-date-range-chips class="min-w-0 flex-1 [--ev-row-pad:0.75rem] md:[--ev-row-pad:0px]" />
   </div>

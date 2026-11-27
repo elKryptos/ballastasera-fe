@@ -3,27 +3,15 @@ import { RouterLink } from '@angular/router';
 import { EventCardDto } from '../../../core/models/event.model';
 import { VenueMapPinDto } from '../../../core/models/venue.model';
 import { EventFiltersService } from '../../../core/services/event-filters.service';
-import { addressPrimary, addressTown, formatClock, liveLabel } from '../../../core/utils/event-format';
-import { DATE_RANGE_PHRASES, nightShortLabel } from '../../../core/utils/event-filters';
+import { isLiveAt } from '../../../core/utils/event-format';
+import { DATE_RANGE_PHRASES } from '../../../core/utils/event-filters';
 import { EventMapCard } from '../event-map-card/event-map-card';
 import { VenueMapCard } from '../venue-map-card/venue-map-card';
 import { MapLayer, layerShowsEvents } from '../map-layer';
-import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
-import { EventPlace } from '../../../shared/event-place/event-place';
-import { EventPrice } from '../../../shared/event-price/event-price';
-import { GoingFaces } from '../../../shared/going-faces/going-faces';
+import { NightSummary } from '../../../shared/night-summary/night-summary';
 
 /** A swipe on the header shorter than this is a tap. */
 const SWIPE_PX = 32;
-
-/** One row of the area's list, already formatted for the template. */
-interface SheetCard {
-  event: EventCardDto;
-  live: boolean;
-  when: string;
-  address: string;
-  town: string | null;
-}
 
 /**
  * The map's results: how many nights are in the area with the current
@@ -36,7 +24,7 @@ interface SheetCard {
  */
 @Component({
   selector: 'app-map-sheet',
-  imports: [EventMapCard, VenueMapCard, EventPinIcon, EventPlace, EventPrice, GoingFaces, RouterLink],
+  imports: [EventMapCard, VenueMapCard, NightSummary, RouterLink],
   templateUrl: './map-sheet.html',
   host: { class: 'block' },
 })
@@ -102,21 +90,10 @@ export class MapSheet {
     return this.showBody() ? 'Riduci il luogo' : 'Mostra il luogo';
   });
 
-  protected readonly cards = computed<SheetCard[]>(() => {
+  private readonly liveCount = computed(() => {
     const now = this.now();
-    return this.events().map((event) => {
-      const live = liveLabel(event, now);
-      return {
-        event,
-        live: live !== null,
-        when: live ?? `${nightShortLabel(event, now)} · ${formatClock(event.startAt)}`,
-        address: addressPrimary(event.address),
-        town: addressTown(event.address),
-      };
-    });
+    return this.events().filter((event) => isLiveAt(event, now)).length;
   });
-
-  private readonly liveCount = computed(() => this.cards().filter((card) => card.live).length);
 
   /** "3 serate stasera", "Nessuna serata nel weekend", "12 locali e scuole". */
   protected readonly title = computed(() => {

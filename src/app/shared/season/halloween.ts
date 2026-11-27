@@ -76,7 +76,7 @@ export class HalloweenWeb {}
   imports: [RouterLink, RailTooltip, HalloweenPumpkin],
   template: `
     @if (nights() !== null && listEnabled) {
-      <a class="drawer-card season-card" routerLink="/lista" [queryParams]="query"
+      <a class="drawer-card season-card" routerLink="/serate" [queryParams]="query"
         appRailTooltip="Serate di Halloween">
         <span class="drawer-avatar season-card-icon">
           <app-halloween-pumpkin class="size-5.5" />

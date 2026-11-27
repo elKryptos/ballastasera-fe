@@ -642,6 +642,7 @@ app-notifications,
 app-reports,
 app-banned-users,
 app-you,
+app-serate,
 app-toast {
   /* The ink of these pages' cards, one step above the charcoal ground (25/11), like the light theme's
   own swap below; everything else on them is mixed from it. */
@@ -719,7 +720,7 @@ app-toast {
   --ev-invert-link: #be123c;
 }
 
-:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-toast) {
+:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-toast) {
   --color-ground: #fbf8f3;
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;
@@ -974,6 +975,28 @@ across several components. 16px text, or iPhones zoom in on focus. */
 
   .ev-scroll-row::-webkit-scrollbar {
     display: none;
+  }
+
+  /* A day's heading in the lists of nights (the Serate tab, the map's Lista): each day stands apart
+  from the last, in sky blue (--ev-pick, light by night, deep by day), which nothing else on the cards
+  wears, with a rule after it as far as the row goes. */
+  .ev-day-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ev-pick);
+  }
+
+  .ev-day-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ev-edge);
   }
 }
 

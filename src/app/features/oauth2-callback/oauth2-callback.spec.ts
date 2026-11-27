@@ -48,7 +48,7 @@ describe('Oauth2Callback', () => {
   });
 
   it('lands on the usual page without one', async () => {
-    expect(await landing()).toBe('/lista');
+    expect(await landing()).toBe('/serate');
     // Read anyway, so a returnUrl left behind can't steer a later login.
     expect(taken).toBe(1);
   });

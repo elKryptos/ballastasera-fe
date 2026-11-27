@@ -42,6 +42,9 @@ export class EventFiltersDialog {
   readonly doneLabel = input<string | null>(null);
   /** /lista has its own row of style chips, so it leaves them out here. */
   readonly showStyles = input(true);
+  /** The type of night and the price, the map's own filters. The Serate tab, which doesn't apply
+   * them, leaves them out, and with them out "Azzera" leaves them as they are. */
+  readonly mapFilters = input(true);
   /** The page has filters of its own that are on (the map's layer) — counts
    * for enabling "Azzera", which also emits `cleared` for the page to reset them. */
   readonly extraActive = input(false);
@@ -51,7 +54,9 @@ export class EventFiltersDialog {
 
   protected readonly typeOptions = PIN_TYPES.map((type) => ({ type, label: EVENT_TYPE_LABELS[type] }));
 
-  protected readonly canClear = computed(() => this.filters.activeCount() > 0 || this.extraActive());
+  protected readonly canClear = computed(
+    () => (this.mapFilters() && this.filters.activeCount() > 0) || this.extraActive(),
+  );
 
   protected readonly resultLabel = computed(() => {
     const done = this.doneLabel();
@@ -81,7 +86,7 @@ export class EventFiltersDialog {
   }
 
   protected clearAll(): void {
-    this.filters.clear();
+    if (this.mapFilters()) this.filters.clear();
     this.cleared.emit();
   }
 }

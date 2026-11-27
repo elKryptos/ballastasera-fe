@@ -88,7 +88,7 @@ describe('organizer request guards', () => {
   it('sends someone approved just now to the Serate tab, not back to asking', async () => {
     requests.load = () => of({ status: 'APPROVED' });
     role = 'ORGANIZER';
-    expect(redirectOf(await run(pendingRequestGuard))).toBe('/lista');
+    expect(redirectOf(await run(pendingRequestGuard))).toBe('/serate');
   });
 
   it('opens "richiesta inviata" with a pending request', async () => {

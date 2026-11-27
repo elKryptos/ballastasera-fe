@@ -10,6 +10,11 @@ export const PAGE_SEO = {
     description:
       'La lista delle serate latine di Milano, notte per notte: salsa, bachata e reggaeton con orari, prezzi e locali. Filtra per stile, giorno e distanza.',
   },
+  serate: {
+    title: 'Dove si balla stasera a Milano: le serate più popolari',
+    description:
+      'Le serate di salsa e bachata di Milano giorno per giorno, prima quelle dove va più gente: orari, prezzi e locali.',
+  },
   mappa: {
     title: 'Mappa delle serate di salsa e bachata a Milano',
     description:

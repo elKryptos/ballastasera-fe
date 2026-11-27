@@ -1,0 +1,182 @@
+<!-- Colours: the --ev-* tokens in styles.css. From canvas "Menu rivisto", proposta B, "tab Serate":
+    one column on a phone; on a desktop as wide as the app's other lists (max-w-300), the cards in two
+    columns there — a container query, so the rail opening never squeezes them. -->
+<main appSidebarPush class="@container pt-(--header-h) md:pt-0">
+  <div class="mx-auto flex max-w-300 flex-col gap-3 px-4 pt-4 pb-10 @5xl:px-8 @5xl:pt-8">
+    <h1 class="font-display text-[1.625rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
+      Dove si balla <span class="text-rose">stasera</span>?
+    </h1>
+
+    <!-- Filtri, then the days, in one row that scrolls sideways. -->
+    <app-date-range-chips class="-mx-4 [--ev-row-pad:1rem] @5xl:-mx-8 @5xl:[--ev-row-pad:2rem]">
+      <button type="button"
+        class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-bold"
+        [class.border-(--ev-text)]="filterCount() > 0" (click)="filtersOpen.set(true)" aria-haspopup="dialog"
+        [attr.aria-label]="filterCount() ? 'Filtri, ' + filterCount() + ' attivi' : 'Filtri'">
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M7 12h10M10 18h4" />
+        </svg>
+        Filtri
+        @if (filterCount()) {
+        <span class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose px-1 text-[0.6875rem] font-extrabold text-(--ev-on-rose)"
+          aria-hidden="true">{{ filterCount() }}</span>
+        }
+      </button>
+    </app-date-range-chips>
+
+    <p class="sr-only" role="status">{{ list.hasData() ? list.countLabel() : '' }}</p>
+
+    @if (list.nextGoing(); as next) {
+    <app-next-night [event]="next" [now]="list.now()" />
+    }
+
+    @if (list.locateMessage(); as message) {
+    <p role="status" class="rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 py-2 text-[0.8125rem] text-(--ev-soft)">
+      {{ message }}
+    </p>
+    }
+
+    @if (!list.hasData() && list.error()) {
+    <div class="mt-6 flex flex-col items-center gap-3 text-center">
+      <p class="font-display text-[1.0625rem] font-extrabold">Non riusciamo a caricare le serate</p>
+      <button type="button" class="h-11 cursor-pointer rounded-xl bg-(--ev-primary) px-5 text-sm font-bold text-(--ev-on-primary)"
+        (click)="list.retry()">Riprova</button>
+    </div>
+    } @else if (!list.hasData()) {
+    <!-- The cards' own shape, so nothing jumps when they come in. -->
+    <div class="mt-2 grid grid-cols-1 gap-2 @5xl:grid-cols-2" aria-hidden="true">
+      @for (placeholder of [1, 2, 3, 4]; track placeholder) {
+      <div class="flex h-19.5 animate-pulse items-center gap-3 rounded-2xl border border-(--ev-edge) bg-(--ev-surface) p-1.75 pr-3">
+        <div class="h-16 w-12 shrink-0 rounded-[0.625rem] bg-(--ev-raised)"></div>
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <div class="h-4 w-3/4 rounded-md bg-(--ev-raised)"></div>
+          <div class="h-3.5 w-1/2 rounded-md bg-(--ev-raised)"></div>
+          <div class="h-3.5 w-1/3 rounded-md bg-(--ev-raised)"></div>
+        </div>
+      </div>
+      }
+    </div>
+    } @else {
+    @if (quietTonight(); as heading) {
+    <section class="flex flex-col gap-2" aria-labelledby="serate-tonight">
+      <h2 id="serate-tonight" class="ev-day-heading">{{ heading }}</h2>
+      <p class="rounded-2xl border border-dashed border-(--ev-edge) px-3.5 py-3 text-[0.8125rem] text-(--ev-soft)">
+        Stasera è tranquilla. Ecco le prossime serate.
+      </p>
+    </section>
+    }
+
+    @for (group of groups(); track group.night) {
+    <section class="flex flex-col gap-2" [attr.aria-labelledby]="'serate-night-' + group.night">
+      <h2 [id]="'serate-night-' + group.night" class="ev-day-heading">
+        {{ group.heading }} · {{ group.rows.length }} {{ group.rows.length === 1 ? 'serata' : 'serate' }}
+      </h2>
+      <div class="grid grid-cols-1 gap-2 @5xl:grid-cols-2">
+        @for (row of group.rows; track row.id) {
+        <a [routerLink]="['/evento', row.id]"
+          class="flex h-19.5 min-w-0 items-center gap-3 rounded-2xl border bg-(--ev-surface) p-1.75 pr-3 text-(--ev-text) no-underline transition-colors hover:border-(--ev-primary)"
+          [class]="row.goingMe ? 'border-rose/45' : 'border-(--ev-edge)'" [class.season-themed]="row.halloween">
+          <span class="relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] bg-(--ev-raised)"
+            aria-hidden="true">
+            @if (row.flyerUrl; as flyer) {
+            <img class="absolute inset-0 size-full object-cover" [src]="flyer" alt="" loading="lazy" decoding="async" />
+            } @else {
+            <app-event-pin-icon [type]="row.eventType" [size]="28" />
+            }
+          </span>
+          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span class="truncate text-[0.9375rem] font-extrabold">{{ row.title }}</span>
+            <span class="flex min-w-0 items-center gap-1.25 text-[0.8125rem] whitespace-nowrap text-(--ev-soft)">
+              @if (row.live) {
+              <span class="live-dot size-1.5 shrink-0 rounded-full bg-live" aria-hidden="true"></span>
+              <strong class="font-bold text-(--ev-link)">Live</strong>
+              } @else {
+              <strong class="font-bold text-(--ev-text) tabular-nums">{{ row.start }}</strong>
+              }
+              @if (row.place; as place) {
+              <span aria-hidden="true">·</span>
+              <span class="truncate font-bold text-(--ev-place)">{{ place }}</span>
+              }
+            </span>
+            <span class="flex min-w-0 items-center gap-1.25 text-[0.8125rem] whitespace-nowrap text-(--ev-soft) tabular-nums">
+              <app-event-price class="font-extrabold" [event]="row.pricing" />
+              @if (row.goingMe) {
+              <span aria-hidden="true">·</span>
+              <strong class="font-bold text-rose">Ci vai</strong>
+              }
+              @if (row.going > 0) {
+              <span aria-hidden="true">·</span>
+              <span class="truncate">{{ row.going }} ci {{ row.going === 1 ? 'va' : 'vanno' }}</span>
+              }
+            </span>
+          </span>
+        </a>
+        }
+      </div>
+    </section>
+    } @empty {
+    <div class="mt-4 flex flex-col items-center gap-2.5 rounded-[1.25rem] border border-dashed border-(--ev-edge) p-6 text-center">
+      <p class="font-display text-[1.0625rem] font-extrabold">Nessuna serata per ora</p>
+      <p class="text-sm leading-relaxed text-(--ev-soft)">Prova un altro giorno o allarga la zona.</p>
+      <button type="button"
+        class="mt-1.5 h-11 cursor-pointer rounded-xl bg-(--ev-primary) px-5 text-sm font-bold text-(--ev-on-primary)"
+        (click)="list.showEverything()">
+        Tutta {{ list.city()?.name ?? 'la città' }}, tutte le date
+      </button>
+    </div>
+    }
+
+    @if (list.truncatedForRange()) {
+    <p class="mt-2 text-center text-[0.8125rem] text-(--ev-soft)">
+      Ci sono tante serate in arrivo: qui vedi le prime. Scegli dei giorni più vicini per vederle tutte.
+    </p>
+    }
+    }
+  </div>
+</main>
+
+<!-- Its own few filters (the city, how far, the order), in the shared dialog without the map's. -->
+<app-event-filters-dialog [(open)]="filtersOpen" [danceStyles]="[]" [showStyles]="false" [mapFilters]="false"
+  [resultCount]="list.resultCount()" [extraActive]="filterCount() > 0" (cleared)="resetFilters()">
+  <section filtersLead class="flex flex-col gap-2.5" aria-labelledby="serate-filters-where">
+    <h3 id="serate-filters-where" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Dove</h3>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (list.cities().length > 1) {
+      <label class="relative flex items-center font-extrabold">
+        <span class="sr-only">Città</span>
+        <select class="h-9 cursor-pointer appearance-none bg-transparent pr-6 pl-1 text-(--ev-text)" (change)="selectCity($event)">
+          @for (option of list.cities(); track option.id) {
+          <option [value]="option.id" [selected]="option.id === list.cityId()">{{ option.name }}</option>
+          }
+        </select>
+        <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-1 size-3.5" fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </label>
+      } @else {
+      <span class="px-1 text-sm font-extrabold">{{ list.city()?.name ?? '…' }}</span>
+      }
+      @for (option of areas; track option.id) {
+      <button type="button"
+        class="h-9 cursor-pointer rounded-full border border-(--ev-edge) px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ev-soft) transition-colors aria-pressed:border-(--ev-badge-bg) aria-pressed:bg-(--ev-zone-on-bg) aria-pressed:text-(--ev-zone-on-text)"
+        [attr.aria-pressed]="list.area() === option.id" [disabled]="list.locating()" (click)="list.selectArea(option.id)">
+        {{ option.label }}
+      </button>
+      }
+    </div>
+  </section>
+  <section filtersLead class="flex flex-col gap-2.5" aria-labelledby="serate-filters-sort">
+    <h3 id="serate-filters-sort" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Ordina</h3>
+    <div role="group" aria-labelledby="serate-filters-sort" class="flex rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) p-0.75">
+      @for (option of sorts; track option.value) {
+      <button type="button"
+        class="h-9 flex-1 cursor-pointer rounded-[0.6875rem] text-[0.8125rem] font-bold text-(--ev-soft) aria-pressed:bg-(--ev-text) aria-pressed:font-extrabold aria-pressed:text-ground"
+        [attr.aria-pressed]="list.sort() === option.value" [disabled]="list.locating()" (click)="list.selectSort(option.value)">
+        {{ option.label }}
+      </button>
+      }
+    </div>
+  </section>
+</app-event-filters-dialog>

@@ -36,7 +36,16 @@ export const routes: Routes = [
       },
 
       // The old hub, gone with the bottom bar: bookmarks and installed apps opened on it.
-      { path: 'menu', redirectTo: 'lista' },
+      { path: 'menu', redirectTo: 'serate' },
+
+      {
+        // The bottom bar's Serate tab, home once signed in (HOME_URL): the city's nights day by day,
+        // compact, the most popular first, with a few filters of its own.
+        path: 'serate',
+        canMatch: [featureFlagGuard(FEATURE_FLAGS.eventListPage)],
+        data: { seo: PAGE_SEO.serate },
+        loadComponent: () => import('./features/serate/serate').then((m) => m.Serate),
+      },
 
       {
         // keepAlive: detached rather than destroyed on the way out, so coming

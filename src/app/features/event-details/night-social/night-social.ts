@@ -4,8 +4,7 @@ import { INVITE_PRIVATE_TEXT } from '../../../core/config/social';
 import { UserSummaryDto } from '../../../core/models/social.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { EventsService } from '../../../core/services/events.service';
-import { firstNameOf } from '../../../core/utils/initials';
-import { joinNames } from '../../../core/utils/profile-view';
+import { friendsWho } from '../../../core/utils/profile-view';
 import { PersonAvatar } from '../../../shared/person-avatar/person-avatar';
 import { ToggleSwitch } from '../../../shared/toggle-switch/toggle-switch';
 import { InviteSheet } from '../invite-sheet/invite-sheet';
@@ -50,11 +49,9 @@ export class NightSocial {
   protected readonly isPrivate = computed(() => this.auth.currentUser()?.showProfilePublic === false);
   protected readonly visible = computed(() => this.friends().length > 0 || this.canAct());
   protected readonly faces = computed(() => this.friends().slice(0, FACES));
-  protected readonly friendsText = computed(() => {
-    const names = this.friends().map((friend) => firstNameOf(friend.displayName));
-    const who = names.length > FACES ? `${names.slice(0, 2).join(', ')} e altri ${names.length - 2}` : joinNames(names);
-    return `${who} ${names.length === 1 ? 'ci va' : 'ci vanno'}`;
-  });
+  protected readonly friendsText = computed(
+    () => `${friendsWho(this.friends(), FACES)} ${this.friends().length === 1 ? 'ci va' : 'ci vanno'}`,
+  );
 
   constructor() {
     effect(() => {

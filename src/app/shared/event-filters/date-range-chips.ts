@@ -19,6 +19,8 @@ import { HalloweenPumpkin } from '../season/halloween';
       class="ev-scroll-row relative flex gap-2 overflow-x-auto px-(--ev-row-pad,0px) py-1 md:flex-wrap"
       role="group"
       aria-label="Quando">
+      <!-- What a page puts before the days, in the same row (the Serate tab's Filtri). -->
+      <ng-content />
       @for (option of options(); track option.value) {
         <button
           type="button"

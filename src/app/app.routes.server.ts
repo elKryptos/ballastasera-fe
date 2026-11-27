@@ -24,7 +24,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'evento/:id', renderMode: RenderMode.Server },
   { path: 'luogo/:id', renderMode: RenderMode.Server },
 
-  // Everything else, in the browser: /lista, /mappa and /scuole change
+  // Everything else, in the browser: /serate, /lista, /mappa and /scuole change
   // with the API's data and nobody shares them for it; the map only exists in
   // the browser anyway. The rest needs the browser regardless —
   // oauth2/callback reads ?token= into localStorage; the admin pages and

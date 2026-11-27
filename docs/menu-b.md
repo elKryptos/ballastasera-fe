@@ -12,15 +12,16 @@ Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el
 
 | # | Tema | Decisión |
 |---|---|---|
-| M1 | Navegación móvil | Barra abajo con 5 tabs: Serate (`/lista`), Mappa (`/mappa`), Amici (`/amici`, solo con el flag `social`), Le tue serate (`/le-tue-serate`), Tu (`/tu`). Sin hamburguesa ni drawer en móvil |
+| M1 | Navegación móvil | Barra abajo con 5 tabs: Serate (`/serate`), Mappa (`/mappa`), Amici (`/amici`, solo con el flag `social`), Le tue serate (`/le-tue-serate`), Tu (`/tu`). Sin hamburguesa ni drawer en móvil |
 | M2 | Sin sesión | La misma barra. Amici y Le tue serate abren el login; Tu funciona sin sesión con «Accedi» en lugar del perfil |
 | M3 | Header móvil | Logo al centro, campanita a la derecha (social). El «+» a la izquierda (→ Pubblica una serata) solo para organizadores y admin con `eventManagementPage`; para los demás el hueco queda vacío. Sin sesión, a la derecha el botón Accedi de siempre |
 | M4 | Desktop | La sidebar se queda como rail, con Serate, Mappa, Scuole e locali y el resto de hoy (Gestione, tema, lengua) |
-| M5 | `/menu` | Se borra (feature, flag `menuPage`, enlaces). Todo lo que iba a `/menu` va a `/lista` |
+| M5 | `/menu` | Se borra (feature, flag `menuPage`, enlaces). Todo lo que iba a `/menu` va a `/serate` (`HOME_URL`), y `/menu` redirige ahí |
 | M6 | Icono de Serate | No la luna (se confunde con el tema oscuro): una bola de discoteca, en la barra y en la rail |
 | M7 | Tab Tu | Perfil · 5 tessere (Le tue serate, Trova amici, Scuole e locali, Impara a ballare, Playlist) · USER: «Organizza» con la card de la solicitud (la de hoy, `OrganizerMenuCard`) · organizador/admin: «Gestione» (Pubblica una serata, Serate pubblicate, Pannello admin) · Il tuo account, tema, lengua · caffè, Instagram, Esci |
 | M8 | Amigos en la lista | Solo el número («48 ci vanno»). Nombres solo en la card «Ci vai» de arriba y en la página de la serata (`friends-going`, una serata) |
 | M9 | Ci vado / Mi piace | Como la Prova: deslizar → Ci vado, ← Mi piace, mantener pulsado para compartir/invitar |
+| M11 | Dos listas (27/11) | **Serate** (`/serate`, el tab): compacta, por días, **más populares primero** (más «Ci vado»), toda la ciudad; Filtri solo con ciudad, distancia y orden. **Lista del mapa** (`/lista`, el «Lista» de Mappa | Lista): la de cards grandes, con todos los filtros del mapa. Los días se comparten entre mapa, Lista y Serate (`EventFiltersService.range`); estilos, tipo y precio no se aplican en Serate. La búsqueda es una sola, `shared/nights-list` (`NightsList`), que cada página provee con sus opciones |
 | M10 | Código | Una sola fuente por cosa: los iconos de navegación en un componente, la lógica de tema/lengua/Gestione compartida entre rail y Tu. Lo que el drawer móvil deja sin uso se borra (closeDrawer, estilos `[data-mobile]`, araña de Halloween del drawer…) |
 
 ## Fases
@@ -38,8 +39,10 @@ Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el
      `bottom-(--bottom-inset)`. El mapa se lo resta en su `<main>`.
    - `/menu` redirige a `/lista`. El script de `index.html` que abre `/menu` con sesión no se tocó (es la home): pasa
      por esa redirección.
-2. `[ ]` **Serate** (`/lista`): «Dove si balla stasera?», card «Ci vai» arriba (con amigos), cards compactas por día,
-   solo el número de los que van.
+2. `[~]` **Serate** (`/serate`, nueva): «Dove si balla stasera?», Filtri + días en una fila, card «Ci vai» arriba
+   (`NextNight`: la próxima serata con ✓ entre las de la ciudad, sin llamada nueva; sus amigos con `friends-going`),
+   cards compactas por día con «N ci vanno», «Stasera è tranquilla» con Tutte y nada esta noche. Compila y pasan los
+   tests; **falta verlo en el navegador**. El ✓/♥ desde la card llega con el swipe (fase 4).
 3. `[ ]` **Mappa**: chip «Scuole», carrusel compacto encima de la barra, la barra se esconde con una serata abierta.
 4. `[ ]` **Swipe** en la lista (la Prova): Ci vado / Mi piace, chips después de Ci vado, mantener pulsado,
    la sbirciata la primera vez.

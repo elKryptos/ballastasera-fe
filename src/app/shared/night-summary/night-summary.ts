@@ -44,7 +44,7 @@ import { EventPrice } from '../event-price/event-price';
         <span aria-hidden="true">·</span>
         <strong class="font-bold text-rose">Ci vai</strong>
         }
-        @if (night.goingCount > 0) {
+        @if (showCount() && night.goingCount > 0) {
         <span aria-hidden="true">·</span>
         <span class="truncate">{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</span>
         }
@@ -59,6 +59,8 @@ export class NightSummary {
   readonly now = input.required<number>();
   /** The visitor goes: "Ci vai". */
   readonly goingMe = input(false);
+  /** "N ci vanno": off where the row says it already (the swipe rows' ✓ count). */
+  readonly showCount = input(true);
   /** The day before the time ("Domani · 23:00"), where the nights of several days share a row: the map's.
    * The lists say the day in their headings. */
   readonly withDay = input(false, { transform: booleanAttribute });

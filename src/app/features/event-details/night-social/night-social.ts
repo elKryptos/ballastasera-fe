@@ -4,6 +4,7 @@ import { INVITE_PRIVATE_TEXT } from '../../../core/config/social';
 import { UserSummaryDto } from '../../../core/models/social.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { EventsService } from '../../../core/services/events.service';
+import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { friendsWho } from '../../../core/utils/profile-view';
 import { PersonAvatar } from '../../../shared/person-avatar/person-avatar';
 import { ToggleSwitch } from '../../../shared/toggle-switch/toggle-switch';
@@ -39,13 +40,16 @@ export class NightSocial {
 
   protected readonly signedIn = this.auth.isAuthenticated;
   protected readonly friends = signal<UserSummaryDto[]>([]);
-  protected readonly lookingForPartner = signal(false);
-  protected readonly savingPartner = signal(false);
   protected readonly inviteOpen = signal(false);
   protected readonly privateText = INVITE_PRIVATE_TEXT;
 
   protected readonly over = computed(() => Date.parse(this.endAt()) <= this.now());
   protected readonly canAct = computed(() => this.signedIn() && this.going() && !this.over());
+  /** "Cerco qualcuno", once the viewer is going. */
+  protected readonly partner = injectPartnerMark(
+    this.eventId,
+    computed(() => this.signedIn() && this.going()),
+  );
   protected readonly isPrivate = computed(() => this.auth.currentUser()?.showProfilePublic === false);
   protected readonly visible = computed(() => this.friends().length > 0 || this.canAct());
   protected readonly faces = computed(() => this.friends().slice(0, FACES));
@@ -66,35 +70,6 @@ export class NightSocial {
           error: () => this.friends.set([]),
         }),
       );
-    });
-
-    // The mark is per night: asked once the viewer is going, dropped when they no longer are.
-    effect(() => {
-      const eventId = this.eventId();
-      if (!this.signedIn() || !this.going()) {
-        this.lookingForPartner.set(false);
-        return;
-      }
-      untracked(() =>
-        this.events.getMyAttendance(eventId).subscribe({
-          next: (attendance) => this.lookingForPartner.set(attendance.lookingForPartner),
-          error: () => undefined,
-        }),
-      );
-    });
-  }
-
-  protected togglePartner(): void {
-    if (this.savingPartner()) return;
-    const value = !this.lookingForPartner();
-    this.lookingForPartner.set(value);
-    this.savingPartner.set(true);
-    this.events.addAttendance(this.eventId(), value).subscribe({
-      complete: () => this.savingPartner.set(false),
-      error: () => {
-        this.savingPartner.set(false);
-        this.lookingForPartner.set(!value);
-      },
     });
   }
 }

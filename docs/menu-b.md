@@ -47,8 +47,16 @@ Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el
    quita ahí), carrusel compacto (cards de 64px, `shared/night-summary`, la misma card que Serate, con el día delante
    de la hora), y la barra de abajo se esconde con una serata o un lugar abiertos (`TabBarState`; el mapa ocupa su
    sitio con `--bottom-inset`). Compila y pasan los tests; **falta verlo en el navegador**.
-4. `[ ]` **Swipe** en la lista (la Prova): Ci vado / Mi piace, chips después de Ci vado, mantener pulsado,
-   la sbirciata la primera vez.
+4. `[~]` **Swipe** en Serate (la Prova): cada fila es un `SwipeRow` (→ Ci vado, ← Mi piace, umbral 90px con vibración
+   corta en Android, mantener 0,5 s → `NightActions`: Condividi, Invita, Vedi sulla mappa, Apri la serata); ✓ y ♥ con
+   su número a la derecha, las marcas en el flyer con pop, coriandoli y el corazón que explota; con «Riduci movimento»
+   nada se mueve. Después de Ci vado, `GoingChips`: Cerco qualcuno (`injectPartnerMark`, el mismo de la página de la
+   serata), Invita (la `InviteSheet` de la serata), Condividi (`injectPageShare`, ahora acepta una ruta), y los
+   pasajes apagados con «Presto». Toast «Ci vai! Ci vanno anche…» (`friends-going` de esa serata). La sbirciata y la
+   pastilla: `SwipeCoach` (localStorage, máx. 3 visitas). Teclado y lector de pantalla: los mismos tres botones bajo
+   cada fila, visibles al enfocarlos. «Vedi sulla mappa» y la página de la serata comparten
+   `MapViewStateService.showEvent`. Compila y pasan los tests; **falta probarlo en un móvil**. Sin hacer: el toast
+   «Lo sai? Dalla lista basta scorrere» en la página de la serata (punto 4 de «Come lo scoprono»).
 5. `[ ]` **Punto en Tu** cuando la solicitud de organizador se aprueba o se rechaza.
 
 ## Datos (sin BE nuevo)

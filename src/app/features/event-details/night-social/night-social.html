@@ -20,12 +20,12 @@
     <div class="min-w-0 grow">
       <p id="night-partner-label" class="title">Cerco qualcuno con cui ballare</p>
       <p class="text">
-        {{ lookingForPartner()
+        {{ partner.on()
           ? 'Accanto al tuo nome in «Chi ci va» e sul tuo profilo c\'è un pallino verde: chi va da solo ti trova.'
           : 'Accendilo se a questa serata cerchi con chi ballare.' }}
       </p>
     </div>
-    <app-toggle-switch labelledBy="night-partner-label" [checked]="lookingForPartner()" (toggled)="togglePartner()" />
+    <app-toggle-switch labelledBy="night-partner-label" [checked]="partner.on()" (toggled)="partner.toggle()" />
   </div>
 
   @if (isPrivate()) {

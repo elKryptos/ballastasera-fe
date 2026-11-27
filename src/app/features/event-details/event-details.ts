@@ -371,10 +371,9 @@ export class EventDetails {
   // map reads both from MapViewStateService when it mounts (see
   // restoreSelectedEvent in map.ts).
   protected openOnMap(event: EventDetailDto): void {
-    if (event.latitude == null || event.longitude == null) return;
-    this.mapViewState.center = [event.latitude, event.longitude];
-    this.mapViewState.zoom = MINI_MAP_ZOOM;
-    this.mapViewState.selectedEventId = event.id;
+    const { latitude, longitude } = event;
+    if (latitude == null || longitude == null) return;
+    this.mapViewState.showEvent({ id: event.id, latitude, longitude });
     this.router.navigate(['/mappa']);
   }
 

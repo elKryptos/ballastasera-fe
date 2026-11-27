@@ -1,0 +1,223 @@
+/* A row the finger moves sideways: the page keeps its vertical scroll (pan-y), and no text selection
+nor the phone's own long-press menu gets in the way of holding it. */
+.swipe {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Let go, it eases back into place (or on, the sbirciata); under the finger it follows at once. */
+.row-settling {
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* The icon under the row grows once letting go would say it. */
+.under-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: scale(0.8);
+  transition: transform 0.15s ease-out;
+}
+
+.under-icon-commit {
+  transform: scale(1.25);
+}
+
+/* What's done, on the flyer's corners. */
+.mark {
+  position: absolute;
+  right: -0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  border: 2px solid var(--ev-surface);
+}
+
+.mark-like {
+  top: -0.375rem;
+  background: var(--ev-like);
+  color: var(--ev-surface);
+}
+
+.mark-going {
+  bottom: -0.375rem;
+  background: var(--ev-going-mark);
+  color: var(--ev-surface);
+}
+
+/* The rewards burst from the mark they belong to. */
+.burst {
+  position: absolute;
+  right: 0.25rem;
+  width: 0;
+  height: 0;
+}
+
+.burst-like {
+  top: 0.25rem;
+}
+
+.burst-going {
+  bottom: 0.25rem;
+}
+
+.ring {
+  position: absolute;
+  left: -1rem;
+  top: -1rem;
+  width: 2rem;
+  height: 2rem;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--ev-like);
+}
+
+.ring-cream {
+  border-color: var(--ev-going-mark);
+}
+
+.spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ev-like);
+}
+
+.confetto {
+  position: absolute;
+  left: -3px;
+  top: -4px;
+  width: 6px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+/* The row's actions without the gesture: out of sight until a keyboard reaches them. */
+.row-action:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row-action {
+  margin-top: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--ev-edge);
+  border-radius: 0.75rem;
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* The animations, top-level: kept out of @media blocks, where the built CSS has dropped them before;
+the motion preference below only turns them off. */
+.pop {
+  animation: row-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.ring {
+  animation: row-ring 0.5s ease-out both;
+}
+
+.spark {
+  animation: row-fly 0.6s 0.08s ease-out both;
+}
+
+.confetto {
+  animation: row-fall 0.8s 0.05s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+
+.tick {
+  display: inline-block;
+  animation: row-tick 0.4s ease-out both;
+}
+
+@keyframes row-pop {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes row-ring {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+    border-width: 0;
+  }
+}
+
+@keyframes row-fly {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes row-fall {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), calc(var(--dy) + 30px)) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+@keyframes row-tick {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* "Riduci movimento": the states change, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .row-settling,
+  .under-icon {
+    transition: none;
+  }
+
+  .pop,
+  .tick {
+    animation: none;
+  }
+
+  .burst {
+    display: none;
+  }
+}

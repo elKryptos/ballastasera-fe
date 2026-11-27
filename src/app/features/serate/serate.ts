@@ -1,39 +1,71 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { EventCardDto } from '../../core/models/event.model';
 import { EventFiltersService } from '../../core/services/event-filters.service';
+import { EventsService } from '../../core/services/events.service';
+import { FeatureFlagService } from '../../core/services/feature-flag.service';
+import { ToastService } from '../../core/services/toast.service';
 import { isHalloweenEvent, nightHeading, nightOf } from '../../core/utils/event-filters';
+import { friendsWho } from '../../core/utils/profile-view';
+import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
+import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
-import { NightSummary } from '../../shared/night-summary/night-summary';
 import { AREAS, ListSort, NightsList, SORTS, provideNightsList } from '../../shared/nights-list/nights-list';
+import { GoingChips } from './going-chips/going-chips';
 import { NextNight } from './next-night/next-night';
+import { NightActions } from './night-actions/night-actions';
+import { SwipeCoach } from './swipe-coach';
+import { SwipeRow } from './swipe-row/swipe-row';
 
 /** How the Serate tab opens: the whole city, the most popular nights of each day first. */
 const DEFAULT_SORT: ListSort = 'popular';
+/** Names in the "Ci vai!" toast, before "e altri N". */
+const TOAST_FRIENDS = 2;
 
 /**
- * The Serate tab (/serate, canvas "Menu rivisto", proposta B): where to dance, at a glance. The
- * soonest night the visitor goes to on top («Ci vai»), then the city's nights day by day in compact
- * cards (NightSummary), the most popular first. Few filters of its own: the city, how far, the order —
- * the days shared with the map. Styles, type and price are the map's, and its Lista's (/lista): not
- * applied here. The search is NightsList, shared with that Lista.
+ * The Serate tab (/serate, canvas "Menu rivisto", proposta B, and its Prova): where to dance, at a
+ * glance. The soonest night the visitor goes to on top («Ci vai»), then the city's nights day by day,
+ * the most popular first, each a row to slide (SwipeRow): right for Ci vado, with its chips after
+ * (GoingChips), left for Mi piace, held for the quick actions (NightActions). Few filters of its own:
+ * the city, how far, the order — the days shared with the map. Styles, type and price are the map's,
+ * and its Lista's (/lista): not applied here. The search is NightsList, shared with that Lista.
  */
 @Component({
   selector: 'app-serate',
-  imports: [RouterLink, SidebarPushDirective, DateRangeChips, EventFiltersDialog, NightSummary, NextNight],
+  imports: [
+    AuthModal,
+    SidebarPushDirective,
+    DateRangeChips,
+    EventFiltersDialog,
+    InviteSheet,
+    GoingChips,
+    NextNight,
+    NightActions,
+    SwipeRow,
+  ],
   templateUrl: './serate.html',
-  providers: [provideNightsList({ mapFilters: false, sort: DEFAULT_SORT })],
+  providers: [provideNightsList({ mapFilters: false, sort: DEFAULT_SORT }), SwipeCoach],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
 })
 export class Serate {
   protected readonly list = inject(NightsList);
+  protected readonly coach = inject(SwipeCoach);
   private readonly filters = inject(EventFiltersService);
+  private readonly events = inject(EventsService);
+  private readonly toasts = inject(ToastService);
+  private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
 
   protected readonly areas = AREAS;
   protected readonly sorts = SORTS;
   protected readonly filtersOpen = signal(false);
+  protected readonly authOpen = signal(false);
+  /** The night whose quick actions are open (held down), and the one being invited to. */
+  protected readonly actionsEvent = signal<EventCardDto | null>(null);
+  protected readonly actionsOpen = signal(false);
+  protected readonly inviteEvent = signal<EventCardDto | null>(null);
+  protected readonly inviteOpen = signal(false);
 
   /** On the Filtri button and for "Azzera": what differs from how the tab opens. */
   protected readonly filterCount = computed(
@@ -49,6 +81,13 @@ export class Serate {
     return nightHeading(tonight, now);
   });
 
+  constructor() {
+    // The sbirciata, once the first rows are in.
+    effect(() => {
+      if (this.list.groups().length) untracked(() => this.coach.peekOnVisit());
+    });
+  }
+
   protected selectCity(event: Event): void {
     this.list.cityId.set(Number((event.target as HTMLSelectElement).value));
   }
@@ -62,5 +101,40 @@ export class Serate {
   /** Among the Halloween nights, one named for it: in pumpkin (season-halloween.css). */
   protected halloweenThemed(event: EventCardDto): boolean {
     return this.list.halloween() && isHalloweenEvent(event);
+  }
+
+  /** Ci vado, or no longer: signed out, the sign-in instead. Saying it, the friends going too. */
+  protected toggleGoing(event: EventCardDto): void {
+    this.coach.done();
+    if (!this.list.toggleGoing(event.id)) {
+      this.authOpen.set(true);
+      return;
+    }
+    if (!this.list.isGoing(event.id)) return;
+    if (!this.socialEnabled) {
+      this.toasts.show('Ci vai!');
+      return;
+    }
+    this.events.getFriendsGoing(event.id).subscribe({
+      next: (friends) =>
+        this.toasts.show(friends.length ? `Ci vai! Ci vanno anche ${friendsWho(friends, TOAST_FRIENDS)}.` : 'Ci vai!'),
+      error: () => this.toasts.show('Ci vai!'),
+    });
+  }
+
+  protected toggleLike(event: EventCardDto): void {
+    this.coach.done();
+    if (!this.list.toggleLike(event.id)) this.authOpen.set(true);
+  }
+
+  protected openActions(event: EventCardDto): void {
+    this.coach.done();
+    this.actionsEvent.set(event);
+    this.actionsOpen.set(true);
+  }
+
+  protected openInvite(event: EventCardDto): void {
+    this.inviteEvent.set(event);
+    this.inviteOpen.set(true);
   }
 }

@@ -1,6 +1,9 @@
 import { Service } from '@angular/core';
 import { VenueType } from '../models/venue.model';
 
+/** A night shown on the map: its street and the ones around. */
+const EVENT_ZOOM = 16;
+
 /**
  * The map's pan position and open pin, shared with the pages that send the
  * visitor to /mappa. MapPage itself survives navigating away
@@ -21,4 +24,12 @@ export class MapViewStateService {
   /** Set by a venue's page (a tap on its mini-map): the map shows that
    * venue's layer and opens its card once its badge is drawn. A one-off too. */
   openVenue: { id: string; type: VenueType } | null = null;
+
+  /** Points the map at a night, its card open (restoreSelectedEvent in map.ts), close enough to see its
+   * street: an event's page and the Serate tab's quick actions, right before going to /mappa. */
+  showEvent(event: { id: string; latitude: number; longitude: number }): void {
+    this.center = [event.latitude, event.longitude];
+    this.zoom = EVENT_ZOOM;
+    this.selectedEventId = event.id;
+  }
 }

@@ -298,6 +298,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/school-list/school-list').then((m) => m.SchoolList),
       },
+
+      {
+        // The bottom bar's Tu tab: the rest of the menu, on phones. Signed out too.
+        path: 'tu',
+        loadComponent: () => import('./features/you/you').then((m) => m.You),
+      },
     ],
   },
 

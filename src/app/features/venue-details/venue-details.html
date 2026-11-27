@@ -5,7 +5,7 @@
     corners and the cards two columns: Chi siamo on the left, Dove on the
     right (below @5xl the column wrappers are display:contents and order-*
     sets the sequence). -->
-<main appSidebarPush class="@container flex min-h-dvh flex-col pt-(--header-h) md:pt-0">
+<main appSidebarPush class="@container flex min-h-(--page-h) flex-col pt-(--header-h) md:pt-0">
   @if (loading()) {
   <p class="px-4 py-16 text-center text-sm text-(--ev-soft)">Caricamento…</p>
   } @else if (venue(); as venue) {

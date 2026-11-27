@@ -3,8 +3,9 @@
 <!-- h-dvh, not h-screen (100vh): iOS Safari sizes 100vh as if its bottom
     toolbar were hidden, which pushed everything anchored to the bottom (the
     sheet, Intorno a me) under the toolbar. dvh is the area actually visible,
-    and follows the toolbar as it shows/hides. -->
-<main appSidebarPush class="relative h-dvh pt-(--header-h) md:pt-0">
+    and follows the toolbar as it shows/hides. On phones it ends above the
+    bottom bar (--bottom-inset), which the map leaves free itself. -->
+<main appSidebarPush class="relative h-dvh pt-(--header-h) pb-(--bottom-inset) md:pt-0">
   <div #mapArea class="relative h-full w-full overflow-hidden">
     <!-- isolate: Leaflet's own panes (tiles/markers/popups) carry z-index
         up to 700, which would otherwise leak out and out-stack the toolbar,

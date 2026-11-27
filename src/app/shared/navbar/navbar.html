@@ -37,10 +37,9 @@
 <app-vice-defs />
 }
 
-<!-- The sidebar renders nothing on screen on mobile until its sheet is
-    opened, so this small bar keeps the logo visible at all times below
-    md: trigger on the left to open the drawer, logo centered, a login
-    button or a read-only account avatar on the right. -->
+<!-- Phones (below md): the top bar, with the logo in the middle, the "+" to publish a night on the
+    left (organizers and admins only; for everyone else the place stays empty) and the bell on the right,
+    or the way in for someone signed out. The way around is the bottom bar below. -->
 <header class="mobile-bar md:hidden">
   @if (halloween()) {
   <app-halloween-bats />
@@ -48,472 +47,118 @@
   @if (vice()) {
   <app-vice-horizon />
   }
-  <div class="relative flex h-full items-center justify-between px-3">
-    <!-- A tap here doesn't take the focus (mousedown's default), the click
-        still toggles the drawer. The drawer is modal: while it's open CDK
-        sets aria-hidden on <app-root>, this bar included, and a focused
-        button in there makes the browser block that and warn. Opening, the
-        focus goes into the drawer; closing, back where it was. -->
-    <button hlmSidebarTrigger type="button" class="shrink-0" (mousedown)="$event.preventDefault()"
-      [srOnlyText]="openMobile() ? 'Chiudi il menu' : 'Apri il menu'"></button>
+  <div class="relative grid h-full grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center px-1.5">
+    @if (publishUrl(); as url) {
+    <a [routerLink]="url" aria-label="Pubblica una serata" class="bar-button">
+      <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <path d="M12 8.5v7M8.5 12h7" />
+      </svg>
+    </a>
+    } @else {
+    <span aria-hidden="true"></span>
+    }
 
-    <a routerLink="/" aria-label="ballastasera — home"
-      class="absolute left-1/2 flex -translate-x-1/2 items-center gap-1 no-underline">
+    <a routerLink="/" aria-label="ballastasera — home" class="flex items-center gap-1 justify-self-center no-underline">
       <ng-container *ngTemplateOutlet="brand; context: { $implicit: 'w-6' }" />
     </a>
 
-    <div class="flex shrink-0 items-center gap-2">
-      @if (currentUser(); as user) {
-      @if (socialEnabled) {
-      <!-- The bell (social): a rose dot while there's something new; its name says how many. -->
-      <a routerLink="/avvisi" routerLinkActive ariaCurrentWhenActive="page" [attr.aria-label]="bellLabel()"
-        class="relative flex size-8 shrink-0 items-center justify-center rounded-full text-bone outline-offset-2">
-        <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="1.9"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
-          <path d="M10 21h4" />
-          @if (unread()) {
-          <circle class="bell-dot" cx="18" cy="5.5" r="3.5" />
-          }
-        </svg>
-      </a>
-      }
-      <!-- Straight to the profile, without opening the drawer: the hamburger stays
-          the only way to open that. -->
-      <a [routerLink]="profileUrl" routerLinkActive ariaCurrentWhenActive="page"
-        [attr.aria-label]="socialEnabled ? 'Il tuo profilo' : 'Il tuo account'"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full outline-offset-2">
-        @if (user.avatarUrl) {
-        <img [src]="user.avatarUrl" alt="" referrerpolicy="no-referrer"
-          class="avatar-img size-8 shrink-0 rounded-full object-cover" />
-        } @else {
-        <span
-          class="avatar-fallback flex size-8 shrink-0 items-center justify-center rounded-full text-[0.85rem] font-semibold">
-          {{ initial() }}
-        </span>
-        }
-      </a>
-      } @else {
-      <button type="button" (click)="openAuth()" aria-label="Accedi"
-        class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-line p-0 text-bone outline-offset-2 active:border-rose active:bg-rose/12">
-        <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
-          <circle cx="12" cy="7.5" r="3.75" />
-        </svg>
-      </button>
-      }
-    </div>
+    @if (isAuthenticated()) {
+    @if (socialEnabled) {
+    <!-- The bell (social): a rose dot while there's something new; its name says how many. -->
+    <a routerLink="/avvisi" routerLinkActive ariaCurrentWhenActive="page" [attr.aria-label]="bellLabel()"
+      class="bar-button">
+      <app-nav-icon name="avvisi" [dot]="unread() > 0" class="size-5.5" />
+    </a>
+    }
+    } @else {
+    <button type="button" (click)="openAuth()" aria-label="Accedi" class="bar-button cursor-pointer">
+      <span class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-line">
+        <app-nav-icon name="account" class="size-5" />
+      </span>
+    </button>
+    }
   </div>
 </header>
 
-<!-- One menu for both layouts: the mobile drawer (opened from the top bar's
-    trigger above) and the desktop rail, which collapses down to the icons —
-    a tooltip names each one there, and a tap on a row that isn't a link or
-    a button itself opens the rail to show it in full. Rows whose page
-    doesn't exist yet are plain <div>s with the final look already in place —
-    swap each for an <a routerLink> (class drawer-item, plus
-    routerLinkActive ariaCurrentWhenActive="page", which marks it while you're
-    on its page, and (click)="closeDrawer()") once its page lands. Spacing
-    and rows tighten with the screen height (svh), and on short screens the
-    organizer invitation and the section titles step aside, so the menu fits
-    without scrolling down to an iPhone SE; the scroll is only for a phone
-    held sideways. Styles: the "Sidebar menu" block in styles.css — global,
-    since on mobile this renders in a CDK overlay outside this component. -->
+<!-- The phones' way around (canvas "Menu rivisto", proposta B): Serate, Mappa, Amici, Le tue serate and
+    Tu, where the rest of the menu is. The same bar signed out: Amici and Le tue serate ask to sign in
+    first, and come back there after. -->
+<nav aria-label="Navigazione" class="tab-bar md:hidden">
+  <ng-template #tab let-icon="icon" let-label="label">
+    <span class="tab-icon"><app-nav-icon [name]="icon" class="size-5.5" /></span>
+    {{ label }}
+  </ng-template>
+
+  @if (listEnabled) {
+  <a class="tab-item" routerLink="/lista" routerLinkActive ariaCurrentWhenActive="page">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'serate', label: 'Serate' }" />
+  </a>
+  }
+  @if (mapEnabled) {
+  <a class="tab-item" routerLink="/mappa" routerLinkActive ariaCurrentWhenActive="page">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'mappa', label: 'Mappa' }" />
+  </a>
+  }
+  @if (isAuthenticated()) {
+  @if (socialEnabled) {
+  <a class="tab-item" routerLink="/amici" routerLinkActive [routerLinkActiveOptions]="anyTab"
+    ariaCurrentWhenActive="page">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'amici', label: 'Amici' }" />
+  </a>
+  }
+  <a class="tab-item" routerLink="/le-tue-serate" routerLinkActive [routerLinkActiveOptions]="anyTab"
+    ariaCurrentWhenActive="page">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'le-tue-serate', label: 'Le tue serate' }" />
+  </a>
+  } @else {
+  @if (socialEnabled) {
+  <button type="button" class="tab-item" (click)="openAuth('/amici')">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'amici', label: 'Amici' }" />
+  </button>
+  }
+  <button type="button" class="tab-item" (click)="openAuth('/le-tue-serate')">
+    <ng-container *ngTemplateOutlet="tab; context: { icon: 'le-tue-serate', label: 'Le tue serate' }" />
+  </button>
+  }
+  <a class="tab-item" routerLink="/tu" routerLinkActive ariaCurrentWhenActive="page">
+    <span class="tab-icon">
+      @if (currentUser(); as user) {
+      @if (user.avatarUrl) {
+      <img [src]="user.avatarUrl" alt="" referrerpolicy="no-referrer" class="tab-avatar" />
+      } @else {
+      <span class="tab-avatar tab-avatar-initial" aria-hidden="true">{{ initial() }}</span>
+      }
+      } @else {
+      <app-nav-icon name="account" class="size-5.5" />
+      }
+    </span>
+    Tu
+  </a>
+</nav>
+
+<!-- Desktop (md up): the rail, which collapses down to the icons — a tooltip names each one there, and
+    a tap on a row that isn't a link or a button itself opens the rail to show it in full. The menu in it
+    is NavMenu, the same as the phones' Tu tab. Spacing and rows tighten with the screen height (svh),
+    and on short screens the organizer invitation and the section titles step aside, so it fits without
+    scrolling. On phones the sidebar never opens: there's nothing to open it with. -->
 <hlm-sidebar side="left" collapsible="icon">
   <nav aria-label="Menu" (click)="expandRail($event)"
     class="drawer-nav flex h-full flex-col gap-[clamp(0.375rem,1.2svh,0.875rem)] overflow-y-auto px-3.5 py-[clamp(0.5rem,1.6svh,1.125rem)] whitespace-nowrap">
     @if (halloween()) {
     <app-halloween-web />
-    <!-- Hung from the drawer itself, not the page: anywhere else it would
-        sit under the drawer's scrim and its blur. -->
-    @if (isMobile()) {
-    <app-halloween-spider />
     }
-    }
-    @if (!isMobile()) {
-    <!-- Desktop only: the rail's collapse/expand trigger, plus the brand mark
-        once it's wide enough (mobile has both in the top bar instead). -->
+    <!-- The rail's collapse/expand trigger, plus the brand mark once it's wide enough. -->
     <div class="flex items-center gap-2 px-1.5">
       <button hlmSidebarTrigger type="button" srOnlyText="Comprimi/espandi il menu"></button>
       <a routerLink="/" aria-label="ballastasera — home" class="rail-hide flex shrink-0 items-center gap-1.5 no-underline">
         <ng-container *ngTemplateOutlet="brand; context: { $implicit: 'w-5' }" />
       </a>
     </div>
-    }
 
-    @if (currentUser(); as user) {
-    <!-- Profile: opens "Il tuo account" once its page is on (accountPage). -->
-    <ng-template #profileCard>
-      @if (user.avatarUrl) {
-      <img [src]="user.avatarUrl" alt="" referrerpolicy="no-referrer" class="drawer-avatar" />
-      } @else {
-      <span class="drawer-avatar bg-rose text-lg font-extrabold text-ink" aria-hidden="true">{{ initial() }}</span>
-      }
-      <div class="min-w-0 grow">
-        <div class="flex items-center gap-1.5 text-base font-extrabold">
-          <span class="truncate">{{ user.displayName }}</span>
-          @if (user.role === 'ORGANIZER') {
-          <span role="img" aria-label="Organizzatore verificato"
-            class="flex size-4 shrink-0 items-center justify-center rounded-full bg-(--drawer-mint) text-ink">
-            <svg viewBox="0 0 24 24" class="size-2.5" fill="none" stroke="currentColor" stroke-width="3.4"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
-            </svg>
-          </span>
-          }
-        </div>
-        <div class="truncate text-xs text-(--drawer-soft)">
-          @if (organizerName(); as name) {
-          Organizzatore · {{ name }}
-          } @else if (goingCount() !== null && likesCount() !== null) {
-          {{ goingCount() }} {{ goingCount() === 1 ? 'serata' : 'serate' }} in programma · {{ likesCount() }} like
-          } @else {
-          {{ user.email }}
-          }
-        </div>
-      </div>
-      <svg viewBox="0 0 24 24" class="size-4.5 shrink-0 text-(--drawer-soft)" fill="none" stroke="currentColor"
-        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 6l6 6-6 6" />
-      </svg>
-    </ng-template>
-    @if (accountEnabled()) {
-    <a class="drawer-card text-inherit no-underline transition-transform active:scale-[0.98]" [routerLink]="profileUrl"
-      routerLinkActive ariaCurrentWhenActive="page" (click)="closeDrawer()" [appRailTooltip]="user.displayName">
-      <ng-container [ngTemplateOutlet]="profileCard" />
-    </a>
-    } @else {
-    <div class="drawer-card" [appRailTooltip]="user.displayName">
-      <ng-container [ngTemplateOutlet]="profileCard" />
-    </div>
-    }
-    } @else {
-    <button type="button" (click)="closeDrawer(); openAuth()" appRailTooltip="Accedi"
-      class="drawer-card w-full cursor-pointer text-left transition-transform active:scale-[0.98]">
-      <span class="drawer-avatar text-rose">
-        <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" />
-          <circle cx="12" cy="7.5" r="3.75" />
-        </svg>
-      </span>
-      <span class="min-w-0 grow">
-        <span class="block text-base font-extrabold">Accedi</span>
-        <span class="block text-xs text-(--drawer-soft)">Entra con Google</span>
-      </span>
-      <svg viewBox="0 0 24 24" class="size-4.5 shrink-0 text-(--drawer-soft)" fill="none" stroke="currentColor"
-        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 6l6 6-6 6" />
-      </svg>
-    </button>
-    }
-
-    @if (halloween()) {
-    <app-halloween-card (click)="closeDrawer()" />
-    }
-
-    <ng-template #learnItem>
-      <svg viewBox="0 0 24 24" class="text-(--drawer-yellow)" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 3l14 9-14 9z" />
-      </svg>
-      <span class="grow">Impara a ballare</span>
-    </ng-template>
-
-    <!-- The lesson and its playlist, while the lesson's page is on
-        (learnToDancePage): signed out next to the map, signed in at the top of
-        "La tua scena". -->
-    <ng-template #lessonLinks>
-      <a class="drawer-item" routerLink="/impara-a-ballare" routerLinkActive ariaCurrentWhenActive="page"
-        (click)="closeDrawer()" appRailTooltip="Impara a ballare">
-        <ng-container [ngTemplateOutlet]="learnItem" />
-      </a>
-      <a class="drawer-item" routerLink="/playlist" routerLinkActive ariaCurrentWhenActive="page"
-        (click)="closeDrawer()" appRailTooltip="Playlist">
-        <svg viewBox="0 0 24 24" class="text-(--drawer-mint)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 18V5l12-2v13" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="18" cy="16" r="3" />
-        </svg>
-        <span class="grow">Playlist</span>
-      </a>
-    </ng-template>
-
-    <!-- The nights as a list (/lista, the map's twin), in both menus. Its own
-        sky blue next to the map's mint. -->
-    <ng-template #listLink>
-      <a class="drawer-item" routerLink="/lista" routerLinkActive ariaCurrentWhenActive="page" (click)="closeDrawer()"
-        appRailTooltip="Lista">
-        <svg viewBox="0 0 24 24" class="text-(--drawer-sky)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" aria-hidden="true">
-          <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
-        </svg>
-        <span class="grow">Lista</span>
-      </a>
-    </ng-template>
-
-    <!-- The map isn't in the mockup (it lives in a bottom bar there), kept
-        until that bar exists so the menu still leads to it: the /menu hub when
-        signed in, the map itself otherwise — each with its own icon — and the
-        list after it. Signed out, the lesson and its playlist join them in one
-        group, spaced like the rows below: they need no account (signed in,
-        they're in "La tua scena"). -->
-    @if (isAuthenticated()) {
-    @if (mapEnabled() || listEnabled()) {
-    <div class="flex flex-col gap-0.5">
-      @if (mapEnabled()) {
-      <a class="drawer-item" routerLink="/menu" routerLinkActive ariaCurrentWhenActive="page" (click)="closeDrawer()"
-        appRailTooltip="Menu">
-        <svg viewBox="0 0 24 24" class="text-(--drawer-mint)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linejoin="round" aria-hidden="true">
-          <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
-          <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
-          <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
-          <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
-        </svg>
-        <span class="grow">Menu</span>
-      </a>
-      }
-      @if (listEnabled()) {
-      <ng-container [ngTemplateOutlet]="listLink" />
-      }
-    </div>
-    }
-    } @else if (mapEnabled() || listEnabled() || learnEnabled()) {
-    <div class="flex flex-col gap-0.5">
-      @if (mapEnabled()) {
-      <a class="drawer-item" routerLink="/mappa" routerLinkActive ariaCurrentWhenActive="page" (click)="closeDrawer()"
-        appRailTooltip="Mappa">
-        <svg viewBox="0 0 24 24" class="text-(--drawer-mint)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" />
-          <path d="M9 4v14M15 6v14" />
-        </svg>
-        <span class="grow">Mappa</span>
-      </a>
-      }
-      @if (listEnabled()) {
-      <ng-container [ngTemplateOutlet]="listLink" />
-      }
-      @if (learnEnabled()) {
-      <ng-container [ngTemplateOutlet]="lessonLinks" />
-      }
-    </div>
-    }
-
-    @if (isAuthenticated()) {
-    <div class="flex flex-col gap-0.5">
-      <h2 class="drawer-label">La tua scena</h2>
-      <!-- Until the lesson's page is on (learnToDancePage), the lesson is
-          shown, not linked, and its playlist (its own page) not at all. -->
-      @if (learnEnabled()) {
-      <ng-container [ngTemplateOutlet]="lessonLinks" />
-      } @else {
-      <div class="drawer-item" appRailTooltip="Impara a ballare">
-        <ng-container [ngTemplateOutlet]="learnItem" />
-      </div>
-      }
-      <!-- One row for "Le tue serate": its page has both tabs, Parteciperò and Mi piace. -->
-      <a class="drawer-item" routerLink="/le-tue-serate" routerLinkActive [routerLinkActiveOptions]="anyTab"
-        ariaCurrentWhenActive="page" (click)="closeDrawer()" appRailTooltip="Le tue serate">
-        <svg viewBox="0 0 24 24" class="text-rose" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="5" width="18" height="16" rx="3" />
-          <path d="M3 10h18M8 3v4M16 3v4" />
-          <path d="M12 18.4s-3.2-1.9-3.2-4.2a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.3-3.2 4.2-3.2 4.2z" />
-        </svg>
-        <span class="flex min-w-0 grow flex-col leading-tight">
-          <span>Le tue serate</span>
-          <span class="truncate text-xs font-medium text-(--drawer-soft)">Parteciperò · Mi piacciono</span>
-        </span>
-      </a>
-      <ng-template #friendsIcon>
-        <svg viewBox="0 0 24 24" class="text-(--drawer-sky)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" aria-hidden="true">
-          <circle cx="9" cy="8" r="3.5" />
-          <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
-          <circle cx="17" cy="9" r="2.5" />
-          <path d="M16 14.2c2.8.3 5 2.6 5 5.8" />
-        </svg>
-      </ng-template>
-      @if (socialEnabled) {
-      <!-- Amici (social): who goes out tonight, the friends' lists, people to follow. -->
-      <a class="drawer-item" routerLink="/amici" routerLinkActive [routerLinkActiveOptions]="anyTab"
-        ariaCurrentWhenActive="page" (click)="closeDrawer()" appRailTooltip="Amici">
-        <ng-container [ngTemplateOutlet]="friendsIcon" />
-        <span class="grow">Amici</span>
-      </a>
-      <!-- The bell, also on the desktop rail, where there's no top bar: its number in the chip. -->
-      <a class="drawer-item" routerLink="/avvisi" routerLinkActive ariaCurrentWhenActive="page" (click)="closeDrawer()"
-        [appRailTooltip]="bellLabel()" [attr.aria-label]="bellLabel()">
-        <!-- The dot is part of the icon: on the collapsed rail the icon is all that shows. -->
-        <svg viewBox="0 0 24 24" class="text-(--drawer-yellow)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
-          <path d="M10 21h4" />
-          @if (unread()) {
-          <circle class="bell-dot" cx="18" cy="5.5" r="3.5" />
-          }
-        </svg>
-        <span class="grow">Avvisi</span>
-        @if (unread()) {
-        <span class="drawer-chip drawer-chip-count" aria-hidden="true">{{ unread() }}</span>
-        }
-      </a>
-      } @else {
-      <!-- Amici: no page yet, "Presto" says so. -->
-      <div class="drawer-item" appRailTooltip="Amici">
-        <ng-container [ngTemplateOutlet]="friendsIcon" />
-        <span class="grow">Amici</span>
-        <span class="drawer-chip">Presto</span>
-      </div>
-      }
-    </div>
-
-    <hr class="mx-1.5 border-(--drawer-rule)" />
-    }
-
-    <!-- Users only, where Gestione stands for organizers and admins: the way
-        in to becoming an organizer, or how their request is going. -->
-    <ng-container *appRole="'USER'">
-      <div class="flex flex-col gap-1.5">
-        <h2 class="drawer-label pb-0">Organizza</h2>
-        <app-organizer-menu-card (navigated)="closeDrawer()" />
-      </div>
-
-      <hr class="mx-1.5 border-(--drawer-rule)" />
-    </ng-container>
-
-    <ng-container *appRole="managerRoles">
-      <div class="flex flex-col gap-0.5">
-        <h2 class="drawer-label">Gestione</h2>
-        <!-- Links once the nights' pages are on (eventManagementPage); until then rows without a page. -->
-        <ng-template #publishRow>
-          <svg viewBox="0 0 24 24" class="text-(--drawer-mint)" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" />
-          </svg>
-          <span class="grow">Pubblica una serata</span>
-        </ng-template>
-        @if (eventManagementEnabled()) {
-        <a class="drawer-item" [routerLink]="publishUrl()" routerLinkActive ariaCurrentWhenActive="page"
-          (click)="closeDrawer()" appRailTooltip="Pubblica una serata">
-          <ng-container *ngTemplateOutlet="publishRow" />
-        </a>
-        } @else {
-        <div class="drawer-item" appRailTooltip="Pubblica una serata">
-          <ng-container *ngTemplateOutlet="publishRow" />
-        </div>
-        }
-        <!-- Organizers only: the nights they published. Not "Le mie serate",
-            too close to "Le tue serate" above. Their own page is reached from
-            the profile card, through "Il tuo account". -->
-        <ng-template #publishedRow>
-          <svg viewBox="0 0 24 24" class="text-(--drawer-violet)" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" aria-hidden="true">
-            <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />
-          </svg>
-          <span class="grow">Serate pubblicate</span>
-        </ng-template>
-        <ng-container *appRole="'ORGANIZER'">
-          @if (eventManagementEnabled()) {
-          <a class="drawer-item" routerLink="/serate-pubblicate" routerLinkActive
-            [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="closeDrawer()"
-            appRailTooltip="Serate pubblicate">
-            <ng-container *ngTemplateOutlet="publishedRow" />
-          </a>
-          } @else {
-          <div class="drawer-item" appRailTooltip="Serate pubblicate">
-            <ng-container *ngTemplateOutlet="publishedRow" />
-          </div>
-          }
-        </ng-container>
-        <a *appRole="'ADMIN'" class="drawer-item" routerLink="/admin" routerLinkActive ariaCurrentWhenActive="page"
-          (click)="closeDrawer()" appRailTooltip="Pannello admin">
-          <svg viewBox="0 0 24 24" class="text-(--drawer-yellow)" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />
-          </svg>
-          <span class="grow">Pannello admin</span>
-          <span class="text-[0.6875rem] font-bold text-(--drawer-label)">solo admin</span>
-        </a>
-      </div>
-
-      <hr class="mx-1.5 border-(--drawer-rule)" />
-    </ng-container>
-
-    <div class="flex flex-col gap-0.5">
-      <!-- The whole row is the switch: on the collapsed rail, where only its
-        icon shows, a tap flips the theme on the spot (expandRail() leaves
-        buttons alone) instead of opening the rail. -->
-      <button type="button" role="switch" aria-label="Tema scuro" [attr.aria-checked]="theme() === 'dark'"
-        (click)="toggleTheme()" [appRailTooltip]="themeLabel()" class="drawer-item group w-full cursor-pointer text-left">
-        <!-- The theme you're in: the moon by night, the sun by day. Both are
-          always here: .theme-icon in styles.css turns one into the other. -->
-        <svg viewBox="0 0 24 24" class="theme-icon" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="theme-icon-moon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
-          <circle class="theme-icon-core" cx="12" cy="12" r="4" />
-          <path class="theme-icon-rays"
-            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-        <span class="grow">{{ themeLabel() }}</span>
-        <span aria-hidden="true"
-          class="flex h-7.5 w-13 shrink-0 rounded-full bg-(--drawer-edge) p-0.75 transition-colors duration-200 group-aria-checked:bg-rose">
-          <span
-            class="size-6 rounded-full bg-white shadow-sm transition-transform duration-200 group-aria-checked:translate-x-5.5"></span>
-        </span>
-      </button>
-      <div class="drawer-item" appRailTooltip="Lingua">
-        <svg viewBox="0 0 24 24" class="text-(--drawer-sky)" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
-        </svg>
-        <span class="grow">Lingua</span>
-        <div role="group" aria-label="Lingua"
-          class="flex rounded-xl border border-(--drawer-edge) bg-(--drawer-raised) p-0.75">
-          @for (lang of langs; track lang) {
-          <button type="button" (click)="setLang(lang)" [attr.aria-pressed]="activeLang() === lang"
-            class="h-7 min-w-9.5 cursor-pointer rounded-[0.5625rem] px-2 text-xs font-bold text-(--drawer-soft) uppercase aria-pressed:bg-rose aria-pressed:text-ink">
-            {{ lang }}
-          </button>
-          }
-        </div>
-      </div>
-    </div>
-
-    <div class="mt-auto flex flex-col gap-1.5">
-      <a href="https://www.paypal.me/ballastasera/3" target="_blank" rel="noopener noreferrer" appRailTooltip="Offrici un caffè"
-        class="flex h-(--drawer-row) items-center justify-center gap-2 rounded-2xl border border-amber/35 bg-amber/12 text-sm font-bold text-amber transition-transform active:scale-[0.98]">
-        <svg viewBox="0 0 24 24" class="size-4.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
-          <path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3" />
-        </svg>
-        <span class="rail-hide">Offrici un caffè</span>
-      </a>
-      <div class="drawer-foot flex items-center justify-between px-1.5">
-        <div class="rail-hide flex gap-3.5 text-[0.8125rem] font-semibold text-(--drawer-soft)">
-          <a href="https://www.instagram.com/ballastasera.it/" target="_blank" rel="noopener noreferrer">Instagram</a>
-          <span>Chi siamo</span>
-        </div>
-        @if (isAuthenticated()) {
-        <button type="button" (click)="closeDrawer(); logout()" appRailTooltip="Esci"
-          class="flex h-8 cursor-pointer items-center gap-1.5 px-2.5 text-[0.8125rem] font-bold text-(--drawer-danger)">
-          <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" />
-          </svg>
-          <span class="rail-hide">Esci</span>
-        </button>
-        }
-      </div>
-    </div>
+    <app-nav-menu variant="rail" (signIn)="openAuth()" />
   </nav>
 </hlm-sidebar>
 
-<app-auth-modal [(open)]="authOpen" />
+<app-auth-modal [(open)]="authOpen" [returnUrl]="authReturnUrl()" />

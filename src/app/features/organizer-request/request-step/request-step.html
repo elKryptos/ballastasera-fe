@@ -3,7 +3,7 @@
     a long one. From @4xl (<main>'s width, like "Il tuo account") two columns:
     where you are and the step's heading on the left, held in view, the step's
     fields and its button on the right, the button right under them. -->
-<div class="mx-auto flex min-h-[calc(100dvh-var(--header-h))] w-full max-w-xl flex-col px-4 pt-1 md:min-h-dvh
+<div class="mx-auto flex min-h-[calc(var(--page-h)-var(--header-h))] w-full max-w-xl flex-col px-4 pt-1 md:min-h-dvh
   @4xl:grid @4xl:max-w-7xl @4xl:grid-cols-[20rem_minmax(0,1fr)] @4xl:gap-x-8 @4xl:px-8 @4xl:pt-6">
   <div class="flex flex-col @4xl:sticky @4xl:top-8 @4xl:self-start">
     @if (inPlaceBackLabel(); as label) {
@@ -38,7 +38,7 @@
       <ng-content />
     </div>
 
-    <div class="sticky bottom-0 mt-4 bg-linear-to-t from-ground from-70% to-transparent pt-6 pb-6">
+    <div class="sticky bottom-(--bottom-inset) mt-4 bg-linear-to-t from-ground from-70% to-transparent pt-6 pb-6">
       <button type="button"
         class="flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) disabled:opacity-45"
         [disabled]="ctaDisabled()" (click)="ctaClicked.emit()">

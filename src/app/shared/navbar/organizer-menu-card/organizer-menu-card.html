@@ -42,7 +42,7 @@
   </p>
   }
 
-  <a [routerLink]="status.action.url" [queryParams]="status.action.queryParams" (click)="navigated.emit()"
+  <a [routerLink]="status.action.url" [queryParams]="status.action.queryParams"
     class="rail-hide flex h-(--drawer-row) items-center justify-center gap-1 rounded-[0.875rem] text-sm font-extrabold no-underline"
     [class]="status.action.primary ? 'bg-rose text-ink' : 'border border-current text-(--promo-tone)'">
     {{ status.action.label }}
@@ -80,7 +80,7 @@
     </svg>
   </ng-template>
   @if (enabled) {
-  <a [routerLink]="requestUrl" (click)="navigated.emit()"
+  <a [routerLink]="requestUrl"
     class="rail-hide flex h-(--drawer-row) items-center justify-center gap-1.5 rounded-[0.875rem] bg-rose text-sm font-extrabold text-ink no-underline">
     <ng-container [ngTemplateOutlet]="label" />
   </a>

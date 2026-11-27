@@ -1,5 +1,5 @@
-/* Plain flow element — the fixed positioning lives on .mobile-bar and on
-hlm-sidebar's own host below, not here. A `backdrop-filter` on this host
+/* Plain flow element — the fixed positioning lives on .mobile-bar, .tab-bar
+and hlm-sidebar's own host, not here. A `backdrop-filter` on this host
 would give the auth dialog (its sibling in the DOM, `<app-auth-modal>`) a
 new containing block, since filters do that to fixed-position descendants
 same as `transform` does — the dialog's `fixed inset-0` would then
@@ -13,19 +13,14 @@ a page's own palette on its :host (e.g. the landing's) never reaches it. */
   display: block;
 }
 
-/* Mobile-only top bar: the sidebar itself renders nothing on screen below
-md until its sheet is opened, so this keeps the logo pinned in view at
-all times on small screens, edge to edge, above everything but a modal.
---z-index-mobile-bar, not the usual --z-index-header (see styles.css):
-staying above CDK's own overlay container keeps the bar visible while
-the drawer is open, instead of sitting under the scrim's dim/blur like
-normal page content does. */
+/* Phones' top bar (below md): the logo pinned in view at all times, edge
+to edge, above the page; sheets and dialogs (CDK's overlay) go over it. */
 .mobile-bar {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-index-mobile-bar);
+  z-index: var(--z-index-header);
   height: var(--header-h);
   overflow: hidden;
   /* Kept out of the route cross-fade — see "Route change cross-fade" in
@@ -110,9 +105,8 @@ texture rather than competing with the nav items sitting on top of it. */
 
 /* ---------- daytime (light theme) ----------
 The colour tokens themselves flip in styles.css (see the
-`:root[data-theme='light'] app-navbar` block there — it also has to reach
-the mobile drawer, which lives outside this component). What's here is
-only the chrome built on top of them: the bar's gradient becomes the
+`:root[data-theme='light'] app-navbar` block there). What's here is only
+the chrome built on top of them: the bar's gradient becomes the
 /mappa basemap (CARTO Voyager) — its paper ground warming into beige, a
 glow in its road yellow at the top (the rail's daytime gradient is in
 styles.css) — and the night-sky star scatter goes away. */
@@ -141,15 +135,105 @@ which bakes the colour in, so it follows a season's (season-*.css). */
   fill: #1a0e2e;
 }
 
-/* The mobile bar's account avatar. The sidebar menu itself is styled in
-styles.css ("Sidebar menu"), since on mobile it renders outside this
-component. */
-.avatar-img,
-.avatar-fallback {
+/* The top bar's buttons (the "+", the bell, Accedi): 44px to tap, the icon
+centred in its column. */
+.bar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-bone);
+  outline-offset: -2px;
+}
+
+/* Phones' bottom bar (below md): the five tabs, over the page like the top
+bar, its own height (--tabbar-h in styles.css, which the pages leave free)
+plus the home indicator's. The current tab in rose, its icon on a pill. */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-index-header);
+  display: flex;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  background: color-mix(in srgb, var(--color-ink-2) 94%, transparent);
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  /* Kept out of the route cross-fade — see "Route change cross-fade" in
+  styles.css. */
+  view-transition-name: tab-bar;
+}
+
+.tab-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--color-lead);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 1.875rem;
+  border-radius: 999px;
+  transition: background-color 0.15s ease;
+}
+
+.tab-item[aria-current='page'] {
+  color: var(--color-rose);
+  font-weight: 800;
+}
+
+.tab-item[aria-current='page'] .tab-icon {
+  background: color-mix(in srgb, var(--color-rose) 16%, transparent);
+}
+
+/* Tu: the signed-in user's face (or initial), ringed in rose on its tab. */
+.tab-avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-sizing: border-box;
   border: 1.5px solid var(--color-line);
 }
 
-.avatar-fallback {
+.tab-avatar-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--color-rose);
   color: var(--color-ink);
+  font-size: 0.6875rem;
+  font-weight: 800;
+}
+
+.tab-item[aria-current='page'] .tab-avatar {
+  border-color: var(--color-rose);
+}
+
+:host-context([data-theme='light']) .tab-bar {
+  background: color-mix(in srgb, #fbf8f3 94%, transparent);
+  box-shadow: 0 -4px 16px rgba(60, 50, 35, 0.08);
 }

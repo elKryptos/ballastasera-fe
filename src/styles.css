@@ -57,15 +57,13 @@ fighting another — instead of ad-hoc numbers picked to "clearly win".
 Generates z-map-content etc. utilities; components outside a template
 (plain .css files) read the same value via var(--z-index-*). */
   --z-index-map-content: 10; /* Floating button/card drawn over the map itself */
-  --z-index-header: 30; /* Fixed mobile top bar — above in-page content */
+  --z-index-header: 30; /* Fixed mobile top and bottom bars — above in-page content */
   --z-index-sidebar-backdrop: 31; /* Desktop sidebar's own scrim when expanded — above the header */
   --z-index-sidebar: 32; /* The desktop sidebar rail/panel itself, above its own scrim */
   /* Above 1000, not part of the 0-40 scale above: Angular CDK's overlay
-  container (e.g. the mobile sidebar's sheet) is always z-index 1000, a
-  fixed constant of CDK's own, not ours — so anything that must stay
-  visible over it, like the fixed mobile top bar, has to clear that first. */
-  --z-index-mobile-bar: 1001; /* Fixed mobile top bar — above CDK's overlay container */
-  --z-index-modal: 1010; /* Sign-in dialog — always topmost, incl. above the mobile bar */
+  container (the sheets and dialogs) is always z-index 1000, a fixed constant
+  of CDK's own, not ours. */
+  --z-index-modal: 1010; /* Sign-in dialog — always topmost */
 }
 
 :root {
@@ -73,6 +71,17 @@ Generates z-map-content etc. utilities; components outside a template
 here so the bar's own height and the page's compensating top padding
 can't drift apart from each other. */
   --header-h: 3rem;
+
+  /* Height of the phones' bottom bar (navbar.css, .tab-bar), the home
+  indicator's strip aside. None from md up, where the rail is. */
+  --tabbar-h: 3.75rem;
+  /* What a page leaves free at its bottom: the bottom bar and, under it, the
+  home indicator. Read by the pages' last padding, their sticky and fixed
+  bars and the map's floating pieces. */
+  --bottom-inset: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  /* The screen's height above the bottom bar: what a page sized to fill the
+  screen (an event's page, the request's steps) fills. */
+  --page-h: calc(100dvh - var(--bottom-inset));
 
   /* Width of the desktop sidebar (see navbar.html), expanded and
 icon-collapsed. Spartan's own sidebar reads these var names for its
@@ -82,7 +91,7 @@ defined here instead so both the sidebar and every page's compensating
 left padding agree on the same values — see provideHlmSidebarConfig in
 app.config.ts, which must be kept in sync with these. */
   /* 18rem: room for the full menu (profile card, language picker) once the
-  rail is open. The mobile drawer has its own (app.config.ts). */
+  rail is open. */
   --sidebar-width: 18rem;
   /* 3.5rem, not the library's 3rem default: fits the menu's 44px icon rows
 (see "Collapsed desktop rail" below) without the collapsed rail clipping
@@ -94,6 +103,12 @@ glitch instead of a clean reveal. */
 @media (min-width: 640px) {
   :root {
     --header-h: 3.2rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --tabbar-h: 0px;
   }
 }
 
@@ -1064,23 +1079,14 @@ app-map .leaflet-bottom {
   transition: bottom 0.2s ease-out;
 }
 
-/* Sidebar menu (navbar.html): one menu for both the mobile drawer and the
-desktop rail. The drawer is a CDK overlay portalled to <body>, outside
-app-navbar's DOM, so these styles live here; [data-mobile='true'] is set by
-Spartan only on that sheet, [data-slot='sidebar-inner'] only on the desktop
-rail. Same colours as the top bar: the night gradient by dark, the map's
-paper with its yellow and sage glows by day. The rest is the shared tokens,
-which the daytime block below swaps on their own. Each icon gets its own
-colour (--drawer-violet/-mint/-yellow/-sky, plus rose), the light pastels by
-night turning into deeper shades by day so they still read on the paper. */
-[data-mobile='true'],
-app-navbar [data-slot='sidebar-inner'] {
-  background: linear-gradient(
-    180deg,
-    var(--color-ink) 0%,
-    var(--color-ink-2) 55%,
-    color-mix(in srgb, var(--color-rose) 20%, var(--color-ink-2)) 100%
-  );
+/* The menu (shared/navbar/nav-menu): the same one on the desktop rail
+([data-slot='sidebar-inner'], set by Spartan on the desktop variant only) and
+on the Tu tab (app-you), the phones' way to it. Global: both read these
+tokens, from two different components. Each icon gets its own colour
+(--drawer-violet/-mint/-yellow/-sky, plus rose), the light pastels by night
+turning into deeper shades by day so they still read on the paper. */
+app-navbar [data-slot='sidebar-inner'],
+app-you {
   --drawer-raised: color-mix(in srgb, var(--color-rose) 10%, var(--color-ink-2));
   --drawer-edge: var(--color-line);
   --drawer-rule: var(--color-line);
@@ -1097,17 +1103,36 @@ app-navbar [data-slot='sidebar-inner'] {
   --drawer-row: clamp(1.75rem, 5svh, 2.75rem);
 }
 
-:root[data-theme='light'] [data-mobile='true'],
-:root[data-theme='light'] app-navbar [data-slot='sidebar-inner'] {
-  background:
-    radial-gradient(180px 140px at 50% 0%, rgba(255, 233, 165, 0.55), transparent 70%),
-    radial-gradient(220px 160px at 50% 100%, rgba(217, 233, 201, 0.6), transparent 70%),
-    linear-gradient(180deg, #fbf8f3 0%, #f8f3ea 55%, #f4ecdf 100%);
+/* The Tu tab is a page that scrolls: its rows keep their full 48px. */
+app-you {
+  --drawer-row: 3rem;
+}
+
+:root[data-theme='light'] :is(app-navbar [data-slot='sidebar-inner'], app-you) {
   --drawer-violet: var(--color-violet);
   --drawer-mint: #0f766e;
   --drawer-yellow: #a16207;
   --drawer-sky: #1d4ed8;
   --drawer-danger: #c81e3a;
+}
+
+/* The rail's own panel: the top bar's colours, the night gradient by dark,
+the map's paper with its yellow and sage glows by day. The Tu tab keeps its
+page's ground. */
+app-navbar [data-slot='sidebar-inner'] {
+  background: linear-gradient(
+    180deg,
+    var(--color-ink) 0%,
+    var(--color-ink-2) 55%,
+    color-mix(in srgb, var(--color-rose) 20%, var(--color-ink-2)) 100%
+  );
+}
+
+:root[data-theme='light'] app-navbar [data-slot='sidebar-inner'] {
+  background:
+    radial-gradient(180px 140px at 50% 0%, rgba(255, 233, 165, 0.55), transparent 70%),
+    radial-gradient(220px 160px at 50% 100%, rgba(217, 233, 201, 0.6), transparent 70%),
+    linear-gradient(180deg, #fbf8f3 0%, #f8f3ea 55%, #f4ecdf 100%);
 }
 
 /* In the components layer so a Tailwind utility on the same element (e.g. a
@@ -1203,10 +1228,38 @@ bg-* on a .drawer-chip) still wins over these defaults. */
     font-weight: 600;
   }
 
-  .drawer-item > svg {
+  .drawer-item > :is(svg, app-nav-icon) {
     width: 1.25rem;
     height: 1.25rem;
     flex-shrink: 0;
+  }
+
+  /* The Tu tab's shortcuts (NavMenu, variant "page"): a card each, its icon
+  over its name, on the page's own surface. */
+  .menu-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 4.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--ev-edge);
+    border-radius: 1.125rem;
+    background: var(--ev-surface);
+    color: var(--ev-text);
+    font-size: 0.875rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.1s ease;
+  }
+
+  .menu-tile:active {
+    transform: scale(0.98);
+  }
+
+  .menu-tile > app-nav-icon {
+    width: 1.375rem;
+    height: 1.375rem;
   }
 
   /* A label too long for the narrowest phones ends in an ellipsis rather
@@ -1337,22 +1390,22 @@ bg-* on a .drawer-chip) still wins over these defaults. */
 scrolling. Under 760px of height the organizer invitation comes down to its
 button; under 700px the section titles go, the rules between the sections
 keeping them apart. A request's status stays whole: its words are the point,
-worth the scroll. The drawer and the open rail only: the collapsed rail shows
-its icons alone either way. */
+worth the scroll. The open rail only: the collapsed rail shows its icons
+alone either way, and the Tu tab scrolls. */
 @media (max-height: 760px) {
-  :is([data-mobile='true'], [data-state='expanded']) .drawer-promo:not(.drawer-promo-pending, .drawer-promo-rejected) {
+  [data-state='expanded'] .drawer-promo:not(.drawer-promo-pending, .drawer-promo-rejected) {
     padding: 0;
     border-color: transparent;
     background: none;
   }
 
-  :is([data-mobile='true'], [data-state='expanded']) .drawer-promo:not(.drawer-promo-pending, .drawer-promo-rejected) > :first-child {
+  [data-state='expanded'] .drawer-promo:not(.drawer-promo-pending, .drawer-promo-rejected) > :first-child {
     display: none;
   }
 }
 
 @media (max-height: 700px) {
-  :is([data-mobile='true'], [data-state='expanded']) .drawer-label {
+  [data-state='expanded'] .drawer-label {
     display: none;
   }
 }
@@ -1370,7 +1423,7 @@ utilities on those elements. */
 
 [data-collapsible='icon'] .drawer-label,
 [data-collapsible='icon'] .rail-hide,
-[data-collapsible='icon'] .drawer-item > :not(svg),
+[data-collapsible='icon'] .drawer-item > :not(svg, app-nav-icon),
 [data-collapsible='icon'] .drawer-item::after,
 [data-collapsible='icon'] .drawer-card > :not(.drawer-avatar) {
   display: none;
@@ -1408,13 +1461,10 @@ its icon tile: both centred whichever way they run. */
 shared brand tokens (@theme above), swapped for the /mappa basemap's own
 palette (CARTO Voyager): its warm paper ground and beige blocks, with navy
 text close to the map's slate labels — so the rail reads as part of the map
-next to it, not a separate sky-blue strip. Lives here rather than in
-navbar.css because the mobile drawer ([data-mobile='true']) is a CDK overlay
-portalled to <body>, outside app-navbar's DOM — one block covers both. Rose
-is left alone: it's the logo's colour. The --sidebar-* tokens are re-declared
+next to it, not a separate sky-blue strip. Rose is left alone: it's the
+logo's colour. The --sidebar-* tokens are re-declared
 so they resolve against these values instead of :root's dark ones. */
-:root[data-theme='light'] app-navbar,
-:root[data-theme='light'] [data-mobile='true'] {
+:root[data-theme='light'] app-navbar {
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;
   --color-amber: #c2410c;
@@ -1499,29 +1549,22 @@ swap. */
 }
 
 /* The navigation chrome stays out of it: one navbar serves every page that
-has one (NavLayout), so the top bar, the desktop rail and the mobile drawer
-are the same before and after — captured on their own (view-transition-name,
-set in navbar.css and right below for the drawer, a CDK overlay outside
-app-navbar) and shown live, instead of fading out and back in with the page,
-the blink every route change used to have. A drawer still closing from the
-tap that started the navigation keeps sliding out, its stale snapshot
-hidden. */
-[data-mobile='true'] {
-  view-transition-name: sidebar-drawer;
-}
-
+has one (NavLayout), so the top bar, the bottom bar and the desktop rail are
+the same before and after — captured on their own (view-transition-name, set
+in navbar.css) and shown live, instead of fading out and back in with the
+page, the blink every route change used to have. */
 ::view-transition-group(mobile-bar),
+::view-transition-group(tab-bar),
 ::view-transition-group(sidebar-rail),
-::view-transition-group(sidebar-drawer),
 ::view-transition-new(mobile-bar),
-::view-transition-new(sidebar-rail),
-::view-transition-new(sidebar-drawer) {
+::view-transition-new(tab-bar),
+::view-transition-new(sidebar-rail) {
   animation: none;
 }
 
 ::view-transition-old(mobile-bar),
-::view-transition-old(sidebar-rail),
-::view-transition-old(sidebar-drawer) {
+::view-transition-old(tab-bar),
+::view-transition-old(sidebar-rail) {
   display: none;
 }
 
@@ -1586,6 +1629,14 @@ thumb: its own size is 1.75rem. Unlayered, so it wins over the calendar's
 [--cell-size:…] utility. */
 [data-slot='calendar'] {
   --cell-size: 2.5rem;
+}
+
+/* Every page with the navigation (NavLayout) leaves the phones' bottom bar
+free at its end, the home indicator's strip with it, so a page's own last
+padding is just its own. Unlayered, over any utility on the page's host. The
+map lays out its own (map.html). */
+app-nav-layout > router-outlet ~ :not(app-map) {
+  padding-bottom: var(--bottom-inset);
 }
 
 @layer base {

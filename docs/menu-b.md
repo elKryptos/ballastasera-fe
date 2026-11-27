@@ -25,9 +25,19 @@ Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el
 
 ## Fases
 
-1. `[ ]` **Estructura**: borrar `/menu`; `NavIcon`; barra abajo y header nuevos en `Navbar`; página `/tu`; rail con
+1. `[~]` **Estructura**: borrar `/menu`; `NavIcon`; barra abajo y header nuevos en `Navbar`; página `/tu`; rail con
    Serate/Mappa/Scuole; quitar lo del drawer móvil; `--bottom-inset` para que las páginas y el mapa dejen sitio a
-   la barra.
+   la barra. Hecho el 27/11, compila y pasan los tests; **falta verlo en el navegador**.
+   - El menú es uno solo, `shared/navbar/nav-menu` (`variant="rail"` en la sidebar de desktop, `"page"` en `/tu`):
+     perfil, Organizza/Gestione, tema, lengua y pie son el mismo código; cambian solo los accesos (filas en la rail,
+     tessere en Tu). Iconos: `shared/nav-icon`.
+   - En el perfil, la segunda línea es `@usuario` (o el email si no tiene): el «N amici» del canvas no está, pediría
+     una llamada más.
+   - Las páginas no suman la barra a mano: `app-nav-layout > router-outlet ~ :not(app-map)` lleva
+     `padding-bottom: var(--bottom-inset)`; lo que llena la pantalla usa `--page-h`; lo sticky/fijo abajo,
+     `bottom-(--bottom-inset)`. El mapa se lo resta en su `<main>`.
+   - `/menu` redirige a `/lista`. El script de `index.html` que abre `/menu` con sesión no se tocó (es la home): pasa
+     por esa redirección.
 2. `[ ]` **Serate** (`/lista`): «Dove si balla stasera?», card «Ci vai» arriba (con amigos), cards compactas por día,
    solo el número de los que van.
 3. `[ ]` **Mappa**: chip «Scuole», carrusel compacto encima de la barra, la barra se esconde con una serata abierta.

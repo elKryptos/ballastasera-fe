@@ -6,7 +6,7 @@
     app's .segmented-tabs (styles.css), as in Amici: the picked one cream by
     night, ink by day, so rose stays the page's buttons'. -->
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
-  <div class="mx-auto flex max-w-300 flex-col gap-5 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] @5xl:px-8 @5xl:pt-6">
+  <div class="mx-auto flex max-w-300 flex-col gap-5 px-4 pt-5 pb-24 @5xl:px-8 @5xl:pt-6">
     <div>
       <p class="text-[0.9375rem] font-semibold text-(--ev-link)">La tua scena</p>
       <h1 class="mt-1 font-display text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.02em]">Le tue serate</h1>
@@ -171,7 +171,7 @@
     Above the page's bottom padding, so it never covers the last card for good. -->
 @if (undoText() || failedTitle()) {
 <div role="status"
-  class="fixed inset-x-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-20 mx-auto flex min-h-13 max-w-2xl items-center gap-2 rounded-2xl bg-(--ev-invert-bg) py-1 pr-1 pl-4 text-(--ev-invert-text) shadow-(--ev-shadow)">
+  class="fixed inset-x-4 bottom-[calc(1.25rem+var(--bottom-inset))] z-20 mx-auto flex min-h-13 max-w-2xl items-center gap-2 rounded-2xl bg-(--ev-invert-bg) py-1 pr-1 pl-4 text-(--ev-invert-text) shadow-(--ev-shadow)">
   @if (undoText(); as text) {
   <span class="min-w-0 flex-1 truncate text-sm font-semibold">{{ text }}</span>
   <button type="button"

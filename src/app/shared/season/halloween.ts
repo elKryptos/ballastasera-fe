@@ -8,7 +8,7 @@ import { RailTooltip } from '../directives/rail-tooltip.directive';
 
 /* The navbar's Halloween pieces, added by navbar.html only while SeasonService
 says it's Halloween. Styles: season-halloween.css, global like the rest of
-the menu's (the mobile drawer is an overlay outside app-navbar). */
+the menu's (styles.css). */
 
 /** The pumpkin icon, in the text's colour: the Halloween card's and chip's.
  * The host sets its size. */
@@ -49,7 +49,7 @@ export class HalloweenBats {
   ];
 }
 
-/** A cobweb in the top corner of the drawer and the rail, under the menu. */
+/** A cobweb in the top corner of the rail, under the menu. */
 @Component({
   selector: 'app-halloween-web',
   template: `
@@ -66,25 +66,6 @@ export class HalloweenBats {
   },
 })
 export class HalloweenWeb {}
-
-/** A spider dropping over the strip of page beside the open drawer, hung
- * from the drawer's own top edge (mobile only). */
-@Component({
-  selector: 'app-halloween-spider',
-  template: `
-    <svg viewBox="0 0 24 150" class="size-full">
-      <path d="M12 0V128" stroke="var(--color-bone)" stroke-opacity=".45" stroke-width="1" />
-      <path d="M8 133l-6-5-1-6M8 136l-7 0-1 5M9 139l-5 5v5M16 133l6-5 1-6M16 136l7 0 1 5M15 139l5 5v5"
-        stroke="var(--bat)" stroke-width="1.4" fill="none" stroke-linecap="round" />
-      <circle cx="12" cy="129" r="3.5" fill="var(--pumpkin-ink)" stroke="var(--bat)" stroke-width="1.2" />
-      <ellipse cx="12" cy="138" rx="5" ry="6" fill="var(--pumpkin-ink)" stroke="var(--bat)" stroke-width="1.2" />
-      <circle cx="10.8" cy="128.6" r=".9" fill="var(--pumpkin)" />
-      <circle cx="13.2" cy="128.6" r=".9" fill="var(--pumpkin)" />
-    </svg>
-  `,
-  host: { 'aria-hidden': 'true' },
-})
-export class HalloweenSpider {}
 
 /** "Serate di Halloween": a countdown to the night, then "Stasera!" on it,
  * leading to the list on its Halloween nights (the 'halloween' DateRange:

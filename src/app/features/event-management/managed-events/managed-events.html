@@ -3,7 +3,7 @@
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
   <!-- On phones the canvas's column; from @5xl up as wide as a venue's page (max-w-300, px-8, pt-6), the
       cards two, then three, to a row. -->
-  <div class="mx-auto flex min-h-[calc(100dvh-var(--header-h))] w-full max-w-300 flex-col px-4 pt-1 md:min-h-dvh @5xl:px-8 @5xl:pt-6"
+  <div class="mx-auto flex min-h-[calc(var(--page-h)-var(--header-h))] w-full max-w-300 flex-col px-4 pt-1 md:min-h-dvh @5xl:px-8 @5xl:pt-6"
     [class.pb-10]="!isAdmin">
     <a [routerLink]="context.back.url"
       class="-ml-1 flex h-11 items-center gap-1 self-start text-sm font-semibold text-lead no-underline">
@@ -68,7 +68,7 @@
 
     @if (isAdmin) {
     <!-- AdminSerate.dc.html: "Nuova serata" always at the bottom, over a fade. -->
-    <div class="sticky bottom-0 -mx-4 mt-auto flex flex-col bg-linear-to-t from-ground from-70% to-transparent px-4 pt-6 pb-6 @5xl:-mx-8 @5xl:px-8">
+    <div class="sticky bottom-(--bottom-inset) -mx-4 mt-auto flex flex-col bg-linear-to-t from-ground from-70% to-transparent px-4 pt-6 pb-6 @5xl:-mx-8 @5xl:px-8">
       <a [routerLink]="[context.basePath, 'nuova']"
         class="flex h-13 items-center justify-center gap-2 rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) no-underline @3xl:self-end @3xl:px-8">
         <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.6"

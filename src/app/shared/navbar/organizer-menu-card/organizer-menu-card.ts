@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, inject, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
@@ -31,9 +31,6 @@ function removedPageMessage(request: OrganizerRequestDto | null): string | null 
 })
 export class OrganizerMenuCard {
   private readonly requests = inject(OrganizerRequestsService);
-
-  /** A link was followed: the mobile drawer closes. */
-  readonly navigated = output<void>();
 
   protected readonly requestUrl = REQUEST_URL;
   protected readonly enabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.organizerRequestPage);

@@ -44,7 +44,7 @@
       </div>
 
       <!-- The canvas's bottom bar, over a fade: the button always in reach. -->
-      <div class="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 bg-linear-to-t from-ground from-76% to-transparent px-4 pt-7 pb-6 @3xl:items-end @5xl:-mx-8 @5xl:px-8">
+      <div class="sticky bottom-(--bottom-inset) z-10 -mx-4 flex flex-col gap-2 bg-linear-to-t from-ground from-76% to-transparent px-4 pt-7 pb-6 @3xl:items-end @5xl:-mx-8 @5xl:px-8">
         @if (saving.error(); as message) {
         <p class="text-[0.8125rem] text-(--ev-error)" role="alert">{{ message }}</p>
         } @else if (invalidOnSave()) {

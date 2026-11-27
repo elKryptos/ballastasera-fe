@@ -33,10 +33,10 @@ season-halloween.css. */
   --vice-glow: color-mix(in srgb, var(--vice-orange) 18%, transparent);
 }
 
-/* Neon pink in place of rose, in the top bar, the drawer and the rail only,
+/* Neon pink in place of rose, in the top bar and the rail only,
 as Halloween's pumpkin: the logo's glow, the avatar, the switches and the bar's
 edge follow. */
-:root[data-season='vice'] :is(.mobile-bar, [data-mobile='true'], app-navbar [data-slot='sidebar-inner']) {
+:root[data-season='vice'] :is(.mobile-bar, app-navbar [data-slot='sidebar-inner']) {
   --color-rose: var(--vice-rose);
 }
 

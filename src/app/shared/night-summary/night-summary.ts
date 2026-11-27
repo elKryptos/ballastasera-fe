@@ -7,16 +7,15 @@ import { EventPrice } from '../event-price/event-price';
 
 /**
  * A night in three short lines beside its flyer (or its type's pin): the title; LIVE or the time,
- * then the venue (else the town); the price, "Ci vai" for the visitor's own, and how many go — only
- * the number, never who. The Serate tab's cards and the map's row of cards, each wrapping it in its
- * own link or button. The flyer is 3×4rem unless the host sets --flyer-w and --flyer-h.
+ * then the venue (else the town); the price and how many go — only the number, never who. The map's row
+ * of cards, a button each.
  */
 @Component({
   selector: 'app-night-summary',
   imports: [EventPinIcon, EventPrice],
   template: `
     @let night = event();
-    <span class="relative flex h-[var(--flyer-h,4rem)] w-[var(--flyer-w,3rem)] shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] bg-(--ev-raised)"
+    <span class="relative flex h-13 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] bg-(--ev-raised)"
       aria-hidden="true">
       @if (night.flyerUrl; as flyer) {
       <img class="absolute inset-0 size-full object-cover" [src]="flyer" alt="" loading="lazy" decoding="async" />
@@ -40,11 +39,7 @@ import { EventPrice } from '../event-price/event-price';
       </span>
       <span class="flex min-w-0 items-center gap-1.25 text-[0.8125rem] whitespace-nowrap text-(--ev-soft) tabular-nums">
         <app-event-price class="font-extrabold" [event]="night" />
-        @if (goingMe()) {
-        <span aria-hidden="true">·</span>
-        <strong class="font-bold text-rose">Ci vai</strong>
-        }
-        @if (showCount() && night.goingCount > 0) {
+        @if (night.goingCount > 0) {
         <span aria-hidden="true">·</span>
         <span class="truncate">{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</span>
         }
@@ -57,10 +52,6 @@ export class NightSummary {
   readonly event = input.required<EventCardDto>();
   /** The page's clock: LIVE, and the day. */
   readonly now = input.required<number>();
-  /** The visitor goes: "Ci vai". */
-  readonly goingMe = input(false);
-  /** "N ci vanno": off where the row says it already (the swipe rows' ✓ count). */
-  readonly showCount = input(true);
   /** The day before the time ("Domani · 23:00"), where the nights of several days share a row: the map's.
    * The lists say the day in their headings. */
   readonly withDay = input(false, { transform: booleanAttribute });

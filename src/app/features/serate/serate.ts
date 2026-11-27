@@ -13,7 +13,6 @@ import { SidebarPushDirective } from '../../shared/directives/sidebar-push.direc
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
 import { AREAS, ListSort, NightsList, SORTS, provideNightsList } from '../../shared/nights-list/nights-list';
-import { GoingChips } from './going-chips/going-chips';
 import { NextNight } from './next-night/next-night';
 import { NightActions } from './night-actions/night-actions';
 import { SwipeCoach } from './swipe-coach';
@@ -27,8 +26,8 @@ const TOAST_FRIENDS = 2;
 /**
  * The Serate tab (/serate, canvas "Menu rivisto", proposta B, and its Prova): where to dance, at a
  * glance. The soonest night the visitor goes to on top («Ci vai»), then the city's nights day by day,
- * the most popular first, each a row to slide (SwipeRow): right for Ci vado, with its chips after
- * (GoingChips), left for Mi piace, held for the quick actions (NightActions). Few filters of its own:
+ * the most popular first, each a row to slide (SwipeRow): right for Ci vado, with its chips after,
+ * left for Mi piace, held for the quick actions (NightActions). Few filters of its own:
  * the city, how far, the order — the days shared with the map. Styles, type and price are the map's,
  * and its Lista's (/lista): not applied here. The search is NightsList, shared with that Lista.
  */
@@ -40,7 +39,6 @@ const TOAST_FRIENDS = 2;
     DateRangeChips,
     EventFiltersDialog,
     InviteSheet,
-    GoingChips,
     NextNight,
     NightActions,
     SwipeRow,

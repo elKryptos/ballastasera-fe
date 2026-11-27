@@ -1,95 +1,141 @@
 @let night = event();
-<div class="swipe relative overflow-hidden rounded-2xl" (pointerdown)="down($event)" (pointermove)="move($event)"
-  (pointerup)="up()" (pointercancel)="cancel()" (contextmenu)="$event.preventDefault()">
+<div class="relative overflow-hidden rounded-2xl" (contextmenu)="$event.preventDefault()">
   <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. -->
-  <div class="absolute inset-0 flex items-center justify-start gap-2 bg-(--ev-going-bg) pl-4 text-sm font-extrabold text-(--ev-going)"
+  <div class="absolute inset-0 flex items-center gap-2 rounded-2xl bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
     [style.opacity]="goReveal()" aria-hidden="true">
-    <span class="under-icon" [class.under-icon-commit]="goCommit()">
-      <svg viewBox="0 0 24 24" class="size-full" fill="none" stroke="currentColor" stroke-width="2.2"
-        stroke-linecap="round" stroke-linejoin="round">
+    <span class="under-icon" [style.transform]="'scale(' + goScale() + ')'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round">
         <circle cx="12" cy="12" r="9" />
         <path d="M8 12.5l2.5 2.5L16 9.5" />
       </svg>
     </span>
     {{ goLabel() }}
   </div>
-  <div class="absolute inset-0 flex items-center justify-end gap-2 bg-(--ev-like-bg) pr-4 text-sm font-extrabold text-(--ev-like)"
+  <div class="absolute inset-0 flex items-center justify-end gap-2 rounded-2xl bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
     [style.opacity]="likeReveal()" aria-hidden="true">
     {{ likeLabel() }}
-    <span class="under-icon" [class.under-icon-commit]="likeCommit()">
-      <svg viewBox="0 0 24 24" class="size-full" fill="currentColor">
+    <span class="under-icon" [style.transform]="'scale(' + likeScale() + ')'">
+      <svg viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
       </svg>
     </span>
   </div>
 
-  <a [routerLink]="['/evento', night.id]" draggable="false" (click)="click($event)"
-    class="row relative flex h-19.5 min-w-0 items-center gap-3 rounded-2xl border bg-(--ev-surface) p-1.75 pr-3 text-(--ev-text) no-underline"
-    [class]="going() ? 'border-rose/45' : 'border-(--ev-edge)'" [class.row-settling]="!dragging()" [class.season-themed]="seasonThemed()"
-    [style.transform]="'translateX(' + offset() + 'px)'">
-    <app-night-summary [event]="night" [now]="now()" [goingMe]="going()" [showCount]="false" />
+  <article class="card" [class]="going() ? 'border-rose/45' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
+    [class.card-pressing]="pressing()"
+    [class.season-themed]="seasonThemed()"
+    [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
+    (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
+    <div class="relative flex items-center gap-3">
+      <!-- The flyer, and on its corners what's done: the heart at the top, the ✓ and "Cerco qualcuno"
+          at the bottom. -->
+      <span class="relative h-17.5 w-13 shrink-0" aria-hidden="true">
+        <span class="absolute inset-0 flex items-center justify-center overflow-hidden rounded-[0.625rem] bg-(--ev-raised)">
+          @if (night.flyerUrl; as flyer) {
+          <img class="absolute inset-0 size-full object-cover" [src]="flyer" alt="" loading="lazy" decoding="async" />
+          } @else {
+          <app-event-pin-icon [type]="night.eventType" [size]="28" />
+          }
+        </span>
+        @if (liked()) {
+        <span class="mark mark-like pop">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+          </svg>
+        </span>
+        }
+        @if (likeBurst()) {
+        <span class="burst burst-like">
+          <span class="ring"></span>
+          @for (spark of sparks; track $index) {
+          <span class="spark" [style.--dx]="spark.dx" [style.--dy]="spark.dy" [style.background]="spark.color"></span>
+          }
+        </span>
+        }
+        @if (partner.on()) {
+        <span class="mark mark-partner pop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+            <circle cx="17" cy="9" r="2.5" />
+          </svg>
+        </span>
+        }
+        @if (going()) {
+        <span class="mark mark-going pop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M6 12.5l4 4L18 8" />
+          </svg>
+        </span>
+        }
+        @if (goBurst()) {
+        <span class="burst burst-going">
+          <span class="ring ring-going"></span>
+          @for (confetto of confetti; track $index) {
+          <span class="confetto" [style.--dx]="confetto.dx" [style.--dy]="confetto.dy" [style.background]="confetto.color"></span>
+          }
+        </span>
+        }
+      </span>
 
-    <!-- What's done, on the flyer's corners: the heart at the top, the ✓ at the bottom. -->
-    <span class="pointer-events-none absolute top-1.75 left-1.75 h-16 w-12" aria-hidden="true">
-      @if (liked()) {
-      <span class="mark mark-like pop">
-        <svg viewBox="0 0 24 24" class="size-3" fill="currentColor">
-          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-        </svg>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="text-xs font-extrabold tabular-nums" [class]="live() ? 'text-(--ev-link)' : 'text-(--ev-text)'">
+          {{ when() }}
+        </span>
+        <!-- The whole row opens the night: the title's link covers it (after:absolute). -->
+        <a [routerLink]="['/evento', night.id]" draggable="false" (click)="click($event)"
+          class="truncate text-[0.9375rem] font-extrabold text-(--ev-text) no-underline after:absolute after:inset-0 after:content-['']">
+          {{ night.title }}
+        </a>
+        <span class="flex min-w-0 items-center gap-1 text-[0.8125rem] whitespace-nowrap">
+          @if (place(); as place) {
+          <span class="truncate font-bold text-(--ev-place)">{{ place }}</span>
+          <span class="text-(--ev-soft)" aria-hidden="true">·</span>
+          }
+          <app-event-price class="shrink-0 font-extrabold" [event]="night" />
+        </span>
+        <span class="truncate text-[0.78125rem] text-(--ev-soft)">
+          @if (going()) {
+          <strong class="text-(--ev-link)">Ci vai</strong>@if (partner.on()) { · cerchi qualcuno }
+          } @else if (night.goingCount > 0) {
+          <strong>{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</strong>
+          }
+        </span>
       </span>
-      }
-      @if (likeBurst()) {
-      <span class="burst burst-like">
-        <span class="ring"></span>
-        @for (spark of sparks; track $index) {
-        <span class="spark" [style.--dx]="spark.dx" [style.--dy]="spark.dy"></span>
-        }
-      </span>
-      }
-      @if (going()) {
-      <span class="mark mark-going pop">
-        <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3.2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 12.5l4 4L18 8" />
-        </svg>
-      </span>
-      }
-      @if (goBurst()) {
-      <span class="burst burst-going">
-        <span class="ring ring-cream"></span>
-        @for (confetto of confetti; track $index) {
-        <span class="confetto" [style.--dx]="confetto.dx" [style.--dy]="confetto.dy" [style.background]="confetto.color"></span>
-        }
-      </span>
-      }
-    </span>
 
-    <!-- The two actions, each with its count, nothing at 0: a column of zeros reads as nobody here. -->
-    <span class="flex shrink-0 flex-col items-end gap-2 text-xs font-extrabold tabular-nums" aria-hidden="true">
-      <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'">
-        <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 12.5l2.5 2.5L16 9.5" />
-        </svg>
-        @if (night.goingCount > 0) {
-        <span [class.tick]="goBurst()">{{ night.goingCount }}</span>
-        }
+      <!-- The two actions, each with its count, nothing at 0: a column of zeros reads as nobody here. -->
+      <span class="pointer-events-none flex shrink-0 flex-col items-end gap-2 text-xs font-extrabold tabular-nums"
+        aria-hidden="true">
+        <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'">
+          <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.5 2.5L16 9.5" />
+          </svg>
+          @if (night.goingCount > 0) {
+          <span [class.tick]="goBurst()">{{ night.goingCount }}</span>
+          }
+        </span>
+        <span class="flex items-center gap-1" [class]="liked() ? 'text-(--ev-like)' : 'text-(--ev-soft)'">
+          <svg viewBox="0 0 24 24" class="size-3.5" [attr.fill]="liked() ? 'currentColor' : 'none'"
+            stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+          </svg>
+          @if (night.likesCount > 0) {
+          <span [class.tick]="likeBurst()">{{ night.likesCount }}</span>
+          }
+        </span>
       </span>
-      <span class="flex items-center gap-1" [class]="liked() ? 'text-(--ev-like)' : 'text-(--ev-soft)'">
-        <svg viewBox="0 0 24 24" class="size-3.5" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor"
-          stroke-width="2.2" stroke-linejoin="round">
-          <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
-        </svg>
-        @if (night.likesCount > 0) {
-        <span [class.tick]="likeBurst()">{{ night.likesCount }}</span>
-        }
-      </span>
-    </span>
-  </a>
+    </div>
+
+    @if (going()) {
+    <app-going-chips class="mt-2 -mr-3 -mb-2 -ml-2" [event]="night" [partner]="partner"
+      (inviteRequested)="inviteRequested.emit()" />
+    }
+  </article>
 </div>
-
-<ng-content />
 
 <!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). -->
 <div class="flex flex-wrap gap-2">

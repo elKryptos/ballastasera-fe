@@ -90,11 +90,8 @@
         @let goingMe = list.isGoing(night.id);
         <app-swipe-row [event]="night" [now]="list.now()" [going]="goingMe" [liked]="list.isLiked(night.id)"
           [peek]="firstGroup && first ? coach.peek() : 0" [seasonThemed]="halloweenThemed(night)"
-          (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)">
-          @if (goingMe) {
-          <app-going-chips [event]="night" (inviteRequested)="openInvite(night)" />
-          }
-        </app-swipe-row>
+          (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)"
+          (inviteRequested)="openInvite(night)" />
         }
       </div>
     </section>

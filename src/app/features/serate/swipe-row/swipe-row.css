@@ -1,69 +1,106 @@
-/* A row the finger moves sideways: the page keeps its vertical scroll (pan-y), and no text selection
-nor the phone's own long-press menu gets in the way of holding it. */
-.swipe {
+/* The card the finger moves sideways: the page keeps its vertical scroll (pan-y), and no text
+selection nor the phone's own long-press menu gets in the way of holding it. Its border's colour is a
+utility in the template (rose once gone to), so a season's (season-*.css) can override it. */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  border-width: 1px;
+  border-radius: 1rem;
+  background: var(--ev-surface);
+  color: var(--ev-text);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  cursor: grab;
 }
 
-/* Let go, it eases back into place (or on, the sbirciata); under the finger it follows at once. */
-.row-settling {
-  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+/* Held still: a step lighter as it sinks (the hold's feedback). */
+.card-pressing {
+  background: color-mix(in srgb, var(--ev-text) 4%, var(--ev-surface));
 }
 
-/* The icon under the row grows once letting go would say it. */
+/* Following the finger: at once. Held still: sinking slowly. Let go (or the sbirciata): easing back. */
+.card[data-motion='hold'] {
+  transition:
+    transform 0.5s ease-out,
+    background-color 0.5s;
+}
+
+.card[data-motion='release'] {
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s;
+}
+
+/* The icon under the row, growing with the slide (its scale is bound in the template). */
 .under-icon {
-  display: block;
-  width: 1.25rem;
-  height: 1.25rem;
-  transform: scale(0.8);
+  display: flex;
+  width: 1.625rem;
+  height: 1.625rem;
   transition: transform 0.15s ease-out;
 }
 
-.under-icon-commit {
-  transform: scale(1.25);
+.under-icon > svg {
+  width: 100%;
+  height: 100%;
 }
 
 /* What's done, on the flyer's corners. */
 .mark {
   position: absolute;
-  right: -0.375rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 2px solid var(--ev-surface);
 }
 
+.mark > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
 .mark-like {
   top: -0.375rem;
-  background: var(--ev-like);
-  color: var(--ev-surface);
+  right: -0.375rem;
+  background: var(--ev-like-on);
+  color: #ffffff;
 }
 
 .mark-going {
+  right: -0.375rem;
   bottom: -0.375rem;
-  background: var(--ev-going-mark);
-  color: var(--ev-surface);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+
+.mark-partner {
+  left: -0.375rem;
+  bottom: -0.375rem;
+  background: var(--ev-price);
+  color: var(--color-ink);
 }
 
 /* The rewards burst from the mark they belong to. */
 .burst {
   position: absolute;
-  right: 0.25rem;
+  right: 0.3125rem;
   width: 0;
   height: 0;
 }
 
 .burst-like {
-  top: 0.25rem;
+  top: 0.3125rem;
 }
 
 .burst-going {
-  bottom: 0.25rem;
+  bottom: 0.3125rem;
 }
 
 .ring {
@@ -74,11 +111,11 @@ nor the phone's own long-press menu gets in the way of holding it. */
   height: 2rem;
   box-sizing: border-box;
   border-radius: 50%;
-  border: 3px solid var(--ev-like);
+  border: 3px solid var(--color-rose);
 }
 
-.ring-cream {
-  border-color: var(--ev-going-mark);
+.ring-going {
+  border-color: var(--ev-primary);
 }
 
 .spark {
@@ -88,7 +125,6 @@ nor the phone's own long-press menu gets in the way of holding it. */
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ev-like);
 }
 
 .confetto {
@@ -207,9 +243,9 @@ the motion preference below only turns them off. */
 
 /* "Riduci movimento": the states change, nothing moves. */
 @media (prefers-reduced-motion: reduce) {
-  .row-settling,
+  .card,
   .under-icon {
-    transition: none;
+    transition: none !important;
   }
 
   .pop,

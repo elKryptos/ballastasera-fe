@@ -12,8 +12,14 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
-import { NightSummary } from '../../../shared/night-summary/night-summary';
+import { FeatureFlagService } from '../../../core/services/feature-flag.service';
+import { addressTown, formatClock, liveLabel } from '../../../core/utils/event-format';
+import { injectPartnerMark } from '../../../core/utils/partner-mark';
+import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
+import { EventPrice } from '../../../shared/event-price/event-price';
+import { GoingChips } from '../going-chips/going-chips';
 
 /** How far the row follows the finger, at most. */
 const MAX_PX = 150;
@@ -26,10 +32,14 @@ const HOLD_MS = 500;
 /** The reward's run (the bursts in swipe-row.css), then it goes. */
 const BURST_MS = 900;
 
-/** Mi piace: the heart's eight sparks, all round it. */
+/** Mi piace: the heart's eight sparks all round it, gold and pink in turn. */
 const SPARKS = Array.from({ length: 8 }, (_, i) => {
-  const angle = (i * Math.PI) / 4;
-  return { dx: `${Math.round(Math.cos(angle) * 22)}px`, dy: `${Math.round(Math.sin(angle) * 22)}px` };
+  const angle = (i * Math.PI) / 4 - Math.PI / 2;
+  return {
+    dx: `${Math.round(Math.cos(angle) * 22)}px`,
+    dy: `${Math.round(Math.sin(angle) * 22)}px`,
+    color: i % 2 ? 'var(--ev-like)' : '#ffd166',
+  };
 });
 
 /** Ci vado: confetti in the four colours of the map's pins, thrown up. */
@@ -45,14 +55,15 @@ const CONFETTI = [
 /**
  * One night of the Serate tab you act on with a finger (canvas "Menu rivisto", the Prova): slide it
  * right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's
- * far enough — hold it for the quick actions, tap it to open the night. The ✓ and ♥ with their counts
- * on its right say there's something to do; the marks on its flyer, what's done, with a pop, confetti
- * for Ci vado and a heart's burst for Mi piace. The chips that follow Ci vado go under it (content).
- * Screen readers and keyboards get the same three actions as buttons.
+ * far enough — hold it for the quick actions (it sinks a little meanwhile), tap it to open the night.
+ * The ✓ and ♥ with their counts on its right say there's something to do; the marks on its flyer,
+ * what's done, with a pop, confetti for Ci vado and a heart's burst for Mi piace. Once gone to, its
+ * chips at its foot (GoingChips), "Cerco qualcuno" marked on the flyer too. Screen readers and
+ * keyboards get the same three actions as buttons.
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, NightSummary],
+  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
   host: { class: 'block' },
@@ -71,20 +82,42 @@ export class SwipeRow {
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
   readonly actionsOpened = output<void>();
+  /** The chips' "Invita": the page opens the night's invite sheet. */
+  readonly inviteRequested = output<void>();
+
+  private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
+  /** "Cerco qualcuno", once gone to: on the flyer and in the chips. */
+  protected readonly partner = injectPartnerMark(
+    computed(() => this.event().id),
+    computed(() => this.socialEnabled && this.going()),
+  );
+
+  protected readonly live = computed(() => liveLabel(this.event(), this.now()));
+  protected readonly when = computed(() => this.live() ?? formatClock(this.event().startAt));
+  protected readonly place = computed(() => this.event().venueName ?? addressTown(this.event().address));
 
   private readonly drag = signal<number | null>(null);
+  /** Down and still: the hold's feedback (it sinks), until it moves or lets go. */
+  protected readonly pressing = signal(false);
   protected readonly dragging = computed(() => this.drag() !== null);
   protected readonly offset = computed(() => this.drag() ?? this.peek());
   protected readonly goReveal = computed(() => Math.min(1, Math.max(0, this.offset()) / 50));
   protected readonly likeReveal = computed(() => Math.min(1, Math.max(0, -this.offset()) / 50));
-  protected readonly goCommit = computed(() => this.offset() >= COMMIT_PX);
-  protected readonly likeCommit = computed(() => this.offset() <= -COMMIT_PX);
-  protected readonly goLabel = computed(() =>
-    this.going() ? (this.goCommit() ? 'Non ci vado più' : 'Togli') : this.goCommit() ? 'Ci vado!' : 'Ci vado',
-  );
-  protected readonly likeLabel = computed(() =>
-    this.liked() ? (this.likeCommit() ? 'Non mi piace più' : 'Togli') : this.likeCommit() ? 'Mi piace!' : 'Mi piace',
-  );
+  protected readonly goScale = computed(() => revealScale(Math.max(0, this.offset())));
+  protected readonly likeScale = computed(() => revealScale(Math.max(0, -this.offset())));
+  protected readonly goLabel = computed(() => {
+    const commit = this.offset() >= COMMIT_PX;
+    return this.going() ? (commit ? 'Non ci vado più' : 'Togli') : commit ? 'Ci vado!' : 'Ci vado';
+  });
+  protected readonly likeLabel = computed(() => {
+    const commit = this.offset() <= -COMMIT_PX;
+    return this.liked() ? (commit ? 'Non mi piace più' : 'Togli') : commit ? 'Mi piace!' : 'Mi piace';
+  });
+  /** Following the finger: no easing. Held still: sinking slowly. Let go (or the sbirciata): easing back. */
+  protected readonly motion = computed(() => {
+    if (!this.dragging()) return 'release';
+    return Math.abs(this.offset()) > MOVE_PX ? 'follow' : 'hold';
+  });
 
   protected readonly sparks = SPARKS;
   protected readonly confetti = CONFETTI;
@@ -117,16 +150,20 @@ export class SwipeRow {
 
   protected down(event: PointerEvent): void {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // The chips scroll and take their own taps: no swipe, no hold from there.
+    if ((event.target as Element).closest('app-going-chips')) return;
     // A finger keeps its events on the row it started on; a mouse is made to, or leaving the row
     // mid-drag would leave it hanging.
     if (event.pointerType === 'mouse') (event.currentTarget as Element).setPointerCapture(event.pointerId);
     this.start = { x: event.clientX, buzzed: false };
     this.drag.set(0);
+    this.pressing.set(true);
     clearTimeout(this.holdTimer);
     this.holdTimer = setTimeout(() => {
       if (this.start === null || Math.abs(this.drag() ?? 0) > MOVE_PX) return;
       this.start = null;
       this.drag.set(null);
+      this.pressing.set(false);
       this.swallowClick = true;
       buzz(15);
       this.actionsOpened.emit();
@@ -136,7 +173,10 @@ export class SwipeRow {
   protected move(event: PointerEvent): void {
     if (this.start === null) return;
     const dx = Math.max(-MAX_PX, Math.min(MAX_PX, event.clientX - this.start.x));
-    if (Math.abs(dx) > MOVE_PX) clearTimeout(this.holdTimer);
+    if (Math.abs(dx) > MOVE_PX) {
+      clearTimeout(this.holdTimer);
+      this.pressing.set(false);
+    }
     if (Math.abs(dx) >= COMMIT_PX && !this.start.buzzed) {
       this.start.buzzed = true;
       buzz(8);
@@ -148,6 +188,7 @@ export class SwipeRow {
 
   protected up(): void {
     clearTimeout(this.holdTimer);
+    this.pressing.set(false);
     if (this.start === null) return;
     const dx = this.drag() ?? 0;
     this.start = null;
@@ -160,6 +201,7 @@ export class SwipeRow {
   /** The browser took the gesture (a vertical scroll): the row goes back, nothing said. */
   protected cancel(): void {
     clearTimeout(this.holdTimer);
+    this.pressing.set(false);
     this.start = null;
     this.drag.set(null);
   }
@@ -185,6 +227,11 @@ export class SwipeRow {
     on.set(true);
     this.burstTimers.push(setTimeout(() => on.set(false), BURST_MS));
   }
+}
+
+/** The icon under the row: growing with the slide, and bigger still once letting go would say it. */
+function revealScale(px: number): number {
+  return px >= COMMIT_PX ? 1.25 : 0.7 + 0.3 * Math.min(1, px / COMMIT_PX);
 }
 
 /** A short buzz where the phone has one (Android): the threshold passed, the hold taken. */

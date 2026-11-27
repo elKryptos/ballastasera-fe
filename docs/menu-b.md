@@ -8,6 +8,28 @@ proposta B (scelta)» y «Serate · come gestire Ci vado…» (la Prova del swip
 
 Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el navegador.
 
+## ▶ Dónde lo dejamos (27/11, sesión cortada por el límite de uso)
+
+Commits en `feature/menu-b` (sin push): `a12c3aa` fuera /menu · `735363e` barra abajo + /tu · `0acd7c5` Serate (/serate) ·
+`ac3e51d` mapa (chip Scuole, cards compactas, barra oculta con card abierta) · `09da5e8` swipe en Serate.
+**Nada se ha visto todavía en el navegador.** `environment.ts` tiene un cambio local del usuario (`social: true`) que
+nunca se incluye en los commits.
+
+**Hecho después (27/11):** la fila del swipe igualada a la Prova del canvas (colores sólidos debajo, crema y fucsia;
+marcas ✓ crema, ♥ fucsia y «Cerco qualcuno» ámbar en el flyer; destellos oro/rosa; se hunde al mantener; 4 líneas de
+texto; los chips dentro de la tarjeta). `SwipeRow` lleva su propio `injectPartnerMark` y pinta `GoingChips` dentro;
+`NightSummary` queda solo para el carrusel del mapa.
+
+**Después:** fase 5 (punto en el tab Tu), el toast «Lo sai? Dalla lista basta scorrere», y probar todo en el móvil
+(ver «Qué probar» abajo). Al final, comparar la home prerenderizada con `main` otra vez y merge cuando el usuario diga.
+
+**Qué probar en el móvil:** barra abajo y header (el «+» solo con organizador/admin), /tu en las 4 variantes (usuario sin
+solicitud, en revisión, rechazada, organizador/admin), Serate (Filtri con ciudad/km/orden, días compartidos con el mapa,
+«Ci vai» arriba, «Stasera è tranquilla»), /lista desde Mappa | Lista (sin cambios), mapa (chip Scuole, carrusel de 64px
+encima de la barra, la barra se esconde con una serata abierta), swipe (scroll vertical suave, umbral 90px, mantener
+pulsado sin menú del navegador, chips deslizables, la sbirciata solo las primeras visitas), y que las barras sticky
+(serata, formularios, «Salva») queden encima de la barra de abajo.
+
 ## Decisiones (27/11)
 
 | # | Tema | Decisión |

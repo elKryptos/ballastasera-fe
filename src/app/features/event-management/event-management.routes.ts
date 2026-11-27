@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { EVENT_MANAGEMENT_CONTEXT, EventManagementContext } from './event-management.context';
+import { HOME_BACK } from '../../core/routing/home-url';
 
 /** The same four pages for the admin and for the organizer, told apart by the context. */
 function eventManagementRoutes(context: EventManagementContext): Routes {
@@ -44,5 +45,5 @@ export const ORGANIZER_EVENT_ROUTES = eventManagementRoutes({
   basePath: '/serate-pubblicate',
   title: 'Serate pubblicate',
   listLabel: 'Le tue serate pubblicate',
-  back: { url: '/menu', label: 'Menu' },
+  back: HOME_BACK,
 });

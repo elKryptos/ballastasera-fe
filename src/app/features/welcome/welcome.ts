@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
+import { HOME_URL } from '../../core/routing/home-url';
 
 interface WelcomeFeature {
   icon: 'pins' | 'map' | 'bell';
@@ -14,7 +15,7 @@ interface WelcomeFeature {
 /**
  * Landed on after each of a user's first three logins (loginCount <= 3, see
  * Oauth2Callback.postLoginUrl); from the fourth on, login goes straight to
- * /menu.
+ * the Serate tab (HOME_URL).
  */
 @Component({
   selector: 'app-welcome',
@@ -47,6 +48,6 @@ export class Welcome {
   ];
 
   protected enter(): void {
-    this.router.navigateByUrl('/menu');
+    this.router.navigateByUrl(HOME_URL);
   }
 }

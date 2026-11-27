@@ -29,17 +29,14 @@ export const routes: Routes = [
       {
         // Landed on after each of a user's first three logins (loginCount <= 3,
         // see Oauth2Callback.postLoginUrl); from the fourth on, login goes
-        // straight to /menu. Only while the flag below is on.
+        // straight to the Serate tab (HOME_URL). Only while the flag below is on.
         path: 'benvenuto',
         canMatch: [featureFlagGuard(FEATURE_FLAGS.welcomePage)],
         loadComponent: () => import('./features/welcome/welcome').then((m) => m.Welcome),
       },
 
-      {
-        path: 'menu',
-        canMatch: [featureFlagGuard(FEATURE_FLAGS.menuPage)],
-        loadComponent: () => import('./features/menu/menu').then((m) => m.Menu),
-      },
+      // The old hub, gone with the bottom bar: bookmarks and installed apps opened on it.
+      { path: 'menu', redirectTo: 'lista' },
 
       {
         // keepAlive: detached rather than destroyed on the way out, so coming

@@ -13,7 +13,7 @@ import { supportsWebGL } from '../../core/utils/webgl';
  * are fetched here — pins, if any, are the parent's own overlay. Size and
  * position come from the classes on the host. Where the map is pure
  * decoration and always shows the same place, MapSnapshot's static picture is
- * far cheaper (the landing, the menu).
+ * far cheaper (the landing).
  *
  * MapLibre and the tiles are real weight (a JS chunk — shared with /mappa, so
  * it's already cached by the time the visitor opens it — and network requests)

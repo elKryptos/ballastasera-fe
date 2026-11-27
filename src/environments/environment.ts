@@ -13,7 +13,6 @@ const featureFlags: Record<FeatureFlag, boolean> = {
   eventListPage: true,
   myNightsPage: true,
   welcomePage: true,
-  menuPage: true,
   oauth2Callback: true,
   stagingDemo: false,
   adminHomePage: true,

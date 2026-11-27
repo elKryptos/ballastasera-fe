@@ -12,7 +12,7 @@ import {
 /** An event type's map pin, drawn small — the Filtri dialog's "Tipo di
  * serata" chips double as the map's legend, cards without a flyer show it
  * in its place, the event page drops it on its mini-map, the landing lists
- * it in its legend, and the menu and welcome pages decorate with it. Same
+ * it in its legend, and the welcome page decorates with it. Same
  * shapes and colours as the real markers (map-pins.ts). */
 @Component({
   selector: 'app-event-pin-icon',

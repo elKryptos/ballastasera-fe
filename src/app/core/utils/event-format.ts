@@ -75,7 +75,7 @@ function minutesToStart(event: { startAt: string }, now: number): number | null 
 
 /** What a live event's badge says: "Live · dalle 22:30" — since when, never
  * until when (see isLiveAt). Null when it isn't live. Shared by the map's
- * cards, the menu's and the event's page. */
+ * cards and the event's page. */
 export function liveLabel(event: { startAt: string; endAt: string }, now: number): string | null {
   return isLiveAt(event, now) ? `Live · dalle ${formatClock(event.startAt)}` : null;
 }

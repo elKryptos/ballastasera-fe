@@ -1,15 +1,10 @@
 /* Dark is the app's base; the light picture replaces it under
 data-theme="light". Behind them, the map styles' land colour (same values as
---map-land in map.css), shown while the image loads.
-
-The background image is only set in `eager` mode (--snapshot-* on the host,
-see MapSnapshot); otherwise the vars are unset, the image falls back to none
-and the <img> elements draw the picture instead. Only the declaration that
-applies gets its image fetched. */
+--map-land in map.css), shown while the image loads. */
 :host {
   display: block;
   overflow: hidden;
-  background: #1d2230 var(--snapshot-dark, none) center / cover no-repeat;
+  background: #1d2230;
 }
 
 .snapshot {
@@ -24,7 +19,7 @@ applies gets its image fetched. */
 }
 
 :host-context([data-theme='light']) {
-  background: #fbf8f3 var(--snapshot-light, none) center / cover no-repeat;
+  background: #fbf8f3;
 }
 
 :host-context([data-theme='light']) .snapshot--dark {

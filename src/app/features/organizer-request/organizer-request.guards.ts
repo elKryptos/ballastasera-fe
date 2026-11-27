@@ -6,6 +6,7 @@ import { OrganizerRequestsService } from '../../core/services/organizer-requests
 import { OrganizersService } from '../../core/services/organizers.service';
 import { CLAIM_QUERY_PARAM } from '../../core/utils/organizer-request-status';
 import { OrganizerRequestFormStore, RequestStep, requestStepUrl } from './organizer-request-form.store';
+import { HOME_URL } from '../../core/routing/home-url';
 
 /** A step opens only once the draft reaches it: reloading on a later step
  * loses the draft and lands on the first one that's missing something. */
@@ -60,7 +61,7 @@ export const pendingRequestGuard: CanActivateFn = () => {
     map((request) => {
       if (request?.status === 'PENDING') return true;
       // Approved just now: asking again would be for someone else, the steps are closed to them.
-      return router.createUrlTree([auth.currentUser()?.role === 'USER' ? requestStepUrl('chi-sei') : '/menu']);
+      return router.createUrlTree([auth.currentUser()?.role === 'USER' ? requestStepUrl('chi-sei') : HOME_URL]);
     }),
   );
 };

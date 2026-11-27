@@ -18,7 +18,7 @@ ink on rose. */
   --color-ink: #1b1819;
   --color-ink-2: #2a2527;
   /* The pages' ground under all of that: the charcoal itself (25/11: the warm black #0f0d0e read
-  as a hole). The pages on the shared palette lift their cards a step above it (see app-menu, … below).
+  as a hole). The pages on the shared palette lift their cards a step above it (see app-map, … below).
   By day the pages that follow the light theme swap it for paper, like --color-ink. */
   --color-ground: #1b1819;
 
@@ -594,19 +594,18 @@ Global for the same reason as the pins: Leaflet renders it outside Angular. */
   }
 }
 
-/* Event browsing, /menu, /mappa, /lista, an event's page, a venue's and
+/* Event browsing, /mappa, /lista, an event's page, a venue's and
 /scuole: one palette for the chips, cards, bottom sheet and Filtri dialog they
-share (menu, shared/event-filters, map-sheet, event-list, event-details,
+share (shared/event-filters, map-sheet, event-list, event-details,
 venue-details, school-list), from the Claude Design canvas ("Mappa con filtri
 e bottom sheet", "Lista per giorno", "Scheda evento", "Pagina luogo – mobile"
-with its "Lista scuole" rows, "Menu rivisto") translated onto the brand tokens
+with its "Lista scuole" rows, "Menu rivisto" with its tab Tu) translated onto the brand tokens
 above. Global rather than in each component: they're read by components of
 all three, the dialog included. The nights' management (features/event-management:
 its list, a night's page and its form) is on it too, and so are the social pages (profiles, Amici, Avvisi, the
-admin's reports and bans) and the toast. By day the brand tokens switch to the
+admin's reports and bans), the Tu tab and the toast. By day the brand tokens switch to the
 basemap's paper palette, same values as the daytime sidebar's, and the few
 colours that don't follow from them get their own. */
-app-menu,
 app-map,
 app-event-list,
 app-event-details,
@@ -627,6 +626,7 @@ app-friends,
 app-notifications,
 app-reports,
 app-banned-users,
+app-you,
 app-toast {
   /* The ink of these pages' cards, one step above the charcoal ground (25/11), like the light theme's
   own swap below; everything else on them is mixed from it. */
@@ -704,7 +704,7 @@ app-toast {
   --ev-invert-link: #be123c;
 }
 
-:root[data-theme='light'] :is(app-menu, app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-toast) {
+:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-toast) {
   --color-ground: #fbf8f3;
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;

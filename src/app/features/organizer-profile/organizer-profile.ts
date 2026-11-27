@@ -19,6 +19,7 @@ import { SidebarPushDirective } from '../../shared/directives/sidebar-push.direc
 import { InstagramInput } from '../../shared/instagram-input/instagram-input';
 import { LogoPicker } from '../../shared/logo-picker/logo-picker';
 import { RequestField } from '../../shared/request-field/request-field';
+import { HOME_BACK, HOME_URL } from '../../core/routing/home-url';
 
 /** The request's wording for a 403 or a 404 doesn't fit a page that's already theirs. */
 const PROFILE_ERRORS: Record<number, string> = {
@@ -106,14 +107,14 @@ export class OrganizerProfile {
   private readonly createdByOwner = computed(() => this.organizer()?.claimed === false);
   protected readonly exit = computed(() => (this.createdByOwner() ? EXITS.delete : EXITS.release));
   private readonly flags = inject(FeatureFlagService);
-  /** Back to the account (with the social features titled "Modifica profilo"), or to the menu
-   * while the account page is off. */
+  /** Back to the account (with the social features titled "Modifica profilo"), or to the Serate
+   * tab while the account page is off. */
   protected readonly back = this.flags.isEnabled(FEATURE_FLAGS.accountPage)
     ? {
         url: '/il-tuo-account',
         label: this.flags.isEnabled(FEATURE_FLAGS.social) ? 'Modifica profilo' : 'Il tuo account',
       }
-    : { url: '/menu', label: 'Menu' };
+    : HOME_BACK;
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [notBlank, Validators.maxLength(120)]],
@@ -163,7 +164,7 @@ export class OrganizerProfile {
       ? this.organizers.delete(organizer.id)
       : this.organizers.release(organizer.id);
     this.leaving.run(leaving.pipe(switchMap(() => this.auth.restoreSession())), {
-      complete: () => this.router.navigateByUrl('/menu'),
+      complete: () => this.router.navigateByUrl(HOME_URL),
       errorMessage: profileErrorMessage,
     });
   }

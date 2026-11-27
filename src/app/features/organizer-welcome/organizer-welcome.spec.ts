@@ -115,14 +115,14 @@ describe('OrganizerWelcome', () => {
       expect(await run()).toBe(true);
     });
 
-    it('sends to the menu once seen', async () => {
+    it('sends to the Serate tab once seen', async () => {
       myRequest.set({ ...REQUEST, acknowledgedAt: '2026-11-03T20:00:00Z' });
-      expect(await run()).toBe('/menu');
+      expect(await run()).toBe('/lista');
     });
 
-    it('sends to the menu without an approval', async () => {
+    it('sends to the Serate tab without an approval', async () => {
       myRequest.set(null);
-      expect(await run()).toBe('/menu');
+      expect(await run()).toBe('/lista');
     });
   });
 });

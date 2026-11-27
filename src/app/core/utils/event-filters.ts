@@ -1,7 +1,6 @@
 import { EventCardDto, EventType } from '../models/event.model';
 
-/** Filters shared by /mappa and /lista (and the menu's Stasera, which takes
- * the same tonight and order). All of them run client-side over what
+/** Filters shared by /mappa and /lista. All of them run client-side over what
  * the backend already sent: GET /rest/events only takes a bounding box (and a
  * city), and returns every live or upcoming event of the next 3 weeks in it —
  * so switching day or style never costs a request. */

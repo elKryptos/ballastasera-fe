@@ -1,0 +1,50 @@
+# Menú B: barra abajo, tab Tu y Serate por días
+
+Fecha: 27/11/2026 · Rama `feature/menu-b` (desde `main`), **sin flag**: el menú nuevo reemplaza al viejo, sin
+convivir. Merge cuando esté probado. Backend: nada nuevo (ver «Datos»).
+
+Canvas: «ballastasera · Menu rivisto» (https://claude.ai/artifact/3U26LCx6NFYyhnVrPQNMDQ), sección «Menu 2.0 ·
+proposta B (scelta)» y «Serate · come gestire Ci vado…» (la Prova del swipe es la versión final).
+
+Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el navegador.
+
+## Decisiones (27/11)
+
+| # | Tema | Decisión |
+|---|---|---|
+| M1 | Navegación móvil | Barra abajo con 5 tabs: Serate (`/lista`), Mappa (`/mappa`), Amici (`/amici`, solo con el flag `social`), Le tue serate (`/le-tue-serate`), Tu (`/tu`). Sin hamburguesa ni drawer en móvil |
+| M2 | Sin sesión | La misma barra. Amici y Le tue serate abren el login; Tu funciona sin sesión con «Accedi» en lugar del perfil |
+| M3 | Header móvil | Logo al centro, campanita a la derecha (social). El «+» a la izquierda (→ Pubblica una serata) solo para organizadores y admin con `eventManagementPage`; para los demás el hueco queda vacío. Sin sesión, a la derecha el botón Accedi de siempre |
+| M4 | Desktop | La sidebar se queda como rail, con Serate, Mappa, Scuole e locali y el resto de hoy (Gestione, tema, lengua) |
+| M5 | `/menu` | Se borra (feature, flag `menuPage`, enlaces). Todo lo que iba a `/menu` va a `/lista` |
+| M6 | Icono de Serate | No la luna (se confunde con el tema oscuro): una bola de discoteca, en la barra y en la rail |
+| M7 | Tab Tu | Perfil · 5 tessere (Le tue serate, Trova amici, Scuole e locali, Impara a ballare, Playlist) · USER: «Organizza» con la card de la solicitud (la de hoy, `OrganizerMenuCard`) · organizador/admin: «Gestione» (Pubblica una serata, Serate pubblicate, Pannello admin) · Il tuo account, tema, lengua · caffè, Instagram, Esci |
+| M8 | Amigos en la lista | Solo el número («48 ci vanno»). Nombres solo en la card «Ci vai» de arriba y en la página de la serata (`friends-going`, una serata) |
+| M9 | Ci vado / Mi piace | Como la Prova: deslizar → Ci vado, ← Mi piace, mantener pulsado para compartir/invitar |
+| M10 | Código | Una sola fuente por cosa: los iconos de navegación en un componente, la lógica de tema/lengua/Gestione compartida entre rail y Tu. Lo que el drawer móvil deja sin uso se borra (closeDrawer, estilos `[data-mobile]`, araña de Halloween del drawer…) |
+
+## Fases
+
+1. `[ ]` **Estructura**: borrar `/menu`; `NavIcon`; barra abajo y header nuevos en `Navbar`; página `/tu`; rail con
+   Serate/Mappa/Scuole; quitar lo del drawer móvil; `--bottom-inset` para que las páginas y el mapa dejen sitio a
+   la barra.
+2. `[ ]` **Serate** (`/lista`): «Dove si balla stasera?», card «Ci vai» arriba (con amigos), cards compactas por día,
+   solo el número de los que van.
+3. `[ ]` **Mappa**: chip «Scuole», carrusel compacto encima de la barra, la barra se esconde con una serata abierta.
+4. `[ ]` **Swipe** en la lista (la Prova): Ci vado / Mi piace, chips después de Ci vado, mantener pulsado,
+   la sbirciata la primera vez.
+5. `[ ]` **Punto en Tu** cuando la solicitud de organizador se aprueba o se rechaza.
+
+## Datos (sin BE nuevo)
+
+- Serate y Mappa: `GET /rest/events`, como hoy.
+- Card «Ci vai» y número de Le tue serate: `GET /users/me/attendance?past=false&limit=1` (`items[0]`, `total`);
+  sus amigos: `GET /events/{id}/friends-going`.
+- Tu: `@user · N amici` con el `total` de `GET /users/me/friends?limit=1`; la solicitud: `GET /organizer-requests/me`.
+
+## A tener en cuenta
+
+- **SEO de la home**: la landing va dentro de `NavLayout` (con `navbarAuth`), así que la barra nueva sale en ella.
+  Comparar la home prerenderizada con `main` al terminar la fase 1.
+- **Vice City** termina el 30/11 (`docs/eliminar-vice-city.md`): el header nuevo conserva sus ganchos hasta entonces.
+- Páginas nuevas: añadir su host a las listas de tokens `--ev` de `styles.css` (dark y light).

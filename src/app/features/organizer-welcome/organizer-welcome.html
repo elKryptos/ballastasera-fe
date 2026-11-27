@@ -1,7 +1,7 @@
 <!-- From the Claude Design canvas "Diventa organizzatore", "Approvata". A step
     with a page links to it; one without reads "Presto" (the weekly series,
     admin-only for now). The main button publishes the first night, or goes
-    to the menu while the nights' pages are off. From @4xl two columns, like
+    to the Serate tab while the nights' pages are off. From @4xl two columns, like
     the request's own pages: the news on the left, held in view, the first
     steps and the button on the right. -->
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
@@ -51,8 +51,8 @@
         }
       </ol>
 
-      <a [routerLink]="publishLink ?? '/menu'" class="mt-auto flex h-13 items-center justify-center rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) no-underline @4xl:mt-6">
-        {{ publishLink ? 'Pubblica la prima serata' : 'Vai al menu' }}
+      <a [routerLink]="publishLink ?? homeUrl" class="mt-auto flex h-13 items-center justify-center rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) no-underline @4xl:mt-6">
+        {{ publishLink ? 'Pubblica la prima serata' : 'Vai alle serate' }}
       </a>
     </div>
   </div>

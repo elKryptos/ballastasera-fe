@@ -12,7 +12,6 @@ export const FEATURE_FLAGS = {
   /** /le-tue-serate route: the signed-in user's Parteciperò and Mi piace. */
   myNightsPage: 'myNightsPage',
   welcomePage: 'welcomePage',
-  menuPage: 'menuPage',
   /** /oauth2/callback route, landed on after Google confirms login. */
   oauth2Callback: 'oauth2Callback',
   /** Google button in auth-modal does a real backend redirect instead of the waiting-list message. */

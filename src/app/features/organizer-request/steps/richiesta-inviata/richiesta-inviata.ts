@@ -9,6 +9,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { OrganizerRequestsService } from '../../../../core/services/organizer-requests.service';
 import { requestErrorMessage } from '../../../../core/utils/organizer-request-errors';
 import { requestDateLabel } from '../../../../core/utils/request-dates';
+import { HOME_URL } from '../../../../core/routing/home-url';
 
 /** Shown right after sending, and whenever a user with a request in review
  * comes back to it. The guard lets only a PENDING request through. */
@@ -24,6 +25,7 @@ export class RichiestaInviata {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
 
+  protected readonly homeUrl = HOME_URL;
   protected readonly request = this.requests.myRequest;
   protected readonly userName = computed(() => this.auth.currentUser()?.displayName ?? '');
   protected readonly cancelling = signal(false);
@@ -39,10 +41,10 @@ export class RichiestaInviata {
 
   constructor() {
     // It left review while this was open, cancelled here or decided by the
-    // admin: this page is over, and the menu's card says what happened.
+    // admin: this page is over, and the Tu tab's card says what happened.
     effect(() => {
       const request = this.request();
-      if (request && request.status !== 'PENDING') this.router.navigateByUrl('/menu');
+      if (request && request.status !== 'PENDING') this.router.navigateByUrl(HOME_URL);
     });
   }
 

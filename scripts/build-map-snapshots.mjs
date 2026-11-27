@@ -1,5 +1,5 @@
-// Renders the static map images in public/map-snapshots/ — the backgrounds of
-// the landing's map teaser and the menu's Mappa card (see MapSnapshot), and
+// Renders the static map images in public/map-snapshots/ — the background of
+// the landing's map teaser (see MapSnapshot), and
 // /mappa's placeholder while its live basemap loads (see MapPlaceholder): one
 // WebP per theme, drawn from the same MapLibre styles as /mappa
 // (public/map-styles/, `pnpm map:styles`), so they look like the real map
@@ -33,14 +33,12 @@ const ZOOM = 13;
 
 /** CSS size of each image, drawn at 2x for sharp text on retina screens
  * (unless a variant sets its own pixelRatio, center or zoom).
- * Both are shown with object-fit: cover, so they only need the right aspect
+ * They're shown with object-fit: cover, so they only need the right aspect
  * and enough pixels for the largest box they fill: the landing teaser is 4:5
- * on phones and square from sm: up (at most ~30rem wide), the menu card a
- * wide strip (176px tall on phones, at most ~800x360 from @5xl up). */
+ * on phones and square from sm: up (at most ~30rem wide). */
 const MAPPA_PLACEHOLDER = { center: [9.1867, 45.46611], zoom: 10, pixelRatio: 1, labels: false, quality: 0.7 };
 const VARIANTS = [
   { variant: 'landing', width: 480, height: 600 },
-  { variant: 'menu', width: 900, height: 340 },
   // /mappa's first view, under the pins until MapLibre has drawn: exactly
   // MILAN_CENTER at MILAN_DEFAULT_ZOOM (Leaflet 11, so 10 here), placed on
   // the map by its geographic bounds — SIZES in features/map/map-placeholder.ts

@@ -214,8 +214,8 @@ export class EventList {
   });
 
   constructor() {
-    // A link straight to a search — the menu's shortcuts: ?quando=domani,
-    // ?quando=weekend. Each is a fresh search for that day (every kind of
+    // A link straight to a search — the lesson's «Le serate di stasera»:
+    // ?quando=stasera (or domani, weekend). Each is a fresh search for that day (every kind of
     // night; styles and price stay, they're the visitor's own taste), applied
     // once and then dropped from the URL: from there on the chips are the
     // state. replaceState, not a router navigation: one now would cut short

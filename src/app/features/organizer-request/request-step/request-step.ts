@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowRight, lucideChevronLeft, lucideSend } from '@ng-icons/lucide';
 import { OrganizerRequestFormStore, RequestStep, requestStepUrl } from '../organizer-request-form.store';
+import { HOME_BACK } from '../../../core/routing/home-url';
 
 /** What every step has around its own content: the way back, the progress,
  * the heading and the button at the bottom. The count comes from the store,
@@ -34,9 +35,9 @@ export class RequestStepShell {
   protected readonly stepCount = computed(() => this.steps().length);
   protected readonly bars = computed(() => this.steps().map((_, index) => index < this.stepNumber()));
 
-  /** The previous step, or the menu from the first one. */
+  /** The previous step, or the Serate tab from the first one. */
   protected readonly back = computed(() => {
     const previous = this.store.previousStep(this.step());
-    return previous ? { url: requestStepUrl(previous), label: 'Indietro' } : { url: '/menu', label: 'Menu' };
+    return previous ? { url: requestStepUrl(previous), label: 'Indietro' } : HOME_BACK;
   });
 }

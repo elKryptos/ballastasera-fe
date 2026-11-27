@@ -103,8 +103,8 @@ export function startingCity(
  * hinterland (Brianza, 20+ km from Milano's centre) belong to the city. */
 const CITY_AREA_KM = 50;
 
-/** Box reaching CITY_AREA_KM from a city's centre each way — what /lista and
- * the menu ask the backend for. /lista adds the city's id on top, so another
+/** Box reaching CITY_AREA_KM from a city's centre each way — what /lista asks
+ * the backend for. /lista adds the city's id on top, so another
  * city inside the box stays out. A tighter box (it was ~12 km) silently left
  * the hinterland's nights out of "in tutta Milano". */
 export function cityBounds(city: Pick<CityDto, 'latitude' | 'longitude'>): MapBounds {

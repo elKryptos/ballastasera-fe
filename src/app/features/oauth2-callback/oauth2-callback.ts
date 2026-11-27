@@ -3,13 +3,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
+import { HOME_URL } from '../../core/routing/home-url';
 
 /**
  * Landing spot for the backend's post Google redirect (see
  * OAuth2LoginSuccessHandler, which appends `?token=<jwt>`). Stores the token,
  * refreshes the session, then sends first time visitors to the welcome page
- * and everyone else straight to the menu the map is no longer a post login
- * redirect target, it's reached from the menu or the welcome page's own CTA.
+ * and everyone else straight to the Serate tab (HOME_URL).
  */
 @Component({
   selector: 'app-oauth2-callback',
@@ -50,6 +50,6 @@ export class Oauth2Callback implements OnInit {
     // here (see CustomOidcUserService), so the first login already reads 1.
     const user = this.auth.currentUser();
     if (!user) return '/';  // /me failed: nothing to personalise
-    return user.loginCount <= 3 ? '/benvenuto' : '/menu';
+    return user.loginCount <= 3 ? '/benvenuto' : HOME_URL;
   }
 }

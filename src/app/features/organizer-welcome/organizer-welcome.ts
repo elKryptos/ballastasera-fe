@@ -11,6 +11,7 @@ import { OrganizerRequestsService } from '../../core/services/organizer-requests
 import { OrganizersService } from '../../core/services/organizers.service';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { OrganizerAvatar } from '../../shared/organizer-avatar/organizer-avatar';
+import { HOME_URL } from '../../core/routing/home-url';
 
 function owesWelcome(request: OrganizerRequestDto | null): boolean {
   return request?.status === 'APPROVED' && !request.acknowledgedAt;
@@ -21,7 +22,7 @@ export const organizerWelcomeGuard: CanActivateFn = () => {
   const router = inject(Router);
   return inject(OrganizerRequestsService).ensureLoaded().pipe(
     catchError(() => of(null)),
-    map((request) => owesWelcome(request) || router.createUrlTree(['/menu'])),
+    map((request) => owesWelcome(request) || router.createUrlTree([HOME_URL])),
   );
 };
 
@@ -52,7 +53,8 @@ export class OrganizerWelcome {
   protected readonly request = this.requests.myRequest;
 
   /** "Nuova serata" (eventManagementPage): the second step's link and the main button. Off, the step
-   * reads "Presto" and the button goes to the menu. */
+   * reads "Presto" and the button goes to the Serate tab. */
+  protected readonly homeUrl = HOME_URL;
   protected readonly publishLink = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.eventManagementPage)
     ? '/serate-pubblicate/nuova'
     : undefined;

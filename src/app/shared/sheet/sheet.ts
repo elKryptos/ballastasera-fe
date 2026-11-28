@@ -1,9 +1,20 @@
 import { isPlatformBrowser } from '@angular/common';
-import { Component, ElementRef, PLATFORM_ID, effect, inject, input, model, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, effect, inject, input, model, signal, untracked, viewChild } from '@angular/core';
 import { BackdropDismiss } from '../../core/utils/backdrop-dismiss';
 
 /** Light dismiss without closedby (Safari): only a click on the backdrop itself. */
 const NATIVE_LIGHT_DISMISS = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
+
+/** The pointers down on the page right now (fingers, a mouse button), by id. Watched from the moment this
+ * file loads, in the browser: a sheet is often made just as it opens, too late to see the press it opens
+ * under (a row held down). */
+const pressedPointers = new Set<number>();
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (event) => pressedPointers.add(event.pointerId), true);
+  const lift = (event: PointerEvent) => pressedPointers.delete(event.pointerId);
+  window.addEventListener('pointerup', lift, true);
+  window.addEventListener('pointercancel', lift, true);
+}
 
 let nextId = 0;
 
@@ -12,7 +23,10 @@ let nextId = 0;
  * md up. Its title is its accessible name; ✕, Esc and a tap outside close it (closedby="any", with
  * a fallback where the browser lacks it), but not while `busy` (a request on its way). The content
  * is the body; [sheetFooter] stays pinned under it while the body scrolls. For the social features'
- * sheets: the profile's ⋯ menu, "Segnala", "Invita a ballare", the people blocked.
+ * sheets: the profile's ⋯ menu, "Segnala", "Invita a ballare", the people blocked, a Serate row's
+ * quick actions.
+ * Opened under a finger still down (a row held down), its lift isn't a tap outside: the browser's light
+ * dismiss would take it for one and close the sheet at once, so it waits for that lift.
  */
 @Component({
   selector: 'app-sheet',
@@ -21,6 +35,7 @@ let nextId = 0;
 })
 export class Sheet {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
   readonly title = input.required<string>();
@@ -29,6 +44,8 @@ export class Sheet {
   readonly busy = input(false);
 
   protected readonly titleId = `sheet-title-${++nextId}`;
+  /** The dialog's closedby: "none" only while the press it opened under is still down. */
+  protected readonly closedBy = signal<'any' | 'none'>('any');
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly backdrop = new BackdropDismiss();
 
@@ -37,8 +54,10 @@ export class Sheet {
     effect(() => {
       if (!this.isBrowser) return;
       const dialog = this.dialog().nativeElement;
-      if (this.open() && !dialog.open) dialog.showModal();
-      else if (!this.open() && dialog.open) dialog.close();
+      if (this.open() && !dialog.open) {
+        if (pressedPointers.size) untracked(() => this.waitForLift());
+        dialog.showModal();
+      } else if (!this.open() && dialog.open) dialog.close();
     });
   }
 
@@ -58,5 +77,27 @@ export class Sheet {
 
   protected pointerUp(event: PointerEvent): void {
     if (!NATIVE_LIGHT_DISMISS && this.backdrop.up(event, this.dialog().nativeElement)) this.close();
+  }
+
+  /** No light dismiss until every press down now is lifted, and that lift's own events are through. */
+  private waitForLift(): void {
+    this.closedBy.set('none');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const lifted = () => {
+      if (pressedPointers.size) return;
+      stop();
+      timer = setTimeout(() => this.closedBy.set('any'));
+    };
+    const stop = () => {
+      window.removeEventListener('pointerup', lifted, true);
+      window.removeEventListener('pointercancel', lifted, true);
+    };
+    // After the module's own listeners (added first), so the lifted pointer is already gone from the set.
+    window.addEventListener('pointerup', lifted, true);
+    window.addEventListener('pointercancel', lifted, true);
+    this.destroyRef.onDestroy(() => {
+      stop();
+      clearTimeout(timer);
+    });
   }
 }

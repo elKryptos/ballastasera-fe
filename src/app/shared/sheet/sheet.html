@@ -1,4 +1,4 @@
-<dialog #dialog class="ev-dialog" closedby="any" [attr.aria-labelledby]="titleId" (close)="open.set(false)"
+<dialog #dialog class="ev-dialog" [attr.closedby]="closedBy()" [attr.aria-labelledby]="titleId" (close)="open.set(false)"
   (cancel)="onCancel($event)" (pointerdown)="pointerDown($event)" (pointerup)="pointerUp($event)">
   <header class="header">
     <span class="grabber md:hidden" aria-hidden="true"></span>

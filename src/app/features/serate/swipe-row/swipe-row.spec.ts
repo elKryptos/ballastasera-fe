@@ -82,17 +82,19 @@ describe('SwipeRow', () => {
     expect(navigations).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the quick actions once the finger lifts from a hold, not under it', () => {
+  it('opens the quick actions on a hold, the finger still down', () => {
     pointer('pointerdown', 0);
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(400);
     expect(opened).toBe(0);
+    vi.advanceTimersByTime(200);
+    expect(opened).toBe(1);
 
-    pointer('pointerup', 0);
-    // The lift's own click isn't a tap on the night: it doesn't even reach the link.
+    // What's left of the press is the menu's: no slide, and the lift's click doesn't even reach the link.
+    pointer('pointermove', 120);
+    pointer('pointerup', 120);
+    expect(going).toBe(0);
     expect(tap()).toBe(false);
     expect(navigations).not.toHaveBeenCalled();
-    expect(opened).toBe(0);
-    vi.runAllTimers();
     expect(opened).toBe(1);
   });
 
@@ -112,14 +114,13 @@ describe('SwipeRow', () => {
     vi.advanceTimersByTime(600);
     pointer('pointerup', 0);
     facesZone().click();
-    vi.runAllTimers();
     expect(opened).toBe(1);
     expect(people).toBe(0);
   });
 
-  it('opens nothing when the browser takes a hold over for a scroll', () => {
+  it('opens nothing when the browser takes the press over for a scroll before the hold', () => {
     pointer('pointerdown', 0);
-    vi.advanceTimersByTime(600);
+    vi.advanceTimersByTime(300);
     pointer('pointercancel', 0);
     vi.runAllTimers();
     expect(opened).toBe(0);

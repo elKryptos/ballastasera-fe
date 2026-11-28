@@ -136,9 +136,6 @@ export class SwipeRow {
 
   private start: { x: number; buzzed: boolean } | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
-  private openTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Held long enough: letting go opens the quick actions. */
-  private held = false;
   /** One timer a burst: a new one restarts it. */
   private readonly burstTimers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
   /** A drag or a hold just ended on the card: the click that follows, if the browser sends one
@@ -171,7 +168,6 @@ export class SwipeRow {
     inject(DestroyRef).onDestroy(() => {
       host.removeEventListener('click', swallow, { capture: true });
       clearTimeout(this.holdTimer);
-      clearTimeout(this.openTimer);
       this.burstTimers.forEach((timer) => clearTimeout(timer));
     });
   }
@@ -182,21 +178,24 @@ export class SwipeRow {
     if ((event.target as Element).closest('app-going-chips')) return;
     this.start = { x: event.clientX, buzzed: false };
     this.swallowClick = false;
-    this.held = false;
     this.drag.set(0);
     this.pressing.set(true);
     clearTimeout(this.holdTimer);
-    // Held: the buzz says so now, but the sheet waits for the finger to lift. Opened under it, the
-    // lift would land on its backdrop and close it at once (the dialog's light dismiss).
+    // Held: the quick actions open now, the finger still down (Sheet waits for its lift before a tap
+    // outside may close them). What's left of the press is theirs: no slide, and its click is swallowed.
     this.holdTimer = setTimeout(() => {
       if (this.start === null || Math.abs(this.drag() ?? 0) > MOVE_PX) return;
-      this.held = true;
+      this.start = null;
+      this.drag.set(null);
+      this.pressing.set(false);
+      this.swallowClick = true;
       buzz(15);
+      this.actionsOpened.emit();
     }, HOLD_MS);
   }
 
   protected move(event: PointerEvent): void {
-    if (this.start === null || this.held) return;
+    if (this.start === null) return;
     const dx = Math.max(-MAX_PX, Math.min(MAX_PX, event.clientX - this.start.x));
     if (Math.abs(dx) > MOVE_PX) {
       clearTimeout(this.holdTimer);
@@ -223,14 +222,6 @@ export class SwipeRow {
     const dx = this.drag() ?? 0;
     this.start = null;
     this.drag.set(null);
-    if (this.held) {
-      this.held = false;
-      this.swallowClick = true;
-      // After this lift's own events (its click among them), so none of them reaches the sheet.
-      clearTimeout(this.openTimer);
-      this.openTimer = setTimeout(() => this.actionsOpened.emit());
-      return;
-    }
     if (Math.abs(dx) > MOVE_PX) this.swallowClick = true;
     if (dx >= COMMIT_PX) this.toggleGoing();
     else if (dx <= -COMMIT_PX) this.toggleLike();
@@ -239,7 +230,6 @@ export class SwipeRow {
   /** The browser took the gesture (a vertical scroll): the row goes back, nothing said. */
   protected cancel(): void {
     clearTimeout(this.holdTimer);
-    this.held = false;
     this.pressing.set(false);
     this.start = null;
     this.drag.set(null);

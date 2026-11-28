@@ -1017,6 +1017,10 @@ know @starting-style, which the open/close transition needs. */
   background: var(--ev-surface);
   color: var(--ev-text);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+  /* Here, not with [open]'s display: flex: closing, display holds on to flex while the sheet slides
+  away (allow-discrete), but a direction set with [open] would go at once, and the sheet's header and
+  body would line up side by side on its way down. */
+  flex-direction: column;
   transform: translateY(100%);
   transition:
     transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -1027,7 +1031,6 @@ know @starting-style, which the open/close transition needs. */
 
 .ev-dialog[open] {
   display: flex;
-  flex-direction: column;
   transform: none;
 }
 

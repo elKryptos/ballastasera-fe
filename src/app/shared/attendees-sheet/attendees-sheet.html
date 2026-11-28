@@ -1,5 +1,5 @@
 <!-- Pulled down by its header, it closes (PullToClose). -->
-<dialog #dialog class="ev-dialog sheet" appPullToClose aria-labelledby="attendees-title" (close)="onClose()"
+<dialog #dialog class="ev-dialog sheet" [class.tall]="tall()" appPullToClose aria-labelledby="attendees-title" (close)="onClose()"
   (click)="closeOnBackdrop($event)">
   <!-- On a phone the header is the sheet's handle (PullToClose), and a tap on the line at its top closes
     it too. The line is for fingers only: out of the Tab order and hidden from screen readers, which have
@@ -35,6 +35,9 @@
       <div class="heading-text">
         <h2 id="attendees-title" class="title">Chi ci va</h2>
         <p class="subtitle">{{ subtitle() }}</p>
+        @if (night(); as night) {
+        <p class="night">{{ night.title }}@if (night.place; as place) { · <span class="night-place">{{ place }}</span>}</p>
+        }
       </div>
     </div>
     }

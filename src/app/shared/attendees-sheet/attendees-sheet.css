@@ -1,13 +1,22 @@
 /* The dialog itself is .ev-dialog (styles.css): a sheet from the bottom on phones, a card from md
-up. This one keeps the same height in the list and in a profile, so switching between them
-doesn't make the sheet jump. */
+up. The list's own height, up to most of the screen: two people make a short sheet. A profile opened
+from it takes that whole height (.tall), and keeps it until the sheet closes, so going back to the
+list doesn't make it jump. */
 .sheet[open] {
+  max-height: min(88dvh, 46rem);
+}
+
+.sheet[open].tall {
   height: min(88dvh, 46rem);
 }
 
 @media (min-width: 768px) {
   .sheet[open] {
     width: min(30rem, calc(100% - 2rem));
+    max-height: min(80dvh, 44rem);
+  }
+
+  .sheet[open].tall {
     height: min(80dvh, 44rem);
   }
 }
@@ -100,6 +109,21 @@ doesn't make the sheet jump. */
   font-size: 0.8125rem;
   color: var(--ev-soft);
   font-variant-numeric: tabular-nums;
+}
+
+/* Which night, opened away from its page (the Serate tab): its title and where. */
+.night {
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--ev-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.night-place {
+  font-weight: 700;
+  color: var(--ev-place);
 }
 
 /* The app's outlined button (h-11, rounded 0.875rem), never a pill. */

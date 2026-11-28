@@ -52,6 +52,8 @@ export class AttendeesSheet {
   readonly eventId = input.required<string>();
   /** Everyone going (EventDetailDto.goingCount), whether their profile is public or not. */
   readonly goingCount = input.required<number>();
+  /** Which night, under the title: given away from the night's own page (the Serate tab). */
+  readonly night = input<{ title: string; place: string | null } | null>(null);
   /** A signed-out visitor tapped someone: the sheet closes and the page opens the login. */
   readonly signInRequested = output<void>();
 
@@ -133,6 +135,7 @@ export class AttendeesSheet {
       return;
     }
     this.selected.set(attendee);
+    this.tall.set(true);
   }
 
   protected backToList(): void {
@@ -176,7 +179,11 @@ export class AttendeesSheet {
   protected onClose(): void {
     this.open.set(false);
     this.selected.set(null);
+    this.tall.set(false);
   }
+
+  /** A profile was opened: the sheet's full height from then on, until it closes (see the CSS). */
+  protected readonly tall = signal(false);
 
   /** The line at the top tapped: closes. Not after a pull that sprang
    * back, whose release also counts as a click on it. */

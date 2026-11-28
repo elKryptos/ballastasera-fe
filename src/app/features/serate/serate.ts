@@ -6,6 +6,7 @@ import { EventsService } from '../../core/services/events.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { ToastService } from '../../core/services/toast.service';
 import { isHalloweenEvent, nightHeading, nightOf } from '../../core/utils/event-filters';
+import { nightPlace } from '../../core/utils/event-format';
 import { friendsWho } from '../../core/utils/profile-view';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
 import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
@@ -70,6 +71,7 @@ export class Serate {
   protected readonly peopleEvent = signal<EventCardDto | null>(null);
   protected readonly peopleOpen = signal(false);
   protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
+  protected readonly placeOf = nightPlace;
 
   /** On the Filtri button and for "Azzera": what differs from how the tab opens. */
   protected readonly filterCount = computed(

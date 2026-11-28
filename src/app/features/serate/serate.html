@@ -126,7 +126,7 @@
 @if (showsPeople) {
 @if (peopleEvent(); as night) {
 <app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
-  (signInRequested)="authOpen.set(true)" />
+  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="authOpen.set(true)" />
 }
 }
 

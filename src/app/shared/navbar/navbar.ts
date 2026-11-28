@@ -6,6 +6,7 @@ import { AuthModal } from '../auth-modal/auth-modal';
 import { AuthService } from '../../core/services/auth.service';
 import { watchOrganizerRequest } from '../../core/services/organizer-request-watcher';
 import { NotificationsService } from '../../core/services/notifications.service';
+import { OrganizerRequestsService } from '../../core/services/organizer-requests.service';
 import { watchUnreadNotifications } from '../../core/services/notifications-watcher';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
@@ -49,6 +50,7 @@ export class Navbar {
   private readonly featureFlags = inject(FeatureFlagService);
   private readonly sidebarService = inject(HlmSidebarService);
   private readonly seasonService = inject(SeasonService);
+  private readonly requests = inject(OrganizerRequestsService);
 
   protected readonly authOpen = signal(false);
   /** Where signing in leads back to: the tab that asked for it, or where it was opened. */
@@ -65,6 +67,8 @@ export class Navbar {
   protected readonly publishUrl = injectPublishUrl();
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();
+  /** The Tu tab's dot: the organizer request was turned down and that's still to be seen there. */
+  protected readonly requestNews = computed(() => this.requests.unseenRefusal() !== null);
   /** The map's open card has the bottom bar step aside (TabBarState). */
   protected readonly tabBarHidden = inject(TabBarState).hidden;
   /** "Le tue serate" and "Amici" stay marked on any of their tabs (?tab=…). */

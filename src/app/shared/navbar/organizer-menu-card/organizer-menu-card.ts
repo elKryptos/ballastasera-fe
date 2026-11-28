@@ -43,12 +43,14 @@ export class OrganizerMenuCard {
 
   constructor() {
     // Loading it and keeping it fresh: watchOrganizerRequest, from the navbar.
+    // Shown here is seen: that turns off the Tu tab's dot. Never an approval, which has the welcome
+    // page for that, and which the rail may still show as a user's for a moment before the role changes.
     effect(() => {
-      const request = this.requests.myRequest();
-      const message = removedPageMessage(request);
-      if (!request || !message) return;
+      const request = this.requests.unseenRefusal();
+      if (!request) return;
       untracked(() => {
-        this.notice.set(message);
+        const message = removedPageMessage(request);
+        if (message) this.notice.set(message);
         // Not worth bothering anyone over: at worst it's told once more.
         this.requests.acknowledge(request.id).pipe(catchError(() => of(null))).subscribe();
       });

@@ -67,6 +67,26 @@ describe('OrganizerRequestsService', () => {
     expect(service.myRequest()).toBeNull();
   });
 
+  it.each([
+    ['a rejection not seen yet', { status: 'REJECTED', acknowledgedAt: null }, true],
+    ['a page the admin removed', { status: 'CANCELLED', acknowledgedAt: null }, true],
+    ['a rejection already seen', { status: 'REJECTED', acknowledgedAt: 'before' }, false],
+    ['a request in review', { status: 'PENDING', acknowledgedAt: null }, false],
+    ['an approval, which has the welcome page', { status: 'APPROVED', acknowledgedAt: null }, false],
+  ] as const)('counts as an unseen refusal (the Tu tab dot): %s → %s', (_, request, unseen) => {
+    service.load().subscribe();
+    http.expectOne(url(endpoints.organizerRequests.me)).flush({ ...REQUEST, ...request });
+    expect(service.unseenRefusal() !== null).toBe(unseen);
+  });
+
+  it('stops counting a refusal as unseen as soon as it is acknowledged', () => {
+    service.load().subscribe();
+    http.expectOne(url(endpoints.organizerRequests.me)).flush({ ...REQUEST, status: 'REJECTED', acknowledgedAt: null });
+    service.acknowledge('r1').subscribe();
+    expect(service.unseenRefusal()).toBeNull();
+    http.expectOne(url(endpoints.organizerRequests.acknowledge('r1'))).flush({ ...REQUEST, status: 'REJECTED', acknowledgedAt: 'now' });
+  });
+
   describe('a request leaving review', () => {
     const answers = (status: string) => {
       service.load().subscribe();

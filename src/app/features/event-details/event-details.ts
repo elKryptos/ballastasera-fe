@@ -31,6 +31,7 @@ import { MapPreview } from '../../shared/map-preview/map-preview';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
 import { AttendeesSheet } from './attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
+import { injectSwipeTip } from '../serate/swipe-coach';
 import { EventsService } from '../../core/services/events.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ORIGIN, PageSeo, SeoService, ShareImage, clip } from '../../core/services/seo.service';
@@ -156,6 +157,8 @@ export class EventDetails {
   protected readonly attendeesOpen = signal(false);
   protected readonly going = signal(false);
   protected readonly liked = signal(false);
+  /** After a Ci vado here: once, that the Serate tab's rows do it with a slide. */
+  private readonly swipeTip = injectSwipeTip();
 
   /** lucideHeart's <svg> hardcodes fill="none" and ng-icon has no input for
    * it, so a liked heart is filled through an arbitrary variant on the inner
@@ -387,8 +390,11 @@ export class EventDetails {
       (id) => this.eventsService.addAttendance(id),
       (id) => this.eventsService.removeAttendance(id),
       (activating) => this.adjustCount('goingCount', activating ? 1 : -1),
-      // The visitor joins (or leaves) "Chi ci va" by name too.
-      () => this.loadAttendees(event.id),
+      () => {
+        // The visitor joins (or leaves) "Chi ci va" by name too.
+        this.loadAttendees(event.id);
+        if (this.going()) this.swipeTip();
+      },
     );
   }
 

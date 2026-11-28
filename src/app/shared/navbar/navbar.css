@@ -211,6 +211,7 @@ hidden once it's gone. */
 }
 
 .tab-icon {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,6 +252,18 @@ hidden once it's gone. */
 
 .tab-item[aria-current='page'] .tab-avatar {
   border-color: var(--color-rose);
+}
+
+/* Tu: news about the organizer request, on the avatar's corner, ringed like the bell's dot. */
+.tab-dot {
+  position: absolute;
+  top: 0.0625rem;
+  right: 0.75rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-rose);
+  box-shadow: 0 0 0 2px var(--color-ink);
 }
 
 :host-context([data-theme='light']) .tab-bar {

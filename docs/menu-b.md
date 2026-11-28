@@ -18,10 +18,7 @@ cards compactas, barra oculta con card abierta) · `09da5e8` swipe en Serate · 
 nunca se incluye en los commits (`git add -A -- . ':!src/environments/environment.ts'`).
 
 **Plan del 28/11, en este orden:**
-1. **Fase 5**: el punto en el tab Tu (barra de abajo) cuando la solicitud de organizador se aprueba o se rechaza, hasta
-   que abre Tu. Mirar `watchOrganizerRequest` (core/services/organizer-request-watcher.ts) y `acknowledge` de la
-   solicitud antes de inventar estado nuevo. Y el toast «Lo sai? Dalla lista basta scorrere» en la página de la serata
-   (una vez, al decir Ci vado desde ahí), si sigue haciendo falta.
+1. ~~**Fase 5**~~: hecha el 28/11 (ver la fase 5 abajo), con el toast «Lo sai?» de la página de la serata.
 2. **Limpieza de código**: repasar todo el diff de la rama contra `main` (`git diff main --stat`) buscando duplicados,
    imports y estilos sin uso, comentarios que aún hablen del drawer o de /menu
    (`grep -rn "drawer|/menu|menu's" src/app`), clases `.drawer-*` que ya nadie use, y el «Lista» de la rail (hoy
@@ -87,9 +84,17 @@ barra igual, Amici y Le tue serate abren el login.
    pasajes apagados con «Presto». Toast «Ci vai! Ci vanno anche…» (`friends-going` de esa serata). La sbirciata y la
    pastilla: `SwipeCoach` (localStorage, máx. 3 visitas). Teclado y lector de pantalla: los mismos tres botones bajo
    cada fila, visibles al enfocarlos. «Vedi sulla mappa» y la página de la serata comparten
-   `MapViewStateService.showEvent`. Compila y pasan los tests; **falta probarlo en un móvil**. Sin hacer: el toast
-   «Lo sai? Dalla lista basta scorrere» en la página de la serata (punto 4 de «Come lo scoprono»).
-5. `[ ]` **Punto en Tu** cuando la solicitud de organizador se aprueba o se rechaza.
+   `MapViewStateService.showEvent`. Compila y pasan los tests; **falta probarlo en un móvil**. El toast «Lo sai?» de
+   la página de la serata (punto 4 de «Come lo scoprono») quedó con la fase 5.
+5. `[~]` **Punto en Tu** (28/11): `OrganizerRequestsService.unseenRefusal`, una solicitud REJECTED o CANCELLED (por el
+   admin) sin `acknowledgedAt`, enciende un punto rosa en el avatar del tab Tu (y «, novità sulla tua richiesta» para
+   el lector de pantalla). La card «Organizza» la marca como vista (`acknowledge`, el BE lo acepta en REJECTED) en
+   cuanto se muestra, y el punto se apaga; en desktop eso pasa en la rail. La aprobada no enciende el punto: ya lleva
+   a `/benvenuto-organizzatore` desde cualquier página y la marca como vista ahí. La card nunca marca una aprobada
+   (la rail podría enseñarla como de usuario un momento antes de que cambie el rol). Compila y pasan los tests;
+   **falta verlo en el móvil** (rechazar una solicitud desde el admin con la app abierta).
+   - Toast «Lo sai? Dalla lista basta scorrere» (`injectSwipeTip`, en `serate/swipe-coach.ts`): al guardarse un Ci vado
+     en la página de la serata, una sola vez (localStorage `ballastasera.swipe-tip`), y nunca a quien ya deslizó una fila.
 
 ## Datos (sin BE nuevo)
 

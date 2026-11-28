@@ -133,8 +133,14 @@
       } @else {
       <app-nav-icon name="account" class="size-5.5" />
       }
+      @if (requestNews()) {
+      <span class="tab-dot" aria-hidden="true"></span>
+      }
     </span>
     Tu
+    @if (requestNews()) {
+    <span class="sr-only">, novità sulla tua richiesta</span>
+    }
   </a>
 </nav>
 

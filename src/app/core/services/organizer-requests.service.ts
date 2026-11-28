@@ -32,6 +32,14 @@ export class OrganizerRequestsService {
   readonly myRequest = computed(() => (this.isLoaded() ? this.loadedRequest() : null));
   /** The last attempt to ask failed: whoever waits on isLoaded stops waiting. */
   readonly loadFailed = signal(false);
+  /** Turned down, or cancelled by the admin, and not seen yet: the dot on the Tu tab, until the
+   * "Organizza" card there tells it and acknowledges it. An approval has a page of its own, the
+   * welcome, where it's acknowledged; one the user cancelled the backend acknowledges itself. */
+  readonly unseenRefusal = computed(() => {
+    const request = this.myRequest();
+    const refused = request?.status === 'REJECTED' || request?.status === 'CANCELLED';
+    return refused && !request.acknowledgedAt ? request : null;
+  });
 
   /** Asks the backend. It answers 204, which arrives as null, for a user who
    * never asked. A request that just left review may have changed the user's

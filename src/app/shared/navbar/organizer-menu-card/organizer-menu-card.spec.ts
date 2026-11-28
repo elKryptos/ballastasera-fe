@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -37,6 +37,12 @@ describe('OrganizerMenuCard', () => {
             myRequest,
             isLoaded,
             loadFailed,
+            // As the service has it: a refusal not seen yet.
+            unseenRefusal: computed(() => {
+              const request = myRequest();
+              const refused = request?.status === 'REJECTED' || request?.status === 'CANCELLED';
+              return refused && !request.acknowledgedAt ? request : null;
+            }),
             acknowledge: (id: string) => {
               acknowledged.push(id);
               myRequest.update((current) => (current ? { ...current, acknowledgedAt: 'now' } : null));
@@ -87,6 +93,18 @@ describe('OrganizerMenuCard', () => {
     expect(element().textContent).toContain('Motivo: Instagram non trovato');
     expect(element().textContent).toContain('Scrivici da lì.');
     expect(link('Modifica e reinvia')?.getAttribute('href')).toBe('/diventa-organizzatore/chi-sei?da=r1');
+  });
+
+  it("takes a rejection as seen once it shows, which turns off the Tu tab's dot, and keeps showing it", async () => {
+    await render({ status: 'REJECTED', rejectionReason: 'DUPLICATE' });
+    await fixture.whenStable();
+    expect(acknowledged).toEqual(['r1']);
+    expect(element().textContent).toContain('Richiesta non approvata');
+  });
+
+  it("never takes an approval as seen: that is the welcome page's", async () => {
+    await render({ status: 'APPROVED' });
+    await fixture.whenStable();
     expect(acknowledged).toEqual([]);
   });
 

@@ -85,7 +85,7 @@
 <!-- The phones' way around (canvas "Menu rivisto", proposta B): Serate, Mappa, Amici, Le tue serate and
     Tu, where the rest of the menu is. The same bar signed out: Amici and Le tue serate ask to sign in
     first, and come back there after. -->
-<nav aria-label="Navigazione" class="tab-bar md:hidden" [class.tab-bar-hidden]="tabBarHidden()" [attr.inert]="tabBarHidden() ? '' : null">
+<nav aria-label="Navigazione" class="tab-bar flex md:hidden" [class.tab-bar-hidden]="tabBarHidden()" [attr.inert]="tabBarHidden() ? '' : null">
   <ng-template #tab let-icon="icon" let-label="label">
     <span class="tab-icon"><app-nav-icon [name]="icon" class="size-5.5" /></span>
     {{ label }}
@@ -148,8 +148,11 @@
     a tap on a row that isn't a link or a button itself opens the rail to show it in full. The menu in it
     is NavMenu, the same as the phones' Tu tab. Spacing and rows tighten with the screen height (svh),
     and on short screens the organizer invitation and the section titles step aside, so it fits without
-    scrolling. On phones the sidebar never opens: there's nothing to open it with. -->
+    scrolling. On phones the sidebar never opens: there's nothing to open it with, so its content isn't
+    made there at all. Projected content is built whether or not the sidebar shows it: a hidden rail
+    would run its own menu, the Organizza card's acknowledge among it, under the Tu tab's nose. -->
 <hlm-sidebar side="left" collapsible="icon">
+  @if (!isMobile()) {
   <nav aria-label="Menu" (click)="expandRail($event)"
     class="drawer-nav flex h-full flex-col gap-[clamp(0.375rem,1.2svh,0.875rem)] overflow-y-auto px-3.5 py-[clamp(0.5rem,1.6svh,1.125rem)] whitespace-nowrap">
     @if (halloween()) {
@@ -165,6 +168,7 @@
 
     <app-nav-menu variant="rail" (signIn)="openAuth()" />
   </nav>
+  }
 </hlm-sidebar>
 
 <app-auth-modal [(open)]="authOpen" [returnUrl]="authReturnUrl()" />

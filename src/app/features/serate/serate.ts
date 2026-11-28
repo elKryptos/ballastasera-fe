@@ -80,9 +80,10 @@ export class Serate {
   });
 
   constructor() {
-    // The sbirciata, once the first rows are in.
+    // The sbirciata, once the first rows are in: on that change only, not on every tick of the list.
+    const hasRows = computed(() => this.list.groups().length > 0);
     effect(() => {
-      if (this.list.groups().length) untracked(() => this.coach.peekOnVisit());
+      if (hasRows()) untracked(() => this.coach.peekOnVisit());
     });
   }
 

@@ -178,22 +178,23 @@ export function inCommon(me: UserDto, them: UserProfileDto, dateLabel: (iso: str
   return items;
 }
 
-/** "Sara e Luca", "Sara, Luca e Marco". */
 /** "e altri 3", and "e un altro" for one: "e altri 1" isn't Italian. */
 export function andOthers(count: number): string {
   return count === 1 ? 'e un altro' : `e altri ${count}`;
 }
 
+/** "Sara e Luca", "Sara, Luca e Marco". */
 export function joinNames(names: string[]): string {
   if (names.length <= 1) return names[0] ?? '';
   return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`;
 }
 
-/** Who of the viewer's friends goes, by first name: "Sara e Luca", and past `shown` of them "Sara,
- * Luca e altri 3". A night's page and the Serate tab's «Ci vai» card. */
-export function friendsWho(friends: readonly { displayName: string }[], shown: number): string {
+/** Who of the viewer's friends goes, by first name: every one up to `allUpTo` ("Sara, Luca e Marco"),
+ * past that the first two and how many more ("Sara, Luca e altri 3"). A night's page, the Serate
+ * tab's «Ci vai» card and its toast. */
+export function friendsWho(friends: readonly { displayName: string }[], allUpTo: number): string {
   const names = friends.map((friend) => firstNameOf(friend.displayName));
-  return names.length > shown ? `${names.slice(0, 2).join(', ')} ${andOthers(names.length - 2)}` : joinNames(names);
+  return names.length > allUpTo ? `${names.slice(0, 2).join(', ')} ${andOthers(names.length - 2)}` : joinNames(names);
 }
 
 /** The styles the viewer dances too, for "anche tu" in "Cosa balla". */

@@ -28,3 +28,7 @@ export function injectBellLabel(): Signal<string> {
     return count === 1 ? 'Avvisi, 1 nuovo' : `Avvisi, ${count} nuovi`;
   });
 }
+
+/** routerLinkActiveOptions for "Le tue serate" and "Amici": marked on any of their tabs (?tab=…). The
+ * bottom bar's and the menu's. */
+export const ANY_TAB = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' } as const;

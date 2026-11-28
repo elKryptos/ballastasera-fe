@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '../../core/services/toast.service';
-import { injectSwipeTip } from './swipe-coach';
+import { ToastService } from '../services/toast.service';
+import { injectSwipeTip } from './swipe-hints';
 
 describe('injectSwipeTip', () => {
   let shown: string[];

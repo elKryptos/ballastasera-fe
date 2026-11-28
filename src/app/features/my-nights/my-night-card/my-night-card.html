@@ -19,11 +19,7 @@
 
     <span class="flex min-w-0 flex-1 flex-col gap-1">
       @if (live(); as live) {
-      <span
-        class="inline-flex items-center gap-1.5 self-start rounded-lg bg-live px-2 py-0.5 text-[0.6875rem] font-extrabold tracking-[0.03em] text-white uppercase">
-        <span class="live-dot size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-        {{ live }}
-      </span>
+      <app-live-badge class="self-start">{{ live }}</app-live-badge>
       } @else {
       <span class="text-[0.8125rem] font-extrabold tabular-nums">{{ start() }}</span>
       }

@@ -1,9 +1,9 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, computed, inject, input, signal } from '@angular/core';
-import { GOING_FACES } from '../../core/utils/going-faces';
+import { GOING_FACES, goingWords } from '../../core/utils/going-faces';
 
-/** A face's width and how much the next one covers of it: size-6 and -ml-2, or small, size-4.5 and -ml-1.5. */
-const FACE_PX = { normal: 24, small: 18 } as const;
-const OVERLAP_PX = { normal: 8, small: 6 } as const;
+/** A face's width (size-6), and how much the next one covers of it (-ml-2). */
+const FACE_PX = 24;
+const OVERLAP_PX = 8;
 
 /** Who's going, on the map's card and the list's: the faces of the first few
  * (goingAvatars) and a "+N" for everyone else, count being the total — no
@@ -11,10 +11,11 @@ const OVERLAP_PX = { normal: 8, small: 6 } as const;
  * their profile private, or have no photo), and it's the count in words, as
  * before there were faces. Each face is ringed in the card's colour, ring,
  * so the overlap reads as a stack.
- * It takes the rest of its row and shows as many faces as fit there: beside
+ * It shows as many faces as fit its width (the caller gives it the room, flex-1 in a row): beside
  * the flyer a small phone leaves the list's row ~56px, three faces and a
  * "+N" are 72. Those that don't fit go into the "+N"; none fitting, it's the
- * count in words again, which truncates. */
+ * count in words again, which truncates. `beside`: the count is said next to it
+ * (the Serate rows' ✓), so it's only the faces, small and all of them. */
 @Component({
   selector: 'app-going-faces',
   template: `
@@ -23,21 +24,20 @@ const OVERLAP_PX = { normal: 8, small: 6 } as const;
       @for (url of faces(); track $index; let first = $first) {
       <img [src]="url" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" draggable="false"
         class="rounded-full border-(--faces-ring) bg-(--ev-tag-bg) object-cover"
-        [class]="small() ? 'size-4.5 border-[1.5px]' + (first ? '' : ' -ml-1.5') : 'size-6 border-2' + (first ? '' : ' -ml-2')" />
+        [class]="beside() ? 'size-4.5 border-[1.5px]' + (first ? '' : ' -ml-1.5') : 'size-6 border-2' + (first ? '' : ' -ml-2')" />
       }
       @if (more() > 0) {
       <span
-        class="flex items-center justify-center rounded-full border-(--faces-ring) bg-(--ev-tag-bg) px-1 font-extrabold text-(--ev-tag-text) tabular-nums"
-        [class]="small() ? '-ml-1.5 h-4.5 min-w-4.5 border-[1.5px] text-[0.625rem]' : '-ml-2 h-6 min-w-6 border-2 text-[0.6875rem]'">
+        class="-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-(--faces-ring) bg-(--ev-tag-bg) px-1 text-[0.6875rem] font-extrabold text-(--ev-tag-text) tabular-nums">
         +{{ more() }}
       </span>
       }
     </span>
-    } @else if (countInWords()) {
+    } @else if (countInWords() && !beside()) {
     <span class="min-w-0 truncate"><strong class="font-bold text-(--ev-text)">{{ count() }}</strong> {{ words() }}</span>
     }
   `,
-  host: { class: 'flex min-w-0 flex-1', '[style.--faces-ring]': 'ring()' },
+  host: { class: 'flex min-w-0', '[style.--faces-ring]': 'ring()' },
 })
 export class GoingFaces {
   readonly avatars = input<readonly string[] | undefined>([]);
@@ -47,10 +47,9 @@ export class GoingFaces {
   /** With no face to show, the count in words ("3 ci vanno"). Off where the count is said already
    * (the list's ✓ button): then nothing. */
   readonly countInWords = input(true);
-  /** Faces the height of a line of small text (18px), where 24px would make the row taller: the Serate tab's rows. */
-  readonly small = input(false, { transform: booleanAttribute });
-  /** The "+N" for everyone not shown. Off where the count is said already, by the side (the Serate tab's ✓). */
-  readonly moreChip = input(true);
+  /** Where the count is said beside the faces (the Serate rows' ✓): only the faces, every one of them
+   * (three at most), 18px to keep to a line of small text. No "+N", no words, nothing to fit. */
+  readonly beside = input(false, { transform: booleanAttribute });
 
   /** The room this has, once measured: null server-side and until then,
    * which shows every face. */
@@ -61,29 +60,29 @@ export class GoingFaces {
   private readonly shown = computed(() => {
     const width = this.width();
     let shown = this.all().length;
-    if (width === null) return shown;
-    const size = this.small() ? 'small' : 'normal';
-    while (shown > 0 && stackWidth(shown, this.moreChip() ? this.count() - shown : 0, size) > width) shown--;
+    if (width === null || this.beside()) return shown;
+    while (shown > 0 && stackWidth(shown, this.count() - shown) > width) shown--;
     return shown;
   });
   protected readonly faces = computed(() => this.all().slice(0, this.shown()));
-  protected readonly more = computed(() => (this.moreChip() ? Math.max(0, this.count() - this.shown()) : 0));
-  protected readonly words = computed(() => (this.count() === 1 ? 'ci va' : 'ci vanno'));
+  protected readonly more = computed(() => (this.beside() ? 0 : Math.max(0, this.count() - this.shown())));
+  protected readonly words = computed(() => goingWords(this.count()));
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
-    afterNextRender(() => destroyRef.onDestroy(observeWidth(host, (width) => this.width.set(width))));
+    // Beside a count there's nothing to fit: not measured.
+    afterNextRender(() => {
+      if (!this.beside()) destroyRef.onDestroy(observeWidth(host, (width) => this.width.set(width)));
+    });
   }
 }
 
 /** How wide `faces` faces and, for `more` left out, their "+N" come out.
  * The chip is its border and padding (12px) plus ~7px a character. */
-function stackWidth(faces: number, more: number, size: keyof typeof FACE_PX): number {
-  const face = FACE_PX[size];
-  const overlap = OVERLAP_PX[size];
-  const chip = more > 0 ? Math.max(face, 12 + 7 * `+${more}`.length) - overlap : 0;
-  return face + (face - overlap) * (faces - 1) + chip;
+function stackWidth(faces: number, more: number): number {
+  const chip = more > 0 ? Math.max(FACE_PX, 12 + 7 * `+${more}`.length) - OVERLAP_PX : 0;
+  return FACE_PX + (FACE_PX - OVERLAP_PX) * (faces - 1) + chip;
 }
 
 /** One ResizeObserver for every GoingFaces — the list has one per card. */

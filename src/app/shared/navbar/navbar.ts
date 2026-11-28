@@ -16,7 +16,7 @@ import { NavIcon } from '../nav-icon/nav-icon';
 import { HalloweenBats, HalloweenWeb } from '../season/halloween';
 import { ViceDefs, ViceHorizon, ViceStars } from '../season/vice';
 import { NavMenu } from './nav-menu/nav-menu';
-import { injectBellLabel, injectPublishUrl } from './nav-state';
+import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
 import { TabBarState } from './tab-bar-state';
 
 /**
@@ -69,10 +69,12 @@ export class Navbar {
   protected readonly bellLabel = injectBellLabel();
   /** The Tu tab's dot: the organizer request was turned down and that's still to be seen there. */
   protected readonly requestNews = computed(() => this.requests.unseenRefusal() !== null);
+  /** Phones: the rail isn't made (see navbar.html). */
+  protected readonly isMobile = this.sidebarService.isMobile;
   /** The map's open card has the bottom bar step aside (TabBarState). */
   protected readonly tabBarHidden = inject(TabBarState).hidden;
   /** "Le tue serate" and "Amici" stay marked on any of their tabs (?tab=…). */
-  protected readonly anyTab = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' } as const;
+  protected readonly anyTab = ANY_TAB;
 
   /** Halloween's extras in the bar and the rail (shared/season), there only in its season. */
   protected readonly halloween = this.seasonService.halloween;
@@ -91,7 +93,7 @@ export class Navbar {
    * opens the rail to show that row in full. The theme row is a button: it
    * flips the theme right there. */
   protected expandRail(event: MouseEvent): void {
-    const railCollapsed = !this.sidebarService.isMobile() && this.sidebarService.state() === 'collapsed';
+    const railCollapsed = this.sidebarService.state() === 'collapsed';
     if (!railCollapsed || (event.target as Element).closest('a, button')) return;
     this.sidebarService.setOpen(true);
   }

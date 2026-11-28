@@ -23,7 +23,7 @@ function isSeason(value: string | null): value is Season {
  * The season the navbar is dressed up for, if any — Halloween, or Vice City
  * for GTA VI's launch — each between its dates in SEASONS: on by itself and
  * off by itself, no deploy either way. Applied as `data-season` on <html>
- * (the mobile drawer is an overlay outside app-navbar, as for data-theme),
+ * (its touches reach past app-navbar, as data-theme's do: the Tu tab's page),
  * which season-halloween.css and season-vice.css style off; the navbar adds
  * its few pieces (shared/season, the logo's own) while one is on, and the
  * lists of nights their Halloween chip (DateRangeChips).

@@ -82,8 +82,8 @@
       }
     </div>
     } @else if (showsEvents() && events().length) {
-    <!-- A sideways row on phones (snapping card by card), a list from md up: the compact cards the
-        Serate tab has too (NightSummary), each with its day, since the row mixes days. -->
+    <!-- A sideways row on phones (snapping card by card), a list from md up: compact cards
+        (NightSummary), each with its day, since the row mixes days. -->
     <ul
       class="ev-scroll-row flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pt-0.5 pb-1 md:snap-none md:flex-col md:overflow-x-visible">
       @for (event of events(); track event.id) {
@@ -91,7 +91,7 @@
         <button type="button"
           class="flex h-16 w-full cursor-pointer items-center rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) py-1.5 pr-2.5 pl-1.5 text-(--ev-text) transition-colors hover:border-(--ev-primary)"
           (click)="eventSelected.emit(event)">
-          <app-night-summary [event]="event" [now]="now()" withDay />
+          <app-night-summary [event]="event" [now]="now()" />
         </button>
       </li>
       }

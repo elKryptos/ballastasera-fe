@@ -97,7 +97,6 @@ export class NightsList {
   readonly areaKm = computed(() => AREAS.find((area) => area.id === this.area())?.km ?? null);
   readonly sort = signal<ListSort>(this.options.sort);
 
-  readonly loading = signal(false);
   readonly error = signal(false);
   readonly locating = this.userLocation.locating;
   /** Why a distance couldn't be used (position refused or failed). */
@@ -266,11 +265,11 @@ export class NightsList {
 
   /** "Ci vado" straight from the card: false when signed out, for the page to ask for the sign-in. */
   toggleGoing(eventId: string): boolean {
-    return this.engagement.toggleGoing(eventId, (delta) => this.cityEvents.adjustCount(eventId, 'goingCount', delta));
+    return this.engagement.toggleGoing(eventId);
   }
 
   toggleLike(eventId: string): boolean {
-    return this.engagement.toggleLike(eventId, (delta) => this.cityEvents.adjustCount(eventId, 'likesCount', delta));
+    return this.engagement.toggleLike(eventId);
   }
 
   isGoing(eventId: string): boolean {
@@ -282,18 +281,11 @@ export class NightsList {
   }
 
   private load(city: CityDto, force = false): void {
-    this.loading.set(true);
     this.error.set(false);
     this.cityEvents
       .load(city, { force })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.loading.set(false),
-        error: () => {
-          this.loading.set(false);
-          this.error.set(true);
-        },
-      });
+      .subscribe({ error: () => this.error.set(true) });
   }
 
   private async ensurePosition(): Promise<boolean> {

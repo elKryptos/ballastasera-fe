@@ -110,6 +110,43 @@ barra igual, Amici y Le tue serate abren el login.
   sus amigos: `GET /events/{id}/friends-going`.
 - Tu: `@user · N amici` con el `total` de `GET /users/me/friends?limit=1`; la solicitud: `GET /organizer-requests/me`.
 
+## Limpieza (28/11)
+
+Revisión de toda la rama contra `main` (reutilización, simplificación, eficiencia, altura). Hecho:
+
+- La rail ya no se crea en móvil (`@if (!isMobile())` en navbar.html): el contenido proyectado se construía
+  igual, y su card «Organizza», invisible, marcaba el rechazo como visto y apagaba el punto de Tu.
+- `EventEngagementService` mueve él mismo los números de la caché de la ciudad (`CityEventsService`): las
+  páginas ya no lo hacen a mano (mapa, Le tue serate, la serata, NightsList), y Amici «Stasera» y las
+  serate de un perfil, que no lo hacían, ya cuadran.
+- La barra de abajo: `flex md:hidden` en la plantilla, sin `display` en navbar.css (que, sin capa, le
+  ganaba a Tailwind); altura `var(--bottom-inset)`.
+- Compartido: `ANY_TAB` (nav-state), `app-live-badge` (las 4 pastillas LIVE), `nightPlace` (event-format),
+  `goingWords` (going-faces), `injectSwipeTip` y el localStorage del coach en `core/utils/swipe-hints.ts`
+  (la serata ya no importa de features/serate).
+- `GoingFaces`: `beside` en lugar de `small` + `moreChip` + `!flex-none` + `w-10.5`; el host ya no es
+  `flex-1` (lo pone quien lo quiere: la card del mapa).
+- Fuera: `NightsList.loading`, `NightSummary.withDay`, el `onSaved` de `toggleLike`, comentarios del
+  drawer; `friendsWho(…, allUpTo)` dice lo que hace; temporizadores de los bursts acotados; el coach ya no
+  depende de cada tick de la lista.
+
+Propuesto, sin hacer (más grande o cambia comportamiento):
+
+- Gesto de la fila en una directiva (`swipeGesture`) y los bursts en un componente: swipe-row.ts mezcla
+  gesto, vibración, recompensas y vista.
+- `nav-menu` con un slot para «los accesos» en vez de `variant` (rail/page) en 315 líneas; tokens
+  `--drawer-*` → `--menu-*` y sobre `app-nav-menu`, no sobre sus dos hosts.
+- Serate y la lista del mapa repiten el selector de ciudad, error, vacío y «tante serate»: piezas
+  compartidas junto a `shared/nights-list`; `selectCity` y el tema de Halloween en `NightsList`.
+- SwipeRow y NightSummary dibujan casi la misma serata: componer una en la otra.
+- «Cerco qualcuno»: una petición por fila con Ci vado (`injectPartnerMark`); lo ideal, que el BE lo
+  mande con `getMyUpcomingGoingIds` (cambio de BE, sin tocar).
+- NightsList recalcula filtros, distancias y grupos en cada tick de 30 s: separar lo que depende del
+  reloj.
+- `TabBarState.hideWhile(signal)` y `--bottom-inset` derivado de él (hoy el mapa lo lleva a mano en
+  cuatro sitios); `InviteSheet` a shared/ (Serate la importa de event-details).
+- El script de `index.html` aún manda a `/menu` (dos saltos): es la home, no se tocó.
+
 ## A tener en cuenta
 
 - **SEO de la home**: la landing va dentro de `NavLayout` (con `navbarAuth`), así que la barra nueva sale en ella.

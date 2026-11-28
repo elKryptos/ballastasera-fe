@@ -15,7 +15,9 @@ import { RouterLink } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
-import { addressTown, formatClock, isLiveAt } from '../../../core/utils/event-format';
+import { formatClock, isLiveAt, nightPlace } from '../../../core/utils/event-format';
+import { goingWords } from '../../../core/utils/going-faces';
+import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
@@ -64,7 +66,7 @@ const CONFETTI = [
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces],
+  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces, LiveBadge],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
   host: { class: 'block' },
@@ -96,7 +98,8 @@ export class SwipeRow {
   /** On now: "dalle 20:30" and the LIVE badge, as the map's list has it. */
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
-  protected readonly place = computed(() => this.event().venueName ?? addressTown(this.event().address));
+  protected readonly place = computed(() => nightPlace(this.event()));
+  protected readonly goingWords = goingWords;
 
   private readonly drag = signal<number | null>(null);
   /** Down and still: the hold's feedback (it sinks), until it moves or lets go. */
@@ -131,7 +134,8 @@ export class SwipeRow {
   private openTimer: ReturnType<typeof setTimeout> | undefined;
   /** Held long enough: letting go opens the quick actions. */
   private held = false;
-  private burstTimers: ReturnType<typeof setTimeout>[] = [];
+  /** One timer a burst: a new one restarts it. */
+  private readonly burstTimers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
   /** A drag or a hold just ended on the card: the click that follows, if the browser sends one
    * (a phone often doesn't), isn't a tap. Forgotten on the next press, so it can't eat that tap. */
   private swallowClick = false;
@@ -151,7 +155,7 @@ export class SwipeRow {
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.holdTimer);
       clearTimeout(this.openTimer);
-      this.burstTimers.forEach(clearTimeout);
+      this.burstTimers.forEach((timer) => clearTimeout(timer));
     });
   }
 
@@ -243,7 +247,8 @@ export class SwipeRow {
 
   private burst(on: WritableSignal<boolean>): void {
     on.set(true);
-    this.burstTimers.push(setTimeout(() => on.set(false), BURST_MS));
+    clearTimeout(this.burstTimers.get(on));
+    this.burstTimers.set(on, setTimeout(() => on.set(false), BURST_MS));
   }
 }
 

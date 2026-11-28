@@ -1122,7 +1122,7 @@ app-you {
   --drawer-danger: var(--color-rose-lit);
   /* One row's height — the menu's rows and its two big buttons (Diventa
   organizzatore, Offrici un caffè): 44px with room to spare, down to 28px
-  on the shortest phones, so the menu always fits without scrolling. */
+  on the shortest screens, so the desktop rail always fits without scrolling. */
   --drawer-row: clamp(1.75rem, 5svh, 2.75rem);
 }
 
@@ -1409,7 +1409,7 @@ bg-* on a .drawer-chip) still wins over these defaults. */
   }
 }
 
-/* Short screens (an iPhone SE): the whole menu still fits, without
+/* Short screens (a small laptop's, a tablet's): the whole rail still fits, without
 scrolling. Under 760px of height the organizer invitation comes down to its
 button; under 700px the section titles go, the rules between the sections
 keeping them apart. A request's status stays whole: its words are the point,

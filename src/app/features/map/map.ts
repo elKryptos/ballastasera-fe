@@ -21,7 +21,6 @@ import { EventsService, MapBounds } from '../../core/services/events.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { CitiesService } from '../../core/services/cities.service';
 import { AuthService } from '../../core/services/auth.service';
-import { CityEventsService } from '../../core/services/city-events.service';
 import { DanceStylesService } from '../../core/services/dance-styles.service';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
@@ -222,7 +221,6 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   private readonly eventsService = inject(EventsService);
   private readonly venuesService = inject(VenuesService);
   private readonly citiesService = inject(CitiesService);
-  private readonly cityEvents = inject(CityEventsService);
   private readonly danceStylesService = inject(DanceStylesService);
   private readonly mapViewState = inject(MapViewStateService);
   private readonly themeService = inject(ThemeService);
@@ -1213,7 +1211,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
   /** Optimistic +1/-1 on a displayed count field (likes or going), applied to
   both the events list and the open card so the UI updates instantly without
-  a refetch — and to /lista's cached copy, so it agrees once there. The card
+  a refetch (the lists' cached copy is EventEngagementService's to move). The card
   is updated on its own, not from the list: after a search its event may no
   longer be among the fetched ones. Reversed by EventEngagementService's
   rollback on request failure. Going, the card's faces follow too
@@ -1225,7 +1223,6 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     this.events.update((events) =>
       events.map((event) => (event.id === eventId ? bump(event) : event)),
     );
-    this.cityEvents.adjustCount(eventId, field, delta);
 
     const selected = this.selectedEvent();
     if (selected?.id === eventId) this.selectedEvent.set(bump(selected));

@@ -1,10 +1,12 @@
 import { Service, WritableSignal, inject, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { CityEventsService } from './city-events.service';
 import { EventsService } from './events.service';
 import { MyNightsKind, UserActivityService } from './user-activity.service';
 
-/** +1/-1 on whatever count the caller shows next to the toggle. */
+/** +1/-1 on a count the caller keeps itself (a page's own copy of the night). The city's cached
+ * nights, which every list reads, this service moves itself. */
 export type CountChange = (delta: 1 | -1) => void;
 
 /**
@@ -17,6 +19,7 @@ export class EventEngagementService {
   private readonly eventsService = inject(EventsService);
   private readonly userActivityService = inject(UserActivityService);
   private readonly authService = inject(AuthService);
+  private readonly cityEvents = inject(CityEventsService);
 
   private readonly goingEventIds = signal<ReadonlySet<string>>(new Set());
   private readonly likedEventIds = signal<ReadonlySet<string>>(new Set());
@@ -93,6 +96,7 @@ export class EventEngagementService {
   toggleGoing(eventId: string, onCountChange?: CountChange, onSaved?: () => void): boolean {
     return this.toggleOptimistic(
       this.goingEventIds,
+      'goingCount',
       eventId,
       (id) => this.eventsService.addAttendance(id),
       (id) => this.eventsService.removeAttendance(id),
@@ -102,14 +106,14 @@ export class EventEngagementService {
   }
 
   /** Same contract as toggleGoing. */
-  toggleLike(eventId: string, onCountChange?: CountChange, onSaved?: () => void): boolean {
+  toggleLike(eventId: string, onCountChange?: CountChange): boolean {
     return this.toggleOptimistic(
       this.likedEventIds,
+      'likesCount',
       eventId,
       (id) => this.eventsService.addFavorite(id),
       (id) => this.eventsService.removeFavorite(id),
       onCountChange,
-      onSaved,
     );
   }
 
@@ -131,6 +135,7 @@ export class EventEngagementService {
 
   private toggleOptimistic(
     idsSignal: WritableSignal<ReadonlySet<string>>,
+    field: 'goingCount' | 'likesCount',
     id: string,
     add: (id: string) => Observable<void>,
     remove: (id: string) => Observable<void>,
@@ -145,8 +150,13 @@ export class EventEngagementService {
     this.pendingToggles.set(idsSignal, pending);
 
     const wasActive = idsSignal().has(id);
+    // The count moves with the state, in the city's cached nights (every list) and the caller's own.
+    const count = (delta: 1 | -1) => {
+      this.cityEvents.adjustCount(id, field, delta);
+      onCountChange?.(delta);
+    };
     this.setMembership(idsSignal, id, !wasActive);
-    onCountChange?.(wasActive ? -1 : 1);
+    count(wasActive ? -1 : 1);
     pending.add(id);
 
     const request = wasActive ? remove(id) : add(id);
@@ -159,7 +169,7 @@ export class EventEngagementService {
         pending.delete(id);
         // Restore the exact previous state rather than flipping again.
         this.setMembership(idsSignal, id, wasActive);
-        onCountChange?.(wasActive ? 1 : -1);
+        count(wasActive ? 1 : -1);
       },
     });
     return true;

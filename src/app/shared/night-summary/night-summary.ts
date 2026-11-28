@@ -1,6 +1,7 @@
-import { Component, booleanAttribute, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { EventCardDto } from '../../core/models/event.model';
-import { addressTown, formatClock, isLiveAt } from '../../core/utils/event-format';
+import { formatClock, isLiveAt, nightPlace } from '../../core/utils/event-format';
+import { goingWords } from '../../core/utils/going-faces';
 import { nightShortLabel } from '../../core/utils/event-filters';
 import { EventPinIcon } from '../event-filters/pin-icons';
 import { EventPrice } from '../event-price/event-price';
@@ -41,7 +42,7 @@ import { EventPrice } from '../event-price/event-price';
         <app-event-price class="font-extrabold" [event]="night" />
         @if (night.goingCount > 0) {
         <span aria-hidden="true">·</span>
-        <span class="truncate">{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</span>
+        <span class="truncate">{{ night.goingCount }} {{ goingWords(night.goingCount) }}</span>
         }
       </span>
     </span>
@@ -52,15 +53,10 @@ export class NightSummary {
   readonly event = input.required<EventCardDto>();
   /** The page's clock: LIVE, and the day. */
   readonly now = input.required<number>();
-  /** The day before the time ("Domani · 23:00"), where the nights of several days share a row: the map's.
-   * The lists say the day in their headings. */
-  readonly withDay = input(false, { transform: booleanAttribute });
 
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
-  protected readonly when = computed(() => {
-    const event = this.event();
-    const clock = formatClock(event.startAt);
-    return this.withDay() ? `${nightShortLabel(event, this.now())} · ${clock}` : clock;
-  });
-  protected readonly place = computed(() => this.event().venueName ?? addressTown(this.event().address));
+  /** The day before the time ("Domani · 23:00"): the map's row mixes days. */
+  protected readonly when = computed(() => `${nightShortLabel(this.event(), this.now())} · ${formatClock(this.event().startAt)}`);
+  protected readonly place = computed(() => nightPlace(this.event()));
+  protected readonly goingWords = goingWords;
 }

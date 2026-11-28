@@ -86,11 +86,7 @@
         <span class="flex items-center gap-2 text-xs font-extrabold text-(--ev-text) tabular-nums">
           {{ when() }}
           @if (live()) {
-          <!-- As on the map's list: white on --color-live, its dot blinking (.live-dot). -->
-          <span class="inline-flex items-center gap-1.5 rounded-lg bg-live px-1.75 py-0.5 text-[0.65625rem] tracking-[0.03em] text-white uppercase">
-            <span class="live-dot size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-            Live
-          </span>
+          <app-live-badge />
           }
         </span>
         <!-- The whole row opens the night: the title's link covers it (after:absolute). -->
@@ -112,7 +108,7 @@
         </span>
         }
         @if (night.goingCount > 0) {
-        <span class="sr-only">{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</span>
+        <span class="sr-only">{{ night.goingCount }} {{ goingWords(night.goingCount) }}</span>
         }
       </span>
 
@@ -139,12 +135,9 @@
           }
         </span>
         <!-- Who's going, under the heart (canvas, «Serate · righe, proposta»): up to three faces, no "+N",
-            the ✓ says how many. Nobody showing a face: nothing. As wide as three faces (w-10.5, right-aligned):
-            GoingFaces shows as many as fit its width, and sized by its own faces it would never make room
-            for one more, the visitor's own on saying Ci vado, until a reload. -->
+            the ✓ says how many (beside). Nobody showing a face: nothing. -->
         @if (night.goingAvatars?.length) {
-        <app-going-faces class="!flex-none w-10.5 justify-end" small [avatars]="night.goingAvatars"
-          [count]="night.goingCount" [countInWords]="false" [moreChip]="false" />
+        <app-going-faces beside [avatars]="night.goingAvatars" [count]="night.goingCount" />
         }
       </span>
     </div>

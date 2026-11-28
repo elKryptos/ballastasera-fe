@@ -30,10 +30,9 @@ import { MapPreview } from '../../shared/map-preview/map-preview';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
 import { AttendeesSheet } from './attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
-import { injectSwipeTip } from '../serate/swipe-coach';
+import { injectSwipeTip } from '../../core/utils/swipe-hints';
 import { EventsService } from '../../core/services/events.service';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
-import { CityEventsService } from '../../core/services/city-events.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ORIGIN, PageSeo, SeoService, ShareImage, clip } from '../../core/services/seo.service';
 import { EventAttendeeDto, EventDetailDto } from '../../core/models/event.model';
@@ -157,7 +156,6 @@ export class EventDetails {
   protected readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   protected readonly attendeesOpen = signal(false);
   private readonly engagement = inject(EventEngagementService);
-  private readonly cityEvents = inject(CityEventsService);
   protected readonly going = computed(() => {
     const id = this.eventId();
     return id !== null && !this.cancelled() && this.engagement.isGoing(id);
@@ -380,7 +378,7 @@ export class EventDetails {
 
     const asked = this.engagement.toggleGoing(
       event.id,
-      (delta) => this.adjustCount(event.id, 'goingCount', delta),
+      (delta) => this.adjustCount('goingCount', delta),
       () => {
         // The visitor joins (or leaves) "Chi ci va" by name too.
         this.loadAttendees(event.id);
@@ -404,7 +402,7 @@ export class EventDetails {
     const event = this.event();
     if (!event) return;
 
-    if (!this.engagement.toggleLike(event.id, (delta) => this.adjustCount(event.id, 'likesCount', delta))) {
+    if (!this.engagement.toggleLike(event.id, (delta) => this.adjustCount('likesCount', delta))) {
       this.askSignIn();
     }
   }
@@ -465,11 +463,10 @@ export class EventDetails {
     this.authOpen.set(true);
   }
 
-  /** The count on this page and the same night's in the lists (CityEventsService), so going back shows
-   * it too. Undone the same way if the backend says no. */
-  private adjustCount(id: string, field: 'likesCount' | 'goingCount', delta: number): void {
+  /** This page's own count. The lists' is EventEngagementService's to move, and both are undone if the
+   * backend says no. */
+  private adjustCount(field: 'likesCount' | 'goingCount', delta: number): void {
     this.event.update((event) => (event ? { ...event, [field]: Math.max(0, event[field] + delta) } : event));
-    this.cityEvents.adjustCount(id, field, delta);
   }
 
   protected eventTypeLabel(event: EventDetailDto): string {

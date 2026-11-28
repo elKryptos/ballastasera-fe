@@ -20,6 +20,7 @@ import { EventPlace } from '../../shared/event-place/event-place';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { GoingFaces } from '../../shared/going-faces/going-faces';
 import { AREAS, ListSort, NightsList, NightsListItem, provideNightsList } from '../../shared/nights-list/nights-list';
+import { LiveBadge } from '../../shared/live-badge/live-badge';
 
 /** One card, already formatted for the template. */
 interface ListRow {
@@ -63,7 +64,7 @@ interface ListGroup {
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, AuthModal, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, ViewSwitch],
+  imports: [RouterLink, AuthModal, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, ViewSwitch],
   templateUrl: './event-list.html',
   providers: [provideNightsList({ mapFilters: true, sort: 'time' })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },

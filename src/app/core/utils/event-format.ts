@@ -181,6 +181,12 @@ export function addressLine(address: string): string {
   return [addressPrimary(address), addressSecondary(address)].filter(Boolean).join(', ');
 }
 
+/** Where a night is, in a word or two: its venue, else its address's town. The map's cards and the
+ * Serate rows. */
+export function nightPlace(event: { venueName: string | null; address: string }): string | null {
+  return event.venueName ?? addressTown(event.address);
+}
+
 /** Just the town: "Via Achille Grandi 35, 20096, Pioltello, Lombardy, Italy"
  * → "Pioltello", "Viale Europa, 72/C, 20047 Cusago MI" → "Cusago". It says
  * where a place is better than its street does — Milano or out of it, and

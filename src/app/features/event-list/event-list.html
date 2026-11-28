@@ -185,11 +185,7 @@
               <span class="truncate">{{ row.meta }}</span>
             </p>
             @if (row.live) {
-            <span
-              class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-live px-2 py-0.5 text-[0.6875rem] font-extrabold tracking-[0.03em] text-white uppercase">
-              <span class="live-dot size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-              Live
-            </span>
+            <app-live-badge class="ml-auto" />
             }
           </div>
           <h3 class="font-display text-[1.0625rem] leading-tight font-extrabold md:line-clamp-2">
@@ -216,13 +212,13 @@
               with its count, neither shown at 0: a column of zeros reads as
               nobody being here. The faces say who, the ✓ how many: with no
               face to show, nothing in words (countInWords). The faces keep
-              their size (!flex-none): where they and the buttons don't fit
+              their size (flex-none): where they and the buttons don't fit
               on one line, the buttons go to the next, to the right. -->
           <div class="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-2 pt-0.5 text-[0.8125rem] text-(--ev-soft) tabular-nums md:gap-x-2">
             <app-event-price class="text-sm font-extrabold" [event]="row.pricing" />
             @if (row.goingAvatars?.length) {
             <span aria-hidden="true">·</span>
-            <app-going-faces class="!flex-none" [avatars]="row.goingAvatars" [count]="row.going"
+            <app-going-faces class="flex-none" [avatars]="row.goingAvatars" [count]="row.going"
               ring="var(--ev-raised)" [countInWords]="false" />
             }
             <div class="ml-auto flex gap-1.5 md:gap-2">

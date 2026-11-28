@@ -42,8 +42,8 @@ to edge, above the page; sheets and dialogs (CDK's overlay) go over it. */
     0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-/* The desktop rail's panel: its background (shared with the mobile drawer)
-is in styles.css ("Sidebar menu"); here it only becomes the clipping box for
+/* The desktop rail's panel: its background (shared with the Tu tab) is in
+styles.css ("The menu (shared/navbar/nav-menu)"); here it only becomes the clipping box for
 the menu while the rail animates its width, and for the star scatter below.
 [data-slot='sidebar-inner'] targets only the desktop variant. */
 :host ::ng-deep [data-slot='sidebar-inner'] {
@@ -157,8 +157,9 @@ plus the home indicator's. The current tab in rose, its icon on a pill. */
   right: 0;
   bottom: 0;
   z-index: var(--z-index-header);
-  display: flex;
-  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  /* No display here: it's the template's flex md:hidden. This sheet isn't in a layer, so a display
+  of its own would win over Tailwind's utilities and show the bar on desktop. */
+  height: var(--bottom-inset);
   padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
   box-sizing: border-box;
   background: color-mix(in srgb, var(--color-ink-2) 94%, transparent);
@@ -171,15 +172,6 @@ plus the home indicator's. The current tab in rose, its icon on a pill. */
   transition:
     transform 0.2s ease-out,
     visibility 0s linear 0s;
-}
-
-/* Phones only. Said here, not just with md:hidden in the template: this sheet isn't in a layer, so its
-display: flex above wins over Tailwind's utilities, and the bar showed on desktop as a sliver (its
-height, --tabbar-h, is 0 from md up). The same breakpoint as styles.css' --tabbar-h. */
-@media (min-width: 48rem) {
-  .tab-bar {
-    display: none;
-  }
 }
 
 /* Stepped aside (TabBarState: the map's open card): slid down out of sight,

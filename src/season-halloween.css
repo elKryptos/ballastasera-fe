@@ -35,7 +35,7 @@ their gradients. */
 }
 
 /* By night, a violet moonlight in the menu's top corner, over its usual
-gradient (styles.css, "Sidebar menu"). The paper of the light theme stays. */
+gradient (styles.css, "The menu (shared/navbar/nav-menu)"). The paper of the light theme stays. */
 :root[data-season='halloween']:not([data-theme='light']) app-navbar [data-slot='sidebar-inner'] {
   background:
     radial-gradient(260px 200px at 100% 0%, color-mix(in srgb, var(--color-violet) 18%, transparent), transparent 70%),

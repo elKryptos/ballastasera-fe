@@ -27,3 +27,8 @@ export function withCountChange(
   const joins = delta > 0 && others.length < GOING_FACES;
   return { ...bumped, goingAvatars: joins ? [...others, ownAvatar] : others };
 }
+
+/** What follows how many go: "1 ci va", "48 ci vanno". */
+export function goingWords(count: number): string {
+  return count === 1 ? 'ci va' : 'ci vanno';
+}

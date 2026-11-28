@@ -10,7 +10,7 @@ import { hlm } from '@spartan-ng/helm/utils';
 
 /**
  * Names a sidebar menu row while the desktop rail is folded down to its
- * icons — off everywhere else (rail open, mobile drawer), where the row's own
+ * icons — off everywhere else (rail open, the Tu tab), where the row's own
  * label already says it. Same setup as the tooltip on Spartan's
  * hlmSidebarMenuButton, for rows that aren't one (links, plain rows, the
  * profile card).

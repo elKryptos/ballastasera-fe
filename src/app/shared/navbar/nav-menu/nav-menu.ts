@@ -18,7 +18,7 @@ import { RoleDirective } from '../../directives/role.directive';
 import { NavIcon } from '../../nav-icon/nav-icon';
 import { HalloweenCard } from '../../season/halloween';
 import { injectMyOrganizerName } from '../my-organizer-name';
-import { injectBellLabel, injectPublishUrl } from '../nav-state';
+import { ANY_TAB, injectBellLabel, injectPublishUrl } from '../nav-state';
 import { OrganizerMenuCard } from '../organizer-menu-card/organizer-menu-card';
 
 /**
@@ -79,7 +79,7 @@ export class NavMenu {
   protected readonly bellLabel = injectBellLabel();
 
   /** "Le tue serate" is one row for both its tabs (?tab=mi-piace for the likes), Amici for its three. */
-  protected readonly anyTab = { paths: 'exact', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' } as const;
+  protected readonly anyTab = ANY_TAB;
 
   protected readonly theme = this.themeService.theme;
   /** The theme row names the theme you're in. The switch itself stays "Tema scuro", on or off, for

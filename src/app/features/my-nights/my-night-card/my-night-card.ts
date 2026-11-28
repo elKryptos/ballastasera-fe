@@ -3,8 +3,10 @@ import { RouterLink } from '@angular/router';
 import { EventCardDto } from '../../../core/models/event.model';
 import { MyNightsKind } from '../../../core/services/user-activity.service';
 import { addressPrimary, addressTown, formatClock, liveLabel } from '../../../core/utils/event-format';
+import { goingWords } from '../../../core/utils/going-faces';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
+import { LiveBadge } from '../../../shared/live-badge/live-badge';
 
 /** One night of "Le tue serate", as drawn on the canvas ("La tua scena"):
  * a small flyer, the time (or the LIVE badge), the title, where, the price and
@@ -15,7 +17,7 @@ import { EventPrice } from '../../../shared/event-price/event-price';
  * andati"; a past Parteciperò has no button, there's nothing left to cancel. */
 @Component({
   selector: 'app-my-night-card',
-  imports: [RouterLink, EventPinIcon, EventPrice],
+  imports: [RouterLink, EventPinIcon, EventPrice, LiveBadge],
   templateUrl: './my-night-card.html',
   host: { class: 'block' },
 })
@@ -44,7 +46,7 @@ export class MyNightCard {
   protected readonly goingLabel = computed(() => {
     const count = this.event().goingCount;
     if (this.past()) return count === 1 ? 'c’è andato' : 'ci sono andati';
-    return count === 1 ? 'ci va' : 'ci vanno';
+    return goingWords(count);
   });
 
   protected readonly canRemove = computed(() => !(this.past() && this.kind() === 'going'));

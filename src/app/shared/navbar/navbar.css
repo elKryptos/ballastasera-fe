@@ -173,6 +173,15 @@ plus the home indicator's. The current tab in rose, its icon on a pill. */
     visibility 0s linear 0s;
 }
 
+/* Phones only. Said here, not just with md:hidden in the template: this sheet isn't in a layer, so its
+display: flex above wins over Tailwind's utilities, and the bar showed on desktop as a sliver (its
+height, --tabbar-h, is 0 from md up). The same breakpoint as styles.css' --tabbar-h. */
+@media (min-width: 48rem) {
+  .tab-bar {
+    display: none;
+  }
+}
+
 /* Stepped aside (TabBarState: the map's open card): slid down out of sight,
 hidden once it's gone. */
 .tab-bar-hidden {

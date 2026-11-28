@@ -119,8 +119,8 @@ Cada componente nuevo tiene sus tres archivos: `.ts`, `.html` y `.css`. Los colo
 | `features/account/birth-date-picker/` | La fecha de nacimiento con el mismo datepicker de Spartan que «Giorno» de una serata, con desplegables de mes y año (años de hace 100 a hace 16) y botón para quitarla |
 | `core/config/calendar-it.ts` | El calendario en italiano (`CALENDAR_IT`, `MONTHS`), compartido por `DayPicker` y `BirthDatePicker` |
 | `features/account/dance-styles-field/` | Elegir estilos (máx. 10) y el nivel de cada uno. Se adapta al ancho que tiene (container query): en el teléfono, una fila de 4 botones con la insignia de cada nivel (`level-insignia`) en su color, y el nombre del nivel elegido junto al del estilo; desde 26rem los botones muestran el nombre del nivel; desde 40rem una fila por estilo (nombre · 4 niveles · ✕). En desktop ocupa todo el ancho del formulario, debajo de las dos columnas |
-| `features/event-details/attendees-sheet/` | La hoja «Chi ci va»: lista paginada (20) y navegación al perfil. Cabecera con las primeras caras, «N persone · N in incognito»; el usuario primero («Tu»); filas enteras pulsables con el anillo del color de cada persona; esqueletos mientras carga; «Carica altri» con cuántos faltan; misma altura en lista y perfil. Abrirla ya no lleva la página arriba (el bloqueo del scroll pasó de `html` a `body` en `styles.css`) |
-| `features/event-details/attendee-profile/` | El perfil de una persona dentro de la hoja: cargando, listo, 404, error |
+| `shared/attendees-sheet/` | La hoja «Chi ci va»: lista paginada (20) y navegación al perfil. Cabecera con las primeras caras, «N persone · N in incognito»; el usuario primero («Tu»); filas enteras pulsables con el anillo del color de cada persona; esqueletos mientras carga; «Carica altri» con cuántos faltan; misma altura en lista y perfil. Abrirla ya no lleva la página arriba (el bloqueo del scroll pasó de `html` a `body` en `styles.css`) |
+| `shared/attendees-sheet/attendee-profile/` | El perfil de una persona dentro de la hoja: cargando, listo, 404, error |
 
 ### Modificados (solo agregando, y lo visible detrás del flag)
 

@@ -28,7 +28,7 @@ import { LinkedText } from '../../shared/linked-text/linked-text';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { MapPreview } from '../../shared/map-preview/map-preview';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
-import { AttendeesSheet } from './attendees-sheet/attendees-sheet';
+import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
 import { injectSwipeTip } from '../../core/utils/swipe-hints';
 import { EventsService } from '../../core/services/events.service';

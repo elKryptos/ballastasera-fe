@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  ElementRef,
   WritableSignal,
   booleanAttribute,
   computed,
@@ -87,8 +88,12 @@ export class SwipeRow {
   readonly actionsOpened = output<void>();
   /** The chips' "Invita": the page opens the night's invite sheet. */
   readonly inviteRequested = output<void>();
+  /** Its faces were tapped: the page opens «Chi ci va». */
+  readonly peopleRequested = output<void>();
 
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
+  /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
+  protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
   /** "Cerco qualcuno", once gone to: on the flyer and in the chips. */
   protected readonly partner = injectPartnerMark(
     computed(() => this.event().id),
@@ -152,7 +157,19 @@ export class SwipeRow {
       if (this.liked() && untracked(() => this.wantLikeBurst)) this.burst(this.likeBurst);
       untracked(() => (this.wantLikeBurst = false));
     });
+    // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
+    // in the capture phase, before anything in the row hears it: the night's link above all, whose
+    // RouterLink navigates whatever preventDefault says, so the menu just opened isn't left behind.
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const swallow = (event: MouseEvent) => {
+      if (!this.swallowClick) return;
+      this.swallowClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    host.addEventListener('click', swallow, { capture: true });
     inject(DestroyRef).onDestroy(() => {
+      host.removeEventListener('click', swallow, { capture: true });
       clearTimeout(this.holdTimer);
       clearTimeout(this.openTimer);
       this.burstTimers.forEach((timer) => clearTimeout(timer));
@@ -228,11 +245,10 @@ export class SwipeRow {
     this.drag.set(null);
   }
 
-  protected click(event: MouseEvent): void {
-    if (!this.swallowClick) return;
-    this.swallowClick = false;
-    event.preventDefault();
-    event.stopPropagation();
+  /** The faces' zone: «Chi ci va», unless this click ends a slide or a hold. */
+  /** The faces' zone: «Chi ci va». A click ending a slide or a hold never gets here (see the constructor). */
+  protected openPeople(): void {
+    this.peopleRequested.emit();
   }
 
   protected toggleGoing(): void {

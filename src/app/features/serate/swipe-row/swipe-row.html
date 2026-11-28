@@ -90,7 +90,7 @@
           }
         </span>
         <!-- The whole row opens the night: the title's link covers it (after:absolute). -->
-        <a [routerLink]="['/evento', night.id]" draggable="false" (click)="click($event)"
+        <a [routerLink]="['/evento', night.id]" draggable="false"
           class="truncate text-[0.9375rem] font-extrabold text-(--ev-text) no-underline after:absolute after:inset-0 after:content-['']">
           {{ night.title }}
         </a>
@@ -140,6 +140,15 @@
         <app-going-faces beside [avatars]="night.goingAvatars" [count]="night.goingCount" />
         }
       </span>
+
+      <!-- The faces open «Chi ci va» (canvas, «Serate · chi ci va, dalla lista»): a 64×44 zone over them, in
+          this top part's corner, never over the chips below. Over the night's link (z-10); a slide or a hold
+          from here is still the row's. -->
+      @if (showsPeople && night.goingAvatars?.length) {
+      <button type="button" class="absolute -right-3 -bottom-1 z-10 h-11 w-16 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
+        [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')"
+        (click)="openPeople()"></button>
+      }
     </div>
 
     @if (going()) {

@@ -5,20 +5,38 @@ import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { MapViewStateService } from '../../../core/services/map-view-state.service';
 import { injectPageShare } from '../../../core/utils/page-share';
+import { GoingFaces } from '../../../shared/going-faces/going-faces';
+import { NavIcon } from '../../../shared/nav-icon/nav-icon';
 import { Sheet } from '../../../shared/sheet/sheet';
 
 /**
  * A night's quick actions, held down on its row of the Serate tab (any night, gone to or not):
- * Condividi, Invita a ballare (social, and only to a night one goes to: the backend asks for that),
- * Vedi sulla mappa, Apri la serata.
+ * Chi ci va (once anyone goes), Condividi, Invita a ballare (social, and only to a night one goes to:
+ * the backend asks for that), Vedi sulla mappa, Apri la serata.
  */
 @Component({
   selector: 'app-night-actions',
-  imports: [Sheet],
+  imports: [GoingFaces, NavIcon, Sheet],
   template: `
     @if (event(); as night) {
     <app-sheet [(open)]="open" [title]="night.title" [subtitle]="night.venueName">
       <div class="flex flex-col gap-1">
+        <!-- First, once anyone goes (canvas, «Serate · chi ci va, dalla lista»): the same sheet as a
+            night's page, the row's faces lead there too. -->
+        @if (showsPeople && night.goingCount > 0) {
+        <button type="button" class="action" (click)="people()">
+          <span class="action-icon text-(--ev-place)" aria-hidden="true">
+            <app-nav-icon name="amici" class="size-5" />
+          </span>
+          <span class="action-text flex-1">
+            <span class="action-title">Chi ci va</span>
+            <span class="action-sub">{{ night.goingCount }} {{ night.goingCount === 1 ? 'persona' : 'persone' }}</span>
+          </span>
+          @if (night.goingAvatars?.length) {
+          <app-going-faces beside ring="var(--ev-raised)" [avatars]="night.goingAvatars" [count]="night.goingCount" />
+          }
+        </button>
+        }
         <button type="button" class="action" (click)="share(night)">
           <span class="action-icon text-(--ev-text)" aria-hidden="true">
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -123,12 +141,21 @@ export class NightActions {
   readonly going = input(false);
   /** "Invita a ballare": the page closes this and opens the night's invite sheet. */
   readonly inviteRequested = output<void>();
+  /** «Chi ci va»: the page closes this and opens the night's people. */
+  readonly peopleRequested = output<void>();
 
   protected readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
+  /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
+  protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
   protected readonly pageShare = injectPageShare();
 
   protected share(night: EventCardDto): void {
     void this.pageShare.share(night.title, `/evento/${night.id}`);
+  }
+
+  protected people(): void {
+    this.open.set(false);
+    this.peopleRequested.emit();
   }
 
   protected invite(): void {

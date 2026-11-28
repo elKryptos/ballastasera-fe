@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { MockInstance } from 'vitest';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { SwipeRow } from './swipe-row';
@@ -25,6 +26,9 @@ const NIGHT = {
 describe('SwipeRow', () => {
   let fixture: ComponentFixture<SwipeRow>;
   let opened: number;
+  let people: number;
+  /** RouterLink's way to the night: navigates whatever preventDefault says, so this is what to watch. */
+  let navigations: MockInstance<Router['navigateByUrl']>;
   let going: number;
 
   const card = () => fixture.nativeElement.querySelector('article') as HTMLElement;
@@ -47,15 +51,19 @@ describe('SwipeRow', () => {
         provideRouter([{ path: 'evento/:id', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: FeatureFlagService, useValue: { isEnabled: () => false } },
+        // The dancer profiles on (the faces open «Chi ci va»), social off (no partner mark to ask for).
+        { provide: FeatureFlagService, useValue: { isEnabled: (flag: string) => flag === 'dancerProfile' } },
       ],
     });
     fixture = TestBed.createComponent(SwipeRow);
+    navigations = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture.componentRef.setInput('event', NIGHT);
     fixture.componentRef.setInput('now', Date.parse('2026-11-28T12:00:00Z'));
     opened = 0;
     going = 0;
     fixture.componentInstance.actionsOpened.subscribe(() => opened++);
+    people = 0;
+    fixture.componentInstance.peopleRequested.subscribe(() => people++);
     fixture.componentInstance.goingToggled.subscribe(() => going++);
     fixture.detectChanges();
   });
@@ -71,6 +79,7 @@ describe('SwipeRow', () => {
     pointer('pointerdown', 0);
     pointer('pointerup', 0);
     expect(tap()).toBe(true);
+    expect(navigations).toHaveBeenCalledTimes(1);
   });
 
   it('opens the quick actions once the finger lifts from a hold, not under it', () => {
@@ -79,11 +88,33 @@ describe('SwipeRow', () => {
     expect(opened).toBe(0);
 
     pointer('pointerup', 0);
-    // The lift's own click isn't a tap on the night.
+    // The lift's own click isn't a tap on the night: it doesn't even reach the link.
     expect(tap()).toBe(false);
+    expect(navigations).not.toHaveBeenCalled();
     expect(opened).toBe(0);
     vi.runAllTimers();
     expect(opened).toBe(1);
+  });
+
+  const facesZone = () => fixture.nativeElement.querySelector('button[aria-label^="Chi ci va"]') as HTMLButtonElement;
+
+  it('opens «Chi ci va» from the faces, not the night', () => {
+    pointer('pointerdown', 0);
+    pointer('pointerup', 0);
+    facesZone().click();
+    expect(facesZone().getAttribute('aria-label')).toBe('Chi ci va: 3 persone');
+    expect(people).toBe(1);
+    expect(navigations).not.toHaveBeenCalled();
+  });
+
+  it('opens the quick actions, not «Chi ci va», on a hold from the faces', () => {
+    pointer('pointerdown', 0);
+    vi.advanceTimersByTime(600);
+    pointer('pointerup', 0);
+    facesZone().click();
+    vi.runAllTimers();
+    expect(opened).toBe(1);
+    expect(people).toBe(0);
   });
 
   it('opens nothing when the browser takes a hold over for a scroll', () => {

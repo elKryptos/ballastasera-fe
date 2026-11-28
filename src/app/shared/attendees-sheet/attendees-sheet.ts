@@ -15,14 +15,14 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideEyeOff } from '@ng-icons/lucide';
-import { EventAttendeeDto } from '../../../core/models/event.model';
-import { SocialRelation } from '../../../core/models/social.model';
-import { AuthService } from '../../../core/services/auth.service';
-import { EventsService } from '../../../core/services/events.service';
-import { instagramHandle } from '../../../core/utils/event-format';
-import { initialOf } from '../../../core/utils/initials';
-import { personTone } from '../../../core/utils/person-tone';
-import { AttendeeProfile } from '../attendee-profile/attendee-profile';
+import { EventAttendeeDto } from '../../core/models/event.model';
+import { SocialRelation } from '../../core/models/social.model';
+import { AuthService } from '../../core/services/auth.service';
+import { EventsService } from '../../core/services/events.service';
+import { instagramHandle } from '../../core/utils/event-format';
+import { initialOf } from '../../core/utils/initials';
+import { personTone } from '../../core/utils/person-tone';
+import { AttendeeProfile } from './attendee-profile/attendee-profile';
 
 /** People per page of the list, as the backend's default. */
 const PAGE_SIZE = 20;

@@ -91,7 +91,7 @@
         <app-swipe-row [event]="night" [now]="list.now()" [going]="goingMe" [liked]="list.isLiked(night.id)"
           [peek]="firstGroup && first ? coach.peek() : 0" [seasonThemed]="halloweenThemed(night)"
           (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)"
-          (inviteRequested)="openInvite(night)" />
+          (inviteRequested)="openInvite(night)" (peopleRequested)="openPeople(night)" />
         }
       </div>
     </section>
@@ -119,7 +119,16 @@
 <app-auth-modal [(open)]="authOpen" />
 
 <app-night-actions [(open)]="actionsOpen" [event]="actionsEvent()" [going]="actionsEvent() ? list.isGoing(actionsEvent()!.id) : false"
-  (inviteRequested)="openInvite(actionsEvent()!)" />
+  (inviteRequested)="openInvite(actionsEvent()!)" (peopleRequested)="openPeople(actionsEvent()!)" />
+
+<!-- «Chi ci va», the same sheet as a night's page: its people load only once it opens. Signed out, a
+    tap on someone opens the login. -->
+@if (showsPeople) {
+@if (peopleEvent(); as night) {
+<app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
+  (signInRequested)="authOpen.set(true)" />
+}
+}
 
 @if (inviteEvent(); as night) {
 <app-invite-sheet [(open)]="inviteOpen" [eventId]="night.id" [eventTitle]="night.title" />

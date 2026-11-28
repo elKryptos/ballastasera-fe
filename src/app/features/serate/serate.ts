@@ -8,6 +8,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { isHalloweenEvent, nightHeading, nightOf } from '../../core/utils/event-filters';
 import { friendsWho } from '../../core/utils/profile-view';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
+import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
@@ -34,6 +35,7 @@ const TOAST_FRIENDS = 2;
 @Component({
   selector: 'app-serate',
   imports: [
+    AttendeesSheet,
     AuthModal,
     SidebarPushDirective,
     DateRangeChips,
@@ -64,6 +66,10 @@ export class Serate {
   protected readonly actionsOpen = signal(false);
   protected readonly inviteEvent = signal<EventCardDto | null>(null);
   protected readonly inviteOpen = signal(false);
+  /** «Chi ci va» (the row's faces, or the quick actions): whose people are open. */
+  protected readonly peopleEvent = signal<EventCardDto | null>(null);
+  protected readonly peopleOpen = signal(false);
+  protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
 
   /** On the Filtri button and for "Azzera": what differs from how the tab opens. */
   protected readonly filterCount = computed(
@@ -130,6 +136,12 @@ export class Serate {
     this.coach.done();
     this.actionsEvent.set(event);
     this.actionsOpen.set(true);
+  }
+
+  protected openPeople(event: EventCardDto): void {
+    this.actionsOpen.set(false);
+    this.peopleEvent.set(event);
+    this.peopleOpen.set(true);
   }
 
   protected openInvite(event: EventCardDto): void {

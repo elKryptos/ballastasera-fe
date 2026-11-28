@@ -12,10 +12,10 @@ import { firstNameOf, initialOf } from '../../../core/utils/initials';
 import { personPath } from '../../../core/utils/person-links';
 import { personTone } from '../../../core/utils/person-tone';
 import { profileChips } from '../../../core/utils/profile-view';
-import { FollowButton, FollowTarget } from '../../../shared/follow-button/follow-button';
-import { ProfileChips } from '../../../shared/profile/profile-chips/profile-chips';
-import { ProfileContacts } from '../../../shared/profile/profile-contacts/profile-contacts';
-import { ProfileStyles } from '../../../shared/profile/profile-styles/profile-styles';
+import { FollowButton, FollowTarget } from '../../follow-button/follow-button';
+import { ProfileChips } from '../../profile/profile-chips/profile-chips';
+import { ProfileContacts } from '../../profile/profile-contacts/profile-contacts';
+import { ProfileStyles } from '../../profile/profile-styles/profile-styles';
 
 type ProfileState = 'loading' | 'ready' | 'gone' | 'error';
 

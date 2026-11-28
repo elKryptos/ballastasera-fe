@@ -20,10 +20,12 @@ const OVERLAP_PX = 8;
   selector: 'app-going-faces',
   template: `
     @if (faces().length) {
-    <span class="flex shrink-0 items-center" role="img" [attr.aria-label]="count() + ' ' + words()">
-      @for (url of faces(); track $index; let first = $first) {
+    <!-- Each face over the next, the first on top (the visitor's own, once they go: facesSeenBy), the
+        "+N" under them all. -->
+    <span class="isolate flex shrink-0 items-center" role="img" [attr.aria-label]="count() + ' ' + words()">
+      @for (url of faces(); track $index; let first = $first, i = $index, total = $count) {
       <img [src]="url" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" draggable="false"
-        class="rounded-full border-(--faces-ring) bg-(--ev-tag-bg) object-cover"
+        class="relative rounded-full border-(--faces-ring) bg-(--ev-tag-bg) object-cover" [style.z-index]="total - i"
         [class]="beside() ? 'size-4.5 border-[1.5px]' + (first ? '' : ' -ml-1.5') : 'size-6 border-2' + (first ? '' : ' -ml-2')" />
       }
       @if (more() > 0) {

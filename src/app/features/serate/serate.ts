@@ -9,7 +9,7 @@ import { isHalloweenEvent, nightHeading, nightOf } from '../../core/utils/event-
 import { nightPlace } from '../../core/utils/event-format';
 import { friendsWho } from '../../core/utils/profile-view';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
-import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
+import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
@@ -93,6 +93,13 @@ export class Serate {
     effect(() => {
       if (hasRows()) untracked(() => this.coach.peekOnVisit());
     });
+    // Back from someone's page opened from «Chi ci va»: the list again, once its night is here.
+    if (this.showsPeople) {
+      reopenAttendees(
+        (id) => this.list.groups().flatMap((group) => group.items).find((item) => item.event.id === id)?.event,
+        (night) => this.openPeople(night),
+      );
+    }
   }
 
   protected selectCity(event: Event): void {

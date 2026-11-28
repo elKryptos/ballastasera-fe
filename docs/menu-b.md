@@ -131,7 +131,7 @@ primer toque:
 
 Canvas «Serate · chi ci va, dalla lista» (SerateChiCiVa). Con `dancerProfile`, como en la página de la serata:
 
-- Las caras de la fila: una zona de 64×44 px (botón transparente, «Chi ci va: N persone») en la esquina de la
+- Las caras de la fila: una zona de 88×44 px (botón transparente, «Chi ci va: N persone») en la esquina de la
   parte alta de la fila, nunca sobre los chips de Ci vado. Deslizar y mantener pulsado desde ahí siguen siendo
   de la fila.
 - Mantener pulsado: «Chi ci va» la primera acción de `NightActions`, con las caras y «N persone», si alguien va.
@@ -140,6 +140,11 @@ Canvas «Serate · chi ci va, dalla lista» (SerateChiCiVa). Con `dancerProfile`
 - Arreglado de paso: tras mantener pulsado, el móvil manda un click al enlace de la serata, y RouterLink navega
   aunque se le haga preventDefault; el menú se abría y la serata detrás. La fila para ese click en captura,
   antes de que llegue a nada (`swipe-row.ts`, el constructor). Probado en Chrome móvil.
+- Volver de un perfil (usuario, 28/11): de «Chi ci va» a «Vedi il profilo» (`/persona/…`) y atrás, la página
+  se rehace y la lista se perdía. Ahora la hoja marca su entrada del historial (`history.state.attendeesOf`,
+  sin tocar la URL) al abrirse y la limpia al cerrarse; Serate y la página de la serata la reabren con
+  `reopenAttendees` en cuanto tienen esa serata. Vuelve a la lista, no al perfil. Probado en Chrome (ida y
+  vuelta del router; cerrada antes de salir, sigue cerrada).
 
 ## Limpieza (28/11)
 

@@ -28,7 +28,7 @@ import { LinkedText } from '../../shared/linked-text/linked-text';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { MapPreview } from '../../shared/map-preview/map-preview';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
-import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
+import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
 import { injectSwipeTip } from '../../core/utils/swipe-hints';
 import { EventsService } from '../../core/services/events.service';
@@ -321,6 +321,10 @@ export class EventDetails {
     const destroyRef = inject(DestroyRef);
 
     lockBodyScrollWhile(this.flyerOpen);
+    // Back from someone's page opened from «Chi ci va»: the list again, once the night is loaded.
+    if (this.dancerProfileEnabled) {
+      reopenAttendees((id) => (this.eventId() === id ? id : null), () => this.attendeesOpen.set(true));
+    }
     const clock = this.isBrowser ? setInterval(() => this.now.set(Date.now()), 60_000) : undefined;
     destroyRef.onDestroy(() => clearInterval(clock));
 

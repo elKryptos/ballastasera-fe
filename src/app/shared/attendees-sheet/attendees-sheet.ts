@@ -31,6 +31,27 @@ const PAGE_SIZE = 20;
 const SKELETON_ROWS = 6;
 /** Faces stacked in the header, next to "Chi ci va". */
 const HEADER_FACES = 3;
+/** Where the history entry keeps which night's «Chi ci va» was open on it (history.state). */
+const HISTORY_KEY = 'attendeesOf';
+
+/**
+ * On a page with «Chi ci va»: opens it again, once, when `find` has the night it was open for on this
+ * history entry. From the sheet one goes on to someone's whole page (/persona/…); coming back, the page
+ * is made anew, and without this the list was gone and had to be found again.
+ */
+export function reopenAttendees<T>(find: (eventId: string) => T | null | undefined, open: (night: T) => void): void {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+  const eventId: unknown = history.state?.[HISTORY_KEY];
+  if (typeof eventId !== 'string') return;
+  let done = false;
+  effect(() => {
+    if (done) return;
+    const night = find(eventId);
+    if (night === null || night === undefined) return;
+    done = true;
+    untracked(() => open(night));
+  });
+}
 
 /** "Chi ci va", opened from the event's page (the faces or "Vedi tutti"): everyone going with a
  * public profile, a page at a time, and tapping one opens their profile in the same sheet, with
@@ -127,7 +148,10 @@ export class AttendeesSheet {
       const dialog = this.dialog().nativeElement;
       if (open && !dialog.open) {
         dialog.showModal();
-        untracked(() => this.reload());
+        untracked(() => {
+          this.markHistory(this.eventId());
+          this.reload();
+        });
       } else if (!open && dialog.open) {
         dialog.close();
       }
@@ -183,6 +207,7 @@ export class AttendeesSheet {
   /** The (close) event covers Esc as well as dialog.close(), so `open` follows however it was
    * dismissed; the next opening starts from the list. */
   protected onClose(): void {
+    this.markHistory(null);
     this.open.set(false);
     this.selected.set(null);
     this.tall.set(false);
@@ -208,6 +233,14 @@ export class AttendeesSheet {
   /** Whether the click being handled comes from a pull that just ended rather than from a tap. */
   private wasPull(): boolean {
     return this.pull().wasPull();
+  }
+
+  /** Marks the current history entry with the night whose list is open (reopenAttendees), or clears it.
+   * The entry's own, the URL unchanged: only coming back to it reopens the sheet. */
+  private markHistory(eventId: string | null): void {
+    const { [HISTORY_KEY]: marked, ...rest } = history.state ?? {};
+    if (marked === (eventId ?? undefined)) return;
+    history.replaceState(eventId ? { ...rest, [HISTORY_KEY]: eventId } : rest, '');
   }
 
   private reload(): void {

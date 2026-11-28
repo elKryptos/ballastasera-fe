@@ -112,17 +112,17 @@ barra igual, Amici y Le tue serate abren el login.
 
 ## «Chi ci va» desde la lista (28/11)
 
-Canvas «Serate · chi ci va, dalla lista» (SerateChiCiVa). Con , como en la página de la serata:
+Canvas «Serate · chi ci va, dalla lista» (SerateChiCiVa). Con `dancerProfile`, como en la página de la serata:
 
 - Las caras de la fila: una zona de 64×44 px (botón transparente, «Chi ci va: N persone») en la esquina de la
   parte alta de la fila, nunca sobre los chips de Ci vado. Deslizar y mantener pulsado desde ahí siguen siendo
   de la fila.
-- Mantener pulsado: «Chi ci va» la primera acción de , con las caras y «N persone», si alguien va.
-- Los dos abren , ahora en  (con ): una sola en
+- Mantener pulsado: «Chi ci va» la primera acción de `NightActions`, con las caras y «N persone», si alguien va.
+- Los dos abren `AttendeesSheet`, ahora en `shared/attendees-sheet/` (con `attendee-profile`): una sola en
   la página, que pide la gente solo al abrirse.
 - Arreglado de paso: tras mantener pulsado, el móvil manda un click al enlace de la serata, y RouterLink navega
   aunque se le haga preventDefault; el menú se abría y la serata detrás. La fila para ese click en captura,
-  antes de que llegue a nada (, el constructor). Probado en Chrome móvil.
+  antes de que llegue a nada (`swipe-row.ts`, el constructor). Probado en Chrome móvil.
 
 ## Limpieza (28/11)
 

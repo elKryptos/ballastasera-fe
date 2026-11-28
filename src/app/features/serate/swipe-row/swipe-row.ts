@@ -158,9 +158,6 @@ export class SwipeRow {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     // The chips scroll and take their own taps: no swipe, no hold from there.
     if ((event.target as Element).closest('app-going-chips')) return;
-    // A finger keeps its events on the row it started on; a mouse is made to, or leaving the row
-    // mid-drag would leave it hanging.
-    if (event.pointerType === 'mouse') (event.currentTarget as Element).setPointerCapture(event.pointerId);
     this.start = { x: event.clientX, buzzed: false };
     this.swallowClick = false;
     this.held = false;
@@ -182,6 +179,11 @@ export class SwipeRow {
     if (Math.abs(dx) > MOVE_PX) {
       clearTimeout(this.holdTimer);
       this.pressing.set(false);
+      // A finger keeps its events on the row it started on; a mouse is made to, or leaving the row
+      // mid-drag would leave it hanging. Only once it drags: captured from the press, a plain
+      // click would land on the card instead of the night's link, and open nothing.
+      const card = event.currentTarget as Element;
+      if (event.pointerType === 'mouse' && !card.hasPointerCapture(event.pointerId)) card.setPointerCapture(event.pointerId);
     }
     if (Math.abs(dx) >= COMMIT_PX && !this.start.buzzed) {
       this.start.buzzed = true;

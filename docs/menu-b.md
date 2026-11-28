@@ -90,6 +90,9 @@ barra igual, Amici y Le tue serate abren el login.
      el toque siguiente se perdía (ya no abría la serata); y el menú de mantener pulsado se abría bajo el dedo y el
      levantarlo lo cerraba (light dismiss del diálogo). Ahora la vibración avisa a los 0,5 s y el menú se abre al
      levantar el dedo. `swipe-row.spec.ts` cubre los dos.
+   - Y con ratón (de ayer, 09da5e8): la fila capturaba el puntero al pulsar, así que el click caía en la tarjeta y no
+     en el enlace. Ahora lo captura solo al empezar a arrastrar. Comprobado en Chrome (ratón y táctil). Las caras de
+     quién va en la fila, en tamaño pequeño (`GoingFaces small`, 18px), para no agrandar la tarjeta.
 5. `[~]` **Punto en Tu** (28/11): `OrganizerRequestsService.unseenRefusal`, una solicitud REJECTED o CANCELLED (por el
    admin) sin `acknowledgedAt`, enciende un punto rosa en el avatar del tab Tu (y «, novità sulla tua richiesta» para
    el lector de pantalla). La card «Organizza» la marca como vista (`acknowledge`, el BE lo acepta en REJECTED) en

@@ -3,7 +3,7 @@
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
   <!-- On phones the canvas's column; from @5xl up as wide as a venue's page (max-w-300, px-8, pt-6), the
       cards two, then three, to a row. -->
-  <div class="mx-auto flex min-h-[calc(var(--page-h)-var(--header-h))] w-full max-w-300 flex-col px-4 pt-1 md:min-h-dvh @5xl:px-8 @5xl:pt-6"
+  <div class="mx-auto flex min-h-[calc(var(--page-h)-var(--header-h))] w-full max-w-300 flex-col px-4 pt-1 md:min-h-dvh @3xl:pb-10 @5xl:px-8 @5xl:pt-6"
     [class.pb-10]="!isAdmin">
     <a [routerLink]="context.back.url"
       class="-ml-1 flex h-11 items-center gap-1 self-start text-sm font-semibold text-lead no-underline">
@@ -17,7 +17,19 @@
     @if (isAdmin) {
     <div class="flex items-end justify-between gap-3">
       <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">{{ context.title }}</h1>
-      <span class="truncate text-[0.8125rem] text-muted">{{ scopeLabel() }}</span>
+      <div class="flex min-w-0 items-center gap-4">
+        <span class="truncate text-[0.8125rem] text-muted">{{ scopeLabel() }}</span>
+        <!-- From @3xl up "Nuova serata" is here, by the title: at the foot of a wide screen it was far
+            from everything. On phones it stays at the bottom, at the thumb (below). -->
+        <a [routerLink]="[context.basePath, 'nuova']"
+          class="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-rose px-5 text-sm font-extrabold text-(--ev-on-rose) no-underline @3xl:flex">
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.6"
+            stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Nuova serata
+        </a>
+      </div>
     </div>
 
     <app-event-search class="mt-4" (searchChange)="onSearch($event)" />
@@ -67,10 +79,11 @@
     </div>
 
     @if (isAdmin) {
-    <!-- AdminSerate.dc.html: "Nuova serata" always at the bottom, over a fade. -->
-    <div class="sticky bottom-(--bottom-inset) -mx-4 mt-auto flex flex-col bg-linear-to-t from-ground from-70% to-transparent px-4 pt-6 pb-6 @5xl:-mx-8 @5xl:px-8">
+    <!-- AdminSerate.dc.html: "Nuova serata" always at the bottom, over a fade. Phones only: from @3xl up
+        it's by the title. -->
+    <div class="sticky bottom-(--bottom-inset) -mx-4 mt-auto flex flex-col bg-linear-to-t from-ground from-70% to-transparent px-4 pt-6 pb-6 @3xl:hidden">
       <a [routerLink]="[context.basePath, 'nuova']"
-        class="flex h-13 items-center justify-center gap-2 rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) no-underline @3xl:self-end @3xl:px-8">
+        class="flex h-13 items-center justify-center gap-2 rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) no-underline">
         <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.6"
           stroke-linecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />

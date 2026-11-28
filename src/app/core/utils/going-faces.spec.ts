@@ -34,10 +34,10 @@ describe('withCountChange', () => {
 });
 
 describe('facesSeenBy', () => {
-  const FULL = ['sara.jpg', 'luca.jpg', 'anna.jpg'];
+  const FULL = ['sara.jpg', 'luca.jpg', 'anna.jpg', 'gio.jpg'];
 
-  it('puts the visitor first once they go, even with three faces there already', () => {
-    expect(facesSeenBy(FULL, 'me.jpg', true)).toEqual(['me.jpg', 'sara.jpg', 'luca.jpg']);
+  it('puts the visitor first once they go, even with every face there already', () => {
+    expect(facesSeenBy(FULL, 'me.jpg', true)).toEqual(['me.jpg', 'sara.jpg', 'luca.jpg', 'anna.jpg']);
     expect(facesSeenBy([], 'me.jpg', true)).toEqual(['me.jpg']);
   });
 
@@ -49,7 +49,7 @@ describe('facesSeenBy', () => {
     expect(facesSeenBy(['sara.jpg', 'me.jpg'], 'me.jpg', false)).toEqual(['sara.jpg']);
   });
 
-  it('is the backend three without a face of their own to show', () => {
+  it('is the backend list without a face of their own to show', () => {
     expect(facesSeenBy(FULL, null, true)).toEqual(FULL);
     expect(facesSeenBy(undefined, null, false)).toEqual([]);
   });

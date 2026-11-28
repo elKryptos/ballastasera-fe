@@ -3,9 +3,10 @@ import { EventCardDto } from '../models/event.model';
 import { UserDto } from '../models/user.model';
 import { AuthService } from '../services/auth.service';
 
-/** Faces the backend sends per card in goingAvatars (AVATAR_PREVIEW_LIMIT
- * in EventAttendanceServiceImpl). */
-export const GOING_FACES = 3;
+/** Faces shown per night, the rest a "+N": what the backend sends per card in goingAvatars
+ * (AVATAR_PREVIEW_LIMIT in EventAttendanceServiceImpl) should be as many. While it sends fewer,
+ * that's what shows, and the visitor's own face makes one more. */
+export const GOING_FACES = 4;
 
 /** The visitor's face among an event's goingAvatars, as the backend lists them
  * (findAvatarPreviewsByEventIdIn): their photo only with a public profile and
@@ -23,9 +24,9 @@ export function injectOwnFace(): Signal<string | null> {
 }
 
 /** A night's faces as the visitor sees them. Going, theirs comes first: the backend lists the first
- * three to say Ci vado, so a fourth wouldn't find themselves in it, on saying so or after a reload.
+ * few to say Ci vado, so a later one wouldn't find themselves in it, on saying so or after a reload.
  * Not going, never theirs, as in a list fetched before they changed their mind. Everyone else sees
- * the backend's own three. */
+ * the backend's own. */
 export function facesSeenBy(
   avatars: readonly string[] | undefined,
   ownFace: string | null,

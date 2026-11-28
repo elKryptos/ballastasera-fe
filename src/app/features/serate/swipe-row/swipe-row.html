@@ -116,8 +116,8 @@
           nobody here. -->
       <span class="pointer-events-none flex shrink-0 flex-col items-end gap-2 text-xs font-extrabold tabular-nums"
         aria-hidden="true">
-        <!-- Who's going, over the ✓ whose count they are: up to three faces, no "+N", the ✓ says how many
-            (beside). Nobody showing a face: nothing. -->
+        <!-- Who's going, over the ✓ whose count they are: up to four faces and a "+N" for the
+            rest, as on a night's page (beside). Nobody showing a face: nothing. -->
         @if (faces().length) {
         <app-going-faces beside [avatars]="faces()" [count]="night.goingCount" />
         }
@@ -142,11 +142,11 @@
         </span>
       </span>
 
-      <!-- The faces open «Chi ci va» (canvas, «Serate · chi ci va, dalla lista»): a 64×44 zone over them, in
+      <!-- The faces open «Chi ci va» (canvas, «Serate · chi ci va, dalla lista»): an 88×44 zone over them, in
           the row's top corner, so never over the chips below. Over the night's link (z-10); a slide or a
           hold from here is still the row's. -->
       @if (showsPeople && faces().length) {
-      <button type="button" class="absolute -top-1 -right-3 z-10 h-11 w-16 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
+      <button type="button" class="absolute -top-1 -right-3 z-10 h-11 w-22 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
         [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')"
         (click)="openPeople()"></button>
       }

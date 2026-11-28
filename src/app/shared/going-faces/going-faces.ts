@@ -15,7 +15,7 @@ const OVERLAP_PX = 8;
  * the flyer a small phone leaves the list's row ~56px, three faces and a
  * "+N" are 72. Those that don't fit go into the "+N"; none fitting, it's the
  * count in words again, which truncates. `beside`: the count is said next to it
- * (the Serate rows' ✓), so it's only the faces, small and all of them. */
+ * (the Serate rows' ✓), so no words, small and all of them, with the "+N" as on a night's page. */
 @Component({
   selector: 'app-going-faces',
   template: `
@@ -28,7 +28,8 @@ const OVERLAP_PX = 8;
       }
       @if (more() > 0) {
       <span
-        class="-ml-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-(--faces-ring) bg-(--ev-tag-bg) px-1 text-[0.6875rem] font-extrabold text-(--ev-tag-text) tabular-nums">
+        class="flex items-center justify-center rounded-full border-(--faces-ring) bg-(--ev-tag-bg) px-1 font-extrabold text-(--ev-tag-text) tabular-nums"
+        [class]="beside() ? '-ml-1.5 h-4.5 min-w-4.5 border-[1.5px] text-[0.5625rem]' : '-ml-2 h-6 min-w-6 border-2 text-[0.6875rem]'">
         +{{ more() }}
       </span>
       }
@@ -47,8 +48,8 @@ export class GoingFaces {
   /** With no face to show, the count in words ("3 ci vanno"). Off where the count is said already
    * (the list's ✓ button): then nothing. */
   readonly countInWords = input(true);
-  /** Where the count is said beside the faces (the Serate rows' ✓): only the faces, every one of them
-   * (three at most), 18px to keep to a line of small text. No "+N", no words, nothing to fit. */
+  /** Where the count is said beside the faces (the Serate rows' ✓): every face (GOING_FACES at most)
+   * and the "+N", 18px to keep to a line of small text. No words, nothing to fit. */
   readonly beside = input(false, { transform: booleanAttribute });
 
   /** The room this has, once measured: null server-side and until then,
@@ -65,7 +66,7 @@ export class GoingFaces {
     return shown;
   });
   protected readonly faces = computed(() => this.all().slice(0, this.shown()));
-  protected readonly more = computed(() => (this.beside() ? 0 : Math.max(0, this.count() - this.shown())));
+  protected readonly more = computed(() => Math.max(0, this.count() - this.shown()));
   protected readonly words = computed(() => goingWords(this.count()));
 
   constructor() {

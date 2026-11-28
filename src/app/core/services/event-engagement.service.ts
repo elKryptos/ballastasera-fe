@@ -90,24 +90,26 @@ export class EventEngagementService {
 
   /** Returns false, without doing anything, when signed out — the caller
    * opens the login dialog, since the action requires a session server-side. */
-  toggleGoing(eventId: string, onCountChange?: CountChange): boolean {
+  toggleGoing(eventId: string, onCountChange?: CountChange, onSaved?: () => void): boolean {
     return this.toggleOptimistic(
       this.goingEventIds,
       eventId,
       (id) => this.eventsService.addAttendance(id),
       (id) => this.eventsService.removeAttendance(id),
       onCountChange,
+      onSaved,
     );
   }
 
   /** Same contract as toggleGoing. */
-  toggleLike(eventId: string, onCountChange?: CountChange): boolean {
+  toggleLike(eventId: string, onCountChange?: CountChange, onSaved?: () => void): boolean {
     return this.toggleOptimistic(
       this.likedEventIds,
       eventId,
       (id) => this.eventsService.addFavorite(id),
       (id) => this.eventsService.removeFavorite(id),
       onCountChange,
+      onSaved,
     );
   }
 
@@ -133,6 +135,8 @@ export class EventEngagementService {
     add: (id: string) => Observable<void>,
     remove: (id: string) => Observable<void>,
     onCountChange?: CountChange,
+    /** Once the backend has said yes. */
+    onSaved?: () => void,
   ): boolean {
     if (!this.authService.isAuthenticated()) return false;
 
@@ -147,7 +151,10 @@ export class EventEngagementService {
 
     const request = wasActive ? remove(id) : add(id);
     request.subscribe({
-      complete: () => pending.delete(id),
+      complete: () => {
+        pending.delete(id);
+        onSaved?.();
+      },
       error: () => {
         pending.delete(id);
         // Restore the exact previous state rather than flipping again.

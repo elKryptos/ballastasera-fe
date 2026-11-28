@@ -1,7 +1,6 @@
-import { Component, DestroyRef, PLATFORM_ID, WritableSignal, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DOCUMENT, NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -33,6 +32,8 @@ import { AttendeesSheet } from './attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
 import { injectSwipeTip } from '../serate/swipe-coach';
 import { EventsService } from '../../core/services/events.service';
+import { EventEngagementService } from '../../core/services/event-engagement.service';
+import { CityEventsService } from '../../core/services/city-events.service';
 import { AuthService } from '../../core/services/auth.service';
 import { ORIGIN, PageSeo, SeoService, ShareImage, clip } from '../../core/services/seo.service';
 import { EventAttendeeDto, EventDetailDto } from '../../core/models/event.model';
@@ -155,8 +156,16 @@ export class EventDetails {
   /** Friends going, "Cerco qualcuno" and "Invita a ballare" (NightSocial). */
   protected readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   protected readonly attendeesOpen = signal(false);
-  protected readonly going = signal(false);
-  protected readonly liked = signal(false);
+  private readonly engagement = inject(EventEngagementService);
+  private readonly cityEvents = inject(CityEventsService);
+  protected readonly going = computed(() => {
+    const id = this.eventId();
+    return id !== null && !this.cancelled() && this.engagement.isGoing(id);
+  });
+  protected readonly liked = computed(() => {
+    const id = this.eventId();
+    return id !== null && !this.cancelled() && this.engagement.isLiked(id);
+  });
   /** After a Ci vado here: once, that the Serate tab's rows do it with a slide. */
   private readonly swipeTip = injectSwipeTip();
 
@@ -309,10 +318,6 @@ export class EventDetails {
 
   /** Only the id, so the effect below doesn't refetch on every count change. */
   private readonly eventId = computed(() => this.event()?.id ?? null);
-  // Toggles with a request still in flight: a second tap is ignored until
-  // it settles, or add/remove could reach the server in the wrong order and
-  // leave the button out of sync with the backend.
-  private readonly pendingToggles = new Set<WritableSignal<boolean>>();
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -323,23 +328,12 @@ export class EventDetails {
 
     // Parteciperò/Mi piace state follows the session, not just the first
     // load: signing in from the auth modal fetches it, signing out clears it.
-    // A cancelled night has no buttons to fill in.
+    // It's EventEngagementService's, the lists' own, so what's said here shows
+    // there on going back. A cancelled night has no buttons to fill in.
     effect(() => {
       const id = this.eventId();
-      if (!id || this.cancelled() || !this.authService.isAuthenticated()) {
-        this.going.set(false);
-        this.liked.set(false);
-        return;
-      }
-      // On failure (e.g. expired session) the buttons just stay unpressed.
-      this.eventsService.isGoing(id).subscribe({
-        next: (active) => this.going.set(active),
-        error: () => this.going.set(false),
-      });
-      this.eventsService.isFavorite(id).subscribe({
-        next: (active) => this.liked.set(active),
-        error: () => this.liked.set(false),
-      });
+      this.authService.isAuthenticated();
+      if (id && !this.cancelled()) untracked(() => this.engagement.sync(id));
     });
 
     // The page's own title, description and canonical URL, once the event is
@@ -384,18 +378,16 @@ export class EventDetails {
     const event = this.event();
     if (!event) return;
 
-    this.toggleOptimistic(
-      this.going,
+    const asked = this.engagement.toggleGoing(
       event.id,
-      (id) => this.eventsService.addAttendance(id),
-      (id) => this.eventsService.removeAttendance(id),
-      (activating) => this.adjustCount('goingCount', activating ? 1 : -1),
+      (delta) => this.adjustCount(event.id, 'goingCount', delta),
       () => {
         // The visitor joins (or leaves) "Chi ci va" by name too.
         this.loadAttendees(event.id);
         if (this.going()) this.swipeTip();
       },
     );
+    if (!asked) this.askSignIn();
   }
 
   protected openAttendees(): void {
@@ -412,13 +404,9 @@ export class EventDetails {
     const event = this.event();
     if (!event) return;
 
-    this.toggleOptimistic(
-      this.liked,
-      event.id,
-      (id) => this.eventsService.addFavorite(id),
-      (id) => this.eventsService.removeFavorite(id),
-      (activating) => this.adjustCount('likesCount', activating ? 1 : -1),
-    );
+    if (!this.engagement.toggleLike(event.id, (delta) => this.adjustCount(event.id, 'likesCount', delta))) {
+      this.askSignIn();
+    }
   }
 
   protected toggleVenueAbout(): void {
@@ -471,46 +459,17 @@ export class EventDetails {
     });
   }
 
-  // Shared by toggleGoing/toggleLike: flips local state immediately, fires
-  // the matching add/remove request, and rolls back if it fails. Mirrors
-  // EventEngagementService.toggleOptimistic, adapted to a single boolean
-  // instead of a Set.
-  private toggleOptimistic(
-    stateSignal: WritableSignal<boolean>,
-    id: string,
-    add: (id: string) => Observable<void>,
-    remove: (id: string) => Observable<void>,
-    adjustCount: (activating: boolean) => void,
-    saved?: () => void,
-  ): void {
-    if (!this.authService.isAuthenticated()) {
-      this.authText.set(null);
-      this.authOpen.set(true);
-      return;
-    }
-    if (this.pendingToggles.has(stateSignal)) return;
-
-    const wasActive = stateSignal();
-    stateSignal.set(!wasActive);
-    adjustCount(!wasActive);
-    this.pendingToggles.add(stateSignal);
-
-    const request = wasActive ? remove(id) : add(id);
-    request.subscribe({
-      complete: () => {
-        this.pendingToggles.delete(stateSignal);
-        saved?.();
-      },
-      error: () => {
-        this.pendingToggles.delete(stateSignal);
-        stateSignal.set(wasActive);
-        adjustCount(wasActive);
-      },
-    });
+  /** Parteciperò and Mi piace need a session server-side. */
+  private askSignIn(): void {
+    this.authText.set(null);
+    this.authOpen.set(true);
   }
 
-  private adjustCount(field: 'likesCount' | 'goingCount', delta: number): void {
+  /** The count on this page and the same night's in the lists (CityEventsService), so going back shows
+   * it too. Undone the same way if the backend says no. */
+  private adjustCount(id: string, field: 'likesCount' | 'goingCount', delta: number): void {
     this.event.update((event) => (event ? { ...event, [field]: Math.max(0, event[field] + delta) } : event));
+    this.cityEvents.adjustCount(id, field, delta);
   }
 
   protected eventTypeLabel(event: EventDetailDto): string {

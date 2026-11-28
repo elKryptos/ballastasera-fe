@@ -8,34 +8,50 @@ proposta B (scelta)» y «Serate · come gestire Ci vado…» (la Prova del swip
 
 Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el navegador.
 
-## ▶ Dónde lo dejamos (27/11, noche) — seguimos el 28/11
+## ▶ Dónde lo dejamos (28/11, noche)
 
-Rama `feature/menu-b`, 6 commits sin push, **todo compila** y los tests pasan (solo falla `app.spec.ts`, lo de
-Transloco de siempre):
-`a12c3aa` fuera /menu · `735363e` barra abajo + /tu · `0acd7c5` Serate (/serate) · `ac3e51d` mapa (chip Scuole,
-cards compactas, barra oculta con card abierta) · `09da5e8` swipe en Serate · `3092a26` fila del swipe igual a la Prova.
-**Nada se ha visto todavía en el navegador.** `environment.ts` tiene un cambio local del usuario (`social: true`) que
-nunca se incluye en los commits (`git add -A -- . ':!src/environments/environment.ts'`).
+Rama `feature/menu-b`, **32 commits sin push** (contando este del plan). Compila, la build de producción sale sin
+avisos (inicial 551 kB, aviso subido a 560 kB) y pasan 353/354 tests (solo falla `app.spec.ts`, lo de Transloco de
+siempre). `environment.ts` tiene un cambio local del usuario (`social: true`) que nunca entra en los commits
+(`git add -A -- . ':!src/environments/environment.ts'`).
 
-**Plan del 28/11, en este orden:**
-1. ~~**Fase 5**~~: hecha el 28/11 (ver la fase 5 abajo), con el toast «Lo sai?» de la página de la serata.
-2. **Limpieza de código**: repasar todo el diff de la rama contra `main` (`git diff main --stat`) buscando duplicados,
-   imports y estilos sin uso, comentarios que aún hablen del drawer o de /menu
-   (`grep -rn "drawer|/menu|menu's" src/app`), clases `.drawer-*` que ya nadie use, y el «Lista» de la rail (hoy
-   la rail lleva Serate a /serate; /lista solo desde Mappa | Lista). `/simplify` puede ayudar.
-3. **Control de errores**: `/code-review` de la rama; luego probar en el móvil con la lista de abajo; arreglar lo que
-   salga; comparar otra vez la home prerenderizada con `main` (los dos con `build:staging`, head idéntico; el
-   script de comparación estaba en el scratchpad: `<title>`, metas, links, JSON-LD y el texto del body); `pnpm build`
-   de producción.
-4. Merge a `main` cuando el usuario lo diga (él hace el push).
+**Hecho el 28/11** (detalle en cada sección de abajo):
+- Fase 5 (punto en Tu, toast «Lo sai?») y la limpieza de toda la rama («Limpieza (28/11)»).
+- Serate: tocar abre la serata; mantener pulsado abre el menú a los 0,5 s con el dedo aún abajo; LIVE como la
+  lista del mapa; un solo verde (`--ev-partner`); el borde de la fila ya no se corta en las esquinas.
+- «Chi ci va» desde la lista: tocando las caras o desde el menú; con el nombre de la serata y el local, alto según
+  la gente, filas grises solo si el VPS tarda; se reabre al volver de un perfil (`reopenAttendees`).
+- «Cerco qualcuno» explicado: la hoja de confirmación cada vez, también con perfil privado («Accendilo lo stesso»).
+- Deslizar hacia abajo para cerrar: el menú, los Filtri, «Chi ci va» y todas las `app-sheet`; sin el salto feo al
+  abrir o cerrar.
+- Las caras (M8): hasta 4 encima del ✓ y «+N», la primera encima; la tuya la primera en cuanto vas.
+- Ci vado/Mi piace desde la página de la serata se ven en las listas al volver (`EventEngagementService`).
+- Desktop: la barra de abajo ya no sale; en el admin, «Nuova serata» junto al título.
 
-**Qué probar en el móvil:** barra abajo y header (el «+» solo con organizador/admin), /tu en las 4 variantes (usuario sin
-solicitud, en revisión, rechazada, organizador/admin), Serate (Filtri con ciudad/km/orden, días compartidos con el mapa,
-«Ci vai» arriba, «Stasera è tranquilla»), /lista desde Mappa | Lista (sin cambios), mapa (chip Scuole, carrusel de 64px
-encima de la barra, la barra se esconde con una serata abierta), swipe (scroll vertical suave, umbral 90px, mantener
-pulsado sin menú del navegador, chips deslizables sin mover la fila, la sbirciata solo las primeras visitas, colores como
-en la Prova), y que las barras sticky (serata, formularios, «Salva») queden encima de la barra de abajo. Sin sesión: la
-barra igual, Amici y Le tue serate abren el login.
+**Pendiente del usuario:**
+- **Backend:** `AVATAR_PREVIEW_LIMIT = 4` en `EventAttendanceServiceImpl.java:31` y desplegar en el VPS. Sin eso
+  se ven 3 caras (4 si vas y no estabas entre ellas).
+- El **trailer** de Instagram va aparte, en `ballastasera-trailer-menu-b/` (fuera de este repo), con su
+  `PLAN-menu-b.md`; falta elegir la música.
+
+**Siguiente, en este orden:**
+1. **Control de errores**: `/code-review` de la rama; probar en el móvil **con sesión** (lista de abajo); arreglar
+   lo que salga.
+2. Comparar otra vez la home prerenderizada con `main` (los dos con `build:staging`, head idéntico: `<title>`,
+   metas, links, JSON-LD y el texto del body) y `pnpm build` de producción, mirando también los avisos.
+3. Merge a `main` cuando el usuario lo diga (él hace el push).
+
+**Qué probar en el móvil** (lo de sin sesión ya se vio en Chrome con emulación táctil; falta lo que pide sesión):
+- Barra abajo y header (el «+» solo con organizador/admin); /tu en las 4 variantes (sin solicitud, en revisión,
+  rechazada con su punto, organizador/admin).
+- Serate: Filtri (ciudad, km, orden), días compartidos con el mapa, «Ci vai» arriba, «Stasera è tranquilla».
+- Swipe: → Ci vado con coriandoli y los chips; ← Mi piace; mantener pulsado; la sbirciata solo las primeras visitas.
+- Después de Ci vado: tu cara la primera; «Cerco qualcuno» con su confirmación (perfil público y privado) y el
+  punto verde; Invita; Condividi.
+- «Chi ci va»: abrir a alguien, «Vedi il profilo», volver atrás → la lista otra vez (Serate y la página de la serata).
+- Mapa (chip Scuole, carrusel encima de la barra, la barra se esconde con una serata abierta) y que las barras
+  sticky (serata, formularios, «Salva») queden encima de la barra de abajo.
+- Sin sesión: la misma barra; Amici y Le tue serate abren el login.
 
 ## Decisiones (27/11)
 

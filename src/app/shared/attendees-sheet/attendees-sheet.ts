@@ -27,6 +27,8 @@ import { AttendeeProfile } from './attendee-profile/attendee-profile';
 
 /** People per page of the list, as the backend's default. */
 const PAGE_SIZE = 20;
+/** At most this many placeholder rows while the first page loads (see skeletons). */
+const SKELETON_ROWS = 6;
 /** Faces stacked in the header, next to "Chi ci va". */
 const HEADER_FACES = 3;
 
@@ -97,8 +99,12 @@ export class AttendeesSheet {
   /** Not loaded yet, for "Carica altri (8)". */
   protected readonly remaining = computed(() => Math.max(0, this.publicCount() - this.attendees().length));
 
-  /** Placeholder rows while the first page loads, so the sheet has its shape at once. */
-  protected readonly skeletons = [1, 2, 3, 4];
+  /** Placeholder rows while the first page loads, so the sheet has its shape at once: one a person going,
+   * up to SKELETON_ROWS. The sheet is as tall as its list, so a fixed number made a small night's sheet
+   * shrink as its people came in, still sliding up. */
+  protected readonly skeletons = computed(() =>
+    Array.from({ length: Math.min(SKELETON_ROWS, Math.max(1, this.goingCount())) }, (_, index) => index),
+  );
 
   /** Going, but with a private profile: counted, never named. */
   protected readonly hiddenCount = computed(() => Math.max(0, this.goingCount() - this.publicCount()));

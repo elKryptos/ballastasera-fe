@@ -125,8 +125,8 @@
     </div>
     } @else if (loading()) {
     <!-- The first page on its way: rows' shapes, not a line of text. -->
-    <ul class="people" role="status" aria-label="Caricamento di chi partecipa">
-      @for (skeleton of skeletons; track skeleton) {
+    <ul class="people loading-rows" role="status" aria-label="Caricamento di chi partecipa">
+      @for (skeleton of skeletons(); track skeleton) {
       <li class="skeleton" aria-hidden="true">
         <span class="skeleton-face"></span>
         <span class="skeleton-lines">

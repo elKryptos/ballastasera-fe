@@ -389,6 +389,18 @@ list doesn't make it jump. */
   }
 }
 
+/* The placeholder rows hold the sheet's height from the start, but only show when the first page is
+slow, past 300ms: a quick answer goes straight to the people, without a flash of grey rows. */
+.loading-rows {
+  animation: appear 0.2s ease-out 0.3s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-face,
   .skeleton-line {

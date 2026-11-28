@@ -24,10 +24,6 @@ const PULL_CLICK_MS = 400;
     '[class.pulling]': 'pulling()',
     '[style.translate]': 'offset()',
     '(pointerdown)': 'start($event)',
-    // On the window, not the handle: a finger pulling the sheet down soon leaves it.
-    '(window:pointermove)': 'move($event)',
-    '(window:pointerup)': 'end($event)',
-    '(window:pointercancel)': 'cancel($event)',
   },
 })
 export class PullToClose {
@@ -44,7 +40,14 @@ export class PullToClose {
    * closing slide still runs, from wherever the sheet was let go. */
   protected readonly offset = computed(() => (this.pull() > 0 ? `0 ${this.pull()}px` : null));
 
+  /** The finger's moves, followed on the window (a finger pulling the sheet down soon leaves the handle),
+   * and only during a pull: a closed sheet, or one just looked at, listens to nothing. */
+  private readonly onMove = (event: PointerEvent) => this.move(event);
+  private readonly onEnd = (event: PointerEvent) => this.end(event);
+  private readonly onCancel = (event: PointerEvent) => this.cancel(event);
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.unlisten());
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     // Each opening starts in place: one closed by a pull kept its offset while it slid away, one closed
     // mid-pull (Esc) may have a pull still going.
@@ -70,18 +73,22 @@ export class PullToClose {
     this.pointer = event.pointerId;
     this.startY = event.clientY;
     this.pulling.set(true);
+    window.addEventListener('pointermove', this.onMove);
+    window.addEventListener('pointerup', this.onEnd);
+    window.addEventListener('pointercancel', this.onCancel);
   }
 
   /** Only the finger that started the pull moves the sheet: a second one is ignored. */
-  protected move(event: PointerEvent): void {
+  private move(event: PointerEvent): void {
     if (event.pointerId !== this.pointer) return;
     this.pull.set(Math.max(0, event.clientY - this.startY));
   }
 
   /** Let go: far enough, it closes (keeping its offset, so it slides away from there); otherwise it
    * springs back. */
-  protected end(event: PointerEvent): void {
+  private end(event: PointerEvent): void {
     if (event.pointerId !== this.pointer) return;
+    this.unlisten();
     this.pointer = null;
     this.pulling.set(false);
     const pulled = this.pull();
@@ -90,14 +97,22 @@ export class PullToClose {
     else this.pull.set(0);
   }
 
-  protected cancel(event: PointerEvent): void {
+  private cancel(event: PointerEvent): void {
     if (event.pointerId !== this.pointer) return;
     this.reset();
   }
 
   private reset(): void {
+    this.unlisten();
     this.pointer = null;
     this.pulling.set(false);
     this.pull.set(0);
+  }
+
+  private unlisten(): void {
+    if (typeof window === 'undefined') return;
+    window.removeEventListener('pointermove', this.onMove);
+    window.removeEventListener('pointerup', this.onEnd);
+    window.removeEventListener('pointercancel', this.onCancel);
   }
 }

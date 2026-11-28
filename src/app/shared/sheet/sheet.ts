@@ -38,7 +38,6 @@ let nextId = 0;
 })
 export class Sheet {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly destroyRef = inject(DestroyRef);
 
   readonly open = model(false);
   readonly title = input.required<string>();
@@ -51,8 +50,11 @@ export class Sheet {
   protected readonly closedBy = signal<'any' | 'none'>('any');
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly backdrop = new BackdropDismiss();
+  /** Stops waiting for a lift (see waitForLift): one wait at a time. */
+  private stopWaiting: (() => void) | null = null;
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.stopWaiting?.());
     // showModal() puts it in the top layer, makes the page behind inert and traps the focus.
     effect(() => {
       if (!this.isBrowser) return;
@@ -84,23 +86,24 @@ export class Sheet {
 
   /** No light dismiss until every press down now is lifted, and that lift's own events are through. */
   private waitForLift(): void {
+    this.stopWaiting?.();
     this.closedBy.set('none');
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const lifted = () => {
-      if (pressedPointers.size) return;
-      stop();
-      timer = setTimeout(() => this.closedBy.set('any'));
-    };
-    const stop = () => {
+    const unlisten = () => {
       window.removeEventListener('pointerup', lifted, true);
       window.removeEventListener('pointercancel', lifted, true);
+    };
+    const lifted = () => {
+      if (pressedPointers.size) return;
+      unlisten();
+      timer = setTimeout(() => this.closedBy.set('any'));
     };
     // After the module's own listeners (added first), so the lifted pointer is already gone from the set.
     window.addEventListener('pointerup', lifted, true);
     window.addEventListener('pointercancel', lifted, true);
-    this.destroyRef.onDestroy(() => {
-      stop();
+    this.stopWaiting = () => {
+      unlisten();
       clearTimeout(timer);
-    });
+    };
   }
 }

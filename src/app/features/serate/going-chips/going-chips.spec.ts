@@ -50,12 +50,20 @@ describe('GoingChips, «Cerco qualcuno»', () => {
     fixture.componentRef.setInput('event', NIGHT);
     fixture.componentRef.setInput('partner', partner);
     fixture.detectChanges();
-    // jsdom's <dialog> has no showModal: the open attribute is enough here.
-    for (const dialog of element().querySelectorAll('dialog')) {
-      dialog.showModal = () => dialog.setAttribute('open', '');
-      dialog.close = () => dialog.removeAttribute('open');
-    }
   });
+
+  // jsdom's <dialog> has no showModal: the open attribute is enough here. On the prototype, as the
+  // confirmation's sheet is only made once it's wanted.
+  const { showModal, close } = HTMLDialogElement.prototype;
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+  afterAll(() => Object.assign(HTMLDialogElement.prototype, { showModal, close }));
 
   it('asks first, every time: nothing is turned on by the chip alone', () => {
     chip().click();

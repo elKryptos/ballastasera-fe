@@ -112,9 +112,15 @@
         }
       </span>
 
-      <!-- The two actions, each with its count, nothing at 0: a column of zeros reads as nobody here. -->
+      <!-- Who's going, then the two actions, each with its count, nothing at 0: a column of zeros reads as
+          nobody here. -->
       <span class="pointer-events-none flex shrink-0 flex-col items-end gap-2 text-xs font-extrabold tabular-nums"
         aria-hidden="true">
+        <!-- Who's going, over the ✓ whose count they are: up to three faces, no "+N", the ✓ says how many
+            (beside). Nobody showing a face: nothing. -->
+        @if (night.goingAvatars?.length) {
+        <app-going-faces beside [avatars]="night.goingAvatars" [count]="night.goingCount" />
+        }
         <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'">
           <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
@@ -134,18 +140,13 @@
           <span [class.tick]="likeBurst()">{{ night.likesCount }}</span>
           }
         </span>
-        <!-- Who's going, under the heart (canvas, «Serate · righe, proposta»): up to three faces, no "+N",
-            the ✓ says how many (beside). Nobody showing a face: nothing. -->
-        @if (night.goingAvatars?.length) {
-        <app-going-faces beside [avatars]="night.goingAvatars" [count]="night.goingCount" />
-        }
       </span>
 
       <!-- The faces open «Chi ci va» (canvas, «Serate · chi ci va, dalla lista»): a 64×44 zone over them, in
-          this top part's corner, never over the chips below. Over the night's link (z-10); a slide or a hold
-          from here is still the row's. -->
+          the row's top corner, so never over the chips below. Over the night's link (z-10); a slide or a
+          hold from here is still the row's. -->
       @if (showsPeople && night.goingAvatars?.length) {
-      <button type="button" class="absolute -right-3 -bottom-1 z-10 h-11 w-16 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
+      <button type="button" class="absolute -top-1 -right-3 z-10 h-11 w-16 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
         [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')"
         (click)="openPeople()"></button>
       }

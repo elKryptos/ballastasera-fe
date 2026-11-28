@@ -62,7 +62,9 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
       }
     </div>
 
-    @if (socialEnabled) {
+    <!-- Made the first time it's wanted, then kept (its closing slide needs it there): not one sheet
+        per gone-to row, most never opened. -->
+    @if (confirmMade()) {
     <app-partner-confirm [(open)]="confirmOpen" [event]="event()" (confirmed)="turnPartnerOn()" />
     }
   `,
@@ -137,9 +139,11 @@ export class GoingChips {
   /** «Cerco qualcuno» (canvas, «Serate · Cerco qualcuno, spiegato»): on, through the confirmation, every
    * time; off at once. */
   protected readonly confirmOpen = signal(false);
+  protected readonly confirmMade = signal(false);
 
   protected togglePartner(): void {
     if (!this.partner().on()) {
+      this.confirmMade.set(true);
       this.confirmOpen.set(true);
       return;
     }

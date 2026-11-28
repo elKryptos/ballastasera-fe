@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
-import { addressTown, formatClock, liveLabel } from '../../../core/utils/event-format';
+import { addressTown, formatClock, isLiveAt } from '../../../core/utils/event-format';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
@@ -93,8 +93,9 @@ export class SwipeRow {
     computed(() => this.socialEnabled && this.going()),
   );
 
-  protected readonly live = computed(() => liveLabel(this.event(), this.now()));
-  protected readonly when = computed(() => this.live() ?? formatClock(this.event().startAt));
+  /** On now: "dalle 20:30" and the LIVE badge, as the map's list has it. */
+  protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
+  protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   protected readonly place = computed(() => this.event().venueName ?? addressTown(this.event().address));
 
   private readonly drag = signal<number | null>(null);

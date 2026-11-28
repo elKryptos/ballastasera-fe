@@ -49,6 +49,8 @@ export class GoingFaces {
   readonly countInWords = input(true);
   /** Faces the height of a line of small text (18px), where 24px would make the row taller: the Serate tab's rows. */
   readonly small = input(false, { transform: booleanAttribute });
+  /** The "+N" for everyone not shown. Off where the count is said already, by the side (the Serate tab's ✓). */
+  readonly moreChip = input(true);
 
   /** The room this has, once measured: null server-side and until then,
    * which shows every face. */
@@ -61,11 +63,11 @@ export class GoingFaces {
     let shown = this.all().length;
     if (width === null) return shown;
     const size = this.small() ? 'small' : 'normal';
-    while (shown > 0 && stackWidth(shown, this.count() - shown, size) > width) shown--;
+    while (shown > 0 && stackWidth(shown, this.moreChip() ? this.count() - shown : 0, size) > width) shown--;
     return shown;
   });
   protected readonly faces = computed(() => this.all().slice(0, this.shown()));
-  protected readonly more = computed(() => Math.max(0, this.count() - this.shown()));
+  protected readonly more = computed(() => (this.moreChip() ? Math.max(0, this.count() - this.shown()) : 0));
   protected readonly words = computed(() => (this.count() === 1 ? 'ci va' : 'ci vanno'));
 
   constructor() {

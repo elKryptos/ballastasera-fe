@@ -1,7 +1,9 @@
 @let night = event();
-<div class="relative overflow-hidden rounded-2xl" (contextmenu)="$event.preventDefault()">
+<!-- The clip for the card as it slides, 1px outside it all round (-m-px p-px, its radius 1px more): on the
+    card's own curve it would shave its border at the corners, the rose one of Ci vado most of all. -->
+<div class="relative -m-px overflow-hidden rounded-[calc(1rem+1px)] p-px" (contextmenu)="$event.preventDefault()">
   <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. -->
-  <div class="absolute inset-0 flex items-center gap-2 rounded-2xl bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
+  <div class="absolute inset-px flex items-center gap-2 rounded-2xl bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
     [style.opacity]="goReveal()" aria-hidden="true">
     <span class="under-icon" [style.transform]="'scale(' + goScale() + ')'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -12,7 +14,7 @@
     </span>
     {{ goLabel() }}
   </div>
-  <div class="absolute inset-0 flex items-center justify-end gap-2 rounded-2xl bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
+  <div class="absolute inset-px flex items-center justify-end gap-2 rounded-2xl bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
     [style.opacity]="likeReveal()" aria-hidden="true">
     {{ likeLabel() }}
     <span class="under-icon" [style.transform]="'scale(' + likeScale() + ')'">
@@ -81,8 +83,15 @@
       </span>
 
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="text-xs font-extrabold tabular-nums" [class]="live() ? 'text-(--ev-link)' : 'text-(--ev-text)'">
+        <span class="flex items-center gap-2 text-xs font-extrabold text-(--ev-text) tabular-nums">
           {{ when() }}
+          @if (live()) {
+          <!-- As on the map's list: white on --color-live, its dot blinking (.live-dot). -->
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-live px-1.75 py-0.5 text-[0.65625rem] tracking-[0.03em] text-white uppercase">
+            <span class="live-dot size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+            Live
+          </span>
+          }
         </span>
         <!-- The whole row opens the night: the title's link covers it (after:absolute). -->
         <a [routerLink]="['/evento', night.id]" draggable="false" (click)="click($event)"
@@ -96,19 +105,15 @@
           }
           <app-event-price class="shrink-0 font-extrabold" [event]="night" />
         </span>
-        <!-- Who's going: their faces and a "+N" (GoingFaces, as on the map's list), or the count in words
-            where nobody shows a face. Gone to, "Ci vai" first. -->
-        <span class="flex min-w-0 items-center gap-1.5 text-[0.78125rem] whitespace-nowrap text-(--ev-soft)">
-          @if (going()) {
-          <span class="shrink-0"><strong class="text-(--ev-link)">Ci vai</strong>@if (partner.on()) { · cerchi qualcuno }</span>
-          @if (night.goingAvatars?.length) {
-          <span aria-hidden="true">·</span>
-          <app-going-faces small [avatars]="night.goingAvatars" [count]="night.goingCount" [countInWords]="false" />
-          }
-          } @else if (night.goingCount > 0) {
-          <app-going-faces small [avatars]="night.goingAvatars" [count]="night.goingCount" />
-          }
+        <!-- A fourth line only once gone to: who's going is in the right-hand column. -->
+        @if (going()) {
+        <span class="truncate text-[0.78125rem] text-(--ev-soft)">
+          <strong class="text-(--ev-link)">Ci vai</strong>@if (partner.on()) { · cerchi qualcuno }
         </span>
+        }
+        @if (night.goingCount > 0) {
+        <span class="sr-only">{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</span>
+        }
       </span>
 
       <!-- The two actions, each with its count, nothing at 0: a column of zeros reads as nobody here. -->
@@ -133,6 +138,12 @@
           <span [class.tick]="likeBurst()">{{ night.likesCount }}</span>
           }
         </span>
+        <!-- Who's going, under the heart (canvas, «Serate · righe, proposta»): up to three faces, no "+N",
+            the ✓ says how many. Nobody showing a face: nothing. -->
+        @if (night.goingAvatars?.length) {
+        <app-going-faces class="!flex-none" small [avatars]="night.goingAvatars" [count]="night.goingCount"
+          [countInWords]="false" [moreChip]="false" />
+        }
       </span>
     </div>
 

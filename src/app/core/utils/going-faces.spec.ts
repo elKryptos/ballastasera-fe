@@ -1,6 +1,6 @@
 import { EventCardDto } from '../models/event.model';
 import { UserDto } from '../models/user.model';
-import { publicAvatar, withCountChange } from './going-faces';
+import { facesSeenBy, publicAvatar, withCountChange } from './going-faces';
 
 const ME = { avatarUrl: 'me.jpg', showProfilePublic: true, attendanceVisibility: 'EVERYONE' } as UserDto;
 const NIGHT = { goingCount: 1, likesCount: 0, goingAvatars: ['sara.jpg'] } as unknown as EventCardDto;
@@ -25,14 +25,32 @@ describe('publicAvatar', () => {
 });
 
 describe('withCountChange', () => {
-  it('puts the face last on going, and takes it out on leaving', () => {
-    const going = withCountChange(NIGHT, 'goingCount', 1, 'me.jpg');
+  it('moves the count, never below 0, and leaves the faces as they are', () => {
+    const going = withCountChange(NIGHT, 'goingCount', 1);
     expect(going.goingCount).toBe(2);
-    expect(going.goingAvatars).toEqual(['sara.jpg', 'me.jpg']);
-    expect(withCountChange(going, 'goingCount', -1, 'me.jpg').goingAvatars).toEqual(['sara.jpg']);
+    expect(going.goingAvatars).toEqual(['sara.jpg']);
+    expect(withCountChange(NIGHT, 'likesCount', -1).likesCount).toBe(0);
+  });
+});
+
+describe('facesSeenBy', () => {
+  const FULL = ['sara.jpg', 'luca.jpg', 'anna.jpg'];
+
+  it('puts the visitor first once they go, even with three faces there already', () => {
+    expect(facesSeenBy(FULL, 'me.jpg', true)).toEqual(['me.jpg', 'sara.jpg', 'luca.jpg']);
+    expect(facesSeenBy([], 'me.jpg', true)).toEqual(['me.jpg']);
   });
 
-  it('only counts, without a face to show', () => {
-    expect(withCountChange(NIGHT, 'goingCount', 1, null).goingAvatars).toEqual(['sara.jpg']);
+  it('shows their face once, wherever the backend had it', () => {
+    expect(facesSeenBy(['sara.jpg', 'me.jpg'], 'me.jpg', true)).toEqual(['me.jpg', 'sara.jpg']);
+  });
+
+  it('takes it out when they no longer go', () => {
+    expect(facesSeenBy(['sara.jpg', 'me.jpg'], 'me.jpg', false)).toEqual(['sara.jpg']);
+  });
+
+  it('is the backend three without a face of their own to show', () => {
+    expect(facesSeenBy(FULL, null, true)).toEqual(FULL);
+    expect(facesSeenBy(undefined, null, false)).toEqual([]);
   });
 });

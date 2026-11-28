@@ -1,5 +1,7 @@
+import { Signal, computed, inject } from '@angular/core';
 import { EventCardDto } from '../models/event.model';
 import { UserDto } from '../models/user.model';
+import { AuthService } from '../services/auth.service';
 
 /** Faces the backend sends per card in goingAvatars (AVATAR_PREVIEW_LIMIT
  * in EventAttendanceServiceImpl). */
@@ -9,26 +11,39 @@ export const GOING_FACES = 3;
  * (findAvatarPreviewsByEventIdIn): their photo only with a public profile and
  * the nights they go to shown to everyone ("Chi ci va": EVERYONE). Anything
  * less and the backend leaves them out for all, so they aren't put in here
- * either: what they see on saying Ci vado is what everyone sees, reload or not. */
+ * either: they never see their face where nobody else would. */
 export function publicAvatar(user: UserDto | null): string | null {
   return user?.showProfilePublic && user.attendanceVisibility === 'EVERYONE' ? user.avatarUrl : null;
 }
 
-/** An event card after the visitor's own +1/-1 on likes or going, as the
- * backend will have it: going, their face joins goingAvatars too, last — the
- * backend lists them in the order they said they'd go, so not at all once
- * it's full — and leaves it when they no longer are. */
+/** The visitor's publicAvatar, as it changes (signing in, a new photo, the privacy settings). */
+export function injectOwnFace(): Signal<string | null> {
+  const auth = inject(AuthService);
+  return computed(() => publicAvatar(auth.currentUser()));
+}
+
+/** A night's faces as the visitor sees them. Going, theirs comes first: the backend lists the first
+ * three to say Ci vado, so a fourth wouldn't find themselves in it, on saying so or after a reload.
+ * Not going, never theirs, as in a list fetched before they changed their mind. Everyone else sees
+ * the backend's own three. */
+export function facesSeenBy(
+  avatars: readonly string[] | undefined,
+  ownFace: string | null,
+  going: boolean,
+): readonly string[] {
+  const others = (avatars ?? []).filter((url) => url !== ownFace);
+  return going && ownFace ? [ownFace, ...others].slice(0, GOING_FACES) : others;
+}
+
+/** An event card after the visitor's own +1/-1 on likes or going. Their face
+ * isn't moved here: facesSeenBy puts it in, or leaves it out, wherever the
+ * faces are shown. */
 export function withCountChange(
   event: EventCardDto,
   field: 'likesCount' | 'goingCount',
   delta: number,
-  ownAvatar: string | null,
 ): EventCardDto {
-  const bumped = { ...event, [field]: Math.max(0, event[field] + delta) };
-  if (field !== 'goingCount' || !ownAvatar) return bumped;
-  const others = (event.goingAvatars ?? []).filter((url) => url !== ownAvatar);
-  const joins = delta > 0 && others.length < GOING_FACES;
-  return { ...bumped, goingAvatars: joins ? [...others, ownAvatar] : others };
+  return { ...event, [field]: Math.max(0, event[field] + delta) };
 }
 
 /** What follows how many go: "1 ci va", "48 ci vanno". */

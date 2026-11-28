@@ -118,8 +118,8 @@
         aria-hidden="true">
         <!-- Who's going, over the ✓ whose count they are: up to three faces, no "+N", the ✓ says how many
             (beside). Nobody showing a face: nothing. -->
-        @if (night.goingAvatars?.length) {
-        <app-going-faces beside [avatars]="night.goingAvatars" [count]="night.goingCount" />
+        @if (faces().length) {
+        <app-going-faces beside [avatars]="faces()" [count]="night.goingCount" />
         }
         <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'">
           <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -145,7 +145,7 @@
       <!-- The faces open «Chi ci va» (canvas, «Serate · chi ci va, dalla lista»): a 64×44 zone over them, in
           the row's top corner, so never over the chips below. Over the night's link (z-10); a slide or a
           hold from here is still the row's. -->
-      @if (showsPeople && night.goingAvatars?.length) {
+      @if (showsPeople && faces().length) {
       <button type="button" class="absolute -top-1 -right-3 z-10 h-11 w-16 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-(--ev-link)"
         [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')"
         (click)="openPeople()"></button>

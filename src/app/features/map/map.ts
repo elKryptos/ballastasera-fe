@@ -20,7 +20,6 @@ import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { EventsService, MapBounds } from '../../core/services/events.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { CitiesService } from '../../core/services/cities.service';
-import { AuthService } from '../../core/services/auth.service';
 import { DanceStylesService } from '../../core/services/dance-styles.service';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
@@ -35,7 +34,7 @@ import { VenueMapPinDto } from '../../core/models/venue.model';
 import { CityDto } from '../../core/models/city.model';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
 import { isLiveAt } from '../../core/utils/event-format';
-import { publicAvatar, withCountChange } from '../../core/utils/going-faces';
+import { withCountChange } from '../../core/utils/going-faces';
 import {
   compareByLiveThenStart,
   matchesEventFilters,
@@ -225,7 +224,6 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   private readonly mapViewState = inject(MapViewStateService);
   private readonly themeService = inject(ThemeService);
   private readonly userLocation = inject(UserLocationService);
-  private readonly authService = inject(AuthService);
   protected readonly filters = inject(EventFiltersService);
   /** Parteciperò/Mi piace state for the open card — see EventEngagementService. */
   protected readonly engagement = inject(EventEngagementService);
@@ -1214,11 +1212,9 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   a refetch (the lists' cached copy is EventEngagementService's to move). The card
   is updated on its own, not from the list: after a search its event may no
   longer be among the fetched ones. Reversed by EventEngagementService's
-  rollback on request failure. Going, the card's faces follow too
-  (withCountChange). */
+  rollback on request failure. */
   private adjustCount(eventId: string, field: 'likesCount' | 'goingCount', delta: number): void {
-    const ownAvatar = publicAvatar(this.authService.currentUser());
-    const bump = (event: EventCardDto): EventCardDto => withCountChange(event, field, delta, ownAvatar);
+    const bump = (event: EventCardDto): EventCardDto => withCountChange(event, field, delta);
 
     this.events.update((events) =>
       events.map((event) => (event.id === eventId ? bump(event) : event)),

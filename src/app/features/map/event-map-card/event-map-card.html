@@ -68,7 +68,7 @@
         <app-event-price class="text-sm font-extrabold" [event]="event()" />
         @if (event().goingCount; as going) {
         <span aria-hidden="true">·</span>
-        <app-going-faces class="flex-1" [avatars]="event().goingAvatars" [count]="going" />
+        <app-going-faces class="flex-1" [avatars]="faces()" [count]="going" />
         }
         @if (event().likesCount; as likes) {
         <span aria-hidden="true">·</span>

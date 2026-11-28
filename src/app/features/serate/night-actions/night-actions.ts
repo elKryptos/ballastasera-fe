@@ -1,9 +1,10 @@
-import { Component, inject, input, model, output } from '@angular/core';
+import { Component, computed, inject, input, model, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { MapViewStateService } from '../../../core/services/map-view-state.service';
+import { facesSeenBy, injectOwnFace } from '../../../core/utils/going-faces';
 import { injectPageShare } from '../../../core/utils/page-share';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { NavIcon } from '../../../shared/nav-icon/nav-icon';
@@ -32,8 +33,8 @@ import { Sheet } from '../../../shared/sheet/sheet';
             <span class="action-title">Chi ci va</span>
             <span class="action-sub">{{ night.goingCount }} {{ night.goingCount === 1 ? 'persona' : 'persone' }}</span>
           </span>
-          @if (night.goingAvatars?.length) {
-          <app-going-faces beside ring="var(--ev-raised)" [avatars]="night.goingAvatars" [count]="night.goingCount" />
+          @if (faces().length) {
+          <app-going-faces beside ring="var(--ev-raised)" [avatars]="faces()" [count]="night.goingCount" />
           }
         </button>
         }
@@ -148,6 +149,9 @@ export class NightActions {
   /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
   protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
   protected readonly pageShare = injectPageShare();
+  private readonly ownFace = injectOwnFace();
+  /** Who's going, the visitor first once they are (facesSeenBy), as on the row. */
+  protected readonly faces = computed(() => facesSeenBy(this.event()?.goingAvatars, this.ownFace(), this.going()));
 
   protected share(night: EventCardDto): void {
     void this.pageShare.share(night.title, `/evento/${night.id}`);

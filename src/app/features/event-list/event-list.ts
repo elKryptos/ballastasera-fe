@@ -10,6 +10,7 @@ import { EventFiltersService } from '../../core/services/event-filters.service';
 import { addressPrimary, addressTown, formatClock, isLiveAt, Pricing } from '../../core/utils/event-format';
 import { isHalloweenEvent } from '../../core/utils/event-filters';
 import { formatDistance } from '../../core/utils/geo';
+import { facesSeenBy, injectOwnFace } from '../../core/utils/going-faces';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
@@ -78,6 +79,7 @@ export class EventList {
   protected readonly danceStyles = signal<DanceStyleDto[]>([]);
   protected readonly filtersOpen = signal(false);
   protected readonly authOpen = signal(false);
+  private readonly ownFace = injectOwnFace();
 
   /** Types and price — the styles have their own row here, outside the dialog. */
   protected readonly dialogFilterCount = computed(() => this.filters.types().size + (this.filters.freeOnly() ? 1 : 0));
@@ -134,7 +136,7 @@ export class EventList {
       styles: event.danceStyles,
       pricing: event,
       going: event.goingCount,
-      goingAvatars: event.goingAvatars,
+      goingAvatars: facesSeenBy(event.goingAvatars, this.ownFace(), this.list.isGoing(event.id)),
       goingMe: this.list.isGoing(event.id),
       likes: event.likesCount,
       liked: this.list.isLiked(event.id),

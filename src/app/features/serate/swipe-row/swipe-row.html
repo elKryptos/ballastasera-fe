@@ -96,11 +96,17 @@
           }
           <app-event-price class="shrink-0 font-extrabold" [event]="night" />
         </span>
-        <span class="truncate text-[0.78125rem] text-(--ev-soft)">
+        <!-- Who's going: their faces and a "+N" (GoingFaces, as on the map's list), or the count in words
+            where nobody shows a face. Gone to, "Ci vai" first. -->
+        <span class="flex min-h-6 min-w-0 items-center gap-1.5 text-[0.78125rem] whitespace-nowrap text-(--ev-soft)">
           @if (going()) {
-          <strong class="text-(--ev-link)">Ci vai</strong>@if (partner.on()) { · cerchi qualcuno }
+          <span class="shrink-0"><strong class="text-(--ev-link)">Ci vai</strong>@if (partner.on()) { · cerchi qualcuno }</span>
+          @if (night.goingAvatars?.length) {
+          <span aria-hidden="true">·</span>
+          <app-going-faces [avatars]="night.goingAvatars" [count]="night.goingCount" [countInWords]="false" />
+          }
           } @else if (night.goingCount > 0) {
-          <strong>{{ night.goingCount }} ci {{ night.goingCount === 1 ? 'va' : 'vanno' }}</strong>
+          <app-going-faces [avatars]="night.goingAvatars" [count]="night.goingCount" />
           }
         </span>
       </span>

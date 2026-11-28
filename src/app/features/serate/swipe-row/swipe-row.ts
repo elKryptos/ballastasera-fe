@@ -19,6 +19,7 @@ import { addressTown, formatClock, liveLabel } from '../../../core/utils/event-f
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
+import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { GoingChips } from '../going-chips/going-chips';
 
 /** How far the row follows the finger, at most. */
@@ -63,7 +64,7 @@ const CONFETTI = [
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips],
+  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
   host: { class: 'block' },
@@ -126,8 +127,12 @@ export class SwipeRow {
 
   private start: { x: number; buzzed: boolean } | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
+  private openTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Held long enough: letting go opens the quick actions. */
+  private held = false;
   private burstTimers: ReturnType<typeof setTimeout>[] = [];
-  /** A drag or a hold just ended on the card: the click that follows isn't a tap. */
+  /** A drag or a hold just ended on the card: the click that follows, if the browser sends one
+   * (a phone often doesn't), isn't a tap. Forgotten on the next press, so it can't eat that tap. */
   private swallowClick = false;
   /** Asked for here, so its reward shows once the page has said yes (signed out, it opens the login). */
   private wantGoBurst = false;
@@ -144,6 +149,7 @@ export class SwipeRow {
     });
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.holdTimer);
+      clearTimeout(this.openTimer);
       this.burstTimers.forEach(clearTimeout);
     });
   }
@@ -156,22 +162,22 @@ export class SwipeRow {
     // mid-drag would leave it hanging.
     if (event.pointerType === 'mouse') (event.currentTarget as Element).setPointerCapture(event.pointerId);
     this.start = { x: event.clientX, buzzed: false };
+    this.swallowClick = false;
+    this.held = false;
     this.drag.set(0);
     this.pressing.set(true);
     clearTimeout(this.holdTimer);
+    // Held: the buzz says so now, but the sheet waits for the finger to lift. Opened under it, the
+    // lift would land on its backdrop and close it at once (the dialog's light dismiss).
     this.holdTimer = setTimeout(() => {
       if (this.start === null || Math.abs(this.drag() ?? 0) > MOVE_PX) return;
-      this.start = null;
-      this.drag.set(null);
-      this.pressing.set(false);
-      this.swallowClick = true;
+      this.held = true;
       buzz(15);
-      this.actionsOpened.emit();
     }, HOLD_MS);
   }
 
   protected move(event: PointerEvent): void {
-    if (this.start === null) return;
+    if (this.start === null || this.held) return;
     const dx = Math.max(-MAX_PX, Math.min(MAX_PX, event.clientX - this.start.x));
     if (Math.abs(dx) > MOVE_PX) {
       clearTimeout(this.holdTimer);
@@ -193,6 +199,14 @@ export class SwipeRow {
     const dx = this.drag() ?? 0;
     this.start = null;
     this.drag.set(null);
+    if (this.held) {
+      this.held = false;
+      this.swallowClick = true;
+      // After this lift's own events (its click among them), so none of them reaches the sheet.
+      clearTimeout(this.openTimer);
+      this.openTimer = setTimeout(() => this.actionsOpened.emit());
+      return;
+    }
     if (Math.abs(dx) > MOVE_PX) this.swallowClick = true;
     if (dx >= COMMIT_PX) this.toggleGoing();
     else if (dx <= -COMMIT_PX) this.toggleLike();
@@ -201,6 +215,7 @@ export class SwipeRow {
   /** The browser took the gesture (a vertical scroll): the row goes back, nothing said. */
   protected cancel(): void {
     clearTimeout(this.holdTimer);
+    this.held = false;
     this.pressing.set(false);
     this.start = null;
     this.drag.set(null);

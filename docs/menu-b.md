@@ -48,7 +48,7 @@ barra igual, Amici y Le tue serate abren el login.
 | M5 | `/menu` | Se borra (feature, flag `menuPage`, enlaces). Todo lo que iba a `/menu` va a `/serate` (`HOME_URL`), y `/menu` redirige ahí |
 | M6 | Icono de Serate | No la luna (se confunde con el tema oscuro): una bola de discoteca, en la barra y en la rail |
 | M7 | Tab Tu | Perfil · 5 tessere (Le tue serate, Trova amici, Scuole e locali, Impara a ballare, Playlist) · USER: «Organizza» con la card de la solicitud (la de hoy, `OrganizerMenuCard`) · organizador/admin: «Gestione» (Pubblica una serata, Serate pubblicate, Pannello admin) · Il tuo account, tema, lengua · caffè, Instagram, Esci |
-| M8 | Amigos en la lista | Solo el número («48 ci vanno»). Nombres solo en la card «Ci vai» de arriba y en la página de la serata (`friends-going`, una serata) |
+| M8 | Quién va, en la lista | **Cambiado el 28/11 (usuario):** las caras (`GoingFaces`, `goingAvatars` del card, como en la lista del mapa) y un «+N»; sin caras, «48 ci vanno». Nombres solo en la card «Ci vai» de arriba y en la página de la serata (`friends-going`, una serata) |
 | M9 | Ci vado / Mi piace | Como la Prova: deslizar → Ci vado, ← Mi piace, mantener pulsado para compartir/invitar |
 | M11 | Dos listas (27/11) | **Serate** (`/serate`, el tab): compacta, por días, **más populares primero** (más «Ci vado»), toda la ciudad; Filtri solo con ciudad, distancia y orden. **Lista del mapa** (`/lista`, el «Lista» de Mappa | Lista): la de cards grandes, con todos los filtros del mapa. Los días se comparten entre mapa, Lista y Serate (`EventFiltersService.range`); estilos, tipo y precio no se aplican en Serate. La búsqueda es una sola, `shared/nights-list` (`NightsList`), que cada página provee con sus opciones |
 | M10 | Código | Una sola fuente por cosa: los iconos de navegación en un componente, la lógica de tema/lengua/Gestione compartida entre rail y Tu. Lo que el drawer móvil deja sin uso se borra (closeDrawer, estilos `[data-mobile]`, araña de Halloween del drawer…) |
@@ -86,6 +86,10 @@ barra igual, Amici y Le tue serate abren el login.
    cada fila, visibles al enfocarlos. «Vedi sulla mappa» y la página de la serata comparten
    `MapViewStateService.showEvent`. Compila y pasan los tests; **falta probarlo en un móvil**. El toast «Lo sai?» de
    la página de la serata (punto 4 de «Come lo scoprono») quedó con la fase 5.
+   - Arreglado el 28/11 (lo vio el usuario en el móvil): tras deslizar o mantener pulsado, el móvil no manda click y
+     el toque siguiente se perdía (ya no abría la serata); y el menú de mantener pulsado se abría bajo el dedo y el
+     levantarlo lo cerraba (light dismiss del diálogo). Ahora la vibración avisa a los 0,5 s y el menú se abre al
+     levantar el dedo. `swipe-row.spec.ts` cubre los dos.
 5. `[~]` **Punto en Tu** (28/11): `OrganizerRequestsService.unseenRefusal`, una solicitud REJECTED o CANCELLED (por el
    admin) sin `acknowledgedAt`, enciende un punto rosa en el avatar del tab Tu (y «, novità sulla tua richiesta» para
    el lector de pantalla). La card «Organizza» la marca como vista (`acknowledge`, el BE lo acepta en REJECTED) en

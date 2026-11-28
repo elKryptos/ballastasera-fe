@@ -139,10 +139,12 @@
           }
         </span>
         <!-- Who's going, under the heart (canvas, «Serate · righe, proposta»): up to three faces, no "+N",
-            the ✓ says how many. Nobody showing a face: nothing. -->
+            the ✓ says how many. Nobody showing a face: nothing. As wide as three faces (w-10.5, right-aligned):
+            GoingFaces shows as many as fit its width, and sized by its own faces it would never make room
+            for one more, the visitor's own on saying Ci vado, until a reload. -->
         @if (night.goingAvatars?.length) {
-        <app-going-faces class="!flex-none" small [avatars]="night.goingAvatars" [count]="night.goingCount"
-          [countInWords]="false" [moreChip]="false" />
+        <app-going-faces class="!flex-none w-10.5 justify-end" small [avatars]="night.goingAvatars"
+          [count]="night.goingCount" [countInWords]="false" [moreChip]="false" />
         }
       </span>
     </div>

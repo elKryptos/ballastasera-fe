@@ -1,8 +1,9 @@
 <!-- Colours: the --ev-* tokens in styles.css. (close) covers Esc as well as
     dialog.close(), so `open` follows however it was dismissed. -->
-<dialog #dialog class="ev-dialog" aria-labelledby="ev-filters-title" (close)="open.set(false)"
+<dialog #dialog class="ev-dialog" appPullToClose aria-labelledby="ev-filters-title" (close)="open.set(false)"
   (click)="closeOnBackdrop($event)">
-  <header class="relative flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-3">
+  <!-- The handle: pulled down, the sheet closes (PullToClose). -->
+  <header class="relative flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-3" data-pull-handle>
     <span class="absolute top-2 left-1/2 h-1.25 w-10 -translate-x-1/2 rounded-full bg-(--ev-edge) md:hidden"
       aria-hidden="true"></span>
     <h2 id="ev-filters-title" class="font-display text-xl font-extrabold tracking-[-0.01em]">Filtri</h2>

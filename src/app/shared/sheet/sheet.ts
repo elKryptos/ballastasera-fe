@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, DestroyRef, ElementRef, PLATFORM_ID, effect, inject, input, model, signal, untracked, viewChild } from '@angular/core';
 import { BackdropDismiss } from '../../core/utils/backdrop-dismiss';
+import { PullToClose } from '../directives/pull-to-close.directive';
 
 /** Light dismiss without closedby (Safari): only a click on the backdrop itself. */
 const NATIVE_LIGHT_DISMISS = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
@@ -20,8 +21,9 @@ let nextId = 0;
 
 /**
  * A modal sheet with the app's .ev-dialog look (styles.css): from the bottom on phones, a card from
- * md up. Its title is its accessible name; ✕, Esc and a tap outside close it (closedby="any", with
- * a fallback where the browser lacks it), but not while `busy` (a request on its way). The content
+ * md up. Its title is its accessible name; ✕, Esc, a tap outside (closedby="any", with a fallback where
+ * the browser lacks it) and a pull on its header (PullToClose) close it, but not while `busy` (a request
+ * on its way). The content
  * is the body; [sheetFooter] stays pinned under it while the body scrolls. For the social features'
  * sheets: the profile's ⋯ menu, "Segnala", "Invita a ballare", the people blocked, a Serate row's
  * quick actions.
@@ -30,6 +32,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'app-sheet',
+  imports: [PullToClose],
   templateUrl: './sheet.html',
   styleUrl: './sheet.css',
 })

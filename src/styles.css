@@ -1022,11 +1022,24 @@ know @starting-style, which the open/close transition needs. */
   body would line up side by side on its way down. */
   flex-direction: column;
   transform: translateY(100%);
+  /* translate: a pull on its handle (PullToClose), apart from transform so the closing slide still runs
+  from wherever it was let go. */
   transition:
     transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
     opacity 0.28s ease,
     overlay 0.28s allow-discrete,
-    display 0.28s allow-discrete;
+    display 0.28s allow-discrete,
+    translate 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Being pulled: right under the finger; let go short of closing, it springs back. */
+.ev-dialog.pulling {
+  transition: none;
+}
+
+/* The handle (PullToClose): a finger on it pulls the sheet, it doesn't scroll the page. */
+.ev-dialog [data-pull-handle] {
+  touch-action: none;
 }
 
 .ev-dialog[open] {

@@ -1,6 +1,7 @@
-<dialog #dialog class="ev-dialog" [attr.closedby]="closedBy()" [attr.aria-labelledby]="titleId" (close)="open.set(false)"
+<dialog #dialog class="ev-dialog" [appPullToClose]="!busy()" [attr.closedby]="closedBy()" [attr.aria-labelledby]="titleId" (close)="open.set(false)"
   (cancel)="onCancel($event)" (pointerdown)="pointerDown($event)" (pointerup)="pointerUp($event)">
-  <header class="header">
+  <!-- The handle: pulled down, the sheet closes (PullToClose). -->
+  <header class="header" data-pull-handle>
     <span class="grabber md:hidden" aria-hidden="true"></span>
     <div class="heading">
       <h2 [id]="titleId" class="title">{{ title() }}</h2>

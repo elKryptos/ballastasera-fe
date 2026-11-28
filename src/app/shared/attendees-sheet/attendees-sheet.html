@@ -1,11 +1,12 @@
-<!-- While the header is pulled down, the sheet follows the finger (pull) without its transition. -->
-<dialog #dialog class="ev-dialog sheet" [class.pulling]="pulling()" [style.translate]="pullOffset()"
-  aria-labelledby="attendees-title" (close)="onClose()" (click)="closeOnBackdrop($event)">
-  <!-- On a phone the header is the sheet's handle: pulled down past CLOSE_PULL_PX it closes, and a tap
-    on the line at its top closes it too. The line is for fingers only: out of the Tab order and
-    hidden from screen readers, which have the ✕ ("Chiudi") for the same. -->
-  <header class="header" (pointerdown)="startPull($event)">
-    <button type="button" class="grabber-hit md:hidden" tabindex="-1" aria-hidden="true" (click)="closeFromGrabber()">
+<!-- Pulled down by its header, it closes (PullToClose). -->
+<dialog #dialog class="ev-dialog sheet" appPullToClose aria-labelledby="attendees-title" (close)="onClose()"
+  (click)="closeOnBackdrop($event)">
+  <!-- On a phone the header is the sheet's handle (PullToClose), and a tap on the line at its top closes
+    it too. The line is for fingers only: out of the Tab order and hidden from screen readers, which have
+    the ✕ ("Chiudi") for the same. -->
+  <header class="header" data-pull-handle>
+    <button type="button" class="grabber-hit md:hidden" tabindex="-1" aria-hidden="true" data-pull-grabber
+      (click)="closeFromGrabber()">
       <span class="grabber"></span>
     </button>
     @if (selected(); as attendee) {

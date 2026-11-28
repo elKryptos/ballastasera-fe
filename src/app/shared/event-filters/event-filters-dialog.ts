@@ -14,6 +14,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
 import { EVENT_TYPE_LABELS, PIN_TYPES } from '../../core/config/map-pins';
 import { EventFiltersService } from '../../core/services/event-filters.service';
+import { PullToClose } from '../directives/pull-to-close.directive';
 import { EventPinIcon } from './pin-icons';
 
 /**
@@ -26,7 +27,7 @@ import { EventPinIcon } from './pin-icons';
  */
 @Component({
   selector: 'app-event-filters-dialog',
-  imports: [EventPinIcon],
+  imports: [EventPinIcon, PullToClose],
   templateUrl: './event-filters-dialog.html',
 })
 export class EventFiltersDialog {
@@ -51,6 +52,7 @@ export class EventFiltersDialog {
   readonly cleared = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly pull = viewChild.required(PullToClose);
 
   protected readonly typeOptions = PIN_TYPES.map((type) => ({ type, label: EVENT_TYPE_LABELS[type] }));
 
@@ -81,7 +83,9 @@ export class EventFiltersDialog {
 
   /** The dialog's own sections fill it edge to edge, so a click whose target
    * is the <dialog> itself landed on the backdrop around it. */
+  /** Not the click that ends a pull: released below the header, it lands on the dialog too. */
   protected closeOnBackdrop(event: MouseEvent): void {
+    if (this.pull().wasPull()) return;
     if (event.target === this.dialog().nativeElement) this.open.set(false);
   }
 

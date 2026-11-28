@@ -11,7 +11,7 @@ import {
 } from '../../../core/utils/event-format';
 import { nightShortLabel } from '../../../core/utils/event-filters';
 import { formatDistance } from '../../../core/utils/geo';
-import { facesSeenBy, injectOwnFace } from '../../../core/utils/going-faces';
+import { injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPlace } from '../../../shared/event-place/event-place';
 import { EventPrice } from '../../../shared/event-price/event-price';
@@ -42,9 +42,8 @@ export class EventMapCard {
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
 
-  private readonly ownFace = injectOwnFace();
-  /** Who's going, the visitor first once they are (facesSeenBy). */
-  protected readonly faces = computed(() => facesSeenBy(this.event().goingAvatars, this.ownFace(), this.going()));
+  /** Who's going, the visitor first once they are. */
+  protected readonly faces = injectFacesSeenBy(this.event, this.going);
 
   /** "Live · dalle 22:30", "Inizia tra 12 min", or "Stasera · 22:30". */
   protected readonly status = computed(() => {

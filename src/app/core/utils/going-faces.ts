@@ -36,6 +36,16 @@ export function facesSeenBy(
   return going && ownFace ? [ownFace, ...others].slice(0, GOING_FACES) : others;
 }
 
+/** A night's faces as the visitor sees them (facesSeenBy), as the night and whether they go change:
+ * for a component showing one night (a Serate row, its quick actions, the map's card). */
+export function injectFacesSeenBy(
+  night: () => EventCardDto | null,
+  going: () => boolean,
+): Signal<readonly string[]> {
+  const ownFace = injectOwnFace();
+  return computed(() => facesSeenBy(night()?.goingAvatars, ownFace(), going()));
+}
+
 /** An event card after the visitor's own +1/-1 on likes or going. Their face
  * isn't moved here: facesSeenBy puts it in, or leaves it out, wherever the
  * faces are shown. */

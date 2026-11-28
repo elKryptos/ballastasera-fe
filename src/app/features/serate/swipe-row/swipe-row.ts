@@ -17,7 +17,7 @@ import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { formatClock, isLiveAt, nightPlace } from '../../../core/utils/event-format';
-import { facesSeenBy, goingWords, injectOwnFace } from '../../../core/utils/going-faces';
+import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
@@ -105,9 +105,8 @@ export class SwipeRow {
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   protected readonly place = computed(() => nightPlace(this.event()));
   protected readonly goingWords = goingWords;
-  private readonly ownFace = injectOwnFace();
-  /** Who's going, the visitor first once they are: a fourth to say Ci vado sees themselves too (facesSeenBy). */
-  protected readonly faces = computed(() => facesSeenBy(this.event().goingAvatars, this.ownFace(), this.going()));
+  /** Who's going, the visitor first once they are: a late one to say Ci vado sees themselves too. */
+  protected readonly faces = injectFacesSeenBy(this.event, this.going);
 
   private readonly drag = signal<number | null>(null);
   /** Down and still: the hold's feedback (it sinks), until it moves or lets go. */

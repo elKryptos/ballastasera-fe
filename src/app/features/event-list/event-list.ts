@@ -122,6 +122,7 @@ export class EventList {
   }
 
   private toRow({ event, km }: NightsListItem, now: number, halloween: boolean): ListRow {
+    const goingMe = this.list.isGoing(event.id);
     return {
       id: event.id,
       title: event.title,
@@ -136,8 +137,8 @@ export class EventList {
       styles: event.danceStyles,
       pricing: event,
       going: event.goingCount,
-      goingAvatars: facesSeenBy(event.goingAvatars, this.ownFace(), this.list.isGoing(event.id)),
-      goingMe: this.list.isGoing(event.id),
+      goingAvatars: facesSeenBy(event.goingAvatars, this.ownFace(), goingMe),
+      goingMe,
       likes: event.likesCount,
       liked: this.list.isLiked(event.id),
       halloween: halloween && isHalloweenEvent(event),

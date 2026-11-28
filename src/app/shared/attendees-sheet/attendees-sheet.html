@@ -56,6 +56,10 @@
   } @else {
   <div class="body">
     @if (rows().length) {
+    <!-- What the green dot means, once someone has it (canvas, «Serate · Cerco qualcuno, spiegato»). -->
+    @if (anyLooking()) {
+    <p class="legend"><span class="legend-dot" aria-hidden="true"></span>Il pallino verde: cerca qualcuno con cui ballare</p>
+    }
     <ul class="people">
       @for (row of rows(); track row.attendee.userId) {
       <li>
@@ -81,11 +85,11 @@
               } @else if (row.attendee.relation === 'MUTUAL') {
               <span class="friend">Amici</span>
               }
-              @if (row.attendee.lookingForPartner) {
-              <span class="sr-only">, cerca qualcuno con cui ballare</span>
-              }
             </span>
-            @if (row.handle; as handle) {
+            <!-- Who's looking says so in words too, in place of the handle. -->
+            @if (row.attendee.lookingForPartner) {
+            <span class="person-hint partner-hint">{{ row.isMe ? 'cerchi' : 'cerca' }} qualcuno con cui ballare</span>
+            } @else if (row.handle; as handle) {
             <span class="person-hint">
               <svg viewBox="0 0 24 24" class="hint-icon" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" aria-hidden="true">

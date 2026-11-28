@@ -110,6 +110,23 @@ barra igual, Amici y Le tue serate abren el login.
   sus amigos: `GET /events/{id}/friends-going`.
 - Tu: `@user · N amici` con el `total` de `GET /users/me/friends?limit=1`; la solicitud: `GET /organizer-requests/me`.
 
+## «Cerco qualcuno», explicado (28/11)
+
+Canvas «Serate · Cerco qualcuno, spiegato» (SerateCercoQualcuno). El chip de la fila ya no lo enciende al
+primer toque:
+
+- Encenderlo abre siempre `PartnerConfirm` (`features/serate/partner-confirm`): la fila del usuario como la
+  ven en «Chi ci va», con el pallino verde, y qué hace (solo esta serata, se quita cuando quiera). «Sì, cerco
+  qualcuno» / «Annulla». Apagarlo: un toque, sin hoja.
+- Perfil privado: lo dice, lleva a `/il-tuo-account` y deja «Accendilo lo stesso» (queda guardado; se ve
+  cuando el perfil sea público).
+- Un solo verde: `--ev-partner` (mint de noche, `#0f766e` de día, para leerse como texto) en el chip, la
+  marca del flyer y las palabras; el pallino sigue `--color-mint`. Antes, en Serate, eran amarillos.
+- «Chi ci va» (`AttendeesSheet`): la leyenda «Il pallino verde: cerca qualcuno con cui ballare» si alguien lo
+  tiene, y bajo su nombre «cerca qualcuno con cui ballare» en lugar del Instagram.
+- La página de la serata no cambia: ya tiene el interruptor con su explicación al lado.
+- Probado con tests (`going-chips.spec.ts`); **falta verlo en el móvil con sesión** (los chips salen tras Ci vado).
+
 ## «Chi ci va» desde la lista (28/11)
 
 Canvas «Serate · chi ci va, dalla lista» (SerateChiCiVa). Con `dancerProfile`, como en la página de la serata:

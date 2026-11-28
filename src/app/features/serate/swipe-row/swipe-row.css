@@ -83,8 +83,8 @@ utility in the template (rose once gone to), so a season's (season-*.css) can ov
 .mark-partner {
   left: -0.375rem;
   bottom: -0.375rem;
-  background: var(--ev-price);
-  color: var(--color-ink);
+  background: var(--ev-partner);
+  color: var(--ev-on-partner);
 }
 
 /* The rewards burst from the mark they belong to. */

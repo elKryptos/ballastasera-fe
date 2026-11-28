@@ -1,20 +1,22 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { injectPageShare } from '../../../core/utils/page-share';
 import { PartnerMark } from '../../../core/utils/partner-mark';
+import { PartnerConfirm } from '../partner-confirm/partner-confirm';
 
 /**
  * What follows "Ci vado" at the foot of a night's row in the Serate tab (canvas, the Prova), in a row
  * that scrolls sideways and fades out on the right: Cerco qualcuno (social: the row's own mark, the same
- * as on the night's page), Invita (social: the night's invite sheet, which the page opens), Condividi
+ * as on the night's page; turned on through PartnerConfirm, which says what it does, off at once), Invita (social: the night's invite sheet, which the page opens), Condividi
  * (the phone's own share sheet, else the link copied), and the rides, dashed and off until they exist
  * ("Presto").
  */
 @Component({
   selector: 'app-going-chips',
+  imports: [PartnerConfirm],
   template: `
     <div class="chips ev-scroll-row" role="group" aria-label="Dopo Ci vado">
       @if (socialEnabled) {
@@ -59,6 +61,10 @@ import { PartnerMark } from '../../../core/utils/partner-mark';
       </button>
       }
     </div>
+
+    @if (socialEnabled) {
+    <app-partner-confirm [(open)]="confirmOpen" [event]="event()" (confirmed)="turnPartnerOn()" />
+    }
   `,
   styles: `
     :host {
@@ -94,10 +100,11 @@ import { PartnerMark } from '../../../core/utils/partner-mark';
       height: 0.9375rem;
       flex-shrink: 0;
     }
+    /* On: the partner green, as the dot in «Chi ci va» and the mark on the flyer. */
     .chip-partner[aria-pressed='true'] {
-      border-color: var(--ev-price);
-      background: color-mix(in srgb, var(--ev-price) 14%, transparent);
-      color: var(--ev-price);
+      border-color: var(--ev-partner);
+      background: color-mix(in srgb, var(--ev-partner) 14%, transparent);
+      color: var(--ev-partner);
     }
     .chip-soon {
       padding-right: 0.5rem;
@@ -127,10 +134,23 @@ export class GoingChips {
   protected readonly pageShare = injectPageShare();
   protected readonly rides = ['Offro passaggio', 'Cerco passaggio'];
 
+  /** «Cerco qualcuno» (canvas, «Serate · Cerco qualcuno, spiegato»): on, through the confirmation, every
+   * time; off at once. */
+  protected readonly confirmOpen = signal(false);
+
   protected togglePartner(): void {
-    const on = !this.partner().on();
+    if (!this.partner().on()) {
+      this.confirmOpen.set(true);
+      return;
+    }
     this.partner().toggle();
-    this.toasts.show(on ? 'Cerchi qualcuno: ti trova chi cerca anche lui.' : 'Non cerchi più nessuno.');
+    this.toasts.show('Non cerchi più nessuno.');
+  }
+
+  protected turnPartnerOn(): void {
+    if (this.partner().on()) return;
+    this.partner().toggle();
+    this.toasts.show('Cerchi qualcuno: ti trova chi va da solo.');
   }
 
   protected share(): void {

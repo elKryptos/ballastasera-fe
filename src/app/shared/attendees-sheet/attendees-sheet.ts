@@ -89,6 +89,8 @@ export class AttendeesSheet {
 
   /** The header's faces: the first few in the list, overlapping. */
   protected readonly headerFaces = computed(() => this.rows().slice(0, HEADER_FACES));
+  /** Someone listed has the green dot: the legend shows. */
+  protected readonly anyLooking = computed(() => this.attendees().some((attendee) => attendee.lookingForPartner));
 
   /** Not loaded yet, for "Carica altri (8)". */
   protected readonly remaining = computed(() => Math.max(0, this.publicCount() - this.attendees().length));

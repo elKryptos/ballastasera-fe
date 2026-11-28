@@ -257,6 +257,29 @@ doesn't make the sheet jump. */
   font-weight: 800;
 }
 
+/* «Il pallino verde: …», over the list: the dot as on the faces (.partner-dot). */
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0.75rem 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ev-soft);
+}
+
+.legend-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--color-mint);
+}
+
+.partner-hint {
+  font-weight: 700;
+  color: var(--ev-partner);
+}
+
 .person-hint {
   display: flex;
   min-width: 0;

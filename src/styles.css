@@ -672,6 +672,10 @@ app-toast {
   --ev-like: #ff8fab;
   --ev-like-bg: rgba(255, 47, 109, 0.16);
   --ev-like-on: #e0245c;
+  /* "Cerco qualcuno": the green of the dot by a name in «Chi ci va» (--color-mint), for its chip, the mark
+  on a flyer, the words; ink on it. Darker by day, to read as text on the paper. */
+  --ev-partner: var(--color-mint);
+  --ev-on-partner: var(--color-ink);
   --ev-price: #fbbf24;
   /* "Gratis", where a price would be: green, apart from the mint of --ev-place. */
   --ev-free: #4ade80;
@@ -742,6 +746,8 @@ app-toast {
   --ev-tag-text: #36425f;
   --ev-like: #be123c;
   --ev-like-bg: rgba(224, 36, 92, 0.12);
+  --ev-partner: #0f766e;
+  --ev-on-partner: #ffffff;
   --ev-price: #b45309;
   --ev-free: #15803d;
   --ev-on-price: #ffffff;

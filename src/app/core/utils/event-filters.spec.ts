@@ -1,4 +1,7 @@
-import { nightTile } from './event-filters';
+import { inDateRange, listedNight, nightCountdown, nightSpanLabel, nightTile } from './event-filters';
+
+/** A local time, as an ISO string. */
+const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour, 0).toISOString();
 
 describe('nightTile', () => {
   // Tuesday 24 November 2026, 21:00 local time.
@@ -19,5 +22,55 @@ describe('nightTile', () => {
       day: 29,
       tonight: false,
     });
+  });
+});
+
+describe('nightCountdown', () => {
+  // Tuesday 24 November 2026, 21:00 local time.
+  const now = new Date(2026, 10, 24, 21, 0).getTime();
+
+  it('counts the nights to go', () => {
+    expect(nightCountdown({ startAt: at(10, 24, 23) }, now)).toBe('Stasera');
+    expect(nightCountdown({ startAt: at(10, 25, 21) }, now)).toBe('Domani');
+    expect(nightCountdown({ startAt: at(11, 7, 21) }, now)).toBe('Tra 13 giorni');
+  });
+
+  it("counts a start after midnight as the night before's", () => {
+    expect(nightCountdown({ startAt: at(10, 25, 1) }, now)).toBe('Stasera');
+  });
+});
+
+describe('listedNight', () => {
+  /** A congress from Sunday 29 November, 18:00, to Thursday 3 December, 23:00. */
+  const congress = { eventType: 'CONGRESS' as const, startAt: at(10, 29, 18), endAt: at(11, 3, 23) };
+  const night = (month: number, day: number) => Math.round(Date.UTC(2026, month, day) / (24 * 3_600_000));
+
+  it('lists a congress under its first night, then under tonight while it is on', () => {
+    expect(listedNight(congress, 'all', new Date(2026, 10, 27, 12, 0).getTime())).toBe(night(10, 29));
+    expect(listedNight(congress, 'all', new Date(2026, 11, 1, 21, 0).getTime())).toBe(night(11, 1));
+  });
+
+  it('keeps a congress for every night it runs over, under the first one the days picked take in', () => {
+    // Monday 30 November: tomorrow, 1 December, it's still on.
+    const monday = new Date(2026, 10, 30, 21, 0).getTime();
+    expect(listedNight(congress, 'tomorrow', monday)).toBe(night(11, 1));
+    expect(inDateRange(congress, 'tonight', monday)).toBe(true);
+    // Friday 4 December: it's over.
+    expect(inDateRange(congress, 'all', new Date(2026, 11, 4, 12, 0).getTime())).toBe(false);
+  });
+
+  it('leaves any other night to its one night, even one ending past dawn', () => {
+    const afterParty = { eventType: 'EVENT' as const, startAt: at(10, 30, 23), endAt: at(11, 1, 8) };
+    const monday = new Date(2026, 10, 30, 21, 0).getTime();
+    expect(inDateRange(afterParty, 'tonight', monday)).toBe(true);
+    expect(inDateRange(afterParty, 'tomorrow', monday)).toBe(false);
+  });
+});
+
+describe('nightSpanLabel', () => {
+  it('names one night, or the first and the last', () => {
+    expect(nightSpanLabel({ startAt: at(11, 12, 21), endAt: at(11, 13, 3) })).toBe('12 dic');
+    expect(nightSpanLabel({ startAt: at(11, 12, 18), endAt: at(11, 15, 4) })).toBe('12–14 dic');
+    expect(nightSpanLabel({ startAt: at(10, 30, 18), endAt: at(11, 2, 23) })).toBe('30 nov – 2 dic');
   });
 });

@@ -13,6 +13,15 @@ export const PIN_COLORS: Record<EventType, string> = {
   CLUB: '#2dd4bf', // mint
   BAR: '#ffa24c', // amber
   RESTAURANT: '#d0533a', // brick red, the design's "Cena con baile"
+  CONGRESS: '#ff3d9a', // magenta, where its gradient starts (PIN_GRADIENTS)
+};
+
+/** The types whose pin body is a gradient (top left to bottom right) instead
+ * of their flat PIN_COLORS, which stays their colour for the rest: the live
+ * light, the rays. Off the brand accents on purpose: no other pin may look
+ * like a special night's (SPECIAL_EVENT_TYPES). */
+export const PIN_GRADIENTS: Partial<Record<EventType, readonly [string, string]>> = {
+  CONGRESS: ['#ff3d9a', '#ff9f1c'],
 };
 
 /** Rounded square on a point: the bar's outline, and the restaurant's. */
@@ -21,7 +30,7 @@ const PIN_SHAPE_SQUARE =
 
 /** Outer pin outline per EventType — colour alone isn't enough to distinguish
  * them (colourblindness, greyscale printouts), so the shape itself changes too.
- * Four outlines for five types, so the map doesn't turn into a catalogue of
+ * Five outlines for six types, so the map doesn't turn into a catalogue of
  * shapes: a restaurant shares the bar's, a place to sit like it, and is told
  * apart by its glyph. Each path fills a 24x32 viewBox, tip at (12, 32). */
 export const PIN_SHAPES: Record<EventType, string> = {
@@ -33,6 +42,11 @@ export const PIN_SHAPES: Record<EventType, string> = {
   CLUB: 'M12 0 23 7v14L12 32 1 21V7z',
   BAR: PIN_SHAPE_SQUARE,
   RESTAURANT: PIN_SHAPE_SQUARE,
+  // A 12-point burst on a point, its top ray just past the viewBox.
+  CONGRESS:
+    'M12 -0.3L14.48 2.23L17.9 1.28L18.79 4.71L22.22 5.6L21.27 9.02L23.8 11.5L21.27 13.98L22.22 17.4L18.79 18.29' +
+    'L17.9 21.72L14.48 20.77L12 23.3L9.52 20.77L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.02' +
+    'L1.78 5.6L5.21 4.71L6.1 1.28L9.52 2.23zM8.2 19.5 12 32l3.8-12.5z',
 };
 
 /** Inner glyph per EventType, drawn in white centred around (12, 12). One
@@ -68,6 +82,8 @@ export const PIN_GLYPHS: Record<EventType, string> = {
   RESTAURANT:
     'M7.6 5.8v4a1.6 1.6 0 0 0 1.2 1.6V17h1.4v-5.6A1.6 1.6 0 0 0 11.4 9.8v-4h-.9v3.4h-.6V5.8h-.9v3.4h-.6V5.8z' +
     'M15.4 5.8c1.9 1 2.1 4.4 1.1 6.4V17h-1.4z',
+  // A star.
+  CONGRESS: 'M12 6.2L13.41 9.86L17.33 10.07L14.28 12.54L15.29 16.33L12 14.2L8.71 16.33L9.72 12.54L6.67 10.07L10.59 9.86z',
 };
 
 /** A crown for the pin of an event singled out on the map (see
@@ -90,6 +106,7 @@ export const PIN_CROWN_SEATS: Record<EventType, string> = {
   CLUB: 'translate(7 3.8) rotate(-28)',
   BAR: 'translate(7.2 1) rotate(-12)',
   RESTAURANT: 'translate(7.2 1) rotate(-12)',
+  CONGRESS: 'translate(6.1 1.8) rotate(-30)',
 };
 
 /** The organizers whose events wear the crown, by Instagram handle in lower
@@ -102,7 +119,7 @@ export const CROWNED_ORGANIZER_INSTAGRAMS: ReadonlySet<string> = new Set<string>
 ]);
 
 /** Every EventType, in the order the legend (and any pin listing) shows them. */
-export const PIN_TYPES: EventType[] = ['EVENT', 'SCHOOL', 'CLUB', 'BAR', 'RESTAURANT'];
+export const PIN_TYPES: EventType[] = ['EVENT', 'SCHOOL', 'CLUB', 'BAR', 'RESTAURANT', 'CONGRESS'];
 
 /** Italian label per EventType — the map's legend and the event page's
  * eyebrow ("Scuola · Milano") share it so the wording can't drift apart. */
@@ -112,6 +129,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   CLUB: 'Discoteca',
   BAR: 'Bar',
   RESTAURANT: 'Ristorante',
+  CONGRESS: 'Congresso',
 };
 
 /** Venue pins (the map's "Locali e scuole" layer) are round badges instead of

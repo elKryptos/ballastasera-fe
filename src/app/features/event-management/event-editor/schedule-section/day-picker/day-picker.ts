@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { provideBrnCalendarI18n } from '@spartan-ng/brain/calendar';
 import { HlmDatePickerImports } from '@spartan-ng/helm/date-picker';
@@ -29,7 +29,7 @@ function today(): Date {
   ],
   host: { class: 'block' },
   template: `
-    <hlm-date-picker align="start" autoCloseOnSelect [date]="date()" [minDate]="minDate" [formatDate]="formatDay"
+    <hlm-date-picker align="start" autoCloseOnSelect [date]="date()" [minDate]="minDate()" [formatDate]="formatDay"
       [disabled]="disabled()" (dateChange)="pick($event)">
       <hlm-date-picker-trigger [buttonId]="fieldId()" [class]="triggerClass">
         Scegli il giorno
@@ -40,10 +40,16 @@ function today(): Date {
 export class DayPicker implements ControlValueAccessor {
   /** The button's id, for the label's "for". */
   readonly fieldId = input.required<string>();
+  /** yyyy-MM-dd: no day before it either (a congress's last day, after its first). */
+  readonly notBefore = input('');
 
   protected readonly date = signal<Date | undefined>(undefined);
   protected readonly disabled = signal(false);
-  protected readonly minDate = today();
+  protected readonly minDate = computed(() => {
+    const first = dayDate(this.notBefore());
+    const now = today();
+    return first && first > now ? first : now;
+  });
   /** "Venerdì 14 novembre", on the button once a day is picked. */
   protected readonly formatDay = pickedDayLabel;
   protected readonly triggerClass = TRIGGER_CLASS;

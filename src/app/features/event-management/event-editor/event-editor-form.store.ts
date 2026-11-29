@@ -2,7 +2,13 @@ import { Service, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Subject, catchError, of, switchMap } from 'rxjs';
-import { EVENT_TYPE_OF_VENUE, SCHOOL_VENUE_EVENT_TYPES } from '../../../core/config/event-types';
+import {
+  EVENT_TYPE_OF_VENUE,
+  REGULAR_EVENT_TYPES,
+  SCHOOL_VENUE_EVENT_TYPES,
+  SPECIAL_EVENT_TYPES,
+  isSpecialEventType,
+} from '../../../core/config/event-types';
 import { isVenueBound } from '../../../core/config/organizer-types';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
@@ -41,6 +47,21 @@ function startsAhead(group: AbstractControl<EventSchedule>): ValidationErrors | 
   if (!group.get('date')?.dirty && !group.get('start')?.dirty) return null;
   const range = scheduleRange(group.getRawValue());
   return range && new Date(range.startAt).getTime() <= Date.now() ? { startsInPast: true } : null;
+}
+
+/** A night running over days (one with a day to end on) ends after it starts. A night ends on its
+ * day or the next, so always after. */
+function endsAfterStart(group: AbstractControl<EventSchedule>): ValidationErrors | null {
+  const schedule = group.getRawValue();
+  if (!schedule.endDate) return null;
+  const range = scheduleRange(schedule);
+  return range && range.endAt <= range.startAt ? { endsBeforeStart: true } : null;
+}
+
+/** A special night (SPECIAL_EVENT_TYPES) runs over days: it needs the day it ends on. */
+function endDayWhenOverDays(form: AbstractControl): ValidationErrors | null {
+  const { eventType, schedule } = form.getRawValue();
+  return eventType && isSpecialEventType(eventType) && !schedule.endDate ? { endDateRequired: true } : null;
 }
 
 /** A venue picked, or an address typed: whichever "Dove" says. */
@@ -96,8 +117,9 @@ export class EventEditorFormStore {
           date: ['', [Validators.required]],
           start: ['', [Validators.required]],
           end: ['', [Validators.required]],
+          endDate: [''],
         },
-        { validators: startsAhead },
+        { validators: [startsAhead, endsAfterStart] },
       ),
       placeMode: ['venue' as PlaceMode],
       cityId: ['' as number | '', [Validators.required]],
@@ -110,8 +132,17 @@ export class EventEditorFormStore {
       instagram: ['', [optionalInstagram]],
       whatsapp: ['', [Validators.pattern(PHONE_PATTERN)]],
     },
-    { validators: [placeChosen, priceWhenPaid] },
+    { validators: [placeChosen, priceWhenPaid, endDayWhenOverDays] },
   );
+
+  private readonly kind = toSignal(this.form.controls.eventType.valueChanges, {
+    initialValue: this.form.controls.eventType.value,
+  });
+  /** A special kind (a congress) runs over days: "Quando" asks for the day it ends on too. */
+  readonly overDays = computed(() => {
+    const kind = this.kind();
+    return Boolean(kind) && isSpecialEventType(kind as EventType);
+  });
 
   readonly placeMode = toSignal(this.form.controls.placeMode.valueChanges, {
     initialValue: this.form.controls.placeMode.value,
@@ -130,6 +161,21 @@ export class EventEditorFormStore {
   readonly venueEventType = computed(() => {
     const venue = this.heldAt();
     return venue && !this.schoolEventTypes() ? EVENT_TYPE_OF_VENUE[venue.type] : null;
+  });
+  /** The special kinds (SPECIAL_EVENT_TYPES) this form can hold: all of them for the admin; for an
+   * organizer only the one the admin already gave the night, so editing it doesn't take it away. */
+  private readonly specialKinds = computed((): readonly EventType[] => {
+    if (this.scope() === 'admin') return SPECIAL_EVENT_TYPES;
+    const saved = this.event()?.eventType;
+    return saved && isSpecialEventType(saved) ? [saved] : [];
+  });
+  /** The kinds that can be picked: the venue's (or a school's two), else every regular one, and the
+   * special kinds on top, at a venue too: a congress is held in a club or a hall all the same. A
+   * single one is locked in. */
+  readonly allowedKinds = computed((): readonly EventType[] => {
+    const venueKind = this.venueEventType();
+    const own = venueKind ? [venueKind] : (this.schoolEventTypes() ?? REGULAR_EVENT_TYPES);
+    return [...own, ...this.specialKinds()];
   });
 
   /** The picked venue's Instagram and WhatsApp, which come before the organizer's. */
@@ -156,20 +202,26 @@ export class EventEditorFormStore {
       this.prefill(this.form.controls.whatsapp, venue?.phone || organizer?.phone || '');
     });
 
-    // The venue's kind, locked while the night is held there. At a school a lesson or a social, a lesson
-    // unless one of them is already chosen. Free again, as it was left, without a venue. Changed only
-    // when it differs, so a saved night that already fits isn't sent again.
+    // The venue's kind while the night is held there, locked when it's the only one allowed. At a
+    // school a lesson or a social, a lesson unless one of them is already chosen; a special kind
+    // already chosen stays. Free again, as it was left, without a venue. Changed only when it differs,
+    // so a saved night that already fits isn't sent again.
     effect(() => {
-      const kind = this.venueEventType();
-      const schoolKinds = this.schoolEventTypes();
+      const venue = this.heldAt();
+      const kinds = this.allowedKinds();
       const eventType = this.form.controls.eventType;
-      if (kind) {
-        this.setKind(kind);
-        if (eventType.enabled) eventType.disable();
-        return;
-      }
-      if (eventType.disabled) eventType.enable();
-      if (schoolKinds && !schoolKinds.includes(eventType.value as EventType)) this.setKind(EVENT_TYPE_OF_VENUE.SCHOOL);
+      if (venue && !kinds.includes(eventType.value as EventType)) this.setKind(EVENT_TYPE_OF_VENUE[venue.type]);
+      const locked = kinds.length === 1;
+      if (locked && eventType.enabled) eventType.disable();
+      if (!locked && eventType.disabled) eventType.enable();
+    });
+
+    // Back to a night from a congress: its day to end on goes, so it ends on its day or the next.
+    effect(() => {
+      const endDate = this.form.controls.schedule.controls.endDate;
+      if (this.overDays() || !endDate.value) return;
+      endDate.setValue('');
+      endDate.markAsDirty();
     });
   }
 
@@ -201,7 +253,7 @@ export class EventEditorFormStore {
       eventType: event.eventType,
       danceStyleIds: styles.filter((style) => event.danceStyles.includes(style.name)).map((style) => style.id),
       description: event.description ?? '',
-      schedule: scheduleOf(event.startAt, event.endAt),
+      schedule: scheduleOf(event.startAt, event.endAt, isSpecialEventType(event.eventType)),
       placeMode: event.venue ? 'venue' : 'address',
       cityId: cities.find((city) => city.name === event.cityName)?.id ?? '',
       venueId: event.venue?.id ?? '',

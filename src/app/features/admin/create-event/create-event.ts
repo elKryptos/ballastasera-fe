@@ -19,6 +19,7 @@ import { VenuesService } from '../../../core/services/venues.service';
 import { EventCreateDto, EventDetailDto, EventType } from '../../../core/models/event.model';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
+import { EVENT_TYPE_CHOICES } from '../../../core/config/event-types';
 import { instagramUrl as toInstagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
@@ -42,14 +43,6 @@ const endAfterStart = (group: AbstractControl): ValidationErrors | null => {
 /** Minimum time the flyer widget stays in the "processing" state, so the backend's conversion work is visible even when the response is fast. */
 const FLYER_PROCESSING_MIN_MS = 5000;
 
-const EVENT_TYPES: { value: EventType; label: string }[] = [
-  { value: 'EVENT', label: 'Evento' },
-  { value: 'SCHOOL', label: 'Scuola' },
-  { value: 'CLUB', label: 'Club' },
-  { value: 'BAR', label: 'Bar' },
-  { value: 'RESTAURANT', label: 'Ristorante' },
-];
-
 @Component({
   selector: 'app-create-event',
   imports: [
@@ -69,7 +62,7 @@ export class CreateEvent {
   private readonly venuesService = inject(VenuesService);
   private readonly router = inject(Router);
 
-  readonly eventTypes = EVENT_TYPES;
+  readonly eventTypes = EVENT_TYPE_CHOICES;
   private readonly organizerAutocomplete = viewChild('organizerAutocomplete', { read: BrnAutocomplete });
   private readonly venueAutocomplete = viewChild('venueAutocomplete', { read: BrnAutocomplete });
   private readonly addressAutocomplete = viewChild(HlmAutocompleteSearch, { read: BrnAutocompleteSearch });

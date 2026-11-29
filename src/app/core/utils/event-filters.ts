@@ -1,3 +1,4 @@
+import { isSpecialEventType } from '../config/event-types';
 import { EventCardDto, EventType } from '../models/event.model';
 
 /** Filters shared by /mappa and /lista. All of them run client-side over what
@@ -138,13 +139,29 @@ export function rangeLastNight(range: DateRange, now: number): number | null {
   return rangeNights(range, now)?.[1] ?? null;
 }
 
-export function inDateRange(event: { startAt: string; endAt: string }, range: DateRange, now: number): boolean {
+type DatedEvent = { eventType: EventType; startAt: string; endAt: string };
+
+/** The last night an event is on. A special night (a congress) runs over days, to the night it ends
+ * on; any other is its one night, even an after-party ending past dawn. */
+function lastNightOf(event: DatedEvent, firstNight: number): number {
+  return isSpecialEventType(event.eventType) ? Math.max(firstNight, nightOf(Date.parse(event.endAt))) : firstNight;
+}
+
+/** The night a list shows an event under, or null when it's over or outside the range: its night
+ * (eventNight), or, for a congress running over days, the first of its nights the range takes in —
+ * on Domani, a congress on since yesterday is one of tomorrow's. */
+export function listedNight(event: DatedEvent, range: DateRange, now: number): number | null {
   // Over since it was fetched: the page may sit open for hours between searches.
-  if (Date.parse(event.endAt) < now) return false;
+  if (Date.parse(event.endAt) < now) return null;
+  const first = eventNight(event, now);
   const nights = rangeNights(range, now);
-  if (!nights) return true;
-  const night = eventNight(event, now);
-  return night >= nights[0] && night <= nights[1];
+  if (!nights) return first;
+  if (first > nights[1] || lastNightOf(event, first) < nights[0]) return null;
+  return Math.max(first, nights[0]);
+}
+
+export function inDateRange(event: DatedEvent, range: DateRange, now: number): boolean {
+  return listedNight(event, range, now) !== null;
 }
 
 export function matchesEventFilters(event: EventCardDto, filters: EventFilterState, now: number): boolean {
@@ -194,6 +211,26 @@ export function nightShortLabel(event: { startAt: string }, now: number): string
   if (night === tonight) return 'Stasera';
   if (night === tonight + 1) return 'Domani';
   return capitalize(nightDate(night, 'short'));
+}
+
+/** How long until an event's night: "Stasera", "Domani", "Tra 13 giorni". */
+export function nightCountdown(event: { startAt: string }, now: number): string {
+  const days = eventNight(event, now) - nightOf(now);
+  if (days <= 0) return 'Stasera';
+  if (days === 1) return 'Domani';
+  return `Tra ${days} giorni`;
+}
+
+/** The nights an event spans, short: "12 dic", "12–14 dic", "30 nov – 2 dic".
+ * By night (nightOf), so a last night ending at 02:00 doesn't add a day. */
+export function nightSpanLabel(event: { startAt: string; endAt: string }): string {
+  const first = new Date(nightOf(Date.parse(event.startAt)) * DAY_MS);
+  const last = new Date(Math.max(first.getTime(), nightOf(Date.parse(event.endAt)) * DAY_MS));
+  const month = (date: Date) => date.toLocaleDateString('it-IT', { month: 'short', timeZone: 'UTC' }).replace('.', '');
+  const day = (date: Date) => `${date.getUTCDate()} ${month(date)}`;
+  if (first.getTime() === last.getTime()) return day(first);
+  if (month(first) === month(last)) return `${first.getUTCDate()}–${day(last)}`;
+  return `${day(first)} – ${day(last)}`;
 }
 
 /** The night an event starts on, in full and lower case, for a sentence:

@@ -33,6 +33,7 @@ import { EventCardDto } from '../../core/models/event.model';
 import { VenueMapPinDto } from '../../core/models/venue.model';
 import { CityDto } from '../../core/models/city.model';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
+import { isSpecialEventType } from '../../core/config/event-types';
 import { isLiveAt } from '../../core/utils/event-format';
 import { withCountChange } from '../../core/utils/going-faces';
 import {
@@ -67,6 +68,7 @@ import {
 import { MAP_STYLE_URLS, MAP_TILES_ORIGIN } from '../../core/config/map-styles';
 import { LAYER_OPTIONS, MapLayer, layerShowsEvents } from './map-layer';
 import { MapPinIcons } from './map-pin-icons';
+import { specialPinChip } from './special-pin-chip';
 import { MapPlaceholder } from './map-placeholder';
 import { MapSheet } from './map-sheet/map-sheet';
 import { MapToolbar } from './map-toolbar/map-toolbar';
@@ -95,13 +97,15 @@ const SELECTED_CARD_MIN_PX = 320;
  * (further south = in front), which a pin's height of offset already beats:
  * venue badges under every event pin (when a place hosts an event right now,
  * the event is what the visitor should be able to tap), events in progress
- * over the other events, a crowned one (CROWNED_ORGANIZER_INSTAGRAMS) over
- * its like so no neighbour hides the crown, and the open pin or badge over
- * everything. */
+ * over the other events, a special night (SPECIAL_EVENT_TYPES) over those —
+ * live over not, all three adding up — a crowned one
+ * (CROWNED_ORGANIZER_INSTAGRAMS) over its like so no neighbour hides the
+ * crown, and the open pin or badge over everything. */
 const VENUE_PIN_Z_OFFSET = -1000;
 const CROWNED_PIN_Z_OFFSET = 250;
 const LIVE_PIN_Z_OFFSET = 500;
-const SELECTED_PIN_Z_OFFSET = 1000;
+const SPECIAL_PIN_Z_OFFSET = 750;
+const SELECTED_PIN_Z_OFFSET = 2000;
 
 /** Zoomed in past the city view (DEFAULT_ZOOM, where a jump to a city or
  * "Intorno a me" lands), every live pin in view plays its full effect: one
@@ -873,9 +877,12 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       const live = isLiveAt(event, now);
       const selected = event.id === selectedId;
       const crowned = CROWNED_ORGANIZER_INSTAGRAMS.has(event.organizerInstagram?.toLowerCase() ?? '');
-      const icon = icons.event(event.eventType, live, selected, crowned);
+      const special = isSpecialEventType(event.eventType);
+      const icon = icons.event(event.eventType, live, selected, crowned, special ? specialPinChip(event, now) : null);
       const zIndexOffset =
-        (selected ? SELECTED_PIN_Z_OFFSET : (live ? LIVE_PIN_Z_OFFSET : 0) + (crowned ? CROWNED_PIN_Z_OFFSET : 0)) +
+        (selected
+          ? SELECTED_PIN_Z_OFFSET
+          : (live ? LIVE_PIN_Z_OFFSET : 0) + (special ? SPECIAL_PIN_Z_OFFSET : 0) + (crowned ? CROWNED_PIN_Z_OFFSET : 0)) +
         (ranks.get(event.id) ?? 0);
       const existing = previous.get(event.id);
       if (existing) {

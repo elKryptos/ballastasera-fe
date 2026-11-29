@@ -18,7 +18,9 @@ import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { formatClock, isLiveAt, nightPlace } from '../../../core/utils/event-format';
 import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
+import { specialNightBadge } from '../../../core/utils/special-night';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
+import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
@@ -67,7 +69,7 @@ const CONFETTI = [
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces, LiveBadge],
+  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces, LiveBadge, SpecialNightPill],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
   host: { class: 'block' },
@@ -104,6 +106,8 @@ export class SwipeRow {
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   protected readonly place = computed(() => nightPlace(this.event()));
+  /** A congress: ringed in its pin's gradient, "Congresso · 29 nov – 3 dic" for its time, as in /lista. */
+  protected readonly special = computed(() => specialNightBadge(this.event()));
   protected readonly goingWords = goingWords;
   /** Who's going, the visitor first once they are: a late one to say Ci vado sees themselves too. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);

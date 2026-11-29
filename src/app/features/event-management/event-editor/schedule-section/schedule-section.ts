@@ -10,7 +10,9 @@ import { DayPicker } from './day-picker/day-picker';
 import { TimeSelect } from './time-select/time-select';
 
 /** "2 · Quando": the day on a calendar, and the time it starts and ends from a list of quarters. An
- * end before the start is the next day, and the section says so ("Finisce sabato 15 alle 02:00"). */
+ * end before the start is the next day, and the section says so ("Finisce sabato 15 alle 02:00").
+ * A congress (EventEditorFormStore.overDays) runs over days: a day and a time to start, a day and a
+ * time to end. */
 @Component({
   selector: 'app-schedule-section',
   host: { class: 'block' },
@@ -18,7 +20,7 @@ import { TimeSelect } from './time-select/time-select';
   templateUrl: './schedule-section.html',
 })
 export class ScheduleSection {
-  private readonly store = inject(EventEditorFormStore);
+  protected readonly store = inject(EventEditorFormStore);
   protected readonly schedule = this.store.form.controls.schedule;
   protected readonly controls = this.schedule.controls;
   /** The admin can make a weekly night a series instead, on its own page. */

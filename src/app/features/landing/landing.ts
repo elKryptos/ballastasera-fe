@@ -19,6 +19,7 @@ import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { writeLangCookie } from '../../core/i18n/lang-cookie';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { PIN_COLORS, PIN_TYPES } from '../../core/config/map-pins';
+import { RegularEventType, isSpecialEventType } from '../../core/config/event-types';
 import { EventType } from '../../core/models/event.model';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
 
@@ -331,8 +332,10 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   protected readonly year = new Date().getFullYear();
 
-  /** Maps each EventType to the transloco key its legend chip shows. */
-  private static readonly LEGEND_LABEL_KEYS: Record<EventType, string> = {
+  /** Maps each EventType to the transloco key its legend chip shows. The
+   * special kinds (a congress) stay off this legend: they're rare, and
+   * the home page's content stays as it ranks. */
+  private static readonly LEGEND_LABEL_KEYS: Record<RegularEventType, string> = {
     EVENT: 'legend.event',
     SCHOOL: 'legend.school',
     CLUB: 'legend.club',
@@ -344,7 +347,7 @@ export class Landing implements AfterViewInit, OnDestroy {
    * CSS vars here (unlike PIN_COLORS' raw hex) so this flat legend list
    * follows the current theme. The restaurant's brick red has no token: it's
    * the pin's own, which reads on both grounds. */
-  private static readonly LEGEND_COLOR_VARS: Record<EventType, string> = {
+  private static readonly LEGEND_COLOR_VARS: Record<RegularEventType, string> = {
     EVENT: 'var(--color-rose)',
     SCHOOL: 'var(--color-violet)',
     CLUB: 'var(--color-mint)',
@@ -354,7 +357,9 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   /** Drawn by the same EventPinIcon as the real map's legend, so the
    * surfaces can't drift apart. */
-  protected readonly legendPins: PinLegendItem[] = PIN_TYPES.map((type) => ({
+  protected readonly legendPins: PinLegendItem[] = PIN_TYPES.filter(
+    (type): type is RegularEventType => !isSpecialEventType(type),
+  ).map((type) => ({
     type,
     label: Landing.LEGEND_LABEL_KEYS[type],
     color: Landing.LEGEND_COLOR_VARS[type],

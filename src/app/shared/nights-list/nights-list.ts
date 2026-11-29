@@ -16,6 +16,7 @@ import {
   dateRangeFromSlug,
   eventNight,
   isHalloweenEvent,
+  listedNight,
   matchesEventFilters,
   nightHeading,
   nightOf,
@@ -147,9 +148,11 @@ export class NightsList {
       ? (a: NightsListItem, b: NightsListItem) =>
           Number(isHalloweenEvent(b.event)) - Number(isHalloweenEvent(a.event)) || sorted(a, b)
       : sorted;
+    const range = this.filters.range();
     const byNight = new Map<number, NightsListItem[]>();
     for (const item of this.items()) {
-      const night = eventNight(item.event, now);
+      // Under the first of its nights the days picked take in: a congress on since yesterday is under Domani's.
+      const night = listedNight(item.event, range, now) ?? eventNight(item.event, now);
       const items = byNight.get(night);
       if (items) items.push(item);
       else byNight.set(night, [item]);

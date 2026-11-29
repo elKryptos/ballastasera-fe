@@ -1,5 +1,5 @@
 import { EventCardDto, EventDetailDto } from '../../../core/models/event.model';
-import { DateRange, capitalize, eventNight, nightDate, nightOf } from '../../../core/utils/event-filters';
+import { DateRange, capitalize, eventNight, listedNight, nightDate, nightOf } from '../../../core/utils/event-filters';
 import {
   addressLine,
   addressTown,
@@ -38,11 +38,12 @@ interface Night {
   events: EventCardDto[];
 }
 
-/** The events by night, earliest first, each night in the order they came. */
-function byNight(events: EventCardDto[], now: number): Night[] {
+/** The events by night, earliest first, each night in the order they came. A congress running over
+ * days goes under the first of its nights the period takes in (listedNight), as in the list. */
+function byNight(events: EventCardDto[], period: Period, now: number): Night[] {
   const nights = new Map<number, EventCardDto[]>();
   for (const event of events) {
-    const night = eventNight(event, now);
+    const night = listedNight(event, period, now) ?? eventNight(event, now);
     const sameNight = nights.get(night);
     if (sameNight) sameNight.push(event);
     else nights.set(night, [event]);
@@ -220,7 +221,7 @@ export function nightsDeck(
   kind: Kind,
   detailed: boolean,
 ): Deck | null {
-  const nights = byNight(events, now);
+  const nights = byNight(events, period, now);
   if (!nights.length) return null;
   const { when, alone } = PERIODS.find((option) => option.value === period)!;
   const first = nights[0].night;

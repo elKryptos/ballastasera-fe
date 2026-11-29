@@ -39,7 +39,7 @@ const EVENT = {
   title: 'Social Salsa',
   eventType: 'EVENT',
   description: 'Lezione prima della social',
-  ...scheduleRange({ date: FUTURE_DAY, start: '21:30', end: '02:00' }),
+  ...scheduleRange({ date: FUTURE_DAY, start: '21:30', end: '02:00', endDate: '' }),
   free: false,
   price: 10,
   currency: 'EUR',
@@ -130,7 +130,7 @@ describe('EventEditorFormStore', () => {
     });
 
     it("takes the venue's kind over one picked by hand, and locks it", () => {
-      store.startCreate('admin', null, [MILANO]);
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
       const { eventType } = store.form.controls;
       eventType.setValue('SCHOOL');
       eventType.markAsDirty();
@@ -141,6 +141,24 @@ describe('EventEditorFormStore', () => {
       store.pickVenue({ ...VENUE, id: 'v2', type: 'OTHER' });
       TestBed.tick();
       expect(eventType.value).toBe('EVENT');
+    });
+
+    it('offers a congress to the admin only, at a venue too, where it stays', () => {
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
+      expect(store.allowedKinds()).not.toContain('CONGRESS');
+
+      store.scope.set('admin');
+      const { eventType } = store.form.controls;
+      store.pickVenue(VENUE);
+      TestBed.tick();
+      expect(eventType.value).toBe('CLUB');
+      expect(eventType.enabled).toBe(true);
+      expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS']);
+
+      eventType.setValue('CONGRESS');
+      store.pickVenue({ ...VENUE, id: 'v2', type: 'SCHOOL' });
+      TestBed.tick();
+      expect(eventType.value).toBe('CONGRESS');
     });
 
     it("leaves a school's kind to a lesson or a social: a lesson, unless one of them is already chosen", () => {
@@ -210,7 +228,7 @@ describe('EventEditorFormStore', () => {
 
     it('refuses a start already gone, once its day or time is touched', () => {
       const schedule = store.form.controls.schedule;
-      schedule.setValue({ date: '2020-01-10', start: '21:00', end: '23:00' });
+      schedule.setValue({ date: '2020-01-10', start: '21:00', end: '23:00', endDate: '' });
       expect(schedule.hasError('startsInPast')).toBe(false);
       schedule.controls.end.markAsDirty();
       schedule.updateValueAndValidity();
@@ -218,6 +236,30 @@ describe('EventEditorFormStore', () => {
       schedule.controls.start.markAsDirty();
       schedule.updateValueAndValidity();
       expect(schedule.hasError('startsInPast')).toBe(true);
+    });
+
+    it('asks a congress for the day it ends, after it starts, and drops it back to a night', () => {
+      store.scope.set('admin');
+      const { eventType, schedule } = store.form.controls;
+      eventType.setValue('CONGRESS');
+      schedule.patchValue({ date: FUTURE_DAY, start: '18:00', end: '09:00' });
+      TestBed.tick();
+      expect(store.overDays()).toBe(true);
+      expect(store.form.hasError('endDateRequired')).toBe(true);
+
+      schedule.controls.endDate.setValue(FUTURE_DAY);
+      expect(store.form.hasError('endDateRequired')).toBe(false);
+      expect(schedule.hasError('endsBeforeStart')).toBe(true);
+      const lastDay = `${new Date().getFullYear() + 1}-11-16`;
+      schedule.controls.endDate.setValue(lastDay);
+      expect(schedule.hasError('endsBeforeStart')).toBe(false);
+      expect(new Date(store.createBody().endAt).getDate()).toBe(16);
+
+      eventType.setValue('EVENT');
+      TestBed.tick();
+      expect(store.overDays()).toBe(false);
+      expect(schedule.controls.endDate.value).toBe('');
+      expect(new Date(store.createBody().endAt).getDate()).toBe(15);
     });
 
     it('takes an address emptied by its autocomplete (null) for a missing one', () => {
@@ -234,7 +276,7 @@ describe('EventEditorFormStore', () => {
       expect(store.form.getRawValue()).toEqual(expect.objectContaining({
         organizerId: 'o1',
         danceStyleIds: [1, 3],
-        schedule: { date: FUTURE_DAY, start: '21:30', end: '02:00' },
+        schedule: { date: FUTURE_DAY, start: '21:30', end: '02:00', endDate: '' },
         placeMode: 'venue',
         cityId: 1,
         venueId: 'v1',
@@ -245,6 +287,17 @@ describe('EventEditorFormStore', () => {
       }));
       expect(store.form.controls.organizerId.disabled).toBe(true);
       expect(store.form.pristine).toBe(true);
+    });
+
+    it("keeps a congress the admin made of the organizer's night", () => {
+      store.startEdit('organizer', { ...EVENT, eventType: 'CONGRESS' } as EventDetailDto, [MILANO], STYLES);
+      TestBed.tick();
+      expect(store.form.controls.eventType.value).toBe('CONGRESS');
+      expect(store.allowedKinds()).toEqual(['EVENT', 'CONGRESS']);
+      // Its saved end, the next day at 02:00, is the day it ends on.
+      expect(store.form.controls.schedule.controls.endDate.value).not.toBe('');
+      expect(store.form.valid).toBe(true);
+      expect(store.updateBody()).toEqual({});
     });
 
     it('sends only what changed', () => {

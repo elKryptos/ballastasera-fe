@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { EventDetailDto } from '../../../../core/models/event.model';
-import { addressLine, formatClock, formatPrice, instagramHandle } from '../../../../core/utils/event-format';
-import { eventDayLabel } from '../../../../core/utils/event-schedule';
+import { addressLine, formatPrice, instagramHandle } from '../../../../core/utils/event-format';
+import { eventTimeSpan } from '../../../../core/utils/event-schedule';
 import { EVENT_TYPE_CHOICES } from '../../../../core/config/event-types';
 
 interface SummaryRow {
@@ -31,10 +31,7 @@ export class EventDetailsSummary {
     ].filter(Boolean);
     return [
       { label: 'La serata', value: [type, event.danceStyles.join(', ')].filter(Boolean).join(' · ') },
-      {
-        label: 'Quando',
-        value: `${eventDayLabel(event.startAt)}, ${formatClock(event.startAt)} – ${formatClock(event.endAt)}`,
-      },
+      { label: 'Quando', value: eventTimeSpan(event) },
       {
         label: 'Dove',
         value: event.venue ? `${event.venue.name} · ${addressLine(event.address)}` : addressLine(event.address),

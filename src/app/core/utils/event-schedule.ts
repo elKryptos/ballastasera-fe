@@ -1,13 +1,17 @@
-import { capitalize } from './event-filters';
+import { capitalize, nightOf } from './event-filters';
+import { formatClock } from './event-format';
 
 /** A night's time as its form asks for it: one day, the time it starts and the time it ends.
- * An end at or before the start is on the next day: "21:30 – 02:00" ends after midnight. */
+ * An end at or before the start is on the next day: "21:30 – 02:00" ends after midnight. A special
+ * night (a congress) runs over days instead: it has a day of its own to end on. */
 export interface EventSchedule {
   /** yyyy-MM-dd, the local day (the form's calendar keeps it so). */
   date: string;
   /** HH:mm, one of timeSlots() or a saved time off them. */
   start: string;
   end: string;
+  /** yyyy-MM-dd, the day it ends on, when it runs over days; '' for a night. */
+  endDate: string;
 }
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -59,27 +63,29 @@ export function isScheduleComplete(schedule: EventSchedule): boolean {
   return Boolean(schedule.date && schedule.start && schedule.end);
 }
 
-/** The end falls on the day after: it's at or before the start. */
+/** A night's end falls on the day after: it's at or before the start. Never with a day of its own. */
 export function endsNextDay(schedule: EventSchedule): boolean {
-  return Boolean(schedule.start && schedule.end && schedule.end <= schedule.start);
+  return Boolean(!schedule.endDate && schedule.start && schedule.end && schedule.end <= schedule.start);
 }
 
-/** The instants the backend wants, in ISO. Null while a part is missing. */
+/** The instants the backend wants, in ISO. Null while a part is missing (a day to end on is checked
+ * by the form: only a special night needs one). */
 export function scheduleRange(schedule: EventSchedule): { startAt: string; endAt: string } | null {
   if (!isScheduleComplete(schedule)) return null;
-  return {
-    startAt: localDate(schedule.date, schedule.start).toISOString(),
-    endAt: localDate(schedule.date, schedule.end, endsNextDay(schedule) ? 1 : 0).toISOString(),
-  };
+  const end = schedule.endDate
+    ? localDate(schedule.endDate, schedule.end)
+    : localDate(schedule.date, schedule.end, endsNextDay(schedule) ? 1 : 0);
+  return { startAt: localDate(schedule.date, schedule.start).toISOString(), endAt: end.toISOString() };
 }
 
-/** A saved night's time, back into the form's three fields. */
-export function scheduleOf(startAt: string, endAt: string): EventSchedule {
+/** A saved night's time, back into the form's fields: its own day to end on when it runs over days. */
+export function scheduleOf(startAt: string, endAt: string, overDays = false): EventSchedule {
   const start = localParts(startAt);
-  return { date: start.date, start: start.time, end: localParts(endAt).time };
+  const end = localParts(endAt);
+  return { date: start.date, start: start.time, end: end.time, endDate: overDays ? end.date : '' };
 }
 
-/** "Finisce sabato 15 alle 02:00", under the times, only when it ends on the next day. */
+/** "Finisce sabato 15 alle 02:00", under the times, only when a night ends on the next day. */
 export function scheduleEndNote(schedule: EventSchedule): string | null {
   const range = scheduleRange(schedule);
   if (!range || !endsNextDay(schedule)) return null;
@@ -98,6 +104,14 @@ export function dateBadge(iso: string): { weekday: string; day: string; month: s
 /** "Ven 14 nov": the day, as a night's page writes it. */
 export function eventDayLabel(iso: string): string {
   return capitalize(new Date(iso).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }));
+}
+
+/** "Ven 14 nov, 21:30 – 02:00" for a night, its end's day too when it runs over days (a congress):
+ * "Ven 13 nov, 18:00 – Dom 15 nov, 09:00". */
+export function eventTimeSpan(event: { startAt: string; endAt: string }): string {
+  const start = `${eventDayLabel(event.startAt)}, ${formatClock(event.startAt)}`;
+  const overDays = nightOf(Date.parse(event.endAt)) > nightOf(Date.parse(event.startAt));
+  return `${start} – ${overDays ? `${eventDayLabel(event.endAt)}, ` : ''}${formatClock(event.endAt)}`;
 }
 
 /** "Venerdì 14 novembre": the day picked in the form's calendar. */

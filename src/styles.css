@@ -203,6 +203,20 @@ when it also drops in with a shockwave. */
     transform-origin: 50% 100%;
   }
 
+  /* A special night's pin (SPECIAL_PIN in map-pin-icons.ts): bigger, its
+  burst's top ray just past the viewBox, lifted off the tiles. Before the
+  selected and live rules, which change its filter. */
+  .map-pin-wrap--special {
+    width: 39px;
+    height: 52px;
+  }
+
+  .map-pin-wrap--special svg {
+    overflow: visible;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  }
+
   /* The point at the pin's tip every mark is centred on. Behind the pin
   (z-index -1, inside the marker's own stacking context, which Leaflet's
   z-index on it makes) rather than the pin raised over it: a positioned svg
@@ -375,12 +389,176 @@ when it also drops in with a shockwave. */
     background: currentColor;
   }
 
+  /* On a special pin's bigger shoulder. */
+  .map-pin-wrap--special .map-pin-live-tag {
+    top: -6px;
+    left: 27px;
+  }
+
+  /* A special pin's head (SPECIAL_FX, CONFETTI in map-pin-icons.ts): the
+  point its rays turn round and its confetti flies from, at the burst's
+  centre (11.5 of the viewBox's 32). The rays behind the pin, like the live
+  light; the confetti over it. Decorative, like the live light. */
+  .map-pin-head {
+    position: absolute;
+    top: 36%;
+    left: 50%;
+    pointer-events: none;
+  }
+
+  .map-pin-head:not(.map-pin-confetti) {
+    z-index: -1;
+  }
+
+  .map-pin-head > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .map-pin-halo {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, currentColor, transparent);
+    opacity: 0.55;
+  }
+
+  .map-pin-rays {
+    width: 96px;
+    height: 96px;
+    margin: -48px 0 0 -48px;
+    border-radius: 50%;
+    background: repeating-conic-gradient(var(--map-pin-to) 0deg 7deg, transparent 7deg 22.5deg);
+    -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 36% 52%, transparent 72%);
+    mask: radial-gradient(circle, transparent 0 34%, #000 36% 52%, transparent 72%);
+  }
+
+  .map-pin-confetti i {
+    width: 5px;
+    height: 8px;
+    margin: -4px 0 0 -2.5px;
+    border-radius: 1px;
+    background: var(--c);
+    opacity: 0;
+  }
+
+  .map-pin-confetti i:nth-child(3n) {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* The chip under a special pin's tip (chipHtml() in map-pin-icons.ts), in
+  the pin's gradient: its lines stacked in one cell, so it's as wide as the
+  longest, and taking turns — the first alone with motion off. */
+  .map-pin-chip {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    padding: 3px 7px;
+    border: 1.5px solid #fff;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--map-pin-from), var(--map-pin-to));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font: 600 9px/1 var(--font-body);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .map-pin-chip > span {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .map-pin-chip > span:not(:first-child) {
+    opacity: 0;
+  }
+
+  .map-pin-chip b {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .map-pin-chip-faces {
+    display: inline-flex;
+  }
+
+  .map-pin-chip-faces img {
+    width: 12px;
+    height: 12px;
+    margin-left: -4px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .map-pin-chip-faces img:first-child {
+    margin-left: 0;
+  }
+
   /* Motion is opt-in: with it off (the visitor's OS setting), the rings,
   ripple, sparks and shockwave stay hidden at rest (opacity 0) and the pin
   sits still over its glow, beam and tip dot — the LIVE tag still says it. */
   @media (prefers-reduced-motion: no-preference) {
     .map-pin-wrap--live svg {
       animation: map-pin-hover 1.6s ease-in-out infinite;
+    }
+
+    /* A special pin throbs (floats, live) and hops with every confetti pop:
+    the hop on `scale`, so it adds to either's transform. Before the
+    entrance's drop, which takes over a live one. */
+    .map-pin-wrap--special svg {
+      animation:
+        map-pin-throb 2s ease-in-out infinite,
+        map-pin-pop 4.5s ease-out infinite;
+    }
+
+    .map-pin-wrap--special.map-pin-wrap--live svg {
+      animation:
+        map-pin-hover 1.6s ease-in-out infinite,
+        map-pin-pop 4.5s ease-out infinite;
+    }
+
+    .map-pin-rays {
+      animation: map-pin-spin 9s linear infinite;
+    }
+
+    .map-pin-halo {
+      animation: map-pin-glow 2s ease-in-out infinite;
+    }
+
+    .map-pin-shine {
+      animation: map-pin-shine 3.2s ease-in-out infinite;
+    }
+
+    .map-pin-confetti i {
+      animation: map-pin-confetti 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
+    }
+
+    /* 3 s a line, as many lines as the chip has. */
+    .map-pin-chip--2 > span {
+      animation: map-pin-chip-2 6s ease-in-out infinite;
+    }
+
+    .map-pin-chip--3 > span {
+      animation: map-pin-chip-3 9s ease-in-out infinite;
+    }
+
+    .map-pin-chip > span:nth-child(2) {
+      animation-delay: 3s;
+    }
+
+    .map-pin-chip > span:nth-child(3) {
+      animation-delay: 6s;
     }
 
     .map-pin-glow {
@@ -522,6 +700,93 @@ when it also drops in with a shockwave. */
   }
 }
 
+@keyframes map-pin-throb {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes map-pin-pop {
+  0%,
+  14%,
+  100% {
+    scale: 1;
+  }
+  3% {
+    scale: 1.18;
+  }
+  9% {
+    scale: 0.96;
+  }
+}
+
+@keyframes map-pin-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Across the 24-wide viewBox, then a rest before the next. */
+@keyframes map-pin-shine {
+  0%,
+  60% {
+    transform: translateX(-6px);
+  }
+  100% {
+    transform: translateX(34px);
+  }
+}
+
+@keyframes map-pin-confetti {
+  0% {
+    transform: translate(0, 0) rotate(0) scale(0.3);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  22% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 26px)) rotate(calc(var(--r) * 2)) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A chip's line, on for its 3 s of the turn (half of 2 lines, a third of 3). */
+@keyframes map-pin-chip-2 {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+  }
+  5%,
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes map-pin-chip-3 {
+  0%,
+  33.3%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  30% {
+    opacity: 1;
+  }
+}
+
 /* The blinking dot on every LIVE badge (bg-live text-white) and on the map
 pin's tag. Size and colour come from where it's used (size-1.5 rounded-full
 bg-current on the badges). */
@@ -534,6 +799,35 @@ bg-current on the badges). */
     .live-dot {
       animation: none;
     }
+  }
+}
+
+/* A special night's card in a list (a congress, see specialNightBadge(), in
+/lista and Serate): ringed in its pin's gradient, which the card sets as
+--special-from and --special-to, with a glow of it. Its pill is
+SpecialNightPill. The ring is its own, over the card's border, so the
+border's colours (hover included) stay the utilities'. Decorative: taps go
+through to the card. */
+@layer components {
+  .special-night {
+    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--special-from) 24%, transparent);
+  }
+
+  .special-night::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--special-from), var(--special-to));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
   }
 }
 

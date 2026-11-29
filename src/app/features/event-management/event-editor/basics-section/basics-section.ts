@@ -6,7 +6,7 @@ import { DanceStylesService } from '../../../../core/services/dance-styles.servi
 import { RequestField } from '../../../../shared/request-field/request-field';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
-import { EVENT_TYPE_CHOICES } from '../../../../core/config/event-types';
+import { EVENT_TYPE_CHOICES, REGULAR_EVENT_TYPES } from '../../../../core/config/event-types';
 import { EventEditorFormStore } from '../event-editor-form.store';
 
 /** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description. */
@@ -19,10 +19,12 @@ import { EventEditorFormStore } from '../event-editor-form.store';
 export class BasicsSection {
   protected readonly store = inject(EventEditorFormStore);
   protected readonly controls = this.store.form.controls;
-  /** All the kinds, or at a school just a lesson and a social. */
+  /** The kinds the form allows (EventEditorFormStore.allowedKinds), as the form lists them. Locked in
+   * at a venue, every regular kind, greyed with the venue's picked. */
   protected readonly typeChoices = computed(() => {
-    const allowed = this.store.schoolEventTypes();
-    return allowed ? EVENT_TYPE_CHOICES.filter((choice) => allowed.includes(choice.value)) : EVENT_TYPE_CHOICES;
+    const allowed = this.store.allowedKinds();
+    const shown = allowed.length === 1 ? REGULAR_EVENT_TYPES : allowed;
+    return EVENT_TYPE_CHOICES.filter((choice) => shown.includes(choice.value));
   });
   protected readonly styleChoices = toSignal(
     inject(DanceStylesService)

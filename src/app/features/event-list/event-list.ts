@@ -9,6 +9,7 @@ import { DanceStylesService } from '../../core/services/dance-styles.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
 import { addressPrimary, addressTown, formatClock, isLiveAt, Pricing } from '../../core/utils/event-format';
 import { isHalloweenEvent } from '../../core/utils/event-filters';
+import { SpecialNightBadge, specialNightBadge } from '../../core/utils/special-night';
 import { formatDistance } from '../../core/utils/geo';
 import { facesSeenBy, injectOwnFace } from '../../core/utils/going-faces';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
@@ -22,6 +23,7 @@ import { EventPrice } from '../../shared/event-price/event-price';
 import { GoingFaces } from '../../shared/going-faces/going-faces';
 import { AREAS, ListSort, NightsList, NightsListItem, provideNightsList } from '../../shared/nights-list/nights-list';
 import { LiveBadge } from '../../shared/live-badge/live-badge';
+import { SpecialNightPill } from '../../shared/special-night-pill/special-night-pill';
 
 /** One card, already formatted for the template. */
 interface ListRow {
@@ -49,6 +51,9 @@ interface ListRow {
   liked: boolean;
   /** Named for Halloween, among the Halloween nights: first, in pumpkin. */
   halloween: boolean;
+  /** A special night (a congress): the card ringed in its pin's gradient, its kind and days in a
+   * pill ("Congresso · 12–14 dic"), so it reads as the big one without the map beside it. */
+  special: SpecialNightBadge | null;
 }
 
 interface ListGroup {
@@ -65,7 +70,7 @@ interface ListGroup {
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, AuthModal, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, ViewSwitch],
+  imports: [RouterLink, AuthModal, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, SpecialNightPill, ViewSwitch],
   templateUrl: './event-list.html',
   providers: [provideNightsList({ mapFilters: true, sort: 'time' })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
@@ -123,12 +128,17 @@ export class EventList {
 
   private toRow({ event, km }: NightsListItem, now: number, halloween: boolean): ListRow {
     const goingMe = this.list.isGoing(event.id);
+    const special = specialNightBadge(event);
     return {
       id: event.id,
       title: event.title,
       start: formatClock(event.startAt),
       live: isLiveAt(event, now),
-      meta: [EVENT_TYPE_LABELS[event.eventType], km !== null ? formatDistance(km) : null].filter(Boolean).join(' · '),
+      // A special night's kind is in its pill.
+      meta: [special ? null : EVENT_TYPE_LABELS[event.eventType], km !== null ? formatDistance(km) : null]
+        .filter(Boolean)
+        .join(' · '),
+      special,
       flyerUrl: event.flyerUrl,
       eventType: event.eventType,
       venue: event.venueName,

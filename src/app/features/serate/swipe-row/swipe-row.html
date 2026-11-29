@@ -26,7 +26,8 @@
 
   <article class="card" [class]="going() ? 'border-rose/45' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
     [class.card-pressing]="pressing()"
-    [class.season-themed]="seasonThemed()"
+    [class.season-themed]="seasonThemed()" [class.special-night]="special()"
+    [style.--special-from]="special()?.from" [style.--special-to]="special()?.to"
     [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
     (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
     <div class="relative flex items-center gap-3">
@@ -83,8 +84,13 @@
       </span>
 
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="flex items-center gap-2 text-xs font-extrabold text-(--ev-text) tabular-nums">
+        <span class="flex min-w-0 items-center gap-2 text-xs font-extrabold text-(--ev-text) tabular-nums">
+          <!-- A congress's days stand for its time: over days, they're its when. -->
+          @if (special(); as special) {
+          <app-special-night-pill [badge]="special" />
+          } @else {
           {{ when() }}
+          }
           @if (live()) {
           <app-live-badge />
           }

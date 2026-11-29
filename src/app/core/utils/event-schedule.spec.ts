@@ -4,6 +4,7 @@ import {
   dayKey,
   endsNextDay,
   eventDayLabel,
+  eventTimeSpan,
   isScheduleComplete,
   pickedDayLabel,
   scheduleEndNote,
@@ -15,8 +16,10 @@ import {
 const HOUR = 60 * 60 * 1000;
 
 describe('event schedule', () => {
-  const evening = { date: '2026-11-14', start: '21:30', end: '23:30' };
-  const overnight = { date: '2026-11-14', start: '21:30', end: '02:00' };
+  const evening = { date: '2026-11-14', start: '21:30', end: '23:30', endDate: '' };
+  const overnight = { date: '2026-11-14', start: '21:30', end: '02:00', endDate: '' };
+  /** A congress, Friday 18:00 to Sunday 09:00. */
+  const overDays = { date: '2026-11-13', start: '18:00', end: '09:00', endDate: '2026-11-15' };
 
   it('ends on the same day when the end comes after the start', () => {
     expect(endsNextDay(evening)).toBe(false);
@@ -30,6 +33,19 @@ describe('event schedule', () => {
     const range = scheduleRange(overnight)!;
     expect(new Date(range.endAt).getTime() - new Date(range.startAt).getTime()).toBe(4.5 * HOUR);
     expect(new Date(range.endAt).getDate()).toBe(15);
+  });
+
+  it('ends on its own day when it runs over days, whatever the hour', () => {
+    expect(endsNextDay(overDays)).toBe(false);
+    const range = scheduleRange(overDays)!;
+    expect(new Date(range.endAt).getTime() - new Date(range.startAt).getTime()).toBe(39 * HOUR);
+    expect(scheduleOf(range.startAt, range.endAt, true)).toEqual(overDays);
+    expect(scheduleEndNote(overDays)).toBeNull();
+  });
+
+  it("names the end's day only when it runs over days", () => {
+    expect(eventTimeSpan(scheduleRange(overnight)!)).toBe('Sab 14 nov, 21:30 – 02:00');
+    expect(eventTimeSpan(scheduleRange(overDays)!)).toBe('Ven 13 nov, 18:00 – Dom 15 nov, 09:00');
   });
 
   it('has no range while a part is missing', () => {

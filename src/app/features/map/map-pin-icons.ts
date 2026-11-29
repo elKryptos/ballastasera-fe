@@ -14,15 +14,15 @@ import {
   VENUE_PIN_COLORS,
   VENUE_PIN_GLYPHS,
 } from '../../core/config/map-pins';
-import { SpecialPinChip } from './special-pin-chip';
 
 /** Big enough not to pass for the basemap's own transit and POI icons at
  * city zoom. The event pin is 3:4 like its viewBox; .map-pin-wrap and its
  * live marks in styles.css are sized to match. A special night's pin
- * (SPECIAL_EVENT_TYPES) is a third bigger, to be seen from across the city:
+ * (SPECIAL_EVENT_TYPES) is a tenth bigger, its rays doing the rest of
+ * standing out: any bigger and at city zoom it hid its neighbours.
  * .map-pin-wrap--special. */
 const EVENT_PIN = { width: 30, height: 40 };
-const SPECIAL_PIN = { width: 39, height: 52 };
+const SPECIAL_PIN = { width: 33, height: 44 };
 const VENUE_PIN_SIZE = 26;
 
 /** A live pin's light, all of it rising from its tip (styled in styles.css):
@@ -50,32 +50,15 @@ const SPECIAL_FX = '<span class="map-pin-head"><span class="map-pin-halo"></span
  * few seconds: each piece fanned upward its own way (--dx, --dy) and spun
  * (--r), in the pin's colours and the map's. */
 const CONFETTI_COLORS = [...(PIN_GRADIENTS.CONGRESS ?? []), '#ffd166', PIN_COLORS.CLUB, PIN_COLORS.SCHOOL, '#fff'];
-const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ length: 16 }, (_, i) => {
-  const angle = ((-90 + (i - 7.5) * 13) * Math.PI) / 180;
-  const reach = 34 + (i % 4) * 9;
+const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ length: 12 }, (_, i) => {
+  const angle = ((-90 + (i - 5.5) * 16) * Math.PI) / 180;
+  const reach = 22 + (i % 4) * 6;
   const spin = (i % 2 ? 1 : -1) * (160 + (i % 5) * 60);
   return (
     `<i style="--c:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]};--dx:${Math.round(Math.cos(angle) * reach)}px;` +
     `--dy:${Math.round(Math.sin(angle) * reach)}px;--r:${spin}deg;animation-delay:${(i % 3) * 40}ms"></i>`
   );
 }).join('')}</span>`;
-
-/** For text and URLs from the payload going into a pin's markup. */
-function escapeHtml(text: string): string {
-  return text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-}
-
-/** The chip under a special pin's tip, its lines taking turns (one, if
- * that's all there is to say; the first, with motion off). */
-function chipHtml(chip: SpecialPinChip): string {
-  const faces = chip.going?.faces.map((url) => `<img src="${escapeHtml(url)}" alt="">`).join('') ?? '';
-  const lines = [
-    `<b>${escapeHtml(chip.kind)}</b> · ${escapeHtml(chip.dates)}`,
-    chip.countdown && escapeHtml(chip.countdown),
-    chip.going && `${faces ? `<span class="map-pin-chip-faces">${faces}</span>` : ''}${escapeHtml(chip.going.text)}`,
-  ].filter(Boolean);
-  return `<span class="map-pin-chip map-pin-chip--${lines.length}">${lines.map((line) => `<span>${line}</span>`).join('')}</span>`;
-}
 
 /** Leaflet icons for the map's markers, built once per look and then reused:
  * an unchanged state is the very same object, which is how MapPage's marker
@@ -91,13 +74,15 @@ export class MapPinIcons {
 
   constructor(private readonly L: typeof import('leaflet')) {}
 
-  /** A special night's pin (SPECIAL_EVENT_TYPES) takes its chip: what it
-   * says is part of the look, so a new count or a day closer is a new icon. */
-  event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, chip: SpecialPinChip | null = null): DivIcon {
+  /** A special night's pin (SPECIAL_EVENT_TYPES) takes its days ("29 nov –
+   * 3 dic"), shown under its tip once it's open: everyone knows it's a
+   * congress from its pin, and a chip at rest hid the pins around it. */
+  event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, dates: string | null = null): DivIcon {
     const special = isSpecialEventType(eventType);
+    const chip = special && selected && dates ? `<span class="map-pin-chip">${dates}</span>` : '';
     const cacheKey =
       `${eventType}:${live ? 'live' : 'idle'}:${selected ? 'selected' : 'idle'}:${crowned ? 'crowned' : 'plain'}` +
-      (special && chip ? `:${JSON.stringify(chip)}` : '');
+      (chip ? `:${dates}` : '');
     const cached = this.eventIcons.get(cacheKey);
     if (cached) return cached;
 
@@ -114,14 +99,17 @@ export class MapPinIcons {
       crowned && 'map-pin-wrap--crowned',
       special && 'map-pin-wrap--special',
     ].filter(Boolean).join(' ');
-    // The chip's background follows the pin's own gradient.
+    // The rays and the chip in the pin's own gradient.
     const style = `color:${color}` + (gradient ? `;--map-pin-from:${gradient[0]};--map-pin-to:${gradient[1]}` : '');
+    // A gleam crossing a gradient body now and then, kept inside its outline
+    // by a clip of it. Not on the open pin's white body.
+    const shines = id !== null && !selected;
     const defs = id && gradient
       ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${gradient[0]}"/><stop offset="1" stop-color="${gradient[1]}"/></linearGradient>` +
-        `<clipPath id="${id}-clip"><path d="${PIN_SHAPES[eventType]}"/></clipPath></defs>`
+        (shines ? `<clipPath id="${id}-clip"><path d="${PIN_SHAPES[eventType]}"/></clipPath>` : '') +
+        '</defs>'
       : '';
-    // A gleam crossing a gradient body now and then, kept inside its outline.
-    const shine = id ? `<g clip-path="url(#${id}-clip)"><path class="map-pin-shine" d="M-4 -2h4l-6 36h-4z" fill="#fff" opacity="0.35"/></g>` : '';
+    const shine = shines ? `<g clip-path="url(#${id}-clip)"><path class="map-pin-shine" d="M-4 -2h4l-6 36h-4z" fill="#fff" opacity="0.35"/></g>` : '';
     // Inside the pin's own svg, so the crown hovers, drops in and glows with
     // it. paint-order: the edge is stroked under the fill, which leaves one
     // outline around the body and the balls on its tips.
@@ -144,13 +132,13 @@ export class MapPinIcons {
         <svg viewBox="0 0 24 32" width="${size.width}" height="${size.height}" xmlns="http://www.w3.org/2000/svg">
           ${defs}
           <path d="${PIN_SHAPES[eventType]}" ${shapeAttrs}/>
-          ${selected ? '' : shine}
+          ${shine}
           <path d="${PIN_GLYPHS[eventType]}" fill="${glyphFill}"/>
           ${crown}
         </svg>
         ${special ? CONFETTI : ''}
         ${live ? LIVE_TAG : ''}
-        ${special && chip ? chipHtml(chip) : ''}
+        ${chip}
       </span>`,
       iconSize: [size.width, size.height],
       iconAnchor: [size.width / 2, size.height],

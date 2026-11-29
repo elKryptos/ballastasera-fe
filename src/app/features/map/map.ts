@@ -40,6 +40,7 @@ import {
   compareByLiveThenStart,
   matchesEventFilters,
   nightOf,
+  nightSpanLabel,
   rangeLastNight,
 } from '../../core/utils/event-filters';
 import {
@@ -68,7 +69,6 @@ import {
 import { MAP_STYLE_URLS, MAP_TILES_ORIGIN } from '../../core/config/map-styles';
 import { LAYER_OPTIONS, MapLayer, layerShowsEvents } from './map-layer';
 import { MapPinIcons } from './map-pin-icons';
-import { specialPinChip } from './special-pin-chip';
 import { MapPlaceholder } from './map-placeholder';
 import { MapSheet } from './map-sheet/map-sheet';
 import { MapToolbar } from './map-toolbar/map-toolbar';
@@ -878,7 +878,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       const selected = event.id === selectedId;
       const crowned = CROWNED_ORGANIZER_INSTAGRAMS.has(event.organizerInstagram?.toLowerCase() ?? '');
       const special = isSpecialEventType(event.eventType);
-      const icon = icons.event(event.eventType, live, selected, crowned, special ? specialPinChip(event, now) : null);
+      const icon = icons.event(event.eventType, live, selected, crowned, special ? nightSpanLabel(event) : null);
       const zIndexOffset =
         (selected
           ? SELECTED_PIN_Z_OFFSET

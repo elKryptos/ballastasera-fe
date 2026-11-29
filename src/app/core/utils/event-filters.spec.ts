@@ -1,4 +1,4 @@
-import { inDateRange, listedNight, nightCountdown, nightSpanLabel, nightTile } from './event-filters';
+import { inDateRange, listedNight, nightSpanLabel, nightTile } from './event-filters';
 
 /** A local time, as an ISO string. */
 const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour, 0).toISOString();
@@ -22,21 +22,6 @@ describe('nightTile', () => {
       day: 29,
       tonight: false,
     });
-  });
-});
-
-describe('nightCountdown', () => {
-  // Tuesday 24 November 2026, 21:00 local time.
-  const now = new Date(2026, 10, 24, 21, 0).getTime();
-
-  it('counts the nights to go', () => {
-    expect(nightCountdown({ startAt: at(10, 24, 23) }, now)).toBe('Stasera');
-    expect(nightCountdown({ startAt: at(10, 25, 21) }, now)).toBe('Domani');
-    expect(nightCountdown({ startAt: at(11, 7, 21) }, now)).toBe('Tra 13 giorni');
-  });
-
-  it("counts a start after midnight as the night before's", () => {
-    expect(nightCountdown({ startAt: at(10, 25, 1) }, now)).toBe('Stasera');
   });
 });
 

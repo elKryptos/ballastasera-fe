@@ -213,14 +213,6 @@ export function nightShortLabel(event: { startAt: string }, now: number): string
   return capitalize(nightDate(night, 'short'));
 }
 
-/** How long until an event's night: "Stasera", "Domani", "Tra 13 giorni". */
-export function nightCountdown(event: { startAt: string }, now: number): string {
-  const days = eventNight(event, now) - nightOf(now);
-  if (days <= 0) return 'Stasera';
-  if (days === 1) return 'Domani';
-  return `Tra ${days} giorni`;
-}
-
 /** The nights an event spans, short: "12 dic", "12–14 dic", "30 nov – 2 dic".
  * By night (nightOf), so a last night ending at 02:00 doesn't add a day. */
 export function nightSpanLabel(event: { startAt: string; endAt: string }): string {

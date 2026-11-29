@@ -1129,8 +1129,11 @@ app-map .leaflet-bottom {
 on the Tu tab (app-you), the phones' way to it. Global: both read these
 tokens, from two different components. Each icon gets its own colour
 (--drawer-violet/-mint/-yellow/-sky, plus rose), the light pastels by night
-turning into deeper shades by day so they still read on the paper. */
+turning into deeper shades by day so they still read on the paper. The
+phones' bottom bar (.tab-bar) reads them too, so its icons wear the rail's
+colours. */
 app-navbar [data-slot='sidebar-inner'],
+app-navbar .tab-bar,
 app-you {
   --drawer-raised: color-mix(in srgb, var(--color-rose) 10%, var(--color-ink-2));
   --drawer-edge: var(--color-line);
@@ -1153,7 +1156,7 @@ app-you {
   --drawer-row: 3rem;
 }
 
-:root[data-theme='light'] :is(app-navbar [data-slot='sidebar-inner'], app-you) {
+:root[data-theme='light'] :is(app-navbar [data-slot='sidebar-inner'], app-navbar .tab-bar, app-you) {
   --drawer-violet: var(--color-violet);
   --drawer-mint: #0f766e;
   --drawer-yellow: #a16207;

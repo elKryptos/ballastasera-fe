@@ -92,18 +92,18 @@
   </ng-template>
 
   @if (listEnabled) {
-  <a class="tab-item" routerLink="/serate" routerLinkActive ariaCurrentWhenActive="page">
+  <a class="tab-item tab-sky" routerLink="/serate" routerLinkActive ariaCurrentWhenActive="page">
     <ng-container *ngTemplateOutlet="tab; context: { icon: 'serate', label: 'Serate' }" />
   </a>
   }
   @if (mapEnabled) {
-  <a class="tab-item" routerLink="/mappa" routerLinkActive ariaCurrentWhenActive="page">
+  <a class="tab-item tab-mint" routerLink="/mappa" routerLinkActive ariaCurrentWhenActive="page">
     <ng-container *ngTemplateOutlet="tab; context: { icon: 'mappa', label: 'Mappa' }" />
   </a>
   }
   @if (isAuthenticated()) {
   @if (socialEnabled) {
-  <a class="tab-item" routerLink="/amici" routerLinkActive [routerLinkActiveOptions]="anyTab"
+  <a class="tab-item tab-sky" routerLink="/amici" routerLinkActive [routerLinkActiveOptions]="anyTab"
     ariaCurrentWhenActive="page">
     <ng-container *ngTemplateOutlet="tab; context: { icon: 'amici', label: 'Amici' }" />
   </a>
@@ -114,7 +114,7 @@
   </a>
   } @else {
   @if (socialEnabled) {
-  <button type="button" class="tab-item" (click)="openAuth('/amici')">
+  <button type="button" class="tab-item tab-sky" (click)="openAuth('/amici')">
     <ng-container *ngTemplateOutlet="tab; context: { icon: 'amici', label: 'Amici' }" />
   </button>
   }

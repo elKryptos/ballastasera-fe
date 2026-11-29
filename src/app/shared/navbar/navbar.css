@@ -150,7 +150,9 @@ centred in its column. */
 
 /* Phones' bottom bar (below md): the five tabs, over the page like the top
 bar, its own height (--tabbar-h in styles.css, which the pages leave free)
-plus the home indicator's. The current tab in rose, its icon on a pill. */
+plus the home indicator's. Each icon in its colour on the desktop rail
+(--tab-tone, from the --drawer-* tokens in styles.css); the current tab's
+label in it too, its icon on a pill of it. */
 .tab-bar {
   position: fixed;
   left: 0;
@@ -209,9 +211,11 @@ hidden once it's gone. */
   white-space: nowrap;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  --tab-tone: var(--color-rose);
 }
 
 .tab-icon {
+  color: var(--tab-tone);
   position: relative;
   display: flex;
   align-items: center;
@@ -223,12 +227,21 @@ hidden once it's gone. */
 }
 
 .tab-item[aria-current='page'] {
-  color: var(--color-rose);
+  color: var(--tab-tone);
   font-weight: 800;
 }
 
 .tab-item[aria-current='page'] .tab-icon {
-  background: color-mix(in srgb, var(--color-rose) 16%, transparent);
+  background: color-mix(in srgb, var(--tab-tone) 16%, transparent);
+}
+
+/* The rail's colours (nav-menu.html): Serate and Amici sky, Mappa mint, Le tue serate and Tu rose. */
+.tab-sky {
+  --tab-tone: var(--drawer-sky);
+}
+
+.tab-mint {
+  --tab-tone: var(--drawer-mint);
 }
 
 /* Tu: the signed-in user's face (or initial), ringed in rose on its tab. */

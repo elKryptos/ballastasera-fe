@@ -28,9 +28,11 @@ siempre). `environment.ts` tiene un cambio local del usuario (`social: true`) qu
 - Ci vado/Mi piace desde la página de la serata se ven en las listas al volver (`EventEngagementService`).
 - Desktop: la barra de abajo ya no sale; en el admin, «Nuova serata» junto al título.
 
+**Backend:** `AVATAR_PREVIEW_LIMIT = 4` (`EventAttendanceServiceImpl.java:31`) hecho y desplegado en el VPS por
+el usuario (01/12). Sin verlo aún con datos reales: en prod ninguna serata pasa de 2 que van; se comprueba con una
+de 4 o más (o en local).
+
 **Pendiente del usuario:**
-- **Backend:** `AVATAR_PREVIEW_LIMIT = 4` en `EventAttendanceServiceImpl.java:31` y desplegar en el VPS. Sin eso
-  se ven 3 caras (4 si vas y no estabas entre ellas).
 - El **trailer** de Instagram va aparte, en `ballastasera-trailer-menu-b/` (fuera de este repo), con su
   `PLAN-menu-b.md`; falta elegir la música.
 

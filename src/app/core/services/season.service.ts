@@ -5,14 +5,12 @@ import { halloweenNightOf, nightOf, nightOn, yearOf } from '../utils/event-filte
 import { FeatureFlagService } from './feature-flag.service';
 
 /** The looks the navbar can be dressed up in. */
-type Season = 'halloween' | 'vice';
+type Season = 'halloween';
 
-/** When each season is on, first and last night included: [month, day],
- * month 0 = January (9 is October). Every year, unless it names its own.
- * Vice City is GTA VI's launch (19 November 2026), that year only. */
-const SEASONS: readonly { season: Season; start: [number, number]; end: [number, number]; year?: number }[] = [
+/** When each season is on, every year, first and last night included:
+ * [month, day], month 0 = January (9 is October). */
+const SEASONS: readonly { season: Season; start: [number, number]; end: [number, number] }[] = [
   { season: 'halloween', start: [9, 20], end: [10, 2] },
-  { season: 'vice', start: [10, 19], end: [10, 30], year: 2026 },
 ];
 
 function isSeason(value: string | null): value is Season {
@@ -20,14 +18,13 @@ function isSeason(value: string | null): value is Season {
 }
 
 /**
- * The season the navbar is dressed up for, if any — Halloween, or Vice City
- * for GTA VI's launch — each between its dates in SEASONS: on by itself and
- * off by itself, no deploy either way. Applied as `data-season` on <html>
- * (its touches reach past app-navbar, as data-theme's do: the Tu tab's page),
- * which season-halloween.css and season-vice.css style off; the navbar adds
- * its few pieces (shared/season, the logo's own) while one is on, and the
- * lists of nights their Halloween chip (DateRangeChips).
- * ?stagione=halloween or ?stagione=vice turns one on any day, to try it out;
+ * The season the navbar is dressed up for, if any — Halloween — each between
+ * its dates in SEASONS: on by itself and off by itself, no deploy either way.
+ * Applied as `data-season` on <html> (its touches reach past app-navbar, as
+ * data-theme's do: the Tu tab's page), which season-halloween.css styles off;
+ * the navbar adds its few pieces (shared/season, the logo's own) while one is
+ * on, and the lists of nights their Halloween chip (DateRangeChips).
+ * ?stagione=halloween turns one on any day, to try it out;
  * the seasonalThemes flag turns them off altogether.
  *
  * Read in the browser only, after the first render: the pages are
@@ -43,7 +40,6 @@ export class SeasonService {
   private readonly on = signal<{ season: Season; tonight: number } | null>(null);
 
   readonly halloween = computed(() => this.on()?.season === 'halloween');
-  readonly vice = computed(() => this.on()?.season === 'vice');
 
   /** This year's Halloween night (nightOf's numbering), while it's the season. */
   readonly halloweenNight = computed(() => {
@@ -77,8 +73,6 @@ export class SeasonService {
 /** The season a night falls in, if any. */
 function seasonOf(night: number): Season | null {
   const year = yearOf(night);
-  const on = SEASONS.find(
-    (s) => (s.year === undefined || s.year === year) && night >= nightOn(year, ...s.start) && night <= nightOn(year, ...s.end),
-  );
+  const on = SEASONS.find((s) => night >= nightOn(year, ...s.start) && night <= nightOn(year, ...s.end));
   return on?.season ?? null;
 }

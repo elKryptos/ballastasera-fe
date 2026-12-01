@@ -205,5 +205,4 @@ Propuesto, sin hacer (más grande o cambia comportamiento):
 
 - **SEO de la home**: la landing va dentro de `NavLayout` (con `navbarAuth`), así que la barra nueva sale en ella.
   Comparar la home prerenderizada con `main` al terminar la fase 1.
-- **Vice City** termina el 30/11 (`docs/eliminar-vice-city.md`): el header nuevo conserva sus ganchos hasta entonces.
 - Páginas nuevas: añadir su host a las listas de tokens `--ev` de `styles.css` (dark y light).

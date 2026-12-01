@@ -14,7 +14,6 @@ import { initialOf } from '../../core/utils/initials';
 import { SeasonService } from '../../core/services/season.service';
 import { NavIcon } from '../nav-icon/nav-icon';
 import { HalloweenBats, HalloweenWeb } from '../season/halloween';
-import { ViceDefs, ViceHorizon, ViceStars } from '../season/vice';
 import { NavMenu } from './nav-menu/nav-menu';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
 import { TabBarState } from './tab-bar-state';
@@ -38,9 +37,6 @@ import { TabBarState } from './tab-bar-state';
     NavMenu,
     HalloweenBats,
     HalloweenWeb,
-    ViceDefs,
-    ViceHorizon,
-    ViceStars,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
@@ -78,8 +74,6 @@ export class Navbar {
 
   /** Halloween's extras in the bar and the rail (shared/season), there only in its season. */
   protected readonly halloween = this.seasonService.halloween;
-  /** Vice City's extras (GTA VI's launch, shared/season): the logo's sunset and stars, the bar's horizon. */
-  protected readonly vice = this.seasonService.vice;
 
   constructor() {
     // Here, not in the "Organizza" card: the card only exists while the rail or the Tu tab is showing.

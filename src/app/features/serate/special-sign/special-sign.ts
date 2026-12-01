@@ -42,7 +42,7 @@ const CONFETTI = [
                 <stop offset="1" style="stop-color: var(--special-to)" />
               </linearGradient>
             </defs>
-            <path [attr.d]="burst" [attr.fill]="'url(#' + gradientId + ')'" stroke="#fff" stroke-width="1.4"
+            <path [attr.d]="burst" [attr.fill]="fill" stroke="#fff" stroke-width="1.4"
               stroke-linejoin="round" paint-order="stroke" />
             <path [attr.d]="star" fill="#fff" />
           </svg>
@@ -183,6 +183,7 @@ export class SpecialSign {
   readonly hype = input(false, { transform: booleanAttribute });
 
   protected readonly gradientId = svgId('special-sign');
+  protected readonly fill = `url(#${this.gradientId})`;
   protected readonly burst = CONGRESS_BURST;
   protected readonly star = PIN_GLYPHS.CONGRESS;
   protected readonly confetti = CONFETTI;

@@ -1,9 +1,9 @@
 @let night = event();
 <!-- The clip for the card as it slides, 1px outside it all round (-m-px p-px, its radius 1px more): on the
     card's own curve it would shave its border at the corners, the rose one of Ci vado most of all. -->
-<div class="relative -m-px overflow-hidden rounded-[calc(1rem+1px)] p-px" (contextmenu)="$event.preventDefault()">
+<div class="relative -m-px overflow-hidden rounded-[calc(var(--card-r)+1px)] p-px" (contextmenu)="$event.preventDefault()">
   <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. -->
-  <div class="absolute inset-px flex items-center gap-2 rounded-2xl bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
+  <div class="absolute inset-px flex items-center gap-2 rounded-(--card-r) bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
     [style.opacity]="goReveal()" aria-hidden="true">
     <span class="under-icon" [style.transform]="'scale(' + goScale() + ')'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
@@ -14,7 +14,7 @@
     </span>
     {{ goLabel() }}
   </div>
-  <div class="absolute inset-px flex items-center justify-end gap-2 rounded-2xl bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
+  <div class="absolute inset-px flex items-center justify-end gap-2 rounded-(--card-r) bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
     [style.opacity]="likeReveal()" aria-hidden="true">
     {{ likeLabel() }}
     <span class="under-icon" [style.transform]="'scale(' + likeScale() + ')'">
@@ -24,12 +24,13 @@
     </span>
   </div>
 
-  <!-- Gone to: its warm wash and glow (.going) and its ring over the border, which turns clear for it.
-      Saying it: the row beats, a concert's to the beat. -->
+  <!-- Gone to: its warm wash and glow (.going) and its ring over the border, which turns clear for it;
+      a special night's own ring (.special-night) only at rest, so never two. Saying it: the row beats,
+      a concert's to the beat. -->
   <article class="card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
     [class.card-pressing]="pressing()" [class.going]="going()"
     [class.fx-go]="goBurst()"
-    [class.season-themed]="seasonThemed()" [class.special-night]="special()"
+    [class.season-themed]="seasonThemed()" [class.special-night]="special() && !going()"
     [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
     (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
     <!-- Its reward behind the row's content, from the ✓. -->

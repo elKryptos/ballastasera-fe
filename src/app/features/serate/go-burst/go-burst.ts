@@ -1,6 +1,13 @@
 import { Component, input } from '@angular/core';
 import { SpecialEventType } from '../../../core/config/event-types';
-import { CONCERT_LIGHTS, CONCERT_NOTE, CONGRESS_CONFETTI, PIN_COLORS, SPECIAL_GRADIENTS } from '../../../core/config/map-pins';
+import {
+  CONCERT_NOTE,
+  CONCERT_NOTE_COLORS,
+  CONGRESS_CONFETTI,
+  PARTY_GOLD,
+  PIN_COLORS,
+  SPECIAL_GRADIENTS,
+} from '../../../core/config/map-pins';
 
 /** Whose reward: any night's, or a special one's own. */
 export type GoBurstKind = 'REGULAR' | SpecialEventType;
@@ -18,7 +25,7 @@ const FROM_CHECK = 'left: calc(var(--cx) + 1px); top: calc(var(--cy) + 1px)';
 
 /** The sblocco: 16 pieces all round the ✓, stars and squares in turn, in the night's gold and rose and
  * the map's colours, flying three distances (fx-fly-a, b, c). */
-const SPARK_COLORS = ['#ffd166', PIN_COLORS.EVENT, PIN_COLORS.BAR, '#7ff2dc', CONCERT_LIGHTS[1]];
+const SPARK_COLORS = [PARTY_GOLD, PIN_COLORS.EVENT, PIN_COLORS.BAR, '#7ff2dc', '#c4b5fd'];
 const SPARKS: Piece[] = Array.from({ length: 16 }, (_, i) => ({
   cls: `fx-spark ${i % 2 ? 'fx-star ' : ''}fx-fly-${'abc'[i % 3]}`,
   at: `${FROM_CHECK}; transform: rotate(${Math.round(i * 22.5 - 90 + (i % 2) * 8)}deg)`,
@@ -29,9 +36,9 @@ const SPARKS: Piece[] = Array.from({ length: 16 }, (_, i) => ({
  * ten sparks each, in its colours, gold and white, then its confetti raining down it. */
 const [MAGENTA, ORANGE] = SPECIAL_GRADIENTS.CONGRESS;
 const FIREWORKS = [
-  { left: '28%', top: '22px', delay: 0, colors: [MAGENTA, '#ffd166'] },
+  { left: '28%', top: '22px', delay: 0, colors: [MAGENTA, PARTY_GOLD] },
   { left: '62%', top: '50px', delay: 0.22, colors: [ORANGE, '#ffffff'] },
-  { left: '88%', top: '16px', delay: 0.44, colors: ['#ffd166', MAGENTA] },
+  { left: '88%', top: '16px', delay: 0.44, colors: [PARTY_GOLD, MAGENTA] },
 ];
 const FIREWORK_FLASHES: Piece[] = FIREWORKS.map((firework) => ({
   cls: 'fx-firework-flash',
@@ -53,14 +60,20 @@ const RAIN: Piece[] = Array.from({ length: 18 }, (_, i) => ({
     `animation-delay: ${((i % 5) * 0.07 + 0.3).toFixed(2)}s`,
 }));
 
+/** What flies out of the row, by kind: the sblocco's sparks, a congress's fireworks and rain. A
+ * concert's notes are drawn apart (NOTES): each is an svg. */
+const PIECES: Partial<Record<GoBurstKind, Piece[]>> = {
+  REGULAR: SPARKS,
+  CONGRESS: [...FIREWORK_FLASHES, ...FIREWORK_SPARKS, ...RAIN],
+};
+
 /** A concert's Sul palco: eight notes flying up from the ✓, in white and its stage lights, each kept
  * upright (its svg turned back) as its way turns. */
-const NOTE_COLORS = ['#ffffff', ...CONCERT_LIGHTS];
 const NOTES = [-150, -128, -110, -95, -80, -65, -48, -30].map((angle, i) => ({
   at: `${FROM_CHECK}; transform: rotate(${angle}deg)`,
   style: `animation-delay: ${(i % 4) * 0.08}s`,
   upright: `rotate(${-angle}deg)`,
-  color: NOTE_COLORS[i % NOTE_COLORS.length],
+  color: CONCERT_NOTE_COLORS[i % CONCERT_NOTE_COLORS.length],
 }));
 
 /**
@@ -83,8 +96,7 @@ export class GoBurst {
   readonly kind = input.required<GoBurstKind>();
   readonly part = input.required<'back' | 'front' | 'out'>();
 
-  protected readonly sparks = SPARKS;
-  protected readonly fireworks = [...FIREWORK_FLASHES, ...FIREWORK_SPARKS, ...RAIN];
+  protected readonly pieces = PIECES;
   protected readonly notes = NOTES;
   protected readonly note = CONCERT_NOTE;
 }

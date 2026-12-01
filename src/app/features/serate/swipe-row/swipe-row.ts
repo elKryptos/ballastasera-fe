@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
+import { PARTY_GOLD } from '../../../core/config/map-pins';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { formatClock, isLiveAt, nightPlace } from '../../../core/utils/event-format';
@@ -49,7 +50,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   return {
     dx: `${Math.round(Math.cos(angle) * 22)}px`,
     dy: `${Math.round(Math.sin(angle) * 22)}px`,
-    color: i % 2 ? 'var(--ev-like)' : '#ffd166',
+    color: i % 2 ? 'var(--ev-like)' : PARTY_GOLD,
   };
 });
 
@@ -61,23 +62,22 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
  * what's done: a heart's burst for Mi piace, and for Ci vado its reward (GoBurst: the sblocco, or a
  * congress's Fuochi, a concert's Sul palco). Once gone to it stays warm (its wash, its ring, its ✓)
  * with its chips at its foot (GoingChips), "Cerco qualcuno" marked on the flyer too. A congress or a
- * concert stands out at rest as well: washed and ringed in its pin's colours, its pill where the time
- * is, and its sign moving by it (SpecialSign). Screen readers and keyboards get the same three actions
- * as buttons.
+ * concert stands out at rest as well: washed in its pin's colours, ringed in its own (a congress's
+ * festival ones), its pill where the time is, and its sign moving by it (SpecialSign). Screen readers
+ * and keyboards get the same three actions as buttons.
  */
 @Component({
   selector: 'app-swipe-row',
   imports: [RouterLink, EventPinIcon, EventPrice, GoBurst, GoingChips, GoingFaces, LiveBadge, SpecialNightPill, SpecialSign],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind and
-  // its pin's gradient: a congress's or a concert's colours (styles.css, app-swipe-row's).
+  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind and its
+  // look (specialNightBadge's style): a congress's or a concert's colours (styles.css, app-swipe-row's),
+  // which its card, its reward and its sign all read from here.
   host: {
     class: 'relative block',
     '[attr.data-kind]': 'special()?.type',
-    '[style.--special-from]': 'special()?.from',
-    '[style.--special-to]': 'special()?.to',
-    '[style.--special-ring]': 'special()?.ring',
+    '[style]': 'special()?.style',
   },
 })
 export class SwipeRow {

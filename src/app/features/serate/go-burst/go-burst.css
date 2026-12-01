@@ -11,7 +11,7 @@ its corner), a pixel more each way from the row. Decorative: taps go through. */
 :host([data-part='back']),
 :host([data-part='front']) {
   inset: 0;
-  border-radius: calc(1rem - 1px);
+  border-radius: calc(var(--card-r) - 1px);
   overflow: hidden;
 }
 
@@ -22,22 +22,14 @@ its corner), a pixel more each way from the row. Decorative: taps go through. */
   z-index: 5;
 }
 
-/* The sblocco's gold and rose; a special night's from its pin's gradient, which its row passes down
-(--special-from, --special-to). */
+/* Its colours, from its row's two (--go-from, --go-to; styles.css, app-swipe-row's): the sblocco's
+gold and rose, a special night's own. */
 :host {
-  --flash: rgba(255, 209, 102, 0.55), rgba(255, 77, 109, 0.18);
-  --wave: #ffd166;
-  --wave-2: #ff4d6d;
-  --stamp: #fff3c4, #ffd166, #ff4d6d;
-  --stamp-glow: rgba(255, 77, 109, 0.55);
-}
-
-:host(:not([data-kind='REGULAR'])) {
-  --flash: color-mix(in srgb, var(--special-from) 50%, transparent), color-mix(in srgb, var(--special-to) 18%, transparent);
-  --wave: var(--special-from);
-  --wave-2: var(--special-to);
-  --stamp: color-mix(in srgb, var(--special-from) 15%, #fff), var(--special-from), var(--special-to);
-  --stamp-glow: color-mix(in srgb, var(--special-from) 55%, transparent);
+  --flash: color-mix(in srgb, var(--go-from) 55%, transparent), color-mix(in srgb, var(--go-to) 18%, transparent);
+  --wave: var(--go-from);
+  --wave-2: var(--go-to);
+  --stamp: color-mix(in srgb, var(--go-from) 20%, #fff), var(--go-from), var(--go-to);
+  --stamp-glow: color-mix(in srgb, var(--go-to) 55%, transparent);
 }
 
 .fx-flash {
@@ -54,7 +46,7 @@ its corner), a pixel more each way from the row. Decorative: taps go through. */
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: repeating-conic-gradient(rgba(255, 209, 102, 0.5) 0deg 7deg, transparent 7deg 24deg);
+  background: repeating-conic-gradient(color-mix(in srgb, var(--go-from) 50%, transparent) 0deg 7deg, transparent 7deg 24deg);
   mask-image: radial-gradient(circle, #000 0 18%, transparent 68%);
   animation: go-rays 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }

@@ -3,7 +3,7 @@ import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
 import { SpecialEventType, isSpecialEventType } from '../../core/config/event-types';
 import {
-  CONCERT_LIGHTS,
+  CONCERT_NOTE_COLORS,
   CONCERT_NOTE,
   CONGRESS_CONFETTI,
   PIN_COLORS,
@@ -17,6 +17,7 @@ import {
   VENUE_PIN_COLORS,
   VENUE_PIN_GLYPHS,
 } from '../../core/config/map-pins';
+import { svgId } from '../../core/utils/svg-id';
 
 /** Big enough not to pass for the basemap's own transit and POI icons at
  * city zoom. The event pin is 3:4 like its viewBox; .map-pin-wrap and its
@@ -60,21 +61,21 @@ const CONCERT_FX =
  * behind the pin, like its halo: each shows as it rises out of the head. */
 const NOTES = `<span class="map-pin-head map-pin-notes">${(
   [
-    [-14, -20, '#fff', 0],
-    [10, 18, CONCERT_LIGHTS[0], 900],
-    [-4, -10, CONCERT_LIGHTS[1], 1800],
-    [16, 24, '#fff', 2700],
+    [-14, -20, 0],
+    [10, 18, 900],
+    [-4, -10, 1800],
+    [16, 24, 2700],
   ] as const
 )
   .map(
-    ([dx, r, color, delay]) =>
-      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${CONCERT_NOTE}" fill="${color}"/></svg>`,
+    ([dx, r, delay], i) =>
+      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${CONCERT_NOTE}" fill="${CONCERT_NOTE_COLORS[i % CONCERT_NOTE_COLORS.length]}"/></svg>`,
   )
   .join('')}</span>`;
 
-/** Confetti popping out of a special pin's head, with the pin's hop, every
+/** Confetti popping out of a congress's pin head, with the pin's hop, every
  * few seconds: each piece fanned upward its own way (--dx, --dy) and spun
- * (--r), in the pin's colours and the map's. */
+ * (--r), in its colours (CONGRESS_CONFETTI). */
 const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ length: 12 }, (_, i) => {
   const angle = ((-90 + (i - 5.5) * 16) * Math.PI) / 180;
   const reach = 22 + (i % 4) * 6;
@@ -101,28 +102,25 @@ const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string; mo
 export class MapPinIcons {
   private readonly eventIcons = new Map<string, DivIcon>();
   private readonly venueIcons = new Map<string, DivIcon>();
-  /** For the ids of a gradient pin's own <defs>: one set per icon. */
-  private nextDefsId = 0;
-
   constructor(private readonly L: typeof import('leaflet')) {}
 
   /** A special night's pin (SPECIAL_EVENT_TYPES) takes its when (a congress's
    * days, "29 nov – 3 dic"; a concert's "12 dic · 21:30": specialPinLabel),
    * shown under its tip once it's open: everyone knows its kind from its pin,
    * and a chip at rest hid the pins around it. */
-  event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, dates: string | null = null): DivIcon {
+  event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, label: string | null = null): DivIcon {
     const marks = isSpecialEventType(eventType) ? SPECIAL_MARKS[eventType] : null;
     const special = marks !== null;
-    const chip = special && selected && dates ? `<span class="map-pin-chip">${dates}</span>` : '';
+    const chip = special && selected && label ? `<span class="map-pin-chip">${label}</span>` : '';
     const cacheKey =
       `${eventType}:${live ? 'live' : 'idle'}:${selected ? 'selected' : 'idle'}:${crowned ? 'crowned' : 'plain'}` +
-      (chip ? `:${dates}` : '');
+      (chip ? `:${label}` : '');
     const cached = this.eventIcons.get(cacheKey);
     if (cached) return cached;
 
     const color = PIN_COLORS[eventType];
     const gradient = PIN_GRADIENTS[eventType];
-    const id = gradient ? `map-pin-defs-${this.nextDefsId++}` : null;
+    const id = gradient ? svgId('map-pin-defs') : null;
     // The body's paint: the gradient where the type has one.
     const paint = id ? `url(#${id})` : color;
     const size = special ? SPECIAL_PIN : EVENT_PIN;
@@ -139,7 +137,7 @@ export class MapPinIcons {
     // A gleam crossing a gradient body now and then, kept inside its outline
     // by a clip of it. Not on the open pin's white body.
     const shines = id !== null && !selected;
-    const defs = id && gradient
+    const defs = gradient
       ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${gradient[0]}"/><stop offset="1" stop-color="${gradient[1]}"/></linearGradient>` +
         (shines ? `<clipPath id="${id}-clip"><path d="${PIN_SHAPES[eventType]}"/></clipPath>` : '') +
         '</defs>'

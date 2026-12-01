@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { SpecialNightBadge } from '../../core/utils/special-night';
 
 /** "Congresso · 29 nov – 3 dic" or "Concerto · 21:30" on a special night's card in a list (/lista,
@@ -8,7 +8,7 @@ import { SpecialNightBadge } from '../../core/utils/special-night';
  * where a pin's gradient is too deep for it (a concert's), the badge brings a lighter one (pill). */
 @Component({
   selector: 'app-special-night-pill',
-  host: { '[style.background]': 'background()' },
+  host: { '[style.background]': 'badge().pill' },
   template: `
     <span class="kind">{{ badge().kind }}</span>
     <span class="dates"><span aria-hidden="true">· </span>{{ badge().when }}</span>
@@ -40,9 +40,4 @@ import { SpecialNightBadge } from '../../core/utils/special-night';
 })
 export class SpecialNightPill {
   readonly badge = input.required<SpecialNightBadge>();
-
-  protected readonly background = computed(() => {
-    const [from, to] = this.badge().pill;
-    return `linear-gradient(90deg, ${from}, ${to})`;
-  });
 }

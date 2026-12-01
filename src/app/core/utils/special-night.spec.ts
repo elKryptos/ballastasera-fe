@@ -3,27 +3,27 @@ import { specialNightBadge, specialPinLabel } from './special-night';
 const at = (month: number, day: number, hour: number, minute = 0) => new Date(2026, month, day, hour, minute).toISOString();
 
 describe('specialNightBadge', () => {
-  it("gives a congress its pin's gradient, its kind and its days", () => {
+  it('gives a congress its kind, its days, and its look: its gradient, its festival ring, its pill', () => {
     expect(specialNightBadge({ eventType: 'CONGRESS', startAt: at(10, 29, 18), endAt: at(11, 3, 23) })).toEqual({
-      from: '#ff3d9a',
-      to: '#ff9f1c',
+      type: 'CONGRESS',
       kind: 'Congresso',
       when: '29 nov – 3 dic',
-      type: 'CONGRESS',
-      pill: ['#ff3d9a', '#ff9f1c'],
-      ring: '#ff3d9a, #ff9f1c, #ffd166, #2dd4bf, #8b5cf6, #ff3d9a',
+      style:
+        '--special-from: #ff3d9a; --special-to: #ff9f1c; ' +
+        '--special-ring: #ff3d9a, #ff9f1c, #ffd166, #2dd4bf, #8b5cf6, #ff3d9a; --special-ink: #1b1819',
+      pill: 'linear-gradient(90deg, #ff3d9a, #ff9f1c)',
     });
   });
 
-  it('gives a concert its hour, one night, and a lighter pill than its pin for the dark text', () => {
+  it('gives a concert its hour, one night, white ink on its gradient and a lighter pill for the dark text', () => {
     expect(specialNightBadge({ eventType: 'CONCERT', startAt: at(11, 12, 21, 30), endAt: at(11, 13, 0, 30) })).toEqual({
-      from: '#0891b2',
-      to: '#7c3aed',
+      type: 'CONCERT',
       kind: 'Concerto',
       when: '21:30',
-      type: 'CONCERT',
-      pill: ['#67e8f9', '#c4b5fd'],
-      ring: '#0891b2, #7c3aed, #0891b2',
+      style:
+        '--special-from: #0891b2; --special-to: #7c3aed; ' +
+        '--special-ring: #0891b2, #7c3aed, #0891b2; --special-ink: #ffffff',
+      pill: 'linear-gradient(90deg, #67e8f9, #c4b5fd)',
     });
   });
 

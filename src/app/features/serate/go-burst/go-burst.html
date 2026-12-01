@@ -22,25 +22,16 @@
 }
 
 @case ('out') {
-@switch (kind()) {
-@case ('REGULAR') {
-@for (piece of sparks; track $index) {
+@for (piece of pieces[kind()] ?? []; track $index) {
 <span class="fx-p" [style]="piece.at"><span [class]="piece.cls" [style]="piece.style"></span></span>
 }
-}
-@case ('CONGRESS') {
-@for (piece of fireworks; track $index) {
-<span class="fx-p" [style]="piece.at"><span [class]="piece.cls" [style]="piece.style"></span></span>
-}
-}
-@case ('CONCERT') {
+@if (kind() === 'CONCERT') {
 @for (n of notes; track $index) {
 <span class="fx-p" [style]="n.at">
   <span class="fx-note" [style]="n.style">
     <svg viewBox="0 0 10 11" [style.transform]="n.upright"><path [attr.d]="note" [attr.fill]="n.color" /></svg>
   </span>
 </span>
-}
 }
 }
 <span class="fx-stamp">CI VAI!</span>

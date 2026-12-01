@@ -482,10 +482,11 @@ when it also drops in with a shockwave. */
     animation: none;
   }
 
-  /* A special pin's days ("29 nov – 3 dic") under its tip, in its gradient,
-  once it's open (MapPinIcons.event() draws it on the selected icon only).
-  White, as on the pin, with a dark shadow under it so it reads on the
-  gradient's amber end too. */
+  /* A special pin's when under its tip, in its gradient, once it's open
+  (MapPinIcons.event() draws it on the selected icon only): a congress's
+  days ("29 nov – 3 dic"), a concert's night and hour ("12 dic · 21:30").
+  White, as on the pin, with a dark shadow under it so it reads on any
+  gradient's lighter end too. */
   .map-pin-chip {
     position: absolute;
     top: calc(100% + 6px);
@@ -845,19 +846,24 @@ sblocco can turn it once. Global: @property can't be scoped to a component. */
 }
 
 /* A Serate row's colours (SwipeRow; canvas «Menu rivisto», the Prova): once gone to, warm (--go-wash,
-a ring and a glow, the ✓ in --go-badge) — rose into gold, by night about 14% and 8% over the card. A
-congress or a concert (data-kind) in its pin's colours instead (--special-from, --special-to, which
-the row sets from SPECIAL_GRADIENTS), and washed with them at rest too (--rest-wash), a little less:
-mixed over the card's own --ev-surface, so they hold by day and by night, and a new special kind
-needs nothing here. Global, not in swipe-row.css: GoBurst, inside the row, reads them too. */
+a ring and a glow, the ✓ in --go-badge) — rose into gold, by night about 14% and 8% over the card —
+and its Ci vado reward (GoBurst) in --go-from and --go-to, gold and rose. A congress or a concert
+(data-kind) in its own colours instead, which its row sets (specialNightBadge's style: its pin's
+gradient, --special-from and --special-to; its ring, --special-ring; the ink on its gradient,
+--special-ink), and washed with them at rest too (--rest-wash), a little less: mixed over the card's
+own --ev-surface, so they hold by day and by night, and a new special kind needs nothing here. Global,
+not in swipe-row.css: GoBurst and SpecialSign, inside the row, read them too. */
 app-swipe-row {
+  --rest-wash: var(--ev-surface);
   --go-wash: linear-gradient(115deg, #44272c 0%, #2c2326 55%, #322b24 100%);
   --go-wash-press: linear-gradient(115deg, #4c2b31 0%, #33282b 55%, #3a3229 100%);
-  --go-ring: #ff4d6d, #ffa24c, #ffd166, #ff4d6d;
-  --go-glow: rgba(255, 77, 109, 0.75);
+  --go-ring: var(--color-rose), var(--color-amber), #ffd166, var(--color-rose);
+  --go-glow: color-mix(in srgb, var(--color-rose) 75%, transparent);
   --go-gold: #ffd166;
-  --go-badge: linear-gradient(135deg, #ffd166, #ff4d6d);
-  --go-badge-ink: #1b1819;
+  --go-badge: linear-gradient(135deg, #ffd166, var(--color-rose));
+  --go-badge-ink: var(--ev-on-rose);
+  --go-from: #ffd166;
+  --go-to: var(--color-rose);
 }
 
 :root[data-theme='light'] app-swipe-row:not([data-kind]) {
@@ -868,7 +874,7 @@ app-swipe-row {
   --go-gold: #b45309;
 }
 
-/* A special night's, from its pin's gradient. Its count while it ticks up and the +1 (--go-gold): its
+/* A special night's, from its own colours. Its count while it ticks up and the +1 (--go-gold): its
 colour towards the text, which reads on either theme. */
 app-swipe-row[data-kind] {
   --rest-wash: linear-gradient(
@@ -888,22 +894,23 @@ app-swipe-row[data-kind] {
   --go-glow: color-mix(in srgb, var(--special-from) 55%, transparent);
   --go-gold: color-mix(in srgb, var(--special-from) 65%, var(--ev-text));
   --go-badge: linear-gradient(135deg, var(--special-from), var(--special-to));
-}
-
-/* A concert's gradient is deep: a white ✓ on it. */
-app-swipe-row[data-kind='CONCERT'] {
-  --go-badge-ink: #ffffff;
+  --go-badge-ink: var(--special-ink);
+  --go-from: var(--special-from);
+  --go-to: var(--special-to);
 }
 
 /* A ring in a gradient over an element's border (its own background, set where it's used): a special
-night's card in a list, and a Serate row once gone to (swipe-row.css, .go-ring). Decorative: taps go
-through. */
+night's card in a list, and a Serate row once gone to (swipe-row.css, .go-ring). 2px, a whole pixel
+count, so it's even on every side whatever the screen's density; standing a pixel out of its card,
+its radius a pixel more than the card's (--card-r), so its corners run alongside. Decorative: taps
+go through. */
 @layer components {
   .special-night::before,
   .gradient-ring {
     position: absolute;
     inset: -1px;
-    border-radius: inherit;
+    padding: 2px;
+    border-radius: calc(var(--card-r, 1rem) + 1px);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -917,9 +924,9 @@ through. */
 
 /* A special night's card in a list (a congress or a concert, see specialNightBadge(), in /lista and
 Serate): ringed in its own colours (--special-ring: a congress's festival ones, a concert's stage
-lights), with a glow of its pin's gradient (--special-from, --special-to), which the card (or its row)
-sets. Its pill is SpecialNightPill. The ring is its own, over the card's border, so the border's
-colours (hover included) stay the utilities'. */
+lights), with a glow of its pin's colour (--special-from), which the card (or its row) sets. Its pill
+is SpecialNightPill. The ring is its own, over the card's border, so the border's colours (hover
+included) stay the utilities'. */
 @layer components {
   .special-night {
     box-shadow: 0 0 1.25rem color-mix(in srgb, var(--special-from) 24%, transparent);
@@ -927,7 +934,6 @@ colours (hover included) stay the utilities'. */
 
   .special-night::before {
     content: '';
-    padding: 2px;
     background: conic-gradient(from 200deg, var(--special-ring));
   }
 }

@@ -22,8 +22,8 @@ export const PIN_COLORS: Record<EventType, string> = {
  * instead of their flat PIN_COLORS, which stays their colour for the rest: the
  * live light, the rays. Off the brand accents on purpose: no other pin may
  * look like a special night's. One for every special kind, the compiler sees
- * to it; also their ring in the lists (specialNightBadge) and their colours
- * in Serate's rows (app-swipe-row in styles.css, GoBurst). */
+ * to it; also their glow in the lists and their colours in Serate's rows
+ * (specialNightBadge: app-swipe-row in styles.css, GoBurst, SpecialSign). */
 export const SPECIAL_GRADIENTS: Record<SpecialEventType, readonly [string, string]> = {
   CONGRESS: ['#ff3d9a', '#ff9f1c'],
   // Stage lights, cyan into violet: deep enough for the white glyph on both ends.
@@ -34,8 +34,18 @@ export const SPECIAL_GRADIENTS: Record<SpecialEventType, readonly [string, strin
 export const PIN_GRADIENTS: Partial<Record<EventType, readonly [string, string]>> = SPECIAL_GRADIENTS;
 
 /** A concert's stage lights, lighter: its pill's wash (dark text reads on it, not on its pin's
- * gradient) and the notes rising from its pin and its row. */
+ * gradient) and, with white, the notes rising from its pin and its row. */
 export const CONCERT_LIGHTS = ['#67e8f9', '#c4b5fd'] as const;
+export const CONCERT_NOTE_COLORS = ['#ffffff', ...CONCERT_LIGHTS];
+
+/** The party's gold: a congress's confetti and fireworks, the sblocco's sparks, the heart's burst. */
+export const PARTY_GOLD = '#ffd166';
+
+/** What ink reads on each special kind's gradient (its ✓ badge in Serate). */
+export const SPECIAL_INKS: Record<SpecialEventType, string> = {
+  CONGRESS: '#1b1819',
+  CONCERT: '#ffffff',
+};
 
 /** A special night's pill in the lists (SpecialNightPill): its pin's gradient, or lighter where the
  * pill's dark text wouldn't read on it. */
@@ -44,15 +54,16 @@ export const SPECIAL_PILL_GRADIENTS: Record<SpecialEventType, readonly [string, 
   CONCERT: CONCERT_LIGHTS,
 };
 
-/** A congress's confetti, on its pin, by its pill and over its row: its gradient, gold, and the
- * map's mint and violet, and white. */
-export const CONGRESS_CONFETTI = [...SPECIAL_GRADIENTS.CONGRESS, '#ffd166', PIN_COLORS.CLUB, PIN_COLORS.SCHOOL, '#ffffff'];
+/** A congress's festival colours: its gradient, gold, and the map's mint and violet. Its ring; with
+ * white, its confetti on its pin, by its pill and over its row. */
+const CONGRESS_FESTIVAL = [...SPECIAL_GRADIENTS.CONGRESS, PARTY_GOLD, PIN_COLORS.CLUB, PIN_COLORS.SCHOOL];
+export const CONGRESS_CONFETTI = [...CONGRESS_FESTIVAL, '#ffffff'];
 
 /** A special night's ring in the lists, round its card and its Serate row (a conic gradient's stops,
- * back to the first): a congress's festival colours, its confetti's, so it never passes for the rose
- * and gold ring of any night one goes to; a concert's stage lights. */
+ * back to the first): a congress's festival colours, so it never passes for the rose and gold ring of
+ * any night one goes to; a concert's stage lights. */
 export const SPECIAL_RINGS: Record<SpecialEventType, string> = {
-  CONGRESS: [...CONGRESS_CONFETTI.slice(0, 5), CONGRESS_CONFETTI[0]].join(', '),
+  CONGRESS: [...CONGRESS_FESTIVAL, CONGRESS_FESTIVAL[0]].join(', '),
   CONCERT: [...SPECIAL_GRADIENTS.CONCERT, SPECIAL_GRADIENTS.CONCERT[0]].join(', '),
 };
 

@@ -1,6 +1,8 @@
 /* Brought into view once gone to (SwipeRow.revealChips): clear of the header above and of the phones'
 bottom bar below, which its chips would otherwise open under. */
 :host {
+  /* The card's radius, once: its clip, the layers under it, its ring and its reward follow it. */
+  --card-r: 1rem;
   scroll-margin-top: calc(var(--header-h) + 0.75rem);
   scroll-margin-bottom: calc(var(--bottom-inset) + 0.75rem);
 }
@@ -15,8 +17,8 @@ override it. A congress or a concert is washed in its own colours at rest too (-
   flex-direction: column;
   padding: 0.5rem 0.75rem 0.5rem 0.5rem;
   border-width: 1px;
-  border-radius: 1rem;
-  background: var(--rest-wash, var(--ev-surface));
+  border-radius: var(--card-r);
+  background: var(--rest-wash);
   color: var(--ev-text);
   touch-action: pan-y;
   user-select: none;
@@ -29,7 +31,7 @@ override it. A congress or a concert is washed in its own colours at rest too (-
 .card-pressing {
   background:
     linear-gradient(color-mix(in srgb, var(--ev-text) 4%, transparent) 0 0),
-    var(--rest-wash, var(--ev-surface));
+    var(--rest-wash);
 }
 
 /* Gone to: warm, with a glow, so it reads as yours from afar; a congress or a concert in its own
@@ -45,17 +47,18 @@ colours (styles.css, app-swipe-row's). Its ring is .go-ring. */
 
 /* Its ring, over the border (clear while gone to), a .gradient-ring (styles.css) like a special
 night's: turned once by the reward (--go-angle, an @property in styles.css, so it can be animated). */
-/* 2px, a whole pixel count, so it's even on every side whatever the screen's density (1.5px came out
-1 on some sides and 2 on others); its radius a pixel more than the card's, which it stands a pixel
-out of, so its corners run alongside. */
 .go-ring {
   z-index: 1;
-  padding: 2px;
-  border-radius: calc(1rem + 1px);
   background: conic-gradient(from var(--go-angle), var(--go-ring));
 }
 
-/* Following the finger: at once. Held still: sinking slowly. Let go (or the sbirciata): easing back. */
+/* Following the finger: at once, on a layer of its own while a finger's down (its ring and glows
+aren't repainted every frame). Held still: sinking slowly. Let go (or the sbirciata): easing back. */
+.card[data-motion='follow'],
+.card[data-motion='hold'] {
+  will-change: transform;
+}
+
 .card[data-motion='hold'] {
   transition:
     transform 0.5s ease-out,
@@ -329,14 +332,11 @@ slide to take Ci vado back included. */
 
   .pop,
   .tick,
+  .fx-go,
+  :host([data-kind='CONCERT']) .fx-go,
   .go-ring-spin,
   .fx-mark-pop {
     animation: none;
-  }
-
-  /* Over a concert's beat, which its kind's selector makes stronger. */
-  .fx-go {
-    animation: none !important;
   }
 
   .burst {

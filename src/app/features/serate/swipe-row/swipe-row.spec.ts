@@ -118,6 +118,29 @@ describe('SwipeRow', () => {
     expect(people).toBe(0);
   });
 
+  it('stops the sblocco when Ci vado is taken back at once, so the next slide moves the card', () => {
+    const fx = () => fixture.nativeElement.querySelector('.fx-out');
+    // Said: the page says yes, and the reward runs.
+    pointer('pointerdown', 0);
+    pointer('pointermove', 120);
+    pointer('pointerup', 120);
+    fixture.componentRef.setInput('going', true);
+    fixture.detectChanges();
+    expect(fx()).not.toBeNull();
+    expect(card().classList).toContain('fx-slam');
+
+    // Taken back mid-reward: it ends there, and the card follows the finger again.
+    vi.advanceTimersByTime(300);
+    fixture.componentRef.setInput('going', false);
+    fixture.detectChanges();
+    expect(fx()).toBeNull();
+    expect(card().classList).not.toContain('fx-slam');
+    pointer('pointerdown', 0);
+    pointer('pointermove', 60);
+    fixture.detectChanges();
+    expect(card().style.transform).toContain('translateX(60px)');
+  });
+
   it('opens nothing when the browser takes the press over for a scroll before the hold', () => {
     pointer('pointerdown', 0);
     vi.advanceTimersByTime(300);

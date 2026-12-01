@@ -2,7 +2,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   WritableSignal,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -144,6 +146,8 @@ export class SwipeRow {
   protected readonly goBurst = signal(false);
   protected readonly likeBurst = signal(false);
 
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   private start: { x: number; buzzed: boolean } | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
   /** One timer a burst: a new one restarts it. */
@@ -156,21 +160,34 @@ export class SwipeRow {
   private wantLikeBurst = false;
 
   constructor() {
+    // Said here: the reward, and the row brought into view with its chips. Taken back (a quick second
+    // slide, or from elsewhere): the reward stops there, rather than run on over a row that's no
+    // longer gone to.
     effect(() => {
-      if (this.going() && untracked(() => this.wantGoBurst)) {
-        this.burst(this.goBurst, GO_BURST_MS);
-        buzz([12, 50, 24]);
-      }
-      untracked(() => (this.wantGoBurst = false));
+      const going = this.going();
+      untracked(() => {
+        if (going && this.wantGoBurst) {
+          this.burst(this.goBurst, GO_BURST_MS);
+          buzz([12, 50, 24]);
+          this.revealChips();
+        } else if (!going) {
+          this.endBurst(this.goBurst);
+        }
+        this.wantGoBurst = false;
+      });
     });
     effect(() => {
-      if (this.liked() && untracked(() => this.wantLikeBurst)) this.burst(this.likeBurst, LIKE_BURST_MS);
-      untracked(() => (this.wantLikeBurst = false));
+      const liked = this.liked();
+      untracked(() => {
+        if (liked && this.wantLikeBurst) this.burst(this.likeBurst, LIKE_BURST_MS);
+        else if (!liked) this.endBurst(this.likeBurst);
+        this.wantLikeBurst = false;
+      });
     });
     // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
     // in the capture phase, before anything in the row hears it: the night's link above all, whose
     // RouterLink navigates whatever preventDefault says, so the menu just opened isn't left behind.
-    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const host = this.host;
     const swallow = (event: MouseEvent) => {
       if (!this.swallowClick) return;
       this.swallowClick = false;
@@ -267,6 +284,24 @@ export class SwipeRow {
     on.set(true);
     clearTimeout(this.burstTimers.get(on));
     this.burstTimers.set(on, setTimeout(() => on.set(false), ms));
+  }
+
+  private endBurst(on: WritableSignal<boolean>): void {
+    clearTimeout(this.burstTimers.get(on));
+    on.set(false);
+  }
+
+  /** Once its chips are in (the next render), the whole row in view: the last one above the phones'
+   * bottom bar would open them under it. Nothing moves when it's in view already ('nearest'); its
+   * scroll margins (swipe-row.css) keep it clear of the header and the bar. */
+  private revealChips(): void {
+    afterNextRender(
+      () => {
+        const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.host.scrollIntoView?.({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      },
+      { injector: this.injector },
+    );
   }
 }
 

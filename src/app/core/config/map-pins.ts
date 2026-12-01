@@ -27,6 +27,13 @@ export const PIN_GRADIENTS: Partial<Record<EventType, readonly [string, string]>
   CONCERT: ['#0891b2', '#7c3aed'],
 };
 
+/** A congress's 12-point burst, its pin's head (PIN_SHAPES adds the point), centred on (12, 11.5):
+ * also its sign by its pill in Serate (SpecialSign). */
+export const CONGRESS_BURST =
+  'M12 -0.3L14.48 2.23L17.9 1.28L18.79 4.71L22.22 5.6L21.27 9.02L23.8 11.5L21.27 13.98L22.22 17.4L18.79 18.29' +
+  'L17.9 21.72L14.48 20.77L12 23.3L9.52 20.77L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.02' +
+  'L1.78 5.6L5.21 4.71L6.1 1.28L9.52 2.23z';
+
 /** Rounded square on a point: the bar's outline, and the restaurant's. */
 const PIN_SHAPE_SQUARE =
   'M4 0h16a4 4 0 0 1 4 4v14a4 4 0 0 1-1.2 2.9L12 32 1.2 20.9A4 4 0 0 1 0 18V4a4 4 0 0 1 4-4z';
@@ -46,10 +53,7 @@ export const PIN_SHAPES: Record<EventType, string> = {
   BAR: PIN_SHAPE_SQUARE,
   RESTAURANT: PIN_SHAPE_SQUARE,
   // A 12-point burst on a point, its top ray just past the viewBox.
-  CONGRESS:
-    'M12 -0.3L14.48 2.23L17.9 1.28L18.79 4.71L22.22 5.6L21.27 9.02L23.8 11.5L21.27 13.98L22.22 17.4L18.79 18.29' +
-    'L17.9 21.72L14.48 20.77L12 23.3L9.52 20.77L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.02' +
-    'L1.78 5.6L5.21 4.71L6.1 1.28L9.52 2.23zM8.2 19.5 12 32l3.8-12.5z',
+  CONGRESS: `${CONGRESS_BURST}M8.2 19.5 12 32l3.8-12.5z`,
   // A record on a thin point (the canvas «Pines en vivo»'s "Vinilo"): round where the congress is
   // spiked, so the two special pins don't pass for each other, in grey too.
   CONCERT: 'M12 0a11.5 11.5 0 1 1 0 23a11.5 11.5 0 1 1 0-23zM15.4 21 12 32 8.6 21z',

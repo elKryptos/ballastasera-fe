@@ -837,6 +837,66 @@ sblocco can turn it once. Global: @property can't be scoped to a component. */
   initial-value: 0deg;
 }
 
+/* A Serate row's colours (SwipeRow; canvas «Menu rivisto», the Prova): once gone to, warm (--go-wash,
+a ring and a glow, the ✓ in --go-badge) — rose into gold, by night about 14% and 8% over the card. A
+congress and a concert (data-kind) in their pins' colours instead, and washed at rest too
+(--rest-wash), a little less. Here, not in swipe-row.css: they're the page's palette, by day and by
+night, like the --ev tokens. */
+app-swipe-row {
+  --go-wash: linear-gradient(115deg, #44272c 0%, #2c2326 55%, #322b24 100%);
+  --go-wash-press: linear-gradient(115deg, #4c2b31 0%, #33282b 55%, #3a3229 100%);
+  --go-ring: #ff4d6d, #ffa24c, #ffd166, #ff4d6d;
+  --go-glow: rgba(255, 77, 109, 0.75);
+  --go-gold: #ffd166;
+  --go-badge: linear-gradient(135deg, #ffd166, #ff4d6d);
+  --go-badge-ink: #1b1819;
+}
+
+app-swipe-row[data-kind='CONGRESS'] {
+  --rest-wash: linear-gradient(115deg, #362329 0%, #2a2326 55%, #322921 100%);
+  --go-wash: linear-gradient(115deg, #442533 0%, #2e2429 55%, #3b2e21 100%);
+  --go-wash-press: var(--go-wash);
+  --go-ring: #ff3d9a, #ff9f1c, #ffd166, #ff3d9a;
+  --go-glow: rgba(255, 61, 154, 0.7);
+  --go-badge: linear-gradient(135deg, #ffd166, #ff3d9a);
+}
+
+app-swipe-row[data-kind='CONCERT'] {
+  --rest-wash: linear-gradient(115deg, #252f32 0%, #262329 55%, #2c2332 100%);
+  --go-wash: linear-gradient(115deg, #253a3f 0%, #272630 55%, #2f243a 100%);
+  --go-wash-press: var(--go-wash);
+  --go-ring: #22d3ee, #7c3aed, #67e8f9, #22d3ee;
+  --go-glow: rgba(34, 211, 238, 0.6);
+  --go-gold: #67e8f9;
+  --go-badge: linear-gradient(135deg, #22d3ee, #7c3aed);
+  --go-badge-ink: #ffffff;
+}
+
+:root[data-theme='light'] app-swipe-row {
+  --go-wash: linear-gradient(115deg, #ffe6eb 0%, #fff7f5 55%, #fff3d9 100%);
+  --go-wash-press: linear-gradient(115deg, #ffdbe2 0%, #fdf0ee 55%, #ffecc8 100%);
+  --go-ring: #e11d48, #f97316, #f59e0b, #e11d48;
+  --go-glow: rgba(225, 29, 72, 0.4);
+  --go-gold: #b45309;
+}
+
+:root[data-theme='light'] app-swipe-row[data-kind='CONGRESS'] {
+  --rest-wash: linear-gradient(115deg, #ffeef6 0%, #fff9fb 55%, #fff5e8 100%);
+  --go-wash: linear-gradient(115deg, #ffdcec 0%, #fff1f6 55%, #ffe8c7 100%);
+  --go-wash-press: var(--go-wash);
+  --go-ring: #db2777, #ea580c, #f59e0b, #db2777;
+  --go-glow: rgba(219, 39, 119, 0.35);
+}
+
+:root[data-theme='light'] app-swipe-row[data-kind='CONCERT'] {
+  --rest-wash: linear-gradient(115deg, #e8fbfe 0%, #f9f8ff 55%, #f2edff 100%);
+  --go-wash: linear-gradient(115deg, #d2f5fb 0%, #f2f1ff 55%, #e6dcff 100%);
+  --go-wash-press: var(--go-wash);
+  --go-ring: #0891b2, #7c3aed, #06b6d4, #0891b2;
+  --go-glow: rgba(8, 145, 178, 0.35);
+  --go-gold: #0e7490;
+}
+
 /* A special night's card in a list (a congress, see specialNightBadge(), in
 /lista and Serate): ringed in its pin's gradient, which the card sets as
 --special-from and --special-to, with a glow of it. Its pill is

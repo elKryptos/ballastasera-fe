@@ -1,0 +1,406 @@
+/* Where each part sits in a Serate row (SwipeRow). Their centre is the ✓ on the flyer: 55×73 px into
+the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of its corner),
+56×74 from the row. Decorative: taps go through. */
+:host {
+  position: absolute;
+  pointer-events: none;
+}
+
+:host([data-part='back']),
+:host([data-part='front']) {
+  inset: 0;
+  border-radius: calc(1rem - 1px);
+  overflow: hidden;
+}
+
+:host([data-part='out']) {
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 5;
+}
+
+/* Each kind's colours: the sblocco's gold and rose, a congress's magenta and orange, a concert's
+stage lights. */
+:host {
+  --flash: rgba(255, 209, 102, 0.55), rgba(255, 77, 109, 0.18);
+  --wave: #ffd166;
+  --wave-2: #ff4d6d;
+  --stamp: #fff3c4, #ffd166, #ff4d6d;
+  --stamp-glow: rgba(255, 77, 109, 0.55);
+}
+
+:host([data-kind='CONGRESS']) {
+  --flash: rgba(255, 61, 154, 0.5), rgba(255, 159, 28, 0.18);
+  --wave: #ff3d9a;
+  --wave-2: #ff9f1c;
+  --stamp: #ffe3f1, #ff9f1c, #ff3d9a;
+  --stamp-glow: rgba(255, 61, 154, 0.55);
+}
+
+:host([data-kind='CONCERT']) {
+  --flash: rgba(34, 211, 238, 0.5), rgba(124, 58, 237, 0.2);
+  --wave: #22d3ee;
+  --wave-2: #a78bfa;
+  --stamp: #e0fbff, #22d3ee, #7c3aed;
+  --stamp-glow: rgba(34, 211, 238, 0.55);
+}
+
+.fx-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 55px 73px, var(--flash), transparent 75%);
+  animation: go-flash 0.6s ease-out both;
+}
+
+.fx-rays {
+  position: absolute;
+  left: -115px;
+  top: -97px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 209, 102, 0.5) 0deg 7deg, transparent 7deg 24deg);
+  mask-image: radial-gradient(circle, #000 0 18%, transparent 68%);
+  animation: go-rays 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.fx-wave {
+  position: absolute;
+  left: 35px;
+  top: 53px;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--wave);
+  animation: go-wave 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.fx-wave-2 {
+  border-color: var(--wave-2);
+  animation-delay: 0.12s;
+}
+
+.fx-wave-3 {
+  border-color: #67e8f9;
+  animation-delay: 0.3s;
+}
+
+/* A concert's two stage lights, from above the row, sweeping across it. */
+.fx-beam {
+  position: absolute;
+  top: -30px;
+  width: 70px;
+  height: 240px;
+  transform-origin: 50% 0;
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  opacity: 0;
+}
+
+.fx-beam-left {
+  left: 30px;
+  background: linear-gradient(rgba(103, 232, 249, 0.6), transparent);
+  animation: go-beam-left 1.3s ease-in-out both;
+}
+
+.fx-beam-right {
+  right: 30px;
+  background: linear-gradient(rgba(196, 181, 253, 0.6), transparent);
+  animation: go-beam-right 1.3s 0.1s ease-in-out both;
+}
+
+.fx-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 60%;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+  animation: go-shine 0.75s 0.15s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* A spark's way: its wrapper on its origin, turned to its angle (inline); the spark flies along it. */
+.fx-p {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.fx-spark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: go-fly 1s cubic-bezier(0.15, 0.8, 0.3, 1) both;
+}
+
+.fx-star {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+/* Three distances, farther a little slower; a firework's sparks short and round. */
+.fx-fly-a {
+  --fly: 72px;
+  animation-duration: 0.9s;
+}
+
+.fx-fly-b {
+  --fly: 94px;
+}
+
+.fx-fly-c {
+  --fly: 118px;
+  animation-duration: 1.1s;
+}
+
+.fx-firework {
+  --fly: 40px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation-duration: 0.85s;
+}
+
+.fx-firework-flash {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, rgba(255, 209, 102, 0.6) 40%, transparent 70%);
+  animation: go-pop 0.5s ease-out both;
+}
+
+.fx-rain-l,
+.fx-rain-r {
+  --drift: -24px;
+  height: 10px;
+  animation: go-rain 1.4s cubic-bezier(0.3, 0.1, 0.6, 1) both;
+}
+
+.fx-rain-r {
+  --drift: 24px;
+}
+
+.fx-note {
+  position: absolute;
+  animation: go-note 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.fx-note svg {
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  width: 11px;
+  height: 12px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.fx-stamp {
+  position: absolute;
+  top: 18px;
+  right: 58px;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  background: linear-gradient(var(--stamp));
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(27, 24, 25, 0.85)) drop-shadow(0 0 14px var(--stamp-glow));
+  transform-origin: 50% 60%;
+  animation: go-stamp 1.25s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.fx-plus {
+  position: absolute;
+  top: 22px;
+  right: 6px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--go-gold);
+  animation: go-plus 1s 0.1s ease-out both;
+}
+
+@keyframes go-flash {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes go-rays {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15) rotate(45deg);
+  }
+}
+
+@keyframes go-wave {
+  0% {
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(8);
+  }
+}
+
+@keyframes go-beam-left {
+  0% {
+    transform: rotate(-40deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(35deg);
+  }
+}
+
+@keyframes go-beam-right {
+  0% {
+    transform: rotate(40deg);
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-35deg);
+  }
+}
+
+@keyframes go-shine {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes go-fly {
+  0% {
+    transform: translateX(0) scale(0.3) rotate(0deg);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(calc(var(--fly) * 0.64)) scale(1.25) rotate(90deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--fly)) scale(0) rotate(260deg);
+  }
+}
+
+@keyframes go-pop {
+  0% {
+    transform: scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes go-rain {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), 150px) rotate(540deg);
+  }
+}
+
+@keyframes go-note {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(96px) scale(1.1);
+  }
+}
+
+@keyframes go-stamp {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(2.6) rotate(-10deg);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(0.9) rotate(-6deg);
+  }
+  20% {
+    transform: translateY(0) scale(1.06) rotate(-6deg);
+  }
+  28%,
+  72% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.05) rotate(-6deg);
+  }
+}
+
+@keyframes go-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.2);
+  }
+  40%,
+  75% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1);
+  }
+}
+
+/* "Riduci movimento": none of it; the row's state still changes. */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    display: none;
+  }
+}

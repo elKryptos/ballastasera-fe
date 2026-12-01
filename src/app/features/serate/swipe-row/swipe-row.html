@@ -24,22 +24,18 @@
     </span>
   </div>
 
-  <!-- Gone to: its warm wash and glow (.going) and the rose-to-gold ring over the border, which turns
-      clear for it. -->
+  <!-- Gone to: its warm wash and glow (.going) and its ring over the border, which turns clear for it.
+      Saying it: the row beats, a concert's to the beat. -->
   <article class="card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
-    [class.card-pressing]="pressing()" [class.going]="going()" [class.fx-slam]="goBurst()"
+    [class.card-pressing]="pressing()" [class.going]="going()"
+    [class.fx-slam]="goBurst() && specialKind() !== 'CONCERT'" [class.fx-beat]="goBurst() && specialKind() === 'CONCERT'"
     [class.season-themed]="seasonThemed()" [class.special-night]="special()"
     [style.--special-from]="special()?.from" [style.--special-to]="special()?.to"
     [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
     (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
-    <!-- The sblocco behind the row's content: a warm flash, gold rays turning and two waves, from the ✓. -->
+    <!-- Its reward behind the row's content, from the ✓. -->
     @if (goBurst()) {
-    <span class="fx-clip" aria-hidden="true">
-      <span class="fx-flash"></span>
-      <span class="fx-rays"></span>
-      <span class="fx-wave"></span>
-      <span class="fx-wave fx-wave-late"></span>
-    </span>
+    <app-go-burst part="back" [kind]="burstKind()" />
     }
     @if (going()) {
     <span class="go-ring" [class.go-ring-spin]="goBurst()" aria-hidden="true"></span>
@@ -91,9 +87,13 @@
 
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <span class="flex min-w-0 items-center gap-2 text-xs font-extrabold text-(--ev-text) tabular-nums">
-          <!-- A congress's days stand for its time: over days, they're its when. -->
+          <!-- A special night's pill stands for its time (a congress's days, a concert's hour), its
+              sign moving by it. -->
           @if (special(); as special) {
           <app-special-night-pill [badge]="special" />
+          @if (specialKind(); as kind) {
+          <app-special-sign [kind]="kind" [hype]="goBurst()" />
+          }
           } @else {
           {{ when() }}
           }
@@ -165,29 +165,22 @@
       }
     </div>
 
-    <!-- relative: over the sblocco's rays, as the row's content above. -->
+    <!-- relative: over the reward's back, as the row's content above. -->
     @if (going()) {
     <app-going-chips class="relative mt-2 -mr-3 -mb-2 -ml-2" [event]="night" [partner]="partner"
       [celebrate]="goBurst()" (inviteRequested)="inviteRequested.emit()" />
     }
-    <!-- The shine across it, over everything. -->
-    @if (goBurst()) {
-    <span class="fx-clip" aria-hidden="true"><span class="fx-shine"></span></span>
+    <!-- The sblocco's shine across it, over everything. -->
+    @if (goBurst() && !specialKind()) {
+    <app-go-burst part="front" kind="REGULAR" />
     }
   </article>
 </div>
 
-<!-- What flies out of the row (out of its clip, so from the host): the sparks, «CI VAI!» and «+1». -->
+<!-- What flies out of the row (out of its clip, so from the host): sparks or fireworks or notes,
+    «CI VAI!» and «+1». -->
 @if (goBurst()) {
-<div class="fx-out" aria-hidden="true">
-  @for (spark of goSparks; track $index) {
-  <span class="fx-p" [style.transform]="spark.angle">
-    <span [class]="spark.cls" [style.background]="spark.color" [style.animation-delay]="spark.delay"></span>
-  </span>
-  }
-  <span class="fx-stamp">CI VAI!</span>
-  <span class="fx-plus">+1</span>
-</div>
+<app-go-burst part="out" [kind]="burstKind()" />
 }
 
 <!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). -->

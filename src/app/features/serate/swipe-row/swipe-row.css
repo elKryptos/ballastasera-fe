@@ -1,21 +1,3 @@
-/* A gone-to row and its sblocco (canvas, «Ci vado · la ricompensa»): by night, the wash is about 14%
-rose from the flyer's side into 8% gold over the card's #252122; by day the same over white. */
-:host {
-  --go-wash: linear-gradient(115deg, #44272c 0%, #2c2326 55%, #322b24 100%);
-  --go-wash-press: linear-gradient(115deg, #4c2b31 0%, #33282b 55%, #3a3229 100%);
-  --go-ring: #ff4d6d, #ffa24c, #ffd166, #ff4d6d;
-  --go-glow: rgba(255, 77, 109, 0.75);
-  --go-gold: #ffd166;
-}
-
-:host-context([data-theme='light']) {
-  --go-wash: linear-gradient(115deg, #ffe6eb 0%, #fff7f5 55%, #fff3d9 100%);
-  --go-wash-press: linear-gradient(115deg, #ffdbe2 0%, #fdf0ee 55%, #ffecc8 100%);
-  --go-ring: #e11d48, #f97316, #f59e0b, #e11d48;
-  --go-glow: rgba(225, 29, 72, 0.4);
-  --go-gold: #b45309;
-}
-
 /* Brought into view once gone to (SwipeRow.revealChips): clear of the header above and of the phones'
 bottom bar below, which its chips would otherwise open under. */
 :host {
@@ -25,7 +7,8 @@ bottom bar below, which its chips would otherwise open under. */
 
 /* The card the finger moves sideways: the page keeps its vertical scroll (pan-y), and no text
 selection nor the phone's own long-press menu gets in the way of holding it. Its border's colour is a
-utility in the template (rose once gone to), so a season's (season-*.css) can override it. */
+utility in the template (clear once gone to, under its ring), so a season's (season-*.css) can
+override it. A congress or a concert is washed in its own colours at rest too (--rest-wash). */
 .card {
   position: relative;
   display: flex;
@@ -33,7 +16,7 @@ utility in the template (rose once gone to), so a season's (season-*.css) can ov
   padding: 0.5rem 0.75rem 0.5rem 0.5rem;
   border-width: 1px;
   border-radius: 1rem;
-  background: var(--ev-surface);
+  background: var(--rest-wash, var(--ev-surface));
   color: var(--ev-text);
   touch-action: pan-y;
   user-select: none;
@@ -42,12 +25,15 @@ utility in the template (rose once gone to), so a season's (season-*.css) can ov
   cursor: grab;
 }
 
-/* Held still: a step lighter as it sinks (the hold's feedback). */
+/* Held still: a step lighter as it sinks (the hold's feedback), over a special night's wash too. */
 .card-pressing {
-  background: color-mix(in srgb, var(--ev-text) 4%, var(--ev-surface));
+  background:
+    linear-gradient(color-mix(in srgb, var(--ev-text) 4%, transparent) 0 0),
+    var(--rest-wash, var(--ev-surface));
 }
 
-/* Gone to: warm, with a glow, so it reads as yours from afar. Its ring is .go-ring. */
+/* Gone to: warm, with a glow, so it reads as yours from afar; a congress or a concert in its own
+colours (styles.css, app-swipe-row's). Its ring is .go-ring. */
 .card.going {
   background: var(--go-wash);
   box-shadow: 0 0 26px -10px var(--go-glow);
@@ -127,13 +113,13 @@ sblocco (--go-angle, an @property in styles.css, so it can be animated). */
   color: #ffffff;
 }
 
-/* The ✓: gold into rose, with a glow. */
+/* The ✓: gold into rose (a special night's in its own), with a glow. */
 .mark-going {
   right: -0.375rem;
   bottom: -0.375rem;
-  background: linear-gradient(135deg, #ffd166, #ff4d6d);
-  color: #1b1819;
-  box-shadow: 0 0 12px rgba(255, 170, 80, 0.7);
+  background: var(--go-badge);
+  color: var(--go-badge-ink);
+  box-shadow: 0 0 12px var(--go-glow);
 }
 
 .mark-partner {
@@ -175,124 +161,8 @@ sblocco (--go-angle, an @property in styles.css, so it can be animated). */
   border-radius: 50%;
 }
 
-/* Ci vado's sblocco. Its centre is the ✓ on the flyer: 55×73 px into the card's padding box (the
-flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of its corner), 56×74 from the host. */
-.fx-clip {
-  position: absolute;
-  inset: 0;
-  border-radius: calc(1rem - 1px);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.fx-flash {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 55px 73px, rgba(255, 209, 102, 0.55), rgba(255, 77, 109, 0.18) 45%, transparent 75%);
-}
-
-.fx-rays {
-  position: absolute;
-  left: -115px;
-  top: -97px;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 209, 102, 0.5) 0deg 7deg, transparent 7deg 24deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0 18%, transparent 68%);
-  mask-image: radial-gradient(circle, #000 0 18%, transparent 68%);
-}
-
-.fx-wave {
-  position: absolute;
-  left: 35px;
-  top: 53px;
-  width: 40px;
-  height: 40px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 3px solid #ffd166;
-}
-
-.fx-wave-late {
-  border-color: #ff4d6d;
-}
-
-.fx-shine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 60%;
-  background: linear-gradient(105deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0.32) 50%, rgba(255, 255, 255, 0) 75%);
-}
-
 /* The count of who's going, in gold while it ticks up. */
 .fx-gold {
-  color: var(--go-gold);
-}
-
-.fx-out {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 5;
-  pointer-events: none;
-}
-
-/* A spark's way: its wrapper sits on the ✓, turned to its angle; the spark flies straight along it. */
-.fx-p {
-  position: absolute;
-  left: 56px;
-  top: 74px;
-  width: 0;
-  height: 0;
-}
-
-.fx-spark {
-  position: absolute;
-  left: -4px;
-  top: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-}
-
-.fx-star {
-  left: -5px;
-  top: -5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 0;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-}
-
-.fx-stamp {
-  position: absolute;
-  top: 18px;
-  right: 58px;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  background: linear-gradient(180deg, #fff3c4 0%, #ffd166 40%, #ff4d6d 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(27, 24, 25, 0.85)) drop-shadow(0 0 14px rgba(255, 77, 109, 0.55));
-  transform-origin: 50% 60%;
-}
-
-.fx-plus {
-  position: absolute;
-  top: 22px;
-  right: 6px;
-  font-size: 0.8125rem;
-  font-weight: 800;
   color: var(--go-gold);
 }
 
@@ -339,6 +209,11 @@ slide to take Ci vado back included. */
   animation: go-slam 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
+/* A concert's row bounces to the beat instead, a bass drum's double beat. */
+.fx-beat {
+  animation: go-beat 0.9s ease-out;
+}
+
 .go-ring-spin {
   animation: go-spin 1.3s cubic-bezier(0.3, 0, 0.2, 1) both;
 }
@@ -346,53 +221,6 @@ slide to take Ci vado back included. */
 /* Over .pop: the ✓ leaps further as it turns gold. */
 .fx-mark-pop {
   animation: go-mark-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-}
-
-.fx-flash {
-  animation: go-flash 0.6s ease-out both;
-}
-
-.fx-rays {
-  animation: go-rays 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.fx-wave {
-  animation: go-wave 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.fx-wave-late {
-  animation-delay: 0.12s;
-}
-
-.fx-shine {
-  animation: go-shine 0.75s 0.15s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-/* Three distances (--fly), farther a little slower. */
-.fx-spark {
-  animation: go-fly 1s cubic-bezier(0.15, 0.8, 0.3, 1) both;
-}
-
-.fx-fly-a {
-  --fly: 72px;
-  animation-duration: 0.9s;
-}
-
-.fx-fly-b {
-  --fly: 94px;
-}
-
-.fx-fly-c {
-  --fly: 118px;
-  animation-duration: 1.1s;
-}
-
-.fx-stamp {
-  animation: go-stamp 1.25s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.fx-plus {
-  animation: go-plus 1s 0.1s ease-out both;
 }
 
 .tick {
@@ -450,6 +278,23 @@ slide to take Ci vado back included. */
   }
 }
 
+@keyframes go-beat {
+  0%,
+  50%,
+  100% {
+    scale: 1;
+  }
+  10% {
+    scale: 1.03;
+  }
+  22% {
+    scale: 0.995;
+  }
+  34% {
+    scale: 1.02;
+  }
+}
+
 @keyframes go-spin {
   0% {
     --go-angle: 0deg;
@@ -474,110 +319,6 @@ slide to take Ci vado back included. */
   }
 }
 
-@keyframes go-flash {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes go-rays {
-  0% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
-  }
-  18% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.15) rotate(45deg);
-  }
-}
-
-@keyframes go-wave {
-  0% {
-    opacity: 1;
-    transform: scale(0.3);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(8);
-  }
-}
-
-@keyframes go-shine {
-  0% {
-    transform: translateX(-110%);
-  }
-  100% {
-    transform: translateX(260%);
-  }
-}
-
-@keyframes go-fly {
-  0% {
-    opacity: 1;
-    transform: translateX(0) scale(0.3) rotate(0deg);
-  }
-  25% {
-    opacity: 1;
-    transform: translateX(calc(var(--fly) * 0.64)) scale(1.25) rotate(90deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(var(--fly)) scale(0) rotate(260deg);
-  }
-}
-
-@keyframes go-stamp {
-  0% {
-    opacity: 0;
-    transform: scale(2.6) rotate(-10deg);
-  }
-  12% {
-    opacity: 1;
-    transform: scale(0.9) rotate(-6deg);
-  }
-  20% {
-    transform: scale(1.06) rotate(-6deg);
-  }
-  28% {
-    transform: scale(1) rotate(-6deg);
-  }
-  72% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(-6deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-16px) scale(1.05) rotate(-6deg);
-  }
-}
-
-@keyframes go-plus {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6);
-  }
-  20% {
-    opacity: 1;
-    transform: translateY(0) scale(1.2);
-  }
-  40% {
-    transform: translateY(0) scale(1);
-  }
-  75% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-20px) scale(1);
-  }
-}
-
 @keyframes row-tick {
   0% {
     transform: translateY(8px);
@@ -599,14 +340,13 @@ slide to take Ci vado back included. */
   .pop,
   .tick,
   .fx-slam,
+  .fx-beat,
   .go-ring-spin,
   .fx-mark-pop {
     animation: none;
   }
 
-  .burst,
-  .fx-clip,
-  .fx-out {
+  .burst {
     display: none;
   }
 }

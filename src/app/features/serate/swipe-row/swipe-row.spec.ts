@@ -119,7 +119,7 @@ describe('SwipeRow', () => {
   });
 
   it('stops the sblocco when Ci vado is taken back at once, so the next slide moves the card', () => {
-    const fx = () => fixture.nativeElement.querySelector('.fx-out');
+    const fx = () => fixture.nativeElement.querySelector('app-go-burst[data-part="out"]');
     // Said: the page says yes, and the reward runs.
     pointer('pointerdown', 0);
     pointer('pointermove', 120);
@@ -139,6 +139,27 @@ describe('SwipeRow', () => {
     pointer('pointermove', 60);
     fixture.detectChanges();
     expect(card().style.transform).toContain('translateX(60px)');
+  });
+
+  it("gives a concert its colours, its sign by the pill and its own reward, beating to it", () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.getAttribute('data-kind')).toBeNull();
+    expect(host.querySelector('app-special-sign')).toBeNull();
+
+    fixture.componentRef.setInput('event', { ...NIGHT, eventType: 'CONCERT' });
+    fixture.detectChanges();
+    expect(host.getAttribute('data-kind')).toBe('CONCERT');
+    expect(host.querySelector('app-special-sign')).not.toBeNull();
+
+    pointer('pointerdown', 0);
+    pointer('pointermove', 120);
+    pointer('pointerup', 120);
+    fixture.componentRef.setInput('going', true);
+    fixture.detectChanges();
+    expect(host.querySelector('app-go-burst[data-part="out"]')?.getAttribute('data-kind')).toBe('CONCERT');
+    expect(host.querySelector('app-go-burst[data-part="front"]')).toBeNull();
+    expect(card().classList).toContain('fx-beat');
+    expect(card().classList).not.toContain('fx-slam');
   });
 
   it('opens nothing when the browser takes the press over for a scroll before the hold', () => {

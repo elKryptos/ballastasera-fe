@@ -15,6 +15,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SpecialEventType, isSpecialEventType } from '../../../core/config/event-types';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
@@ -27,7 +28,9 @@ import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
+import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { GoingChips } from '../going-chips/going-chips';
+import { SpecialSign } from '../special-sign/special-sign';
 
 /** How far the row follows the finger, at most. */
 const MAX_PX = 150;
@@ -51,34 +54,27 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   };
 });
 
-/** Ci vado's sblocco: 16 sparks all round the ✓, stars and confetti in turn, flying three distances
- * (fx-fly-a, b, c). Each flies along its own angle: its wrapper is turned, the spark goes straight. */
-const GO_SPARK_COLORS = ['#ffd166', '#ff4d6d', '#ffa24c', '#7ff2dc', '#c4b5fd'];
-const GO_SPARKS = Array.from({ length: 16 }, (_, i) => ({
-  angle: `rotate(${Math.round(i * 22.5 - 90 + (i % 2) * 8)}deg)`,
-  cls: `fx-spark ${i % 2 ? 'fx-star ' : ''}fx-fly-${'abc'[i % 3]}`,
-  color: GO_SPARK_COLORS[i % GO_SPARK_COLORS.length],
-  delay: `${(i % 4) * 0.03}s`,
-}));
 
 /**
  * One night of the Serate tab you act on with a finger (canvas "Menu rivisto", the Prova): slide it
  * right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's
  * far enough — hold it for the quick actions (it sinks a little meanwhile), tap it to open the night.
  * The ✓ and ♥ with their counts on its right say there's something to do; the marks on its flyer,
- * what's done: a heart's burst for Mi piace, and for Ci vado the sblocco (canvas, «Ci vado · la
- * ricompensa»): the row beats, rays and sparks from the ✓, a shine across, «CI VAI!» and a «+1». Once
- * gone to it stays warm (its wash, a rose-to-gold ring, a gold ✓) with its chips at its foot
- * (GoingChips), "Cerco qualcuno" marked on the flyer too. Screen readers and keyboards get the same
- * three actions as buttons.
+ * what's done: a heart's burst for Mi piace, and for Ci vado its reward (GoBurst: the sblocco, or a
+ * congress's Fuochi, a concert's Sul palco). Once gone to it stays warm (its wash, its ring, its ✓)
+ * with its chips at its foot (GoingChips), "Cerco qualcuno" marked on the flyer too. A congress or a
+ * concert stands out at rest as well: washed and ringed in its pin's colours, its pill where the time
+ * is, and its sign moving by it (SpecialSign). Screen readers and keyboards get the same three actions
+ * as buttons.
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces, LiveBadge, SpecialNightPill],
+  imports: [RouterLink, EventPinIcon, EventPrice, GoBurst, GoingChips, GoingFaces, LiveBadge, SpecialNightPill, SpecialSign],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  // relative: the sblocco's sparks and «CI VAI!» fly from here, outside the row's clip.
-  host: { class: 'relative block' },
+  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind: a
+  // congress's or a concert's colours (styles.css, app-swipe-row's).
+  host: { class: 'relative block', '[attr.data-kind]': 'specialKind()' },
 })
 export class SwipeRow {
   readonly event = input.required<EventCardDto>();
@@ -114,6 +110,12 @@ export class SwipeRow {
   protected readonly place = computed(() => nightPlace(this.event()));
   /** A congress: ringed in its pin's gradient, "Congresso · 29 nov – 3 dic" for its time, as in /lista. */
   protected readonly special = computed(() => specialNightBadge(this.event()));
+  /** Its special kind, if any: its colours, its sign and its own reward. */
+  protected readonly specialKind = computed((): SpecialEventType | null => {
+    const type = this.event().eventType;
+    return isSpecialEventType(type) ? type : null;
+  });
+  protected readonly burstKind = computed((): GoBurstKind => this.specialKind() ?? 'REGULAR');
   protected readonly goingWords = goingWords;
   /** Who's going, the visitor first once they are: a late one to say Ci vado sees themselves too. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);
@@ -142,7 +144,6 @@ export class SwipeRow {
   });
 
   protected readonly sparks = SPARKS;
-  protected readonly goSparks = GO_SPARKS;
   protected readonly goBurst = signal(false);
   protected readonly likeBurst = signal(false);
 

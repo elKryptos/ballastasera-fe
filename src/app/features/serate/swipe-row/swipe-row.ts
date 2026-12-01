@@ -119,7 +119,7 @@ export class SwipeRow {
   private readonly drag = signal<number | null>(null);
   /** Down and still: the hold's feedback (it sinks), until it moves or lets go. */
   protected readonly pressing = signal(false);
-  protected readonly dragging = computed(() => this.drag() !== null);
+  private readonly dragging = computed(() => this.drag() !== null);
   protected readonly offset = computed(() => this.drag() ?? this.peek());
   protected readonly goReveal = computed(() => Math.min(1, Math.max(0, this.offset()) / 50));
   protected readonly likeReveal = computed(() => Math.min(1, Math.max(0, -this.offset()) / 50));
@@ -248,7 +248,6 @@ export class SwipeRow {
     this.drag.set(null);
   }
 
-  /** The faces' zone: «Chi ci va», unless this click ends a slide or a hold. */
   /** The faces' zone: «Chi ci va». A click ending a slide or a hold never gets here (see the constructor). */
   protected openPeople(): void {
     this.peopleRequested.emit();

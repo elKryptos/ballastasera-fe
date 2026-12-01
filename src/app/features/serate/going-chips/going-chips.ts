@@ -71,19 +71,12 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
   `,
   styles: `
     /* Each chip its own colour, solid (canvas, «Ci vado · la ricompensa»): by night the map's pin
-    colours with dark text, by day deeper ones with white. Cerco qualcuno is the partner green, as
-    its mark on the flyer and the dot in «Chi ci va». */
+    colours with dark text, by day deeper ones with white (the --ev tokens and --color-amber turn by
+    themselves; the violet here). Cerco qualcuno is the partner green, as its mark on the flyer and
+    the dot in «Chi ci va». */
     :host {
-      --chip-invite: #a78bfa;
-      --chip-share: #ffa24c;
-      --chip-on-colour: #1b1819;
       display: block;
       border-top: 1px solid color-mix(in srgb, var(--color-rose) 25%, transparent);
-    }
-    :host-context([data-theme='light']) {
-      --chip-invite: #6d28d9;
-      --chip-share: #c2410c;
-      --chip-on-colour: #ffffff;
     }
     .chips {
       display: flex;
@@ -119,12 +112,15 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
       --chip-text: var(--ev-on-partner);
     }
     .chip-invite {
-      --chip-colour: var(--chip-invite);
-      --chip-text: var(--chip-on-colour);
+      --chip-colour: #a78bfa;
+      --chip-text: var(--ev-invert-text);
     }
     .chip-share {
-      --chip-colour: var(--chip-share);
-      --chip-text: var(--chip-on-colour);
+      --chip-colour: var(--color-amber);
+      --chip-text: var(--ev-invert-text);
+    }
+    :host-context([data-theme='light']) .chip-invite {
+      --chip-colour: #6d28d9;
     }
     /* On ("Cerchi qualcuno"): ringed in its own colour, with a glow. */
     .chip-partner[aria-pressed='true'] {

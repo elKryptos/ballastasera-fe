@@ -24,36 +24,20 @@
 @case ('out') {
 @switch (kind()) {
 @case ('REGULAR') {
-@for (spark of sparks; track $index) {
-<span class="fx-p" [style.left]="spark.left" [style.top]="spark.top" [style.transform]="spark.turn">
-  <span [class]="spark.cls" [style.background]="spark.color" [style.animation-delay]="spark.delay"></span>
-</span>
+@for (piece of sparks; track $index) {
+<span class="fx-p" [style]="piece.at"><span [class]="piece.cls" [style]="piece.style"></span></span>
 }
 }
 @case ('CONGRESS') {
-@for (firework of fireworks; track $index) {
-<span class="fx-p" [style.left]="firework.left" [style.top]="firework.top">
-  <span class="fx-firework-flash" [style.animation-delay]="firework.delay + 's'"></span>
-</span>
-}
-@for (spark of fireworkSparks; track $index) {
-<span class="fx-p" [style.left]="spark.left" [style.top]="spark.top" [style.transform]="spark.turn">
-  <span [class]="spark.cls" [style.background]="spark.color" [style.animation-delay]="spark.delay"></span>
-</span>
-}
-@for (drop of rain; track $index) {
-<span class="fx-p" [style.left]="drop.left" [style.top]="drop.top">
-  <span [class]="drop.cls" [style.background]="drop.color" [style.animation-delay]="drop.delay"></span>
-</span>
+@for (piece of fireworks; track $index) {
+<span class="fx-p" [style]="piece.at"><span [class]="piece.cls" [style]="piece.style"></span></span>
 }
 }
 @case ('CONCERT') {
 @for (n of notes; track $index) {
-<span class="fx-p" style="left: 56px; top: 74px" [style.transform]="n.turn">
-  <span class="fx-note" [style.animation-delay]="n.delay">
-    <svg viewBox="0 0 10 11" [style.transform]="n.upright">
-      <path [attr.d]="note" [attr.fill]="n.color" />
-    </svg>
+<span class="fx-p" [style]="n.at">
+  <span class="fx-note" [style]="n.style">
+    <svg viewBox="0 0 10 11" [style.transform]="n.upright"><path [attr.d]="note" [attr.fill]="n.color" /></svg>
   </span>
 </span>
 }

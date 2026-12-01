@@ -28,9 +28,8 @@
       Saying it: the row beats, a concert's to the beat. -->
   <article class="card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
     [class.card-pressing]="pressing()" [class.going]="going()"
-    [class.fx-slam]="goBurst() && specialKind() !== 'CONCERT'" [class.fx-beat]="goBurst() && specialKind() === 'CONCERT'"
+    [class.fx-go]="goBurst()"
     [class.season-themed]="seasonThemed()" [class.special-night]="special()"
-    [style.--special-from]="special()?.from" [style.--special-to]="special()?.to"
     [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
     (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
     <!-- Its reward behind the row's content, from the ✓. -->
@@ -38,7 +37,7 @@
     <app-go-burst part="back" [kind]="burstKind()" />
     }
     @if (going()) {
-    <span class="go-ring" [class.go-ring-spin]="goBurst()" aria-hidden="true"></span>
+    <span class="gradient-ring go-ring" [class.go-ring-spin]="goBurst()" aria-hidden="true"></span>
     }
     <div class="relative flex items-center gap-3">
       <!-- The flyer, and on its corners what's done: the heart at the top, the ✓ and "Cerco qualcuno"
@@ -59,7 +58,7 @@
         </span>
         }
         @if (likeBurst()) {
-        <span class="burst burst-like">
+        <span class="burst">
           <span class="ring"></span>
           @for (spark of sparks; track $index) {
           <span class="spark" [style.--dx]="spark.dx" [style.--dy]="spark.dy" [style.background]="spark.color"></span>
@@ -91,9 +90,7 @@
               sign moving by it. -->
           @if (special(); as special) {
           <app-special-night-pill [badge]="special" />
-          @if (specialKind(); as kind) {
-          <app-special-sign [kind]="kind" [hype]="goBurst()" />
-          }
+          <app-special-sign [kind]="special.type" [hype]="goBurst()" />
           } @else {
           {{ when() }}
           }
@@ -170,9 +167,9 @@
     <app-going-chips class="relative mt-2 -mr-3 -mb-2 -ml-2" [event]="night" [partner]="partner"
       [celebrate]="goBurst()" (inviteRequested)="inviteRequested.emit()" />
     }
-    <!-- The sblocco's shine across it, over everything. -->
-    @if (goBurst() && !specialKind()) {
-    <app-go-burst part="front" kind="REGULAR" />
+    <!-- Over everything: the sblocco's shine across it (GoBurst's, none for a special night). -->
+    @if (goBurst()) {
+    <app-go-burst part="front" [kind]="burstKind()" />
     }
   </article>
 </div>

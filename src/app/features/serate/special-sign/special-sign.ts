@@ -1,50 +1,56 @@
 import { Component, booleanAttribute, input } from '@angular/core';
 import { SpecialEventType } from '../../../core/config/event-types';
-import { CONGRESS_BURST, PIN_GLYPHS, PIN_GRADIENTS } from '../../../core/config/map-pins';
+import { CONGRESS_BURST, CONGRESS_CONFETTI, PIN_GLYPHS } from '../../../core/config/map-pins';
+import { svgId } from '../../../core/utils/svg-id';
 
-/** For each burst's own gradient id: one shared id breaks every one when the first is hidden. */
-let nextGradientId = 0;
-
-/** The congress's confetti, each piece fanned upward its own way. */
+/** The congress's confetti, fanned upward each its own way (--dx, --dy) and spun (--r), as on its
+ * map pin, closer in. */
 const CONFETTI = [
-  { dx: '-13px', dy: '-12px', color: '#ff3d9a' },
-  { dx: '-5px', dy: '-17px', color: '#ffd166' },
-  { dx: '4px', dy: '-18px', color: '#ff9f1c' },
-  { dx: '12px', dy: '-13px', color: '#2dd4bf' },
-  { dx: '16px', dy: '-4px', color: '#ffffff' },
-  { dx: '-16px', dy: '-3px', color: '#8b5cf6' },
-];
+  [-13, -12],
+  [-5, -17],
+  [4, -18],
+  [12, -13],
+  [16, -4],
+  [-16, -3],
+].map(([dx, dy], i) => ({
+  style: `--dx: ${dx}px; --dy: ${dy}px; --r: ${(i % 2 ? 1 : -1) * 180}deg; background: ${CONGRESS_CONFETTI[i]}`,
+}));
 
 /**
  * What moves by a special night's pill in a Serate row (canvas «Menu rivisto», the Prova): a concert
  * its music, an equalizer of four bars; a congress its pin, small — the burst with its star, rays
- * turning behind it and a hop with confetti every few seconds, as on the map. Livelier while its row's
- * Ci vado reward runs (hype). Decorative; with "Riduci movimento" it sits still.
+ * turning behind it and a hop with confetti every few seconds, on the map pin's own keyframes
+ * (styles.css). In its pin's colours, which its row passes down (--special-from, --special-to).
+ * Livelier while its row's Ci vado reward runs (hype). Decorative; with "Riduci movimento" it sits
+ * still.
  */
 @Component({
   selector: 'app-special-sign',
   host: { 'aria-hidden': 'true', '[class.hype]': 'hype()' },
   template: `
-    @if (kind() === 'CONCERT') {
-      <span class="eq"><i></i><i></i><i></i><i></i></span>
-    } @else {
-      <span class="burst">
-        <span class="rays"></span>
-        <svg viewBox="0 -0.5 24 24">
-          <defs>
-            <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" [attr.stop-color]="gradient[0]" />
-              <stop offset="1" [attr.stop-color]="gradient[1]" />
-            </linearGradient>
-          </defs>
-          <path [attr.d]="burst" [attr.fill]="'url(#' + gradientId + ')'" stroke="#fff" stroke-width="1.4"
-            stroke-linejoin="round" paint-order="stroke" />
-          <path [attr.d]="star" fill="#fff" />
-        </svg>
-        @for (piece of confetti; track $index) {
-          <i [style.--dx]="piece.dx" [style.--dy]="piece.dy" [style.background]="piece.color"></i>
-        }
-      </span>
+    @switch (kind()) {
+      @case ('CONCERT') {
+        <span class="eq"><i></i><i></i><i></i><i></i></span>
+      }
+      @case ('CONGRESS') {
+        <span class="burst">
+          <span class="rays"></span>
+          <svg viewBox="0 -0.5 24 24">
+            <defs>
+              <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" style="stop-color: var(--special-from)" />
+                <stop offset="1" style="stop-color: var(--special-to)" />
+              </linearGradient>
+            </defs>
+            <path [attr.d]="burst" [attr.fill]="'url(#' + gradientId + ')'" stroke="#fff" stroke-width="1.4"
+              stroke-linejoin="round" paint-order="stroke" />
+            <path [attr.d]="star" fill="#fff" />
+          </svg>
+          @for (piece of confetti; track $index) {
+            <i [style]="piece.style"></i>
+          }
+        </span>
+      }
     }
   `,
   styles: `
@@ -54,6 +60,7 @@ const CONFETTI = [
       pointer-events: none;
     }
 
+    /* Bars of a fixed height, scaled from their foot: on the compositor, not the layout. */
     .eq {
       display: inline-flex;
       align-items: flex-end;
@@ -63,9 +70,10 @@ const CONFETTI = [
 
     .eq i {
       width: 3px;
-      height: 4px;
+      height: 12px;
       border-radius: 1px;
-      background: linear-gradient(to top, #22d3ee, #a78bfa);
+      background: linear-gradient(to top, var(--special-from), var(--special-to));
+      transform-origin: 50% 100%;
       animation: sign-eq 0.9s ease-in-out infinite;
     }
 
@@ -94,7 +102,7 @@ const CONFETTI = [
       height: 16px;
       overflow: visible;
       filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
-      animation: sign-hop 4.5s ease-out infinite;
+      animation: map-pin-pop 4.5s ease-out infinite;
     }
 
     .rays {
@@ -105,9 +113,9 @@ const CONFETTI = [
       height: 30px;
       margin: -15px 0 0 -15px;
       border-radius: 50%;
-      background: repeating-conic-gradient(#ff9f1c 0deg 7deg, transparent 7deg 22.5deg);
+      background: repeating-conic-gradient(var(--special-to) 0deg 7deg, transparent 7deg 22.5deg);
       mask: radial-gradient(circle, transparent 0 36%, #000 38% 54%, transparent 72%);
-      animation: sign-turn 9s linear infinite;
+      animation: map-pin-spin 9s linear infinite;
     }
 
     .burst i {
@@ -119,7 +127,7 @@ const CONFETTI = [
       margin: -3px 0 0 -2px;
       border-radius: 1px;
       opacity: 0;
-      animation: sign-pop 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
+      animation: map-pin-confetti 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
     }
 
     .burst i:nth-of-type(3n) {
@@ -145,51 +153,10 @@ const CONFETTI = [
     @keyframes sign-eq {
       0%,
       100% {
-        height: 3px;
+        transform: scaleY(0.25);
       }
       50% {
-        height: 12px;
-      }
-    }
-
-    @keyframes sign-hop {
-      0%,
-      14%,
-      100% {
-        scale: 1;
-      }
-      3% {
-        scale: 1.28;
-      }
-      9% {
-        scale: 0.94;
-      }
-    }
-
-    @keyframes sign-turn {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @keyframes sign-pop {
-      0% {
-        opacity: 0;
-        transform: translate(0, 0) scale(0.3) rotate(0deg);
-      }
-      3% {
-        opacity: 1;
-      }
-      22% {
-        opacity: 1;
-        transform: translate(var(--dx), var(--dy)) scale(1) rotate(180deg);
-      }
-      40% {
-        opacity: 0;
-        transform: translate(var(--dx), calc(var(--dy) + 10px)) scale(0.8) rotate(300deg);
-      }
-      100% {
-        opacity: 0;
+        transform: scaleY(1);
       }
     }
 
@@ -201,7 +168,7 @@ const CONFETTI = [
       }
 
       .eq i {
-        height: 8px;
+        transform: scaleY(0.66);
       }
 
       .burst i {
@@ -215,8 +182,7 @@ export class SpecialSign {
   /** The row's Ci vado reward is running. */
   readonly hype = input(false, { transform: booleanAttribute });
 
-  protected readonly gradientId = `special-sign-${nextGradientId++}`;
-  protected readonly gradient = PIN_GRADIENTS.CONGRESS ?? ['#ff3d9a', '#ff9f1c'];
+  protected readonly gradientId = svgId('special-sign');
   protected readonly burst = CONGRESS_BURST;
   protected readonly star = PIN_GLYPHS.CONGRESS;
   protected readonly confetti = CONFETTI;

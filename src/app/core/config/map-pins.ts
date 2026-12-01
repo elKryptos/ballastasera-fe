@@ -1,5 +1,6 @@
 import { EventType } from '../models/event.model';
 import { VenueType } from '../models/venue.model';
+import { SpecialEventType } from './event-types';
 
 /** Fallback view when there's no city yet to centre on: Milano, zoomed to city level. */
 export const MILAN_CENTER: [number, number] = [45.46611, 9.1867];
@@ -13,19 +14,43 @@ export const PIN_COLORS: Record<EventType, string> = {
   CLUB: '#2dd4bf', // mint
   BAR: '#ffa24c', // amber
   RESTAURANT: '#d0533a', // brick red, the design's "Cena con baile"
-  CONGRESS: '#ff3d9a', // magenta, where its gradient starts (PIN_GRADIENTS)
-  CONCERT: '#22d3ee', // stage-light cyan: its live light and its sound waves (its body is PIN_GRADIENTS')
+  CONGRESS: '#ff3d9a', // magenta, where its gradient starts (SPECIAL_GRADIENTS)
+  CONCERT: '#22d3ee', // stage-light cyan: its live light and its sound waves (its body is SPECIAL_GRADIENTS')
 };
 
-/** The types whose pin body is a gradient (top left to bottom right) instead
- * of their flat PIN_COLORS, which stays their colour for the rest: the live
- * light, the rays. Off the brand accents on purpose: no other pin may look
- * like a special night's (SPECIAL_EVENT_TYPES). */
-export const PIN_GRADIENTS: Partial<Record<EventType, readonly [string, string]>> = {
+/** The special kinds' pin bodies, a gradient (top left to bottom right)
+ * instead of their flat PIN_COLORS, which stays their colour for the rest: the
+ * live light, the rays. Off the brand accents on purpose: no other pin may
+ * look like a special night's. One for every special kind, the compiler sees
+ * to it; also their ring in the lists (specialNightBadge) and their colours
+ * in Serate's rows (app-swipe-row in styles.css, GoBurst). */
+export const SPECIAL_GRADIENTS: Record<SpecialEventType, readonly [string, string]> = {
   CONGRESS: ['#ff3d9a', '#ff9f1c'],
   // Stage lights, cyan into violet: deep enough for the white glyph on both ends.
   CONCERT: ['#0891b2', '#7c3aed'],
 };
+
+/** The types whose pin body is a gradient (SPECIAL_GRADIENTS), by any type. */
+export const PIN_GRADIENTS: Partial<Record<EventType, readonly [string, string]>> = SPECIAL_GRADIENTS;
+
+/** A concert's stage lights, lighter: its pill's wash (dark text reads on it, not on its pin's
+ * gradient) and the notes rising from its pin and its row. */
+export const CONCERT_LIGHTS = ['#67e8f9', '#c4b5fd'] as const;
+
+/** A special night's pill in the lists (SpecialNightPill): its pin's gradient, or lighter where the
+ * pill's dark text wouldn't read on it. */
+export const SPECIAL_PILL_GRADIENTS: Record<SpecialEventType, readonly [string, string]> = {
+  CONGRESS: SPECIAL_GRADIENTS.CONGRESS,
+  CONCERT: CONCERT_LIGHTS,
+};
+
+/** A congress's confetti, on its pin, by its pill and over its row: its gradient, gold, and the
+ * map's mint and violet, and white. */
+export const CONGRESS_CONFETTI = [...SPECIAL_GRADIENTS.CONGRESS, '#ffd166', PIN_COLORS.CLUB, PIN_COLORS.SCHOOL, '#ffffff'];
+
+/** An eighth note, in a 10 x 11 box: what rises from a concert's pin and from its row. */
+export const CONCERT_NOTE =
+  'M6.2 0h1.2v8.6H6.2zM1.8 8.6a2.8 2.1 0 1 1 5.6 0a2.8 2.1 0 1 1-5.6 0zM7.4 0c1.2 1.6 2.6 2.4 2.2 4.6c-.4-1.2-1.2-1.8-2.2-2z';
 
 /** A congress's 12-point burst, its pin's head (PIN_SHAPES adds the point), centred on (12, 11.5):
  * also its sign by its pill in Serate (SpecialSign). */

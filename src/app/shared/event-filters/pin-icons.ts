@@ -9,10 +9,7 @@ import {
   VENUE_PIN_COLORS,
   VENUE_PIN_GLYPHS,
 } from '../../core/config/map-pins';
-
-/** For each icon's own gradient id: one shared id would break every icon
- * when the first one to declare it is hidden (display: none). */
-let nextGradientId = 0;
+import { svgId } from '../../core/utils/svg-id';
 
 /** An event type's map pin, drawn small — the Filtri dialog's "Tipo di
  * serata" chips double as the map's legend, cards without a flyer show it
@@ -47,7 +44,7 @@ export class EventPinIcon {
   readonly fill = input<string | null>(null);
   readonly glyphFill = input('#fff');
 
-  protected readonly gradientId = `event-pin-gradient-${nextGradientId++}`;
+  protected readonly gradientId = svgId('event-pin-gradient');
   protected readonly width = computed(() => (this.size() * 3) / 4);
   protected readonly shape = computed(() => PIN_SHAPES[this.type()]);
   protected readonly glyph = computed(() => PIN_GLYPHS[this.type()]);

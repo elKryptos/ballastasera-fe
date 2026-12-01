@@ -1,7 +1,9 @@
-/* Where each part sits in a Serate row (SwipeRow). Their centre is the ✓ on the flyer: 55×73 px into
-the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of its corner),
-56×74 from the row. Decorative: taps go through. */
+/* Where each part sits in a Serate row (SwipeRow). Their centre is the ✓ on the flyer (--cx, --cy):
+55×73 px into the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of
+its corner), a pixel more each way from the row. Decorative: taps go through. */
 :host {
+  --cx: 55px;
+  --cy: 73px;
   position: absolute;
   pointer-events: none;
 }
@@ -20,8 +22,8 @@ the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px o
   z-index: 5;
 }
 
-/* Each kind's colours: the sblocco's gold and rose, a congress's magenta and orange, a concert's
-stage lights. */
+/* The sblocco's gold and rose; a special night's from its pin's gradient, which its row passes down
+(--special-from, --special-to). */
 :host {
   --flash: rgba(255, 209, 102, 0.55), rgba(255, 77, 109, 0.18);
   --wave: #ffd166;
@@ -30,33 +32,25 @@ stage lights. */
   --stamp-glow: rgba(255, 77, 109, 0.55);
 }
 
-:host([data-kind='CONGRESS']) {
-  --flash: rgba(255, 61, 154, 0.5), rgba(255, 159, 28, 0.18);
-  --wave: #ff3d9a;
-  --wave-2: #ff9f1c;
-  --stamp: #ffe3f1, #ff9f1c, #ff3d9a;
-  --stamp-glow: rgba(255, 61, 154, 0.55);
-}
-
-:host([data-kind='CONCERT']) {
-  --flash: rgba(34, 211, 238, 0.5), rgba(124, 58, 237, 0.2);
-  --wave: #22d3ee;
-  --wave-2: #a78bfa;
-  --stamp: #e0fbff, #22d3ee, #7c3aed;
-  --stamp-glow: rgba(34, 211, 238, 0.55);
+:host(:not([data-kind='REGULAR'])) {
+  --flash: color-mix(in srgb, var(--special-from) 50%, transparent), color-mix(in srgb, var(--special-to) 18%, transparent);
+  --wave: var(--special-from);
+  --wave-2: var(--special-to);
+  --stamp: color-mix(in srgb, var(--special-from) 15%, #fff), var(--special-from), var(--special-to);
+  --stamp-glow: color-mix(in srgb, var(--special-from) 55%, transparent);
 }
 
 .fx-flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 55px 73px, var(--flash), transparent 75%);
+  background: radial-gradient(circle at var(--cx) var(--cy), var(--flash), transparent 75%);
   animation: go-flash 0.6s ease-out both;
 }
 
 .fx-rays {
   position: absolute;
-  left: -115px;
-  top: -97px;
+  left: calc(var(--cx) - 170px);
+  top: calc(var(--cy) - 170px);
   width: 340px;
   height: 340px;
   border-radius: 50%;
@@ -67,8 +61,8 @@ stage lights. */
 
 .fx-wave {
   position: absolute;
-  left: 35px;
-  top: 53px;
+  left: calc(var(--cx) - 20px);
+  top: calc(var(--cy) - 20px);
   width: 40px;
   height: 40px;
   box-sizing: border-box;
@@ -83,11 +77,11 @@ stage lights. */
 }
 
 .fx-wave-3 {
-  border-color: #67e8f9;
+  border-color: color-mix(in srgb, var(--wave) 50%, #fff);
   animation-delay: 0.3s;
 }
 
-/* A concert's two stage lights, from above the row, sweeping across it. */
+/* A concert's two stage lights, in its colours, from above the row, sweeping across it. */
 .fx-beam {
   position: absolute;
   top: -30px;
@@ -100,13 +94,13 @@ stage lights. */
 
 .fx-beam-left {
   left: 30px;
-  background: linear-gradient(rgba(103, 232, 249, 0.6), transparent);
+  background: linear-gradient(color-mix(in srgb, var(--wave) 60%, transparent), transparent);
   animation: go-beam-left 1.3s ease-in-out both;
 }
 
 .fx-beam-right {
   right: 30px;
-  background: linear-gradient(rgba(196, 181, 253, 0.6), transparent);
+  background: linear-gradient(color-mix(in srgb, var(--wave-2) 60%, transparent), transparent);
   animation: go-beam-right 1.3s 0.1s ease-in-out both;
 }
 
@@ -180,15 +174,10 @@ stage lights. */
   animation: go-pop 0.5s ease-out both;
 }
 
-.fx-rain-l,
-.fx-rain-r {
-  --drift: -24px;
+/* Its way down drifts (--drift) one side or the other, piece by piece. */
+.fx-rain {
   height: 10px;
   animation: go-rain 1.4s cubic-bezier(0.3, 0.1, 0.6, 1) both;
-}
-
-.fx-rain-r {
-  --drift: 24px;
 }
 
 .fx-note {

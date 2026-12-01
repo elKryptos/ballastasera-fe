@@ -3,6 +3,9 @@ import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
 import { SpecialEventType, isSpecialEventType } from '../../core/config/event-types';
 import {
+  CONCERT_LIGHTS,
+  CONCERT_NOTE,
+  CONGRESS_CONFETTI,
   PIN_COLORS,
   PIN_CROWN,
   PIN_CROWN_COLOR,
@@ -52,44 +55,41 @@ const CONCERT_FX =
   '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-sound"></span>' +
   '<span class="map-pin-sound map-pin-sound--2"></span><span class="map-pin-sound map-pin-sound--3"></span></span>';
 
-/** A note rising from a concert's head: an eighth note, 10 x 11. */
-const NOTE = 'M6.2 0h1.2v8.6H6.2zM1.8 8.6a2.8 2.1 0 1 1 5.6 0a2.8 2.1 0 1 1-5.6 0zM7.4 0c1.2 1.6 2.6 2.4 2.2 4.6c-.4-1.2-1.2-1.8-2.2-2z';
-
 /** Four notes rising from a concert's head one after another, each drifting
  * its own way (--dx) and tilting (--r), in white and its stage lights. From
  * behind the pin, like its halo: each shows as it rises out of the head. */
 const NOTES = `<span class="map-pin-head map-pin-notes">${(
   [
     [-14, -20, '#fff', 0],
-    [10, 18, '#67e8f9', 900],
-    [-4, -10, '#c4b5fd', 1800],
+    [10, 18, CONCERT_LIGHTS[0], 900],
+    [-4, -10, CONCERT_LIGHTS[1], 1800],
     [16, 24, '#fff', 2700],
   ] as const
 )
   .map(
     ([dx, r, color, delay]) =>
-      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${NOTE}" fill="${color}"/></svg>`,
+      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${CONCERT_NOTE}" fill="${color}"/></svg>`,
   )
   .join('')}</span>`;
 
 /** Confetti popping out of a special pin's head, with the pin's hop, every
  * few seconds: each piece fanned upward its own way (--dx, --dy) and spun
  * (--r), in the pin's colours and the map's. */
-const CONFETTI_COLORS = [...(PIN_GRADIENTS.CONGRESS ?? []), '#ffd166', PIN_COLORS.CLUB, PIN_COLORS.SCHOOL, '#fff'];
 const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ length: 12 }, (_, i) => {
   const angle = ((-90 + (i - 5.5) * 16) * Math.PI) / 180;
   const reach = 22 + (i % 4) * 6;
   const spin = (i % 2 ? 1 : -1) * (160 + (i % 5) * 60);
   return (
-    `<i style="--c:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]};--dx:${Math.round(Math.cos(angle) * reach)}px;` +
+    `<i style="--c:${CONGRESS_CONFETTI[i % CONGRESS_CONFETTI.length]};--dx:${Math.round(Math.cos(angle) * reach)}px;` +
     `--dy:${Math.round(Math.sin(angle) * reach)}px;--r:${spin}deg;animation-delay:${(i % 3) * 40}ms"></i>`
   );
 }).join('')}</span>`;
 
-/** Each special kind's own marks: behind its head, and over it. */
-const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string }> = {
-  CONGRESS: { behind: CONGRESS_FX, over: CONFETTI },
-  CONCERT: { behind: CONCERT_FX, over: NOTES },
+/** Each special kind's own marks: behind its head, over it, and its motion's class (styles.css:
+ * a congress throbs and hops, a concert beats). */
+const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string; motion: string }> = {
+  CONGRESS: { behind: CONGRESS_FX, over: CONFETTI, motion: 'map-pin-wrap--congress' },
+  CONCERT: { behind: CONCERT_FX, over: NOTES, motion: 'map-pin-wrap--concert' },
 };
 
 /** Leaflet icons for the map's markers, built once per look and then reused:
@@ -132,7 +132,7 @@ export class MapPinIcons {
       selected && 'map-pin-wrap--selected',
       crowned && 'map-pin-wrap--crowned',
       special && 'map-pin-wrap--special',
-      eventType === 'CONCERT' && 'map-pin-wrap--concert',
+      marks?.motion,
     ].filter(Boolean).join(' ');
     // The rays and the chip in the pin's own gradient.
     const style = `color:${color}` + (gradient ? `;--map-pin-from:${gradient[0]};--map-pin-to:${gradient[1]}` : '');

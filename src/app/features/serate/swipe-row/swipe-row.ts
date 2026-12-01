@@ -15,7 +15,6 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SpecialEventType, isSpecialEventType } from '../../../core/config/event-types';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
@@ -54,7 +53,6 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   };
 });
 
-
 /**
  * One night of the Serate tab you act on with a finger (canvas "Menu rivisto", the Prova): slide it
  * right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's
@@ -72,9 +70,14 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   imports: [RouterLink, EventPinIcon, EventPrice, GoBurst, GoingChips, GoingFaces, LiveBadge, SpecialNightPill, SpecialSign],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind: a
-  // congress's or a concert's colours (styles.css, app-swipe-row's).
-  host: { class: 'relative block', '[attr.data-kind]': 'specialKind()' },
+  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind and
+  // its pin's gradient: a congress's or a concert's colours (styles.css, app-swipe-row's).
+  host: {
+    class: 'relative block',
+    '[attr.data-kind]': 'special()?.type',
+    '[style.--special-from]': 'special()?.from',
+    '[style.--special-to]': 'special()?.to',
+  },
 })
 export class SwipeRow {
   readonly event = input.required<EventCardDto>();
@@ -108,14 +111,10 @@ export class SwipeRow {
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   protected readonly place = computed(() => nightPlace(this.event()));
-  /** A congress: ringed in its pin's gradient, "Congresso · 29 nov – 3 dic" for its time, as in /lista. */
+  /** A congress or a concert: in its pin's colours, its pill for its time ("Congresso · 29 nov – 3
+   * dic", "Concerto · 21:30") as in /lista, its sign by it and its own Ci vado reward. */
   protected readonly special = computed(() => specialNightBadge(this.event()));
-  /** Its special kind, if any: its colours, its sign and its own reward. */
-  protected readonly specialKind = computed((): SpecialEventType | null => {
-    const type = this.event().eventType;
-    return isSpecialEventType(type) ? type : null;
-  });
-  protected readonly burstKind = computed((): GoBurstKind => this.specialKind() ?? 'REGULAR');
+  protected readonly burstKind = computed((): GoBurstKind => this.special()?.type ?? 'REGULAR');
   protected readonly goingWords = goingWords;
   /** Who's going, the visitor first once they are: a late one to say Ci vado sees themselves too. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);
@@ -188,16 +187,15 @@ export class SwipeRow {
     // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
     // in the capture phase, before anything in the row hears it: the night's link above all, whose
     // RouterLink navigates whatever preventDefault says, so the menu just opened isn't left behind.
-    const host = this.host;
     const swallow = (event: MouseEvent) => {
       if (!this.swallowClick) return;
       this.swallowClick = false;
       event.preventDefault();
       event.stopPropagation();
     };
-    host.addEventListener('click', swallow, { capture: true });
+    this.host.addEventListener('click', swallow, { capture: true });
     inject(DestroyRef).onDestroy(() => {
-      host.removeEventListener('click', swallow, { capture: true });
+      this.host.removeEventListener('click', swallow, { capture: true });
       clearTimeout(this.holdTimer);
       this.burstTimers.forEach((timer) => clearTimeout(timer));
     });

@@ -9,6 +9,7 @@ describe('specialNightBadge', () => {
       to: '#ff9f1c',
       kind: 'Congresso',
       when: '29 nov – 3 dic',
+      type: 'CONGRESS',
       pill: ['#ff3d9a', '#ff9f1c'],
     });
   });
@@ -19,6 +20,7 @@ describe('specialNightBadge', () => {
       to: '#7c3aed',
       kind: 'Concerto',
       when: '21:30',
+      type: 'CONCERT',
       pill: ['#67e8f9', '#c4b5fd'],
     });
   });

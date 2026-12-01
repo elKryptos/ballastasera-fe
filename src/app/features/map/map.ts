@@ -873,7 +873,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       const selected = event.id === selectedId;
       const crowned = CROWNED_ORGANIZER_INSTAGRAMS.has(event.organizerInstagram?.toLowerCase() ?? '');
       const special = isSpecialEventType(event.eventType);
-      const icon = icons.event(event.eventType, live, selected, crowned, special ? specialPinLabel(event) : null);
+      // Its when is only shown on the open pin: worked out for that one alone.
+      const icon = icons.event(event.eventType, live, selected, crowned, special && selected ? specialPinLabel(event) : null);
       const zIndexOffset =
         (selected
           ? SELECTED_PIN_Z_OFFSET

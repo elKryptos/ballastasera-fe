@@ -43,23 +43,12 @@ colours (styles.css, app-swipe-row's). Its ring is .go-ring. */
   background: var(--go-wash-press);
 }
 
-/* Its ring, over the border (clear while gone to), as a congress's (.special-night): turned once by the
-sblocco (--go-angle, an @property in styles.css, so it can be animated). */
+/* Its ring, over the border (clear while gone to), a .gradient-ring (styles.css) like a special
+night's: turned once by the reward (--go-angle, an @property in styles.css, so it can be animated). */
 .go-ring {
-  position: absolute;
-  inset: -1px;
   z-index: 1;
   padding: 1.5px;
-  border-radius: inherit;
   background: conic-gradient(from var(--go-angle), var(--go-ring));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  pointer-events: none;
 }
 
 /* Following the finger: at once. Held still: sinking slowly. Let go (or the sbirciata): easing back. */
@@ -132,13 +121,10 @@ sblocco (--go-angle, an @property in styles.css, so it can be animated). */
 /* Mi piace's burst, from the heart on the flyer. */
 .burst {
   position: absolute;
+  top: 0.3125rem;
   right: 0.3125rem;
   width: 0;
   height: 0;
-}
-
-.burst-like {
-  top: 0.3125rem;
 }
 
 .ring {
@@ -205,12 +191,12 @@ the motion preference below only turns them off. */
 /* On `scale`, not `transform`, and not held once over: the card's transform is the finger's
 (translateX), which a transform animation would hold still while the sblocco runs, a quick second
 slide to take Ci vado back included. */
-.fx-slam {
+.fx-go {
   animation: go-slam 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
 /* A concert's row bounces to the beat instead, a bass drum's double beat. */
-.fx-beat {
+:host([data-kind='CONCERT']) .fx-go {
   animation: go-beat 0.9s ease-out;
 }
 
@@ -339,11 +325,14 @@ slide to take Ci vado back included. */
 
   .pop,
   .tick,
-  .fx-slam,
-  .fx-beat,
   .go-ring-spin,
   .fx-mark-pop {
     animation: none;
+  }
+
+  /* Over a concert's beat, which its kind's selector makes stronger. */
+  .fx-go {
+    animation: none !important;
   }
 
   .burst {

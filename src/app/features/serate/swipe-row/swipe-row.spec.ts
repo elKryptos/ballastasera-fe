@@ -127,21 +127,21 @@ describe('SwipeRow', () => {
     fixture.componentRef.setInput('going', true);
     fixture.detectChanges();
     expect(fx()).not.toBeNull();
-    expect(card().classList).toContain('fx-slam');
+    expect(card().classList).toContain('fx-go');
 
     // Taken back mid-reward: it ends there, and the card follows the finger again.
     vi.advanceTimersByTime(300);
     fixture.componentRef.setInput('going', false);
     fixture.detectChanges();
     expect(fx()).toBeNull();
-    expect(card().classList).not.toContain('fx-slam');
+    expect(card().classList).not.toContain('fx-go');
     pointer('pointerdown', 0);
     pointer('pointermove', 60);
     fixture.detectChanges();
     expect(card().style.transform).toContain('translateX(60px)');
   });
 
-  it("gives a concert its colours, its sign by the pill and its own reward, beating to it", () => {
+  it("gives a concert its colours, its sign by the pill and its own reward", () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.getAttribute('data-kind')).toBeNull();
     expect(host.querySelector('app-special-sign')).toBeNull();
@@ -157,9 +157,9 @@ describe('SwipeRow', () => {
     fixture.componentRef.setInput('going', true);
     fixture.detectChanges();
     expect(host.querySelector('app-go-burst[data-part="out"]')?.getAttribute('data-kind')).toBe('CONCERT');
-    expect(host.querySelector('app-go-burst[data-part="front"]')).toBeNull();
-    expect(card().classList).toContain('fx-beat');
-    expect(card().classList).not.toContain('fx-slam');
+    // The beat is the row's pulse in its kind's colours (swipe-row.css); no sblocco shine over it.
+    expect(card().classList).toContain('fx-go');
+    expect(host.querySelector('.fx-shine')).toBeNull();
   });
 
   it('opens nothing when the browser takes the press over for a scroll before the hold', () => {

@@ -393,10 +393,11 @@ when it also drops in with a shockwave. */
     left: 22px;
   }
 
-  /* A special pin's head (SPECIAL_FX, CONFETTI in map-pin-icons.ts): the
-  point its rays turn round and its confetti flies from, at the burst's
-  centre (11.5 of the viewBox's 32). The rays behind the pin, like the live
-  light; the confetti over it. Decorative, like the live light. */
+  /* A special pin's head (SPECIAL_MARKS in map-pin-icons.ts): the point a
+  congress's rays turn round and its confetti flies from, a concert's sound
+  waves and notes, at its head's centre (11.5 of the viewBox's 32). The rays
+  and the waves behind the pin, like the live light; the confetti over it.
+  Decorative, like the live light. */
   .map-pin-head {
     position: absolute;
     top: 36%;
@@ -464,6 +465,11 @@ when it also drops in with a shockwave. */
     opacity: 0;
   }
 
+  /* One shadow for the four notes, not one each. */
+  .map-pin-notes {
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+
   /* Three classes: over every rule for a pin's own svg (its filter, its
   float and the entrance's drop), which a note's svg would match too. */
   .map-pin-wrap .map-pin-head.map-pin-notes svg {
@@ -472,7 +478,7 @@ when it also drops in with a shockwave. */
     margin: -6px 0 0 -4.5px;
     overflow: visible;
     opacity: 0;
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+    filter: none;
     animation: none;
   }
 
@@ -506,16 +512,17 @@ when it also drops in with a shockwave. */
       animation: map-pin-hover 1.6s ease-in-out infinite;
     }
 
-    /* A special pin throbs (floats, live) and hops with every confetti pop:
-    the hop on `scale`, so it adds to either's transform. Before the
-    entrance's drop, which takes over a live one. */
-    .map-pin-wrap--special svg {
+    /* Each special pin's motion (SPECIAL_MARKS' motion class). A congress
+    throbs (floats, live) and hops with every confetti pop: the hop on
+    `scale`, so it adds to either's transform. Before the entrance's drop,
+    which takes over a live one. */
+    .map-pin-wrap--congress svg {
       animation:
         map-pin-throb 2s ease-in-out infinite,
         map-pin-pop 4.5s ease-out infinite;
     }
 
-    .map-pin-wrap--special.map-pin-wrap--live svg {
+    .map-pin-wrap--congress.map-pin-wrap--live svg {
       animation:
         map-pin-hover 1.6s ease-in-out infinite,
         map-pin-pop 4.5s ease-out infinite;
@@ -537,8 +544,8 @@ when it also drops in with a shockwave. */
       animation: map-pin-confetti 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
     }
 
-    /* A concert beats like a bass drum instead of the congress's throb and
-    hop: on `scale`, so it adds to a live one's float. */
+    /* A concert beats like a bass drum: on `scale`, so it adds to a live
+    one's float. */
     .map-pin-wrap--concert svg {
       animation: map-pin-beat 1.5s ease-out infinite;
     }
@@ -839,9 +846,10 @@ sblocco can turn it once. Global: @property can't be scoped to a component. */
 
 /* A Serate row's colours (SwipeRow; canvas «Menu rivisto», the Prova): once gone to, warm (--go-wash,
 a ring and a glow, the ✓ in --go-badge) — rose into gold, by night about 14% and 8% over the card. A
-congress and a concert (data-kind) in their pins' colours instead, and washed at rest too
-(--rest-wash), a little less. Here, not in swipe-row.css: they're the page's palette, by day and by
-night, like the --ev tokens. */
+congress or a concert (data-kind) in its pin's colours instead (--special-from, --special-to, which
+the row sets from SPECIAL_GRADIENTS), and washed with them at rest too (--rest-wash), a little less:
+mixed over the card's own --ev-surface, so they hold by day and by night, and a new special kind
+needs nothing here. Global, not in swipe-row.css: GoBurst, inside the row, reads them too. */
 app-swipe-row {
   --go-wash: linear-gradient(115deg, #44272c 0%, #2c2326 55%, #322b24 100%);
   --go-wash-press: linear-gradient(115deg, #4c2b31 0%, #33282b 55%, #3a3229 100%);
@@ -852,27 +860,7 @@ app-swipe-row {
   --go-badge-ink: #1b1819;
 }
 
-app-swipe-row[data-kind='CONGRESS'] {
-  --rest-wash: linear-gradient(115deg, #362329 0%, #2a2326 55%, #322921 100%);
-  --go-wash: linear-gradient(115deg, #442533 0%, #2e2429 55%, #3b2e21 100%);
-  --go-wash-press: var(--go-wash);
-  --go-ring: #ff3d9a, #ff9f1c, #ffd166, #ff3d9a;
-  --go-glow: rgba(255, 61, 154, 0.7);
-  --go-badge: linear-gradient(135deg, #ffd166, #ff3d9a);
-}
-
-app-swipe-row[data-kind='CONCERT'] {
-  --rest-wash: linear-gradient(115deg, #252f32 0%, #262329 55%, #2c2332 100%);
-  --go-wash: linear-gradient(115deg, #253a3f 0%, #272630 55%, #2f243a 100%);
-  --go-wash-press: var(--go-wash);
-  --go-ring: #22d3ee, #7c3aed, #67e8f9, #22d3ee;
-  --go-glow: rgba(34, 211, 238, 0.6);
-  --go-gold: #67e8f9;
-  --go-badge: linear-gradient(135deg, #22d3ee, #7c3aed);
-  --go-badge-ink: #ffffff;
-}
-
-:root[data-theme='light'] app-swipe-row {
+:root[data-theme='light'] app-swipe-row:not([data-kind]) {
   --go-wash: linear-gradient(115deg, #ffe6eb 0%, #fff7f5 55%, #fff3d9 100%);
   --go-wash-press: linear-gradient(115deg, #ffdbe2 0%, #fdf0ee 55%, #ffecc8 100%);
   --go-ring: #e11d48, #f97316, #f59e0b, #e11d48;
@@ -880,41 +868,42 @@ app-swipe-row[data-kind='CONCERT'] {
   --go-gold: #b45309;
 }
 
-:root[data-theme='light'] app-swipe-row[data-kind='CONGRESS'] {
-  --rest-wash: linear-gradient(115deg, #ffeef6 0%, #fff9fb 55%, #fff5e8 100%);
-  --go-wash: linear-gradient(115deg, #ffdcec 0%, #fff1f6 55%, #ffe8c7 100%);
+/* A special night's, from its pin's gradient. Its count while it ticks up and the +1 (--go-gold): its
+colour towards the text, which reads on either theme. */
+app-swipe-row[data-kind] {
+  --rest-wash: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--special-from) 8%, var(--ev-surface)) 0%,
+    var(--ev-surface) 55%,
+    color-mix(in srgb, var(--special-to) 6%, var(--ev-surface)) 100%
+  );
+  --go-wash: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--special-from) 16%, var(--ev-surface)) 0%,
+    color-mix(in srgb, var(--special-from) 4%, var(--ev-surface)) 55%,
+    color-mix(in srgb, var(--special-to) 12%, var(--ev-surface)) 100%
+  );
   --go-wash-press: var(--go-wash);
-  --go-ring: #db2777, #ea580c, #f59e0b, #db2777;
-  --go-glow: rgba(219, 39, 119, 0.35);
+  --go-ring: var(--special-from), var(--special-to), var(--special-from);
+  --go-glow: color-mix(in srgb, var(--special-from) 55%, transparent);
+  --go-gold: color-mix(in srgb, var(--special-from) 65%, var(--ev-text));
+  --go-badge: linear-gradient(135deg, var(--special-from), var(--special-to));
 }
 
-:root[data-theme='light'] app-swipe-row[data-kind='CONCERT'] {
-  --rest-wash: linear-gradient(115deg, #e8fbfe 0%, #f9f8ff 55%, #f2edff 100%);
-  --go-wash: linear-gradient(115deg, #d2f5fb 0%, #f2f1ff 55%, #e6dcff 100%);
-  --go-wash-press: var(--go-wash);
-  --go-ring: #0891b2, #7c3aed, #06b6d4, #0891b2;
-  --go-glow: rgba(8, 145, 178, 0.35);
-  --go-gold: #0e7490;
+/* A concert's gradient is deep: a white ✓ on it. */
+app-swipe-row[data-kind='CONCERT'] {
+  --go-badge-ink: #ffffff;
 }
 
-/* A special night's card in a list (a congress, see specialNightBadge(), in
-/lista and Serate): ringed in its pin's gradient, which the card sets as
---special-from and --special-to, with a glow of it. Its pill is
-SpecialNightPill. The ring is its own, over the card's border, so the
-border's colours (hover included) stay the utilities'. Decorative: taps go
-through to the card. */
+/* A ring in a gradient over an element's border (its own background, set where it's used): a special
+night's card in a list, and a Serate row once gone to (swipe-row.css, .go-ring). Decorative: taps go
+through. */
 @layer components {
-  .special-night {
-    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--special-from) 24%, transparent);
-  }
-
-  .special-night::before {
-    content: '';
+  .special-night::before,
+  .gradient-ring {
     position: absolute;
     inset: -1px;
-    padding: 2px;
     border-radius: inherit;
-    background: linear-gradient(135deg, var(--special-from), var(--special-to));
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -923,6 +912,22 @@ through to the card. */
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
     pointer-events: none;
+  }
+}
+
+/* A special night's card in a list (a congress or a concert, see specialNightBadge(), in /lista and
+Serate): ringed in its pin's gradient, which the card (or its row) sets as --special-from and
+--special-to, with a glow of it. Its pill is SpecialNightPill. The ring is its own, over the card's
+border, so the border's colours (hover included) stay the utilities'. */
+@layer components {
+  .special-night {
+    box-shadow: 0 0 1.25rem color-mix(in srgb, var(--special-from) 24%, transparent);
+  }
+
+  .special-night::before {
+    content: '';
+    padding: 2px;
+    background: linear-gradient(135deg, var(--special-from), var(--special-to));
   }
 }
 

@@ -162,6 +162,22 @@ describe('SwipeRow', () => {
     expect(host.querySelector('.fx-shine')).toBeNull();
   });
 
+  it('lets the first tap on a chip through right after sliding to Ci vado, the reward still running', () => {
+    pointer('pointerdown', 0);
+    pointer('pointermove', 120);
+    pointer('pointerup', 120);
+    fixture.componentRef.setInput('going', true);
+    fixture.detectChanges();
+
+    // The phone sent no click for the slide; the next press is on Condividi.
+    const share = fixture.nativeElement.querySelector('app-going-chips .chip-share') as HTMLButtonElement;
+    let tapped = false;
+    share.addEventListener('click', () => (tapped = true));
+    share.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    share.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(tapped).toBe(true);
+  });
+
   it('opens nothing when the browser takes the press over for a scroll before the hold', () => {
     pointer('pointerdown', 0);
     vi.advanceTimersByTime(300);

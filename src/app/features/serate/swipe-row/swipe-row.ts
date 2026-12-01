@@ -204,10 +204,13 @@ export class SwipeRow {
 
   protected down(event: PointerEvent): void {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // A new press anywhere on the row: the click a slide or a hold ended with never came, so this one's
+    // let through. Before the chips' way out: a tap on Condividi right after sliding to Ci vado was
+    // swallowed, as if the chips were off while the reward ran.
+    this.swallowClick = false;
     // The chips scroll and take their own taps: no swipe, no hold from there.
     if ((event.target as Element).closest('app-going-chips')) return;
     this.start = { x: event.clientX, buzzed: false };
-    this.swallowClick = false;
     this.drag.set(0);
     this.pressing.set(true);
     clearTimeout(this.holdTimer);

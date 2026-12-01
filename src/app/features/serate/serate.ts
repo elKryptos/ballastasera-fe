@@ -48,7 +48,10 @@ const TOAST_FRIENDS = 2;
   ],
   templateUrl: './serate.html',
   providers: [provideNightsList({ mapFilters: false, sort: DEFAULT_SORT }), SwipeCoach],
-  host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
+  // overflow-clip: a row's Ci vado reward flies out of it (GoBurst's sparks, fireworks, rain), past the
+  // page's edges by the last rows; clipped here it never widens nor lengthens the page for a moment,
+  // which on a phone shook the bottom bar. Clip, not hidden: no scroll container, sticky still works.
+  host: { class: 'block min-h-dvh overflow-clip bg-ground text-(--ev-text)' },
 })
 export class Serate {
   protected readonly list = inject(NightsList);

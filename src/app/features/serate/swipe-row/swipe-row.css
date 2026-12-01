@@ -45,9 +45,13 @@ colours (styles.css, app-swipe-row's). Its ring is .go-ring. */
 
 /* Its ring, over the border (clear while gone to), a .gradient-ring (styles.css) like a special
 night's: turned once by the reward (--go-angle, an @property in styles.css, so it can be animated). */
+/* 2px, a whole pixel count, so it's even on every side whatever the screen's density (1.5px came out
+1 on some sides and 2 on others); its radius a pixel more than the card's, which it stands a pixel
+out of, so its corners run alongside. */
 .go-ring {
   z-index: 1;
-  padding: 1.5px;
+  padding: 2px;
+  border-radius: calc(1rem + 1px);
   background: conic-gradient(from var(--go-angle), var(--go-ring));
 }
 

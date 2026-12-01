@@ -22,7 +22,7 @@ import { SwipeRow } from './swipe-row/swipe-row';
 
 /** How the Serate tab opens: the whole city, the most popular nights of each day first. */
 const DEFAULT_SORT: ListSort = 'popular';
-/** Names in the "Ci vai!" toast, before "e altri N". */
+/** Names in the "Ci vanno anche…" toast, before "e altri N". */
 const TOAST_FRIENDS = 2;
 
 /**
@@ -117,22 +117,22 @@ export class Serate {
     return this.list.halloween() && isHalloweenEvent(event);
   }
 
-  /** Ci vado, or no longer: signed out, the sign-in instead. Saying it, the friends going too. */
+  /** Ci vado, or no longer: signed out, the sign-in instead. Saying it, the row's own reward says it
+   * (SwipeRow, GoBurst), and its button's pressed state to a screen reader: a toast only for what the
+   * reward can't, the friends going too. */
   protected toggleGoing(event: EventCardDto): void {
     this.coach.done();
     if (!this.list.toggleGoing(event.id)) {
       this.authOpen.set(true);
       return;
     }
-    if (!this.list.isGoing(event.id)) return;
-    if (!this.socialEnabled) {
-      this.toasts.show('Ci vai!');
-      return;
-    }
+    if (!this.socialEnabled || !this.list.isGoing(event.id)) return;
     this.events.getFriendsGoing(event.id).subscribe({
-      next: (friends) =>
-        this.toasts.show(friends.length ? `Ci vai! Ci vanno anche ${friendsWho(friends, TOAST_FRIENDS)}.` : 'Ci vai!'),
-      error: () => this.toasts.show('Ci vai!'),
+      next: (friends) => {
+        if (friends.length) this.toasts.show(`Ci vanno anche ${friendsWho(friends, TOAST_FRIENDS)}.`);
+      },
+      // Nothing to add then: the reward has said it.
+      error: () => undefined,
     });
   }
 

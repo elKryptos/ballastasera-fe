@@ -2,8 +2,8 @@ import { OrganizerDetailDto } from "./organizer.model";
 import { SocialRelation } from "./social.model";
 import { VenueDetailDto } from "./venue.model";
 
-/** Mirrors EventType in the backend. CONGRESS is one of the special kinds (SPECIAL_EVENT_TYPES). */
-export type EventType = 'EVENT' | 'SCHOOL' | 'CLUB' | 'BAR' | 'RESTAURANT' | 'CONGRESS';
+/** Mirrors EventType in the backend. CONGRESS and CONCERT are the special kinds (SPECIAL_EVENT_TYPES). */
+export type EventType = 'EVENT' | 'SCHOOL' | 'CLUB' | 'BAR' | 'RESTAURANT' | 'CONGRESS' | 'CONCERT';
 export type FlyerStatus = 'NONE' | 'PROCESSING' | 'READY' | 'FAILED';
 /** Mirrors EventStatus in the backend. A night is born PUBLISHED; a CANCELLED one stays online, marked as such. */
 export type EventStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'CANCELLED';

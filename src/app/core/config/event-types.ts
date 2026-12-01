@@ -1,14 +1,24 @@
 import { EventType } from '../models/event.model';
 import { VenueType } from '../models/venue.model';
 
-/** The big nights, a congress or a festival: only the admin marks one, at a venue too (see
- * EventEditorFormStore.allowedKinds), and the map gives them a pin of their own (MapPinIcons). */
-export type SpecialEventType = Extract<EventType, 'CONGRESS'>;
+/** The big nights, a congress or festival and a concert: only the admin marks one, at a venue too
+ * (see EventEditorFormStore.allowedKinds), and the map gives them a pin of their own (MapPinIcons),
+ * the lists a ring and a pill (specialNightBadge). */
+export type SpecialEventType = Extract<EventType, 'CONGRESS' | 'CONCERT'>;
 export type RegularEventType = Exclude<EventType, SpecialEventType>;
-export const SPECIAL_EVENT_TYPES: readonly SpecialEventType[] = ['CONGRESS'];
+export const SPECIAL_EVENT_TYPES: readonly SpecialEventType[] = ['CONGRESS', 'CONCERT'];
 
 export function isSpecialEventType(type: EventType): type is SpecialEventType {
   return (SPECIAL_EVENT_TYPES as readonly EventType[]).includes(type);
+}
+
+/** The kinds that run over days, a congress: the editor asks for the day one ends on, and the lists
+ * keep it every night to its last. Any other night (a concert too) is its one night, even ending past
+ * dawn. */
+const MULTI_DAY_EVENT_TYPES: readonly EventType[] = ['CONGRESS'];
+
+export function spansDays(type: EventType): boolean {
+  return MULTI_DAY_EVENT_TYPES.includes(type);
 }
 
 /** A night's kind as the nights' management asks for it and sums it up (the canvas's SerataNuova),
@@ -21,6 +31,7 @@ export const EVENT_TYPE_CHOICES: { value: EventType; label: string }[] = [
   { value: 'BAR', label: 'Bar' },
   { value: 'RESTAURANT', label: 'Ristorante' },
   { value: 'CONGRESS', label: 'Congresso / festival' },
+  { value: 'CONCERT', label: 'Concerto' },
 ];
 
 /** Every kind but the special ones, in the form's order: what an organizer picks from. */

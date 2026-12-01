@@ -450,6 +450,32 @@ when it also drops in with a shockwave. */
     border-radius: 50%;
   }
 
+  /* A concert's marks (CONCERT_FX, NOTES in map-pin-icons.ts): sound waves
+  going out from its head, within about twice it like the congress's rays,
+  and notes rising from behind it. Hidden until they move: with motion off
+  only the halo stays. */
+  .map-pin-sound {
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 -15px;
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  /* Three classes: over every rule for a pin's own svg (its filter, its
+  float and the entrance's drop), which a note's svg would match too. */
+  .map-pin-wrap .map-pin-head.map-pin-notes svg {
+    width: 9px;
+    height: 11px;
+    margin: -6px 0 0 -4.5px;
+    overflow: visible;
+    opacity: 0;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+    animation: none;
+  }
+
   /* A special pin's days ("29 nov – 3 dic") under its tip, in its gradient,
   once it's open (MapPinIcons.event() draws it on the selected icon only).
   White, as on the pin, with a dark shadow under it so it reads on the
@@ -509,6 +535,34 @@ when it also drops in with a shockwave. */
 
     .map-pin-confetti i {
       animation: map-pin-confetti 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
+    }
+
+    /* A concert beats like a bass drum instead of the congress's throb and
+    hop: on `scale`, so it adds to a live one's float. */
+    .map-pin-wrap--concert svg {
+      animation: map-pin-beat 1.5s ease-out infinite;
+    }
+
+    .map-pin-wrap--concert.map-pin-wrap--live svg {
+      animation:
+        map-pin-hover 1.6s ease-in-out infinite,
+        map-pin-beat 1.5s ease-out infinite;
+    }
+
+    .map-pin-sound {
+      animation: map-pin-sound 1.8s ease-out infinite;
+    }
+
+    .map-pin-sound--2 {
+      animation-delay: -0.6s;
+    }
+
+    .map-pin-sound--3 {
+      animation-delay: -1.2s;
+    }
+
+    .map-pin-wrap .map-pin-head.map-pin-notes svg {
+      animation: map-pin-note 3.6s ease-out infinite;
     }
 
     .map-pin-glow {
@@ -708,6 +762,54 @@ when it also drops in with a shockwave. */
     opacity: 0;
   }
   100% {
+    opacity: 0;
+  }
+}
+
+/* A bass drum's double beat, then a rest. */
+@keyframes map-pin-beat {
+  0%,
+  30%,
+  100% {
+    scale: 1;
+  }
+  5% {
+    scale: 1.09;
+  }
+  12% {
+    scale: 1;
+  }
+  17% {
+    scale: 1.05;
+  }
+}
+
+@keyframes map-pin-sound {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes map-pin-note {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(var(--dx), -34px) scale(1) rotate(var(--r));
+    opacity: 1;
+  }
+  70%,
+  100% {
+    transform: translate(var(--dx), -40px) scale(1) rotate(var(--r));
     opacity: 0;
   }
 }

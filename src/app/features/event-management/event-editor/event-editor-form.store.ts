@@ -8,6 +8,7 @@ import {
   SCHOOL_VENUE_EVENT_TYPES,
   SPECIAL_EVENT_TYPES,
   isSpecialEventType,
+  spansDays,
 } from '../../../core/config/event-types';
 import { isVenueBound } from '../../../core/config/organizer-types';
 import { CityDto } from '../../../core/models/city.model';
@@ -58,10 +59,10 @@ function endsAfterStart(group: AbstractControl<EventSchedule>): ValidationErrors
   return range && range.endAt <= range.startAt ? { endsBeforeStart: true } : null;
 }
 
-/** A special night (SPECIAL_EVENT_TYPES) runs over days: it needs the day it ends on. */
+/** A congress (spansDays) runs over days: it needs the day it ends on. */
 function endDayWhenOverDays(form: AbstractControl): ValidationErrors | null {
   const { eventType, schedule } = form.getRawValue();
-  return eventType && isSpecialEventType(eventType) && !schedule.endDate ? { endDateRequired: true } : null;
+  return eventType && spansDays(eventType) && !schedule.endDate ? { endDateRequired: true } : null;
 }
 
 /** A venue picked, or an address typed: whichever "Dove" says. */
@@ -138,10 +139,11 @@ export class EventEditorFormStore {
   private readonly kind = toSignal(this.form.controls.eventType.valueChanges, {
     initialValue: this.form.controls.eventType.value,
   });
-  /** A special kind (a congress) runs over days: "Quando" asks for the day it ends on too. */
+  /** A congress (spansDays) runs over days: "Quando" asks for the day it ends on too. A concert, the
+   * other special kind, is one night like any other. */
   readonly overDays = computed(() => {
     const kind = this.kind();
-    return Boolean(kind) && isSpecialEventType(kind as EventType);
+    return Boolean(kind) && spansDays(kind as EventType);
   });
 
   readonly placeMode = toSignal(this.form.controls.placeMode.valueChanges, {
@@ -170,8 +172,8 @@ export class EventEditorFormStore {
     return saved && isSpecialEventType(saved) ? [saved] : [];
   });
   /** The kinds that can be picked: the venue's (or a school's two), else every regular one, and the
-   * special kinds on top, at a venue too: a congress is held in a club or a hall all the same. A
-   * single one is locked in. */
+   * special kinds on top, at a venue too: a congress or a concert is held in a club or a hall all the
+   * same. A single one is locked in. */
   readonly allowedKinds = computed((): readonly EventType[] => {
     const venueKind = this.venueEventType();
     const own = venueKind ? [venueKind] : (this.schoolEventTypes() ?? REGULAR_EVENT_TYPES);
@@ -253,7 +255,7 @@ export class EventEditorFormStore {
       eventType: event.eventType,
       danceStyleIds: styles.filter((style) => event.danceStyles.includes(style.name)).map((style) => style.id),
       description: event.description ?? '',
-      schedule: scheduleOf(event.startAt, event.endAt, isSpecialEventType(event.eventType)),
+      schedule: scheduleOf(event.startAt, event.endAt, spansDays(event.eventType)),
       placeMode: event.venue ? 'venue' : 'address',
       cityId: cities.find((city) => city.name === event.cityName)?.id ?? '',
       venueId: event.venue?.id ?? '',

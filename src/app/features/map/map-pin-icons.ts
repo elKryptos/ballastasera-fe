@@ -1,7 +1,7 @@
 import type { DivIcon } from 'leaflet';
 import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
-import { isSpecialEventType } from '../../core/config/event-types';
+import { SpecialEventType, isSpecialEventType } from '../../core/config/event-types';
 import {
   PIN_COLORS,
   PIN_CROWN,
@@ -42,9 +42,35 @@ const LIVE_FX = `<span class="map-pin-fx">
  * stays with motion off. */
 const LIVE_TAG = '<span class="map-pin-live-tag"><i class="live-dot"></i>LIVE</span>';
 
-/** A special night's light, behind its head and always on, live or not: a
- * warm halo and a crown of rays turning. */
-const SPECIAL_FX = '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-rays"></span></span>';
+/** A congress's light, behind its head and always on, live or not: a warm
+ * halo and a crown of rays turning. */
+const CONGRESS_FX = '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-rays"></span></span>';
+
+/** A concert's, behind its head the same way: the halo and three sound waves
+ * going out from it in turn, while the pin beats (.map-pin-wrap--concert). */
+const CONCERT_FX =
+  '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-sound"></span>' +
+  '<span class="map-pin-sound map-pin-sound--2"></span><span class="map-pin-sound map-pin-sound--3"></span></span>';
+
+/** A note rising from a concert's head: an eighth note, 10 x 11. */
+const NOTE = 'M6.2 0h1.2v8.6H6.2zM1.8 8.6a2.8 2.1 0 1 1 5.6 0a2.8 2.1 0 1 1-5.6 0zM7.4 0c1.2 1.6 2.6 2.4 2.2 4.6c-.4-1.2-1.2-1.8-2.2-2z';
+
+/** Four notes rising from a concert's head one after another, each drifting
+ * its own way (--dx) and tilting (--r), in white and its stage lights. From
+ * behind the pin, like its halo: each shows as it rises out of the head. */
+const NOTES = `<span class="map-pin-head map-pin-notes">${(
+  [
+    [-14, -20, '#fff', 0],
+    [10, 18, '#67e8f9', 900],
+    [-4, -10, '#c4b5fd', 1800],
+    [16, 24, '#fff', 2700],
+  ] as const
+)
+  .map(
+    ([dx, r, color, delay]) =>
+      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${NOTE}" fill="${color}"/></svg>`,
+  )
+  .join('')}</span>`;
 
 /** Confetti popping out of a special pin's head, with the pin's hop, every
  * few seconds: each piece fanned upward its own way (--dx, --dy) and spun
@@ -60,6 +86,12 @@ const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ len
   );
 }).join('')}</span>`;
 
+/** Each special kind's own marks: behind its head, and over it. */
+const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string }> = {
+  CONGRESS: { behind: CONGRESS_FX, over: CONFETTI },
+  CONCERT: { behind: CONCERT_FX, over: NOTES },
+};
+
 /** Leaflet icons for the map's markers, built once per look and then reused:
  * an unchanged state is the very same object, which is how MapPage's marker
  * sync tells a pin needs no setIcon(). Takes Leaflet in, since MapPage only
@@ -74,11 +106,13 @@ export class MapPinIcons {
 
   constructor(private readonly L: typeof import('leaflet')) {}
 
-  /** A special night's pin (SPECIAL_EVENT_TYPES) takes its days ("29 nov –
-   * 3 dic"), shown under its tip once it's open: everyone knows it's a
-   * congress from its pin, and a chip at rest hid the pins around it. */
+  /** A special night's pin (SPECIAL_EVENT_TYPES) takes its when (a congress's
+   * days, "29 nov – 3 dic"; a concert's "12 dic · 21:30": specialPinLabel),
+   * shown under its tip once it's open: everyone knows its kind from its pin,
+   * and a chip at rest hid the pins around it. */
   event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, dates: string | null = null): DivIcon {
-    const special = isSpecialEventType(eventType);
+    const marks = isSpecialEventType(eventType) ? SPECIAL_MARKS[eventType] : null;
+    const special = marks !== null;
     const chip = special && selected && dates ? `<span class="map-pin-chip">${dates}</span>` : '';
     const cacheKey =
       `${eventType}:${live ? 'live' : 'idle'}:${selected ? 'selected' : 'idle'}:${crowned ? 'crowned' : 'plain'}` +
@@ -98,6 +132,7 @@ export class MapPinIcons {
       selected && 'map-pin-wrap--selected',
       crowned && 'map-pin-wrap--crowned',
       special && 'map-pin-wrap--special',
+      eventType === 'CONCERT' && 'map-pin-wrap--concert',
     ].filter(Boolean).join(' ');
     // The rays and the chip in the pin's own gradient.
     const style = `color:${color}` + (gradient ? `;--map-pin-from:${gradient[0]};--map-pin-to:${gradient[1]}` : '');
@@ -127,7 +162,7 @@ export class MapPinIcons {
     const icon = this.L.divIcon({
       className: 'map-pin',
       html: `<span class="${classes}" style="${style}">
-        ${special ? SPECIAL_FX : ''}
+        ${marks?.behind ?? ''}
         ${live ? LIVE_FX : ''}
         <svg viewBox="0 0 24 32" width="${size.width}" height="${size.height}" xmlns="http://www.w3.org/2000/svg">
           ${defs}
@@ -136,7 +171,7 @@ export class MapPinIcons {
           <path d="${PIN_GLYPHS[eventType]}" fill="${glyphFill}"/>
           ${crown}
         </svg>
-        ${special ? CONFETTI : ''}
+        ${marks?.over ?? ''}
         ${live ? LIVE_TAG : ''}
         ${chip}
       </span>`,

@@ -1,6 +1,6 @@
-import { specialNightBadge } from './special-night';
+import { specialNightBadge, specialPinLabel } from './special-night';
 
-const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour, 0).toISOString();
+const at = (month: number, day: number, hour: number, minute = 0) => new Date(2026, month, day, hour, minute).toISOString();
 
 describe('specialNightBadge', () => {
   it("gives a congress its pin's gradient, its kind and its days", () => {
@@ -8,11 +8,31 @@ describe('specialNightBadge', () => {
       from: '#ff3d9a',
       to: '#ff9f1c',
       kind: 'Congresso',
-      dates: '29 nov – 3 dic',
+      when: '29 nov – 3 dic',
+      pill: ['#ff3d9a', '#ff9f1c'],
+    });
+  });
+
+  it('gives a concert its hour, one night, and a lighter pill than its pin for the dark text', () => {
+    expect(specialNightBadge({ eventType: 'CONCERT', startAt: at(11, 12, 21, 30), endAt: at(11, 13, 0, 30) })).toEqual({
+      from: '#0891b2',
+      to: '#7c3aed',
+      kind: 'Concerto',
+      when: '21:30',
+      pill: ['#67e8f9', '#c4b5fd'],
     });
   });
 
   it('leaves any other night as it is', () => {
     expect(specialNightBadge({ eventType: 'EVENT', startAt: at(11, 12, 21), endAt: at(11, 13, 2) })).toBeNull();
+  });
+});
+
+describe('specialPinLabel', () => {
+  it("says a congress's days, and a concert's night with its hour", () => {
+    expect(specialPinLabel({ eventType: 'CONGRESS', startAt: at(10, 29, 18), endAt: at(11, 3, 23) })).toBe('29 nov – 3 dic');
+    expect(specialPinLabel({ eventType: 'CONCERT', startAt: at(11, 12, 21, 30), endAt: at(11, 13, 0, 30) })).toBe(
+      '12 dic · 21:30',
+    );
   });
 });

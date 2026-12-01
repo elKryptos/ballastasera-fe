@@ -143,9 +143,10 @@ describe('EventEditorFormStore', () => {
       expect(eventType.value).toBe('EVENT');
     });
 
-    it('offers a congress to the admin only, at a venue too, where it stays', () => {
+    it('offers a congress and a concert to the admin only, at a venue too, where it stays', () => {
       store.startCreate('organizer', ORGANIZER, [MILANO]);
       expect(store.allowedKinds()).not.toContain('CONGRESS');
+      expect(store.allowedKinds()).not.toContain('CONCERT');
 
       store.scope.set('admin');
       const { eventType } = store.form.controls;
@@ -153,7 +154,7 @@ describe('EventEditorFormStore', () => {
       TestBed.tick();
       expect(eventType.value).toBe('CLUB');
       expect(eventType.enabled).toBe(true);
-      expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS']);
+      expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS', 'CONCERT']);
 
       eventType.setValue('CONGRESS');
       store.pickVenue({ ...VENUE, id: 'v2', type: 'SCHOOL' });
@@ -260,6 +261,19 @@ describe('EventEditorFormStore', () => {
       expect(store.overDays()).toBe(false);
       expect(schedule.controls.endDate.value).toBe('');
       expect(new Date(store.createBody().endAt).getDate()).toBe(15);
+    });
+
+    it('keeps a concert to one night: no day to end on, an end past midnight is the next day', () => {
+      store.scope.set('admin');
+      const { eventType, schedule } = store.form.controls;
+      eventType.setValue('CONCERT');
+      schedule.patchValue({ date: FUTURE_DAY, start: '21:30', end: '01:00' });
+      TestBed.tick();
+      expect(store.overDays()).toBe(false);
+      expect(store.form.hasError('endDateRequired')).toBe(false);
+      // FUTURE_DAY is the 14th: 01:00 is the 15th's.
+      expect(new Date(store.createBody().endAt).getDate()).toBe(15);
+      expect(store.createBody().eventType).toBe('CONCERT');
     });
 
     it('takes an address emptied by its autocomplete (null) for a missing one', () => {

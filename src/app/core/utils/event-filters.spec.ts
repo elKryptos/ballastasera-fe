@@ -50,6 +50,14 @@ describe('listedNight', () => {
     expect(inDateRange(afterParty, 'tonight', monday)).toBe(true);
     expect(inDateRange(afterParty, 'tomorrow', monday)).toBe(false);
   });
+
+  it('leaves a concert, special as it is, to its one night too', () => {
+    const concert = { eventType: 'CONCERT' as const, startAt: at(10, 30, 21), endAt: at(11, 1, 1) };
+    const monday = new Date(2026, 10, 30, 18, 0).getTime();
+    expect(listedNight(concert, 'all', monday)).toBe(night(10, 30));
+    expect(inDateRange(concert, 'tonight', monday)).toBe(true);
+    expect(inDateRange(concert, 'tomorrow', monday)).toBe(false);
+  });
 });
 
 describe('nightSpanLabel', () => {

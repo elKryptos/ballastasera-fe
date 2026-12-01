@@ -36,13 +36,8 @@ import { DanceStyleDto } from '../../core/models/dance-style.model';
 import { isSpecialEventType } from '../../core/config/event-types';
 import { isLiveAt } from '../../core/utils/event-format';
 import { withCountChange } from '../../core/utils/going-faces';
-import {
-  compareByLiveThenStart,
-  matchesEventFilters,
-  nightOf,
-  nightSpanLabel,
-  rangeLastNight,
-} from '../../core/utils/event-filters';
+import { specialPinLabel } from '../../core/utils/special-night';
+import { compareByLiveThenStart, matchesEventFilters, nightOf, rangeLastNight } from '../../core/utils/event-filters';
 import {
   boundsCenter,
   boundsContain,
@@ -878,7 +873,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       const selected = event.id === selectedId;
       const crowned = CROWNED_ORGANIZER_INSTAGRAMS.has(event.organizerInstagram?.toLowerCase() ?? '');
       const special = isSpecialEventType(event.eventType);
-      const icon = icons.event(event.eventType, live, selected, crowned, special ? nightSpanLabel(event) : null);
+      const icon = icons.event(event.eventType, live, selected, crowned, special ? specialPinLabel(event) : null);
       const zIndexOffset =
         (selected
           ? SELECTED_PIN_Z_OFFSET

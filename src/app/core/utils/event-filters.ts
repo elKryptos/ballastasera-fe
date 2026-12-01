@@ -1,4 +1,4 @@
-import { isSpecialEventType } from '../config/event-types';
+import { spansDays } from '../config/event-types';
 import { EventCardDto, EventType } from '../models/event.model';
 
 /** Filters shared by /mappa and /lista. All of them run client-side over what
@@ -141,10 +141,10 @@ export function rangeLastNight(range: DateRange, now: number): number | null {
 
 type DatedEvent = { eventType: EventType; startAt: string; endAt: string };
 
-/** The last night an event is on. A special night (a congress) runs over days, to the night it ends
- * on; any other is its one night, even an after-party ending past dawn. */
+/** The last night an event is on. A congress (spansDays) runs over days, to the night it ends on; any
+ * other is its one night, a concert too, even an after-party ending past dawn. */
 function lastNightOf(event: DatedEvent, firstNight: number): number {
-  return isSpecialEventType(event.eventType) ? Math.max(firstNight, nightOf(Date.parse(event.endAt))) : firstNight;
+  return spansDays(event.eventType) ? Math.max(firstNight, nightOf(Date.parse(event.endAt))) : firstNight;
 }
 
 /** The night a list shows an event under, or null when it's over or outside the range: its night

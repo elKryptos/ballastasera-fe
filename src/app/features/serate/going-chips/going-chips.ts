@@ -8,7 +8,8 @@ import { PartnerMark } from '../../../core/utils/partner-mark';
 import { PartnerConfirm } from '../partner-confirm/partner-confirm';
 
 /**
- * What follows "Ci vado" at the foot of a night's row in the Serate tab (canvas, the Prova), in a row
+ * What follows "Ci vado" at the foot of a night's row in the Serate tab (canvas, the Prova), each in its
+ * own solid colour, in a row
  * that scrolls sideways and fades out on the right: Cerco qualcuno (social: the row's own mark, the same
  * as on the night's page; turned on through PartnerConfirm, which says what it does, off at once), Invita (social: the night's invite sheet, which the page opens), Condividi
  * (the phone's own share sheet, else the link copied), and the rides, dashed and off until they exist
@@ -18,7 +19,7 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
   selector: 'app-going-chips',
   imports: [PartnerConfirm],
   template: `
-    <div class="chips ev-scroll-row" role="group" aria-label="Dopo Ci vado">
+    <div class="chips ev-scroll-row" role="group" aria-label="Dopo Ci vado" [class.chips-in]="celebrate()">
       @if (socialEnabled) {
       <button type="button" class="chip chip-partner" [attr.aria-pressed]="partner().on()"
         [disabled]="partner().saving()" (click)="togglePartner()">
@@ -31,7 +32,7 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
         </svg>
         {{ partner().on() ? 'Cerchi qualcuno' : 'Cerco qualcuno' }}
       </button>
-      <button type="button" class="chip" aria-haspopup="dialog" (click)="inviteRequested.emit()">
+      <button type="button" class="chip chip-invite" aria-haspopup="dialog" (click)="inviteRequested.emit()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
           <path d="M21 3L10 14" />
@@ -40,7 +41,7 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
         Invita
       </button>
       }
-      <button type="button" class="chip" (click)="share()">
+      <button type="button" class="chip chip-share" (click)="share()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12" />
@@ -69,9 +70,20 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
     }
   `,
   styles: `
+    /* Each chip its own colour, solid (canvas, «Ci vado · la ricompensa»): by night the map's pin
+    colours with dark text, by day deeper ones with white. Cerco qualcuno is the partner green, as
+    its mark on the flyer and the dot in «Chi ci va». */
     :host {
+      --chip-invite: #a78bfa;
+      --chip-share: #ffa24c;
+      --chip-on-colour: #1b1819;
       display: block;
-      border-top: 1px solid var(--ev-edge);
+      border-top: 1px solid color-mix(in srgb, var(--color-rose) 25%, transparent);
+    }
+    :host-context([data-theme='light']) {
+      --chip-invite: #6d28d9;
+      --chip-share: #c2410c;
+      --chip-on-colour: #ffffff;
     }
     .chips {
       display: flex;
@@ -88,12 +100,12 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
       gap: 0.375rem;
       height: 2.125rem;
       padding: 0 0.6875rem;
-      border: 1px solid var(--ev-edge);
+      border: 1px solid var(--chip-colour, var(--ev-edge));
       border-radius: 999px;
-      background: none;
-      color: var(--ev-text);
+      background: var(--chip-colour, none);
+      color: var(--chip-text, var(--ev-text));
       font-size: 0.78125rem;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -102,17 +114,62 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
       height: 0.9375rem;
       flex-shrink: 0;
     }
-    /* On: the partner green, as the dot in «Chi ci va» and the mark on the flyer. */
+    .chip-partner {
+      --chip-colour: var(--ev-partner);
+      --chip-text: var(--ev-on-partner);
+    }
+    .chip-invite {
+      --chip-colour: var(--chip-invite);
+      --chip-text: var(--chip-on-colour);
+    }
+    .chip-share {
+      --chip-colour: var(--chip-share);
+      --chip-text: var(--chip-on-colour);
+    }
+    /* On ("Cerchi qualcuno"): ringed in its own colour, with a glow. */
     .chip-partner[aria-pressed='true'] {
-      border-color: var(--ev-partner);
-      background: color-mix(in srgb, var(--ev-partner) 14%, transparent);
-      color: var(--ev-partner);
+      box-shadow:
+        0 0 0 2px var(--ev-surface),
+        0 0 0 3.5px var(--chip-colour),
+        0 0 16px -2px var(--chip-colour);
     }
     .chip-soon {
       padding-right: 0.5rem;
       border-style: dashed;
+      font-weight: 700;
       color: var(--ev-soft);
       cursor: not-allowed;
+    }
+    /* With the row's sblocco: in one after another, once its flash is over. */
+    .chips-in .chip {
+      animation: chip-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+    }
+    .chips-in .chip:nth-child(1) {
+      animation-delay: 0.45s;
+    }
+    .chips-in .chip:nth-child(2) {
+      animation-delay: 0.52s;
+    }
+    .chips-in .chip:nth-child(3) {
+      animation-delay: 0.59s;
+    }
+    .chips-in .chip:nth-child(n + 4) {
+      animation-delay: 0.66s;
+    }
+    @keyframes chip-in {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.85);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .chips-in .chip {
+        animation: none;
+      }
     }
     .soon {
       padding: 1px 6px;
@@ -129,6 +186,8 @@ export class GoingChips {
   readonly event = input.required<EventCardDto>();
   /** The row's "Cerco qualcuno", which its flyer shows too. */
   readonly partner = input.required<PartnerMark>();
+  /** The row's sblocco is on: the chips come in one after another (not when the list just loads). */
+  readonly celebrate = input(false);
   /** "Invita" was tapped: the page opens the night's invite sheet. */
   readonly inviteRequested = output<void>();
 

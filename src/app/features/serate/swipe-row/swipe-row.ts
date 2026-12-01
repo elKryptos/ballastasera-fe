@@ -35,8 +35,9 @@ const COMMIT_PX = 90;
 const MOVE_PX = 8;
 /** Held still this long: the quick actions. */
 const HOLD_MS = 500;
-/** The reward's run (the bursts in swipe-row.css), then it goes. */
-const BURST_MS = 900;
+/** Each reward's run (swipe-row.css), then it goes: Mi piace's burst, Ci vado's sblocco. */
+const LIKE_BURST_MS = 900;
+const GO_BURST_MS = 1800;
 
 /** Mi piace: the heart's eight sparks all round it, gold and pink in turn. */
 const SPARKS = Array.from({ length: 8 }, (_, i) => {
@@ -48,31 +49,34 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   };
 });
 
-/** Ci vado: confetti in the four colours of the map's pins, thrown up. */
-const CONFETTI = [
-  { dx: '-26px', dy: '-30px', color: '#ff4d6d' },
-  { dx: '-8px', dy: '-38px', color: '#ffa24c' },
-  { dx: '12px', dy: '-34px', color: '#2dd4bf' },
-  { dx: '26px', dy: '-22px', color: '#8b5cf6' },
-  { dx: '-30px', dy: '-10px', color: '#2dd4bf' },
-  { dx: '30px', dy: '-4px', color: '#ff4d6d' },
-];
+/** Ci vado's sblocco: 16 sparks all round the ✓, stars and confetti in turn, flying three distances
+ * (fx-fly-a, b, c). Each flies along its own angle: its wrapper is turned, the spark goes straight. */
+const GO_SPARK_COLORS = ['#ffd166', '#ff4d6d', '#ffa24c', '#7ff2dc', '#c4b5fd'];
+const GO_SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  angle: `rotate(${Math.round(i * 22.5 - 90 + (i % 2) * 8)}deg)`,
+  cls: `fx-spark ${i % 2 ? 'fx-star ' : ''}fx-fly-${'abc'[i % 3]}`,
+  color: GO_SPARK_COLORS[i % GO_SPARK_COLORS.length],
+  delay: `${(i % 4) * 0.03}s`,
+}));
 
 /**
  * One night of the Serate tab you act on with a finger (canvas "Menu rivisto", the Prova): slide it
  * right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's
  * far enough — hold it for the quick actions (it sinks a little meanwhile), tap it to open the night.
  * The ✓ and ♥ with their counts on its right say there's something to do; the marks on its flyer,
- * what's done, with a pop, confetti for Ci vado and a heart's burst for Mi piace. Once gone to, its
- * chips at its foot (GoingChips), "Cerco qualcuno" marked on the flyer too. Screen readers and
- * keyboards get the same three actions as buttons.
+ * what's done: a heart's burst for Mi piace, and for Ci vado the sblocco (canvas, «Ci vado · la
+ * ricompensa»): the row beats, rays and sparks from the ✓, a shine across, «CI VAI!» and a «+1». Once
+ * gone to it stays warm (its wash, a rose-to-gold ring, a gold ✓) with its chips at its foot
+ * (GoingChips), "Cerco qualcuno" marked on the flyer too. Screen readers and keyboards get the same
+ * three actions as buttons.
  */
 @Component({
   selector: 'app-swipe-row',
   imports: [RouterLink, EventPinIcon, EventPrice, GoingChips, GoingFaces, LiveBadge, SpecialNightPill],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  host: { class: 'block' },
+  // relative: the sblocco's sparks and «CI VAI!» fly from here, outside the row's clip.
+  host: { class: 'relative block' },
 })
 export class SwipeRow {
   readonly event = input.required<EventCardDto>();
@@ -136,7 +140,7 @@ export class SwipeRow {
   });
 
   protected readonly sparks = SPARKS;
-  protected readonly confetti = CONFETTI;
+  protected readonly goSparks = GO_SPARKS;
   protected readonly goBurst = signal(false);
   protected readonly likeBurst = signal(false);
 
@@ -153,11 +157,14 @@ export class SwipeRow {
 
   constructor() {
     effect(() => {
-      if (this.going() && untracked(() => this.wantGoBurst)) this.burst(this.goBurst);
+      if (this.going() && untracked(() => this.wantGoBurst)) {
+        this.burst(this.goBurst, GO_BURST_MS);
+        buzz([12, 50, 24]);
+      }
       untracked(() => (this.wantGoBurst = false));
     });
     effect(() => {
-      if (this.liked() && untracked(() => this.wantLikeBurst)) this.burst(this.likeBurst);
+      if (this.liked() && untracked(() => this.wantLikeBurst)) this.burst(this.likeBurst, LIKE_BURST_MS);
       untracked(() => (this.wantLikeBurst = false));
     });
     // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
@@ -257,10 +264,10 @@ export class SwipeRow {
     this.likeToggled.emit();
   }
 
-  private burst(on: WritableSignal<boolean>): void {
+  private burst(on: WritableSignal<boolean>, ms: number): void {
     on.set(true);
     clearTimeout(this.burstTimers.get(on));
-    this.burstTimers.set(on, setTimeout(() => on.set(false), BURST_MS));
+    this.burstTimers.set(on, setTimeout(() => on.set(false), ms));
   }
 }
 
@@ -269,7 +276,8 @@ function revealScale(px: number): number {
   return px >= COMMIT_PX ? 1.25 : 0.7 + 0.3 * Math.min(1, px / COMMIT_PX);
 }
 
-/** A short buzz where the phone has one (Android): the threshold passed, the hold taken. */
-function buzz(ms: number): void {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(ms);
+/** A short buzz where the phone has one (Android): the threshold passed, the hold taken, the sblocco's
+ * three beats. */
+function buzz(pattern: number | number[]): void {
+  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern);
 }

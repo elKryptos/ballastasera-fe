@@ -47,7 +47,7 @@ de 4 o más (o en local).
 - Barra abajo y header (el «+» solo con organizador/admin); /tu en las 4 variantes (sin solicitud, en revisión,
   rechazada con su punto, organizador/admin).
 - Serate: Filtri (ciudad, km, orden), días compartidos con el mapa, «Ci vai» arriba, «Stasera è tranquilla».
-- Swipe: → Ci vado con coriandoli y los chips; ← Mi piace; mantener pulsado; la sbirciata solo las primeras visitas.
+- Swipe: → Ci vado con el «Sblocco» (rayos, chispas, «CI VAI!», luego la fila cálida con su anillo) y los chips de colores, también en el tema claro; ← Mi piace; mantener pulsado; la sbirciata solo las primeras visitas.
 - Después de Ci vado: tu cara la primera; «Cerco qualcuno» con su confirmación (perfil público y privado) y el
   punto verde; Invita; Condividi.
 - «Chi ci va»: abrir a alguien, «Vedi il profilo», volver atrás → la lista otra vez (Serate y la página de la serata).
@@ -96,7 +96,7 @@ de 4 o más (o en local).
    sitio con `--bottom-inset`). Compila y pasan los tests; **falta verlo en el navegador**.
 4. `[~]` **Swipe** en Serate (la Prova): cada fila es un `SwipeRow` (→ Ci vado, ← Mi piace, umbral 90px con vibración
    corta en Android, mantener 0,5 s → `NightActions`: Condividi, Invita, Vedi sulla mappa, Apri la serata); ✓ y ♥ con
-   su número a la derecha, las marcas en el flyer con pop, coriandoli y el corazón que explota; con «Riduci movimento»
+   su número a la derecha, las marcas en el flyer con pop, el «Sblocco» de Ci vado (canvas, nota «Ci vado · la ricompensa»: rayos, chispas, «CI VAI!», la fila queda cálida con un anillo rosa→oro y los chips llenos de color, 01/12) y el corazón que explota; con «Riduci movimento»
    nada se mueve. Después de Ci vado, `GoingChips`: Cerco qualcuno (`injectPartnerMark`, el mismo de la página de la
    serata), Invita (la `InviteSheet` de la serata), Condividi (`injectPageShare`, ahora acepta una ruta), y los
    pasajes apagados con «Presto». Toast «Ci vai! Ci vanno anche…» (`friends-going` de esa serata). La sbirciata y la

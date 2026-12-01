@@ -24,12 +24,26 @@
     </span>
   </div>
 
-  <article class="card" [class]="going() ? 'border-rose/45' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
-    [class.card-pressing]="pressing()"
+  <!-- Gone to: its warm wash and glow (.going) and the rose-to-gold ring over the border, which turns
+      clear for it. -->
+  <article class="card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
+    [class.card-pressing]="pressing()" [class.going]="going()" [class.fx-slam]="goBurst()"
     [class.season-themed]="seasonThemed()" [class.special-night]="special()"
     [style.--special-from]="special()?.from" [style.--special-to]="special()?.to"
     [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
     (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
+    <!-- The sblocco behind the row's content: a warm flash, gold rays turning and two waves, from the ✓. -->
+    @if (goBurst()) {
+    <span class="fx-clip" aria-hidden="true">
+      <span class="fx-flash"></span>
+      <span class="fx-rays"></span>
+      <span class="fx-wave"></span>
+      <span class="fx-wave fx-wave-late"></span>
+    </span>
+    }
+    @if (going()) {
+    <span class="go-ring" [class.go-ring-spin]="goBurst()" aria-hidden="true"></span>
+    }
     <div class="relative flex items-center gap-3">
       <!-- The flyer, and on its corners what's done: the heart at the top, the ✓ and "Cerco qualcuno"
           at the bottom. -->
@@ -66,19 +80,11 @@
         </span>
         }
         @if (going()) {
-        <span class="mark mark-going pop">
+        <span class="mark mark-going pop" [class.fx-mark-pop]="goBurst()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M6 12.5l4 4L18 8" />
           </svg>
-        </span>
-        }
-        @if (goBurst()) {
-        <span class="burst burst-going">
-          <span class="ring ring-going"></span>
-          @for (confetto of confetti; track $index) {
-          <span class="confetto" [style.--dx]="confetto.dx" [style.--dy]="confetto.dy" [style.background]="confetto.color"></span>
-          }
         </span>
         }
       </span>
@@ -127,7 +133,8 @@
         @if (faces().length) {
         <app-going-faces beside [avatars]="faces()" [count]="night.goingCount" />
         }
-        <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'">
+        <span class="flex items-center gap-1" [class]="going() ? 'text-(--ev-text)' : 'text-(--ev-soft)'"
+          [class.fx-gold]="goBurst()">
           <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9" />
@@ -158,12 +165,30 @@
       }
     </div>
 
+    <!-- relative: over the sblocco's rays, as the row's content above. -->
     @if (going()) {
-    <app-going-chips class="mt-2 -mr-3 -mb-2 -ml-2" [event]="night" [partner]="partner"
-      (inviteRequested)="inviteRequested.emit()" />
+    <app-going-chips class="relative mt-2 -mr-3 -mb-2 -ml-2" [event]="night" [partner]="partner"
+      [celebrate]="goBurst()" (inviteRequested)="inviteRequested.emit()" />
+    }
+    <!-- The shine across it, over everything. -->
+    @if (goBurst()) {
+    <span class="fx-clip" aria-hidden="true"><span class="fx-shine"></span></span>
     }
   </article>
 </div>
+
+<!-- What flies out of the row (out of its clip, so from the host): the sparks, «CI VAI!» and «+1». -->
+@if (goBurst()) {
+<div class="fx-out" aria-hidden="true">
+  @for (spark of goSparks; track $index) {
+  <span class="fx-p" [style.transform]="spark.angle">
+    <span [class]="spark.cls" [style.background]="spark.color" [style.animation-delay]="spark.delay"></span>
+  </span>
+  }
+  <span class="fx-stamp">CI VAI!</span>
+  <span class="fx-plus">+1</span>
+</div>
+}
 
 <!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). -->
 <div class="flex flex-wrap gap-2">

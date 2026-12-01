@@ -727,6 +727,14 @@ bg-current on the badges). */
   }
 }
 
+/* The angle of a gone-to Serate row's rose-to-gold ring (swipe-row.css, .go-ring): registered, so the
+sblocco can turn it once. Global: @property can't be scoped to a component. */
+@property --go-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
 /* A special night's card in a list (a congress, see specialNightBadge(), in
 /lista and Serate): ringed in its pin's gradient, which the card sets as
 --special-from and --special-to, with a glow of it. Its pill is

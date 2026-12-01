@@ -884,7 +884,7 @@ app-swipe-row[data-kind] {
     color-mix(in srgb, var(--special-to) 12%, var(--ev-surface)) 100%
   );
   --go-wash-press: var(--go-wash);
-  --go-ring: var(--special-from), var(--special-to), var(--special-from);
+  --go-ring: var(--special-ring);
   --go-glow: color-mix(in srgb, var(--special-from) 55%, transparent);
   --go-gold: color-mix(in srgb, var(--special-from) 65%, var(--ev-text));
   --go-badge: linear-gradient(135deg, var(--special-from), var(--special-to));
@@ -916,9 +916,10 @@ through. */
 }
 
 /* A special night's card in a list (a congress or a concert, see specialNightBadge(), in /lista and
-Serate): ringed in its pin's gradient, which the card (or its row) sets as --special-from and
---special-to, with a glow of it. Its pill is SpecialNightPill. The ring is its own, over the card's
-border, so the border's colours (hover included) stay the utilities'. */
+Serate): ringed in its own colours (--special-ring: a congress's festival ones, a concert's stage
+lights), with a glow of its pin's gradient (--special-from, --special-to), which the card (or its row)
+sets. Its pill is SpecialNightPill. The ring is its own, over the card's border, so the border's
+colours (hover included) stay the utilities'. */
 @layer components {
   .special-night {
     box-shadow: 0 0 1.25rem color-mix(in srgb, var(--special-from) 24%, transparent);
@@ -927,7 +928,7 @@ border, so the border's colours (hover included) stay the utilities'. */
   .special-night::before {
     content: '';
     padding: 2px;
-    background: linear-gradient(135deg, var(--special-from), var(--special-to));
+    background: conic-gradient(from 200deg, var(--special-ring));
   }
 }
 

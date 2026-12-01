@@ -11,6 +11,7 @@ describe('specialNightBadge', () => {
       when: '29 nov – 3 dic',
       type: 'CONGRESS',
       pill: ['#ff3d9a', '#ff9f1c'],
+      ring: '#ff3d9a, #ff9f1c, #ffd166, #2dd4bf, #8b5cf6, #ff3d9a',
     });
   });
 
@@ -22,6 +23,7 @@ describe('specialNightBadge', () => {
       when: '21:30',
       type: 'CONCERT',
       pill: ['#67e8f9', '#c4b5fd'],
+      ring: '#0891b2, #7c3aed, #0891b2',
     });
   });
 

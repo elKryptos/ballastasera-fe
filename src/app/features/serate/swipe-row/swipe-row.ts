@@ -77,6 +77,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
     '[attr.data-kind]': 'special()?.type',
     '[style.--special-from]': 'special()?.from',
     '[style.--special-to]': 'special()?.to',
+    '[style.--special-ring]': 'special()?.ring',
   },
 })
 export class SwipeRow {

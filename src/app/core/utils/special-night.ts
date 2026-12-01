@@ -1,5 +1,5 @@
 import { SpecialEventType, isSpecialEventType, spansDays } from '../config/event-types';
-import { EVENT_TYPE_LABELS, SPECIAL_GRADIENTS, SPECIAL_PILL_GRADIENTS } from '../config/map-pins';
+import { EVENT_TYPE_LABELS, SPECIAL_GRADIENTS, SPECIAL_PILL_GRADIENTS, SPECIAL_RINGS } from '../config/map-pins';
 import { EventType } from '../models/event.model';
 import { nightSpanLabel } from './event-filters';
 import { formatClock } from './event-format';
@@ -7,8 +7,9 @@ import { formatClock } from './event-format';
 type SpecialNight = { eventType: EventType; startAt: string; endAt: string };
 
 /** How a special night (a congress or a concert, SPECIAL_EVENT_TYPES) stands out in a list without the
- * map beside it: its pin's gradient, which the row sets as --special-from and --special-to for
- * .special-night (its ring, styles.css) and its colours, and its pill (SpecialNightPill). The pill
+ * map beside it: its pin's gradient, which the row sets as --special-from and --special-to for its
+ * colours and glow, its ring (--special-ring, .special-night in styles.css), and its pill
+ * (SpecialNightPill). The pill
  * stands for the time on the card's first line, so it says when: a congress's days, a concert's
  * hour. */
 export interface SpecialNightBadge {
@@ -21,6 +22,9 @@ export interface SpecialNightBadge {
   when: string;
   /** The pill's gradient (SPECIAL_PILL_GRADIENTS). */
   pill: readonly [string, string];
+  /** Its ring's colours, a conic gradient's stops (SPECIAL_RINGS), which the card sets as
+   * --special-ring. */
+  ring: string;
 }
 
 /** Null for any other night. */
@@ -35,6 +39,7 @@ export function specialNightBadge(event: SpecialNight): SpecialNightBadge | null
     kind: EVENT_TYPE_LABELS[type],
     when: spansDays(type) ? nightSpanLabel(event) : formatClock(event.startAt),
     pill: SPECIAL_PILL_GRADIENTS[type],
+    ring: SPECIAL_RINGS[type],
   };
 }
 

@@ -48,6 +48,14 @@ export const SPECIAL_PILL_GRADIENTS: Record<SpecialEventType, readonly [string, 
  * map's mint and violet, and white. */
 export const CONGRESS_CONFETTI = [...SPECIAL_GRADIENTS.CONGRESS, '#ffd166', PIN_COLORS.CLUB, PIN_COLORS.SCHOOL, '#ffffff'];
 
+/** A special night's ring in the lists, round its card and its Serate row (a conic gradient's stops,
+ * back to the first): a congress's festival colours, its confetti's, so it never passes for the rose
+ * and gold ring of any night one goes to; a concert's stage lights. */
+export const SPECIAL_RINGS: Record<SpecialEventType, string> = {
+  CONGRESS: [...CONGRESS_CONFETTI.slice(0, 5), CONGRESS_CONFETTI[0]].join(', '),
+  CONCERT: [...SPECIAL_GRADIENTS.CONCERT, SPECIAL_GRADIENTS.CONCERT[0]].join(', '),
+};
+
 /** An eighth note, in a 10 x 11 box: what rises from a concert's pin and from its row. */
 export const CONCERT_NOTE =
   'M6.2 0h1.2v8.6H6.2zM1.8 8.6a2.8 2.1 0 1 1 5.6 0a2.8 2.1 0 1 1-5.6 0zM7.4 0c1.2 1.6 2.6 2.4 2.2 4.6c-.4-1.2-1.2-1.8-2.2-2z';

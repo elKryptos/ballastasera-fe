@@ -156,7 +156,8 @@
       <article
         class="relative isolate flex gap-3.5 rounded-[1.25rem] border border-(--ev-edge) bg-(--ev-raised) p-3.5 transition-colors hover:border-(--ev-primary)"
         [class.season-themed]="row.halloween" [class.special-night]="row.special"
-        [style.--special-from]="row.special?.from" [style.--special-to]="row.special?.to">
+        [style.--special-from]="row.special?.from" [style.--special-to]="row.special?.to"
+        [style.--special-ring]="row.special?.ring">
         <!-- The flyer alone on the left, the text beside it: the card's
             height, 3:4 at the least, so there's no gap under the text nor
             text past the flyer. The text is kept tight so the two come out

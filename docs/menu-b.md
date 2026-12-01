@@ -8,46 +8,61 @@ proposta B (scelta)» y «Serate · come gestire Ci vado…» (la Prova del swip
 
 Convención: `[ ]` no empezado · `[~]` escrito y compila · `[x]` probado en el navegador.
 
-## ▶ Dónde lo dejamos (28/11, noche)
+## ▶ Dónde lo dejamos (01/12, noche)
 
-Rama `feature/menu-b`, **32 commits sin push** (contando este del plan). Compila, la build de producción sale sin
-avisos (inicial 551 kB, aviso subido a 560 kB) y pasan 353/354 tests (solo falla `app.spec.ts`, lo de Transloco de
+Rama `feature/menu-b`, **49 commits sin push** (contando este del plan). Compila, la build de producción sale sin
+avisos (inicial 556 kB, aviso a 560 kB) y pasan 371/372 tests (solo falla `app.spec.ts`, lo de Transloco de
 siempre). `environment.ts` tiene un cambio local del usuario (`social: true`) que nunca entra en los commits
 (`git add -A -- . ':!src/environments/environment.ts'`).
 
-**Hecho el 28/11** (detalle en cada sección de abajo):
-- Fase 5 (punto en Tu, toast «Lo sai?») y la limpieza de toda la rama («Limpieza (28/11)»).
-- Serate: tocar abre la serata; mantener pulsado abre el menú a los 0,5 s con el dedo aún abajo; LIVE como la
-  lista del mapa; un solo verde (`--ev-partner`); el borde de la fila ya no se corta en las esquinas.
-- «Chi ci va» desde la lista: tocando las caras o desde el menú; con el nombre de la serata y el local, alto según
-  la gente, filas grises solo si el VPS tarda; se reabre al volver de un perfil (`reopenAttendees`).
-- «Cerco qualcuno» explicado: la hoja de confirmación cada vez, también con perfil privado («Accendilo lo stesso»).
-- Deslizar hacia abajo para cerrar: el menú, los Filtri, «Chi ci va» y todas las `app-sheet`; sin el salto feo al
-  abrir o cerrar.
-- Las caras (M8): hasta 4 encima del ✓ y «+N», la primera encima; la tuya la primera en cuanto vas.
-- Ci vado/Mi piace desde la página de la serata se ven en las listas al volver (`EventEngagementService`).
-- Desktop: la barra de abajo ya no sale; en el admin, «Nuova serata» junto al título.
+**Hecho el 01/12** (canvas «Menu rivisto», la Prova del swipe y su nota naranja «Ci vado · la ricompensa»):
+- **Vice City** borrado entero (la temporada acabó el 30/11), también el campo `year` de `SEASONS`.
+- **Ci vado, la recompensa** (`GoBurst`): el «Sblocco» (la fila da un golpe, rayos, chispas, reflejo, «CI VAI!», «+1»,
+  vibración 12·50·24); después la fila queda cálida (fondo rosa→oro, anillo, ✓ dorado). Chips a color lleno
+  (Cerco qualcuno verde, Invita violeta, Condividi ámbar), en cascada solo con la recompensa. Sin toast «Ci vai!»:
+  queda solo «Ci vanno anche…» si van amigos.
+- **CONCERT**, nuevo tipo especial (solo el admin, **una sola noche**): `spansDays()` separa «varios días»
+  (solo el congreso) de «especial». Pin vinilo cian→violeta con la nota doble, que late con ondas y notas
+  (canvas «Pines en vivo», https://claude.ai/artifact/HgMTWPU3iXjorC9qFZTbiv); pastilla «Concerto · 21:30».
+- **Congreso y concierto en Serate**: fondo y aro propios en reposo (el congreso con aro de festival multicolor),
+  su signo junto a la pastilla (`SpecialSign`: ecualizador / pin del congreso en miniatura) y su propio Ci vado
+  («Fuochi» / «Sul palco»).
+- Arreglos: deslizar para quitar Ci vado durante la recompensa; la última fila se desplaza para que sus chips no
+  queden bajo la barra; la recompensa ya no ensancha la página (Serate con `overflow-clip`, la barra temblaba);
+  anillo de 2 px parejo; el primer toque en un chip justo después de Ci vado ya no se pierde.
+- Dos pasadas de calidad (`/simplify`): los colores y la «apariencia» de cada tipo especial en una sola tabla
+  (`map-pins.ts`: `SPECIAL_GRADIENTS`, `SPECIAL_RINGS`, `SPECIAL_INKS`…; `specialNightBadge` trae `style` y
+  `pill`), los colores de las filas derivados con `color-mix`, `--card-r`, `.gradient-ring`, `svgId()`.
 
-**Backend:** `AVATAR_PREVIEW_LIMIT = 4` (`EventAttendanceServiceImpl.java:31`) hecho y desplegado en el VPS por
-el usuario (01/12). Sin verlo aún con datos reales: en prod ninguna serata pasa de 2 que van; se comprueba con una
-de 4 o más (o en local).
+**Backend:**
+- `AVATAR_PREVIEW_LIMIT = 4` hecho y desplegado (01/12); sin verlo aún con una serata de 4 o más que van.
+- **CONCERT pendiente del usuario**: `CONCERT` en `EventType.java`; `assertTypeAllowed` con
+  `EnumSet.of(CONGRESS, CONCERT)` y `requested != current`; `ALTER TYPE event_type ADD VALUE 'CONCERT';` en dev y
+  prod; `docs/ballastasera_schema.sql`. Hasta entonces guardar un concierto falla.
 
 **Pendiente del usuario:**
 - El **trailer** de Instagram va aparte, en `ballastasera-trailer-menu-b/` (fuera de este repo), con su
   `PLAN-menu-b.md`; falta elegir la música.
+- ¿La tarjeta de **/lista** también lleva el fondo y el signo animado de congreso/concierto, o solo Serate?
+- `src/index.html` (head de la home) aún manda a `/menu` (un salto de más hasta `/serate`): se cambia solo si el
+  usuario lo dice (SEO de la home).
 
 **Siguiente, en este orden:**
-1. **Control de errores**: `/code-review` de la rama; probar en el móvil **con sesión** (lista de abajo); arreglar
-   lo que salga.
-2. Comparar otra vez la home prerenderizada con `main` (los dos con `build:staging`, head idéntico: `<title>`,
+1. **Probar en el móvil con sesión** (lista de abajo), sobre todo la recompensa cerca de la barra, el tema claro y un
+   congreso; el concierto cuando esté el backend.
+2. `/code-review` de la rama y arreglar lo que salga.
+3. Comparar otra vez la home prerenderizada con `main` (los dos con `build:staging`, head idéntico: `<title>`,
    metas, links, JSON-LD y el texto del body) y `pnpm build` de producción, mirando también los avisos.
-3. Merge a `main` cuando el usuario lo diga (él hace el push).
+4. Merge a `main` cuando el usuario lo diga (él hace el push).
 
 **Qué probar en el móvil** (lo de sin sesión ya se vio en Chrome con emulación táctil; falta lo que pide sesión):
 - Barra abajo y header (el «+» solo con organizador/admin); /tu en las 4 variantes (sin solicitud, en revisión,
   rechazada con su punto, organizador/admin).
 - Serate: Filtri (ciudad, km, orden), días compartidos con el mapa, «Ci vai» arriba, «Stasera è tranquilla».
-- Swipe: → Ci vado con el «Sblocco» (rayos, chispas, «CI VAI!», luego la fila cálida con su anillo) y los chips de colores, también en el tema claro; ← Mi piace; mantener pulsado; la sbirciata solo las primeras visitas.
+- Swipe: → Ci vado con el «Sblocco» (rayos, chispas, «CI VAI!», luego la fila cálida con su anillo) y los chips de
+  colores, también en el tema claro; un congreso («Fuochi», aro de festival) y un concierto («Sul palco»); quitar
+  Ci vado deslizando otra vez enseguida; la última fila encima de la barra (sin temblor, chips a la vista); tocar
+  un chip justo después; ← Mi piace; mantener pulsado; la sbirciata solo las primeras visitas.
 - Después de Ci vado: tu cara la primera; «Cerco qualcuno» con su confirmación (perfil público y privado) y el
   punto verde; Invita; Condividi.
 - «Chi ci va»: abrir a alguien, «Vedi il profilo», volver atrás → la lista otra vez (Serate y la página de la serata).

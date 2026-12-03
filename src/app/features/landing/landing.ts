@@ -1,28 +1,49 @@
 import {
   AfterViewInit,
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   PLATFORM_ID,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { map, switchMap, tap } from 'rxjs';
 import { EmbedKind, MediaEmbed } from '../../shared/media-embed/media-embed';
 import { MapSnapshot } from '../../shared/map-snapshot/map-snapshot';
 import { InstallBanner } from '../../shared/install-banner/install-banner';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
-import { FEATURE_FLAGS, FeatureFlag } from '../../core/config/feature-flags';
+import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { writeLangCookie } from '../../core/i18n/lang-cookie';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { PIN_COLORS, PIN_TYPES } from '../../core/config/map-pins';
 import { RegularEventType, isSpecialEventType } from '../../core/config/event-types';
-import { EventType } from '../../core/models/event.model';
+import { EventCardDto, EventType } from '../../core/models/event.model';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
+import { CitiesService } from '../../core/services/cities.service';
+import { CityEventsService } from '../../core/services/city-events.service';
+import { DAY_MS, capitalize, eventNight, nightOf, nightOn } from '../../core/utils/event-filters';
+import { addressPrimary, addressTown, formatClock, formatPrice } from '../../core/utils/event-format';
+
+/** Nights the panel lists for a day; the rest are a "+ N" and the Serate tab. */
+const PANEL_ROWS = 4;
+/** Days the panel offers, from tonight on: the ones that have nights. */
+const PANEL_DAYS = 4;
+/** The weekday on a day's chip, in the page's language. */
+const LOCALES: Record<string, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
+
+/** One day of the panel: its night (nightOf) and its nights, earliest first. */
+interface PanelDay {
+  night: number;
+  nights: EventCardDto[];
+}
 
 interface PartnerCard {
   /** Which drawing sits on top of the card when there is nothing else to show. */
@@ -53,16 +74,6 @@ interface PinLegendItem {
   type: EventType;
   label: string;
   color: string;
-}
-
-/** One card of the beta status board: something the site does, or will. */
-interface StatusFeature {
-  title: string;
-  copy: string;
-  /** In this build, going by its feature flag. */
-  live: boolean;
-  /** Its page, when it's live and has one; null otherwise (no link). */
-  path: string | null;
 }
 
 interface MediaItem {
@@ -236,38 +247,9 @@ export class Landing implements AfterViewInit, OnDestroy {
     },
   ];
 
-  /**
-   * The beta status board, live ones first. `flag` is what decides whether a
-   * feature is in this build; leave it out for what has no flag because it
-   * isn't built yet. `path` only becomes a link once the feature is live.
-   *
-   * 'translations' is the rest of the site in English and Spanish: only this
-   * page is translated so far, every other one is Italian-only.
-   */
-  protected readonly features: StatusFeature[] = (
-    [
-      { key: 'map', flag: FEATURE_FLAGS.mapPage, path: '/mappa' },
-      { key: 'list', flag: FEATURE_FLAGS.eventListPage, path: '/lista' },
-      { key: 'learn', flag: FEATURE_FLAGS.learnToDancePage, path: '/impara-a-ballare' },
-      { key: 'schools', flag: FEATURE_FLAGS.schoolListPage, path: '/scuole' },
-      { key: 'going', flag: FEATURE_FLAGS.social, path: '/serate' },
-      { key: 'translations' },
-      { key: 'cities' },
-      { key: 'organizers', flag: FEATURE_FLAGS.organizerRequestPage },
-    ] as { key: string; flag?: FeatureFlag; path?: string }[]
-  )
-    .map(({ key, flag, path }) => {
-      const live = !!flag && this.flags.isEnabled(flag);
-      return {
-        title: `status.features.${key}.title`,
-        copy: `status.features.${key}.copy`,
-        live,
-        path: live && path ? path : null,
-      };
-    })
-    .sort((a, b) => Number(b.live) - Number(a.live));
-
-  protected readonly liveCount = this.features.filter((feature) => feature.live).length;
+  /** "Come funziona": its third step is about who else goes, and the count links to the lessons. */
+  protected readonly socialOn = this.flags.isEnabled(FEATURE_FLAGS.social);
+  protected readonly learnOn = this.flags.isEnabled(FEATURE_FLAGS.learnToDancePage);
 
   /**
    * One bar of bachata, split the way it is danced: four beats travelling right,
@@ -344,7 +326,115 @@ export class Landing implements AfterViewInit, OnDestroy {
       const today = new Date();
       if (today.getMonth() === 11) this.holidays.set({ year: today.getFullYear() + 1 });
       else if (today.getMonth() === 0 && today.getDate() === 1) this.holidays.set({ year: today.getFullYear() });
+      this.loadNights();
     });
+  }
+
+  // ---------- the nights panel ----------
+
+  private readonly cities = inject(CitiesService);
+  private readonly cityEvents = inject(CityEventsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cityId = signal<number | null>(null);
+  protected readonly nightsFailed = signal(false);
+  /** The panel's clock: when its nights came in, which is what "tonight" is measured from. */
+  private readonly now = signal(Date.now());
+
+  /**
+   * The city's nights still to come, earliest first, from the cache every list shares (CityEventsService):
+   * null until they're in. Asked for in the browser only, after the first render: the home is
+   * prerendered once per build, so nights fetched there would be baked into it and stale by the next
+   * day — the prerendered page keeps the panel's empty shape instead, and its links.
+   */
+  private readonly upcoming = computed(() => {
+    const id = this.cityId();
+    const entry = id === null ? undefined : this.cityEvents.entries().get(id);
+    if (!entry) return null;
+    const now = this.now();
+    return entry.events
+      .filter((event) => Date.parse(event.endAt) > now)
+      .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
+  });
+
+  protected readonly nightsLoading = computed(() => this.upcoming() === null && !this.nightsFailed());
+  protected readonly upcomingCount = computed(() => this.upcoming()?.length ?? 0);
+
+  /** The first PANEL_DAYS days with nights, from tonight. */
+  protected readonly days = computed<PanelDay[]>(() => {
+    const byNight = new Map<number, EventCardDto[]>();
+    const now = this.now();
+    for (const event of this.upcoming() ?? []) {
+      const night = eventNight(event, now);
+      byNight.set(night, [...(byNight.get(night) ?? []), event]);
+    }
+    return [...byNight.entries()]
+      .sort(([a], [b]) => a - b)
+      .slice(0, PANEL_DAYS)
+      .map(([night, nights]) => ({ night, nights }));
+  });
+
+  /** The day a chip picked; the first day with nights until one is. */
+  protected readonly pickedNight = signal<number | null>(null);
+  protected readonly day = computed(() => {
+    const days = this.days();
+    return days.find((day) => day.night === this.pickedNight()) ?? days[0] ?? null;
+  });
+  protected readonly shownNights = computed(() => this.day()?.nights.slice(0, PANEL_ROWS) ?? []);
+  protected readonly moreCount = computed(() => Math.max(0, (this.day()?.nights.length ?? 0) - PANEL_ROWS));
+
+  /** In December, the nights of the 31st: the Capodanno card's flyers. */
+  protected readonly newYearsEve = computed(() => {
+    const season = this.holidays();
+    if (!season) return [];
+    const eve = nightOn(season.year - 1, 11, 31);
+    return (this.upcoming() ?? []).filter((event) => nightOf(Date.parse(event.startAt)) === eve);
+  });
+
+  private loadNights(): void {
+    this.cities
+      .getCities()
+      .pipe(
+        map((list) => list.find((city) => city.slug === 'milano') ?? list[0]),
+        tap((city) => {
+          if (!city) throw new Error('No city');
+          this.now.set(Date.now());
+          this.cityId.set(city.id);
+        }),
+        switchMap((city) => this.cityEvents.load(city)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({ error: () => this.nightsFailed.set(true) });
+  }
+
+  /** A chip's day: "Stasera", "Domani" (null: the template's, translated), then the weekday this week,
+   * and past it the date too ("Ven 11 dic"), so two Fridays never read the same. In the page's language. */
+  protected dayLabel(night: number): string | null {
+    const tonight = nightOf(this.now());
+    if (night === tonight || night === tonight + 1) return null;
+    const locale = LOCALES[this.transloco.getActiveLang()] ?? 'it-IT';
+    const options: Intl.DateTimeFormatOptions =
+      night - tonight < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' };
+    return capitalize(new Date(night * DAY_MS).toLocaleDateString(locale, { ...options, timeZone: 'UTC' }).replace(/\./g, ''));
+  }
+
+  protected isTonight(night: number): boolean {
+    return night === nightOf(this.now());
+  }
+
+  protected clock(event: EventCardDto): string {
+    return formatClock(event.startAt);
+  }
+
+  /** What it costs, when it says: "Gratis" is the template's, in the page's language. */
+  protected price(event: EventCardDto): string | null {
+    return event.free || event.price == null ? null : formatPrice(event);
+  }
+
+  /** After the venue's name, its town: " · Pioltello"; with no venue, the town or the street. */
+  protected placeAfterVenue(event: EventCardDto): string {
+    const town = addressTown(event.address);
+    if (event.venueName) return town ? ` · ${town}` : '';
+    return town ?? addressPrimary(event.address);
   }
 
   /** Maps each EventType to the transloco key its legend chip shows. The

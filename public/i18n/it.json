@@ -5,8 +5,20 @@
     "titleLine2Plain": "balla",
     "titleLine2Highlight": "stasera?",
     "lead": "Salsa, bachata e molto altro: le serate latine in un posto solo, aggiornate giorno per giorno. Siamo in beta e si parte da Milano: la mappa è già aperta.",
-    "ctaMap": "Apri la mappa",
-    "ctaList": "Vedi la lista"
+    "ctaMap": "Apri la mappa"
+  },
+  "tonight": {
+    "title": "Le prossime serate",
+    "days": "Scegli il giorno",
+    "tonight": "Stasera",
+    "tomorrow": "Domani",
+    "free": "Gratis",
+    "more": "+ altre {{count}} serate",
+    "moreOne": "+ un’altra serata",
+    "all": "Vedi tutte le serate",
+    "allCount": "Vedi tutte le {{count}} serate",
+    "empty": "Nei prossimi giorni non c’è ancora nessuna serata: i locali le pubblicano durante la settimana, torna a trovarci.",
+    "failed": "Non riusciamo a caricare le serate in questo momento: le trovi tutte nella lista."
   },
   "mapTeaser": {
     "titlePrefix": "La mappa",
@@ -18,48 +30,20 @@
     "titleIsLive": "è aperta",
     "cta": "Esplora la mappa"
   },
-  "status": {
-    "titlePrefix": "Siamo in",
-    "titleHighlight": "beta",
-    "titleSuffix": ": cosa c'è e cosa manca",
-    "badge": "funzioni attive",
-    "intro": "Ballastasera è online, ma non è finita: apriamo una funzione alla volta, quando è pronta davvero. Qui sotto vedi cosa puoi già usare e cosa sta arrivando.",
-    "live": "Attivo",
-    "soon": "In arrivo",
-    "feedback": "Manca una serata o qualcosa non torna? Scrivici su Instagram",
-    "features": {
-      "map": {
-        "title": "Mappa in tempo reale",
-        "copy": "Le serate di Milano sulla mappa, con la pagina di ogni evento e locale."
-      },
-      "list": {
-        "title": "Lista delle serate",
-        "copy": "Le stesse serate in elenco, giorno per giorno."
-      },
-      "learn": {
-        "title": "Impara a ballare",
-        "copy": "Una lezione di salsa e bachata, con la playlist per provare."
-      },
-      "schools": {
-        "title": "Scuole di ballo",
-        "copy": "Le scuole di Milano, per chi vuole iniziare."
-      },
-      "going": {
-        "title": "«Ci vado» e chi ci va",
-        "copy": "Di' a quali serate vai, guarda chi altro ci va e segui i tuoi amici."
-      },
-      "translations": {
-        "title": "Sito in inglese e spagnolo",
-        "copy": "Questa pagina è già tradotta; il resto del sito per ora è solo in italiano."
-      },
-      "cities": {
-        "title": "Altre città",
-        "copy": "Dopo Milano apriamo il resto d'Italia, una città alla volta."
-      },
-      "organizers": {
-        "title": "Area organizzatori",
-        "copy": "Pubblica le tue serate da solo: rivendica la pagina del tuo locale o chiedi di diventare organizzatore."
-      }
+  "howItWorks": {
+    "title": "Come funziona",
+    "find": {
+      "title": "Trova la serata",
+      "text": "Giorno per giorno o sulla mappa, in città o in provincia. Ogni serata ha la sua pagina: flyer, orario, prezzo e come arrivarci."
+    },
+    "go": {
+      "title": "Scorri: Ci vado",
+      "text": "Nella lista fai scorrere una serata verso destra per dire che ci vai, verso sinistra per metterla tra i Mi piace.",
+      "demo": "Ci vado"
+    },
+    "together": {
+      "title": "Non andarci da solo",
+      "text": "Guarda chi altro ci va, invita i tuoi amici con un messaggio o segna «Cerco qualcuno» per trovare con chi ballare."
     }
   },
   "legend": {
@@ -77,7 +61,8 @@
     "left": "sinistra",
     "tap": "tap",
     "step": "passo",
-    "explanation": "La musica va a <b class=\"font-medium text-bone\">gruppi di quattro tempi</b>, uguali per tutto il brano. Sui primi quattro ti sposti <b class=\"font-medium text-bone\">verso destra</b>: un passo su <b class=\"font-medium text-bone\">1, 2 e 3</b>, e sul <b class=\"font-medium text-amber\">4</b> non fai un passo ma un <b class=\"font-medium text-amber\">tap</b> — appoggi il piede accanto all'altro, senza caricarci il peso, ed è lì che nasce il movimento dell'anca. Sugli altri quattro rifai tutto <b class=\"font-medium text-bone\">verso sinistra</b>: passi su <b class=\"font-medium text-bone\">5, 6 e 7</b>, tap sull'<b class=\"font-medium text-amber\">8</b>. Ginocchia morbide, conta a tempo, e sei già in pista."
+    "explanation": "La musica va a <b class=\"font-medium text-bone\">gruppi di quattro tempi</b>, uguali per tutto il brano. Sui primi quattro ti sposti <b class=\"font-medium text-bone\">verso destra</b>: un passo su <b class=\"font-medium text-bone\">1, 2 e 3</b>, e sul <b class=\"font-medium text-amber\">4</b> non fai un passo ma un <b class=\"font-medium text-amber\">tap</b> — appoggi il piede accanto all'altro, senza caricarci il peso, ed è lì che nasce il movimento dell'anca. Sugli altri quattro rifai tutto <b class=\"font-medium text-bone\">verso sinistra</b>: passi su <b class=\"font-medium text-bone\">5, 6 e 7</b>, tap sull'<b class=\"font-medium text-amber\">8</b>. Ginocchia morbide, conta a tempo, e sei già in pista.",
+    "learnCta": "Impara il passo base"
   },
   "social": {
     "title": "Si balla così",
@@ -129,6 +114,7 @@
     "eyebrow": "Capodanno {{year}} · Milano e provincia",
     "title": "Dove si balla a Capodanno?",
     "text": "Le serate latine del 31 dicembre, e le altre delle feste, in una pagina sola: orari, prezzi e come arrivarci.",
-    "cta": "Vedi le serate di Capodanno"
+    "cta": "Vedi le serate di Capodanno",
+    "nights": "Le serate del 31 dicembre"
   }
 }

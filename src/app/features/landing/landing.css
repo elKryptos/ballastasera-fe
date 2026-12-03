@@ -79,19 +79,9 @@ still drift with the pointer. */
 }
 
 /* The logo stays exactly as it is on the dark page: equaliser bars in the
-night ink (not the now-light --color-ink), and the big pin's
-amber→rose→violet gradient in its original hues. */
-:host-context([data-theme='light']) a[aria-label='ballastasera — home'] svg g,
-:host-context([data-theme='light']) .pinbig g {
+night ink (not the now-light --color-ink). */
+:host-context([data-theme='light']) a[aria-label='ballastasera — home'] svg g {
   fill: #1a0510;
-}
-
-:host-context([data-theme='light']) .pinbig stop:nth-child(1) {
-  stop-color: #ffb703;
-}
-
-:host-context([data-theme='light']) .pinbig stop:nth-child(3) {
-  stop-color: #d946ef;
 }
 
 /* Video facades are text over a darkened poster — they stay dark in both
@@ -188,27 +178,29 @@ just one section. Stay put (centred) whenever the listener isn't attached
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.halo {
-  background: radial-gradient(circle, rgba(255, 77, 109, 0.42), transparent 62%);
-  filter: blur(26px);
-  animation: breathe 3.6s ease-in-out 1.4s infinite;
-}
-
-.pinbig {
-  animation: drop 1s cubic-bezier(0.22, 1.4, 0.4, 1) backwards, float 2.8s ease-in-out 1.4s infinite;
-}
-
 /* "stasera" = tonight — shared star-scatter effect (styles.css's .night),
 just twice the navbar logo's default size for the hero's larger type. */
 .night::after {
   --night-star-size: 2;
 }
 
-/* On a very short screen — an old small phone, or any phone held sideways —
-the pin is what gives way, so the form and its note stay in the first view. */
-@media (max-height: 520px) {
-  .stage {
-    display: none;
+/* ---------- come funziona: the Ci vado slide ---------- */
+
+/* The row slides right and uncovers Ci vado, holds, and comes back: the
+Serate rows' gesture, shown rather than told. */
+.how-slide {
+  animation: slide-go 3.2s ease-in-out infinite;
+}
+
+@keyframes slide-go {
+  0%,
+  20%,
+  100% {
+    transform: translateX(0);
+  }
+  45%,
+  75% {
+    transform: translateX(6.5rem);
   }
 }
 
@@ -284,54 +276,6 @@ the beat rather than dropping, which is what makes the tap stand out. */
     transform: scaleY(0.18);
     opacity: 0.35;
     box-shadow: 0 0 0 transparent;
-  }
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.1);
-    opacity: 1;
-  }
-}
-
-@keyframes drop {
-  from {
-    transform: translateY(-130px) rotate(-14deg);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) rotate(0);
-    opacity: 1;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(10px);
-  }
-}
-
-/* The plumb line hangs from its pivot and swings on the bar, like a metronome. */
-.plumb {
-  transform-origin: 50% 10%;
-  animation: swing 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes swing {
-  from {
-    transform: rotate(-11deg);
-  }
-  to {
-    transform: rotate(11deg);
   }
 }
 
@@ -518,9 +462,6 @@ when the listener isn't attached (no JS, or prefers-reduced-motion). */
   .hero-cta,
   .map-teaser,
   .count,
-  .plumb,
-  .halo,
-  .pinbig,
   .bar,
   .coffee-btn,
   .coffee-bounce,
@@ -542,6 +483,12 @@ when the listener isn't attached (no JS, or prefers-reduced-motion). */
 
   .teaser-visual {
     transition: none;
+  }
+
+  /* Still, but slid: Ci vado shows. */
+  .how-slide {
+    animation: none;
+    transform: translateX(6.5rem);
   }
 
   /* Hold the first beat of each half so the idea still reads without movement. */

@@ -5,8 +5,20 @@
     "titleLine2Plain": "dance",
     "titleLine2Highlight": "tonight?",
     "lead": "Salsa, bachata and more: Latin nights out in one place, updated day by day. We're in beta and starting from Milan: the map is already open.",
-    "ctaMap": "Open the map",
-    "ctaList": "See the list"
+    "ctaMap": "Open the map"
+  },
+  "tonight": {
+    "title": "Coming up",
+    "days": "Pick a day",
+    "tonight": "Tonight",
+    "tomorrow": "Tomorrow",
+    "free": "Free",
+    "more": "+ {{count}} more nights",
+    "moreOne": "+ one more night",
+    "all": "See all nights",
+    "allCount": "See all {{count}} nights",
+    "empty": "No nights in the coming days yet: venues post them during the week, check back soon.",
+    "failed": "We can’t load the nights right now: they’re all in the list."
   },
   "mapTeaser": {
     "titlePrefix": "The map",
@@ -18,48 +30,20 @@
     "titleIsLive": "is open",
     "cta": "Explore the map"
   },
-  "status": {
-    "titlePrefix": "We're in",
-    "titleHighlight": "beta",
-    "titleSuffix": ": what's here and what's missing",
-    "badge": "features live",
-    "intro": "Ballastasera is online, but it isn't finished: we open one feature at a time, once it's really ready. Below is what you can already use and what's on its way.",
-    "live": "Live",
-    "soon": "Coming",
-    "feedback": "A night is missing or something looks off? Message us on Instagram",
-    "features": {
-      "map": {
-        "title": "Real-time map",
-        "copy": "Milan's nights on the map, with a page for every event and venue."
-      },
-      "list": {
-        "title": "List of nights",
-        "copy": "The same nights as a list, day by day."
-      },
-      "learn": {
-        "title": "Learn to dance",
-        "copy": "A salsa and bachata lesson, with a playlist to practise to."
-      },
-      "schools": {
-        "title": "Dance schools",
-        "copy": "Milan's schools, for anyone who wants to start."
-      },
-      "going": {
-        "title": "“I'm going” and who's going",
-        "copy": "Say which nights you're going to, see who else is going and follow your friends."
-      },
-      "translations": {
-        "title": "The rest of the site in English",
-        "copy": "This page is translated; every other page is in Italian only for now."
-      },
-      "cities": {
-        "title": "More cities",
-        "copy": "After Milan we're opening the rest of Italy, one city at a time."
-      },
-      "organizers": {
-        "title": "Organiser area",
-        "copy": "Publish your own nights: claim your venue's page or ask to become an organiser."
-      }
+  "howItWorks": {
+    "title": "How it works",
+    "find": {
+      "title": "Find a night",
+      "text": "Day by day or on the map, in the city or around it. Every night has its own page: flyer, time, price and how to get there."
+    },
+    "go": {
+      "title": "Swipe: «Ci vado»",
+      "text": "In the list, swipe a night right to say you’re going («Ci vado»), left to save it to your likes («Mi piace»).",
+      "demo": "Ci vado"
+    },
+    "together": {
+      "title": "Don’t go alone",
+      "text": "See who else is going, invite your friends with a message, or tick «Cerco qualcuno» to find someone to dance with."
     }
   },
   "legend": {
@@ -77,7 +61,8 @@
     "left": "left",
     "tap": "tap",
     "step": "step",
-    "explanation": "The music runs in <b class=\"font-medium text-bone\">groups of four beats</b>, the same throughout the song. On the first four you move <b class=\"font-medium text-bone\">to the right</b>: a step on <b class=\"font-medium text-bone\">1, 2 and 3</b>, and on <b class=\"font-medium text-amber\">4</b> you don't step but do a <b class=\"font-medium text-amber\">tap</b> — you set your foot next to the other one, without shifting weight onto it, and that's where the hip movement comes from. On the next four you do it all again <b class=\"font-medium text-bone\">to the left</b>: steps on <b class=\"font-medium text-bone\">5, 6 and 7</b>, tap on <b class=\"font-medium text-amber\">8</b>. Soft knees, count in time, and you're already on the floor."
+    "explanation": "The music runs in <b class=\"font-medium text-bone\">groups of four beats</b>, the same throughout the song. On the first four you move <b class=\"font-medium text-bone\">to the right</b>: a step on <b class=\"font-medium text-bone\">1, 2 and 3</b>, and on <b class=\"font-medium text-amber\">4</b> you don't step but do a <b class=\"font-medium text-amber\">tap</b> — you set your foot next to the other one, without shifting weight onto it, and that's where the hip movement comes from. On the next four you do it all again <b class=\"font-medium text-bone\">to the left</b>: steps on <b class=\"font-medium text-bone\">5, 6 and 7</b>, tap on <b class=\"font-medium text-amber\">8</b>. Soft knees, count in time, and you're already on the floor.",
+    "learnCta": "Learn the basic step"
   },
   "social": {
     "title": "This is how we dance",
@@ -129,6 +114,7 @@
     "eyebrow": "New Year's Eve · Milan and around",
     "title": "Where to dance on New Year's Eve?",
     "text": "The Latin nights of 31 December, and the rest of the holidays, on one page: times, prices and how to get there.",
-    "cta": "See the New Year's Eve nights"
+    "cta": "See the New Year's Eve nights",
+    "nights": "The nights of 31 December"
   }
 }

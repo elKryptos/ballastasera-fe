@@ -137,7 +137,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] text-(--ev-soft) uppercase">
             <app-event-pin-icon [type]="event.eventType" [size]="16" />
-            {{ eventTypeLabel(event) }} · {{ event.cityName }}
+            {{ eventTypeLabel(event) }} · {{ town() }}
           </p>
           @if (!event.flyerUrl) {
           <ng-container [ngTemplateOutlet]="statusBadge" />

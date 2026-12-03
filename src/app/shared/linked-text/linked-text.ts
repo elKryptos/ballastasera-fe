@@ -8,9 +8,12 @@ type Part = { text: string; href?: string };
  * "@" inside one of them is never taken for a handle; a handle's "@" also
  * can't follow a letter, a dot or another "@". Handles are Instagram's:
  * letters, digits, "_" and ".", up to 30, never ending on a dot — a longer
- * one isn't a handle, so it isn't cut down to a link to someone else. */
+ * one isn't a handle, so it isn't cut down to a link to someone else. An
+ * address also ends at an invisible character (zero-width space, word joiner,
+ * BOM): text pasted from Instagram carries them, and one glued to
+ * "www.club.it" made a link that led nowhere. */
 const LINK =
-  /(https?:\/\/[^\s<>"]+|www\.[^\s<>"]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w.@])@[a-z0-9_](?:[a-z0-9._]{0,28}[a-z0-9_])?(?!\w))/gi;
+  /(https?:\/\/[^\s<>"\u200B-\u200D\u2060\uFEFF]+|www\.[^\s<>"\u200B-\u200D\u2060\uFEFF]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w.@])@[a-z0-9_](?:[a-z0-9._]{0,28}[a-z0-9_])?(?!\w))/gi;
 
 /** What closes the sentence the address sits in, not the address itself:
  * "iscriviti qui: https://… ." or "(www.club.it)". */

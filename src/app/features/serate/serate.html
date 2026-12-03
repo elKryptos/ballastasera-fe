@@ -116,7 +116,7 @@
   </div>
 </main>
 
-<app-auth-modal [(open)]="authOpen" />
+<app-auth-modal [(open)]="authOpen" [text]="authText()" returnUrl="/serate" />
 
 <app-night-actions [(open)]="actionsOpen" [event]="actionsEvent()" [going]="actionsEvent() ? list.isGoing(actionsEvent()!.id) : false"
   (inviteRequested)="openInvite(actionsEvent()!)" (peopleRequested)="openPeople(actionsEvent()!)" />
@@ -126,7 +126,7 @@
 @if (showsPeople) {
 @if (peopleEvent(); as night) {
 <app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
-  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="authOpen.set(true)" />
+  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="authText.set(null); authOpen.set(true)" />
 }
 }
 

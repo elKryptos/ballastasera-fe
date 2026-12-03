@@ -22,7 +22,7 @@ import { LinkedText } from '../../shared/linked-text/linked-text';
 import { MapPreview } from '../../shared/map-preview/map-preview';
 import { VenuePinIcon } from '../../shared/event-filters/pin-icons';
 import { ClaimPagePrompt } from '../../shared/claim-page-prompt/claim-page-prompt';
-import { addressPrimary, addressSecondary, googleMapsUrl, withoutCountry } from '../../core/utils/event-format';
+import { addressPrimary, addressSecondary, addressTown, googleMapsUrl, withoutCountry } from '../../core/utils/event-format';
 import { injectPageShare } from '../../core/utils/page-share';
 import { lockBodyScrollWhile } from '../../core/utils/scroll-lock';
 import { CONTACT_ICONS, venueContacts } from '../../core/utils/contact-links';
@@ -78,6 +78,12 @@ export class VenueDetails {
 
   protected readonly venue = signal<VenueDetailDto | null>(null);
   protected readonly loading = signal(true);
+  /** Where it is, over its name: the town in its address ("Pioltello"), not cityName — Milano for
+   * every town around it. */
+  protected readonly town = computed(() => {
+    const venue = this.venue();
+    return venue ? venueTown(venue) : '';
+  });
 
   /** The logo's lightbox, opened by tapping the logo. */
   protected readonly logoOpen = signal(false);
@@ -199,12 +205,20 @@ export class VenueDetails {
   }
 }
 
-/** "Piperita — Bar a Milano" and, under it in a search result, what and where
- * it is and the start of its own words. A school says what it teaches; OTHER
+/** The town in a venue's address, else the city it's filed under. */
+function venueTown(venue: Pick<VenueDetailDto, 'address' | 'cityName'>): string {
+  return addressTown(venue.address) ?? venue.cityName;
+}
+
+/** "Piperita — Bar a Milano", "Time Club — Discoteca a Pioltello (Milano)" and, under it in a
+ * search result, what and where it is and the start of its own words. Out of the city itself, the
+ * town and the city both: someone searching either finds it. A school says what it teaches; OTHER
  * (halls, squares) has no name worth showing. */
 function venueSeo(venue: VenueDetailDto): PageSeo {
   const kind = venue.type === 'SCHOOL' ? 'Scuola di ballo' : venue.type === 'OTHER' ? null : VENUE_TYPE_LABELS[venue.type];
-  const where = kind ? `${kind} a ${venue.cityName}` : venue.cityName;
+  const town = venueTown(venue);
+  const place = town === venue.cityName ? town : `${town} (${venue.cityName})`;
+  const where = kind ? `${kind} a ${place}` : place;
   const about = venue.description ?? 'Indirizzo, contatti e come arrivare.';
   return {
     title: `${venue.name} — ${where}`,

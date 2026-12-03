@@ -44,6 +44,11 @@ const HOME = {
   } satisfies ShareImage,
 };
 
+/** The script a page's own structured data goes in (setStructuredData). */
+const PAGE_DATA_ID = 'page-structured-data';
+/** "<" as JSON writes it escaped: the same string, and no tag. */
+const ESCAPED_LT = '\\u003c';
+
 /**
  * Each page's own title, description and canonical URL. index.html carries
  * the home's, and every page used to go out with those: all of them told
@@ -72,17 +77,33 @@ export class SeoService extends TitleStrategy {
     else this.reset();
   }
 
-  /** `path` is the page's own, without query: the canonical URL. */
+  /** `path` is the page's own, without query: the canonical URL. A page's structured data
+   * goes with it: set it again (setStructuredData) after this, if the page has any. */
   set(seo: PageSeo, path: string): void {
     this.changed = true;
     const { title, description } = seo;
     this.write(`${title} | ballastasera`, description, title, description, `${ORIGIN}${path}`, seo.image ?? HOME.image);
+    this.setStructuredData(null);
+  }
+
+  /** The page's own schema.org data (an event, a list of events), in a script of its own next to
+   * index.html's, which is the site's and is never touched. null takes it away. */
+  setStructuredData(data: Record<string, unknown> | null): void {
+    this.document.getElementById(PAGE_DATA_ID)?.remove();
+    if (!data) return;
+    const script = this.document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = PAGE_DATA_ID;
+    // "<" escaped: a "</script>" in a night's description would otherwise end the script early.
+    script.textContent = JSON.stringify(data).replace(/</g, ESCAPED_LT);
+    this.document.head.appendChild(script);
   }
 
   private reset(): void {
     if (!this.changed) return;
     this.changed = false;
     this.write(HOME.title, HOME.description, HOME.shareTitle, HOME.shareDescription, `${ORIGIN}/`, HOME.image);
+    this.setStructuredData(null);
   }
 
   private write(
@@ -117,10 +138,14 @@ export class SeoService extends TitleStrategy {
   }
 }
 
+/** Zero-width spaces, word joiners and BOMs, which text pasted from Instagram is full of: nothing
+ * to a reader, noise in a search result. (Not the zero-width joiner: emoji are made with it.) */
+const INVISIBLE = /[\u200B\u2060\uFEFF]/g;
+
 /** A text of any length and shape (line breaks, emoji lists) as one line of
  * at most `max` characters, cut at a word. */
 export function clip(text: string, max: number): string {
-  const line = text.replace(/\s+/g, ' ').trim();
+  const line = text.replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
   if (line.length <= max) return line;
   const cut = line.lastIndexOf(' ', max - 1);
   return `${line.slice(0, cut > 0 ? cut : max - 1).replace(/[\s,;:.·-]+$/, '')}…`;

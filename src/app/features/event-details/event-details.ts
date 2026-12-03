@@ -38,6 +38,7 @@ import { ORIGIN, PageSeo, SeoService, ShareImage, clip } from '../../core/servic
 import { EventAttendeeDto, EventDetailDto } from '../../core/models/event.model';
 import { OrganizerDetailDto } from '../../core/models/organizer.model';
 import { eventIcs } from '../../core/utils/calendar';
+import { eventStructuredData } from '../../core/utils/event-structured-data';
 import { injectPageShare } from '../../core/utils/page-share';
 import { firstNameOf, initialOf } from '../../core/utils/initials';
 import { personTone } from '../../core/utils/person-tone';
@@ -206,6 +207,13 @@ export class EventDetails {
     };
   });
 
+  /** Where the night is, over its title: the town in its address ("Pioltello"), not cityName — the
+   * city the app files it under, Milano for every town around it. */
+  protected readonly town = computed(() => {
+    const event = this.event();
+    return event ? (addressTown(event.address) ?? event.cityName) : '';
+  });
+
   /** The venue's own address, in one line for its card. Everything on that
    * card is the venue's: the event's address, which may differ, is "Dove"'s. */
   protected readonly venueAddress = computed(() => {
@@ -338,11 +346,14 @@ export class EventDetails {
       if (id && !this.cancelled()) untracked(() => this.engagement.sync(id));
     });
 
-    // The page's own title, description and canonical URL, once the event is
+    // The page's own title, description, canonical URL and structured data, once the event is
     // in. Until then, and for an event that isn't there, the home's stay.
     effect(() => {
       const event = this.event();
-      if (event) this.seo.set(eventSeo(event), `/evento/${event.id}`);
+      if (!event) return;
+      this.seo.set(eventSeo(event), `/evento/${event.id}`);
+      // And as data, for Google's list of events (see eventStructuredData).
+      this.seo.setStructuredData(eventStructuredData(event));
     });
 
     const id = this.route.snapshot.paramMap.get('id');

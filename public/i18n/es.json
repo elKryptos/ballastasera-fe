@@ -12,10 +12,11 @@
     "titlePrefix": "El mapa",
     "titleHighlight": "en tiempo real",
     "badge": "Beta · Milán",
-    "description": "Mira <b class=\"font-semibold text-bone\">dónde se baila esta misma noche</b>, noche a noche, en tiempo real — libremente, sin necesidad de iniciar sesión. Cada noche tiene su página, con horarios, precio y cómo llegar. Por ahora cubre <b class=\"font-semibold text-bone\">solo Milán</b>, y el mapa está <b class=\"font-semibold text-bone\">en italiano</b>: lo iremos abriendo ciudad por ciudad.",
+    "description": "Mira <b class=\"font-semibold text-bone\">dónde se baila esta misma noche</b>, noche a noche, en tiempo real — libremente, sin necesidad de iniciar sesión. Cada noche tiene su página, con horarios, precio y cómo llegar. Por ahora cubre <b class=\"font-semibold text-bone\">Milán y su provincia</b>, y el mapa está <b class=\"font-semibold text-bone\">en italiano</b>: lo iremos abriendo ciudad por ciudad.",
     "hint": "Sin login para mirar — solo para dar like o participar.",
     "liveLabel": "Milán, en directo",
-    "titleIsLive": "ya está abierto"
+    "titleIsLive": "ya está abierto",
+    "cta": "Explora el mapa"
   },
   "status": {
     "titlePrefix": "Estamos en",
@@ -43,9 +44,9 @@
         "title": "Escuelas de baile",
         "copy": "Las escuelas de Milán, para quien quiere empezar."
       },
-      "login": {
-        "title": "Acceso con Google",
-        "copy": "Para dar me gusta y decir que vas a una noche."
+      "going": {
+        "title": "«Voy» y quién va",
+        "copy": "Di a qué noches vas, mira quién más va y sigue a tus amigos."
       },
       "translations": {
         "title": "El resto del sitio en español",
@@ -57,7 +58,7 @@
       },
       "organizers": {
         "title": "Área de organizadores",
-        "copy": "Para publicar tus noches por tu cuenta, sin pasar por nosotros."
+        "copy": "Publica tus noches tú mismo: reclama la página de tu local o pide ser organizador."
       }
     }
   },
@@ -88,11 +89,11 @@
   "partners": {
     "titleQuestion": "¿Organizas noches latinas?",
     "titleHighlight": "Tenemos una gran novedad para ti.",
-    "badge": "Ya llegamos",
-    "intro": "Locales, escuelas, profesores, organizadores de socials y eventos: estamos construyendo algo <b class=\"font-semibold text-bone\">pensado para ti</b> — para que te encuentre quien esta noche quiere bailar y todavía no sabe dónde. Ya falta poco.",
+    "badge": "Ya disponible",
+    "intro": "Locales, escuelas, profesores, organizadores de socials y eventos: ballastasera está <b class=\"font-semibold text-bone\">pensado también para ti</b> — para que te encuentre quien esta noche quiere bailar y todavía no sabe dónde. Cada local ya tiene su página: <b class=\"font-semibold text-bone\">reclámala</b> y publica tus noches tú mismo.",
     "watchOnInstagram": "Ver en Instagram",
     "instagramCta": "Escríbenos por Instagram",
-    "instagramHint": "¿Quieres ser de los primeros? Escríbenos: empezamos desde Milán.",
+    "instagramHint": "¿No encuentras tu local o tienes dudas? Escríbenos: te ayudamos a empezar.",
     "events": {
       "label": "Organizadores y socials",
       "copy": "Socials, festivales y one nights: un solo lugar donde terminan todas las fechas.",
@@ -111,8 +112,8 @@
   },
   "support": {
     "badge": "Detrás de escena",
-    "text": "Estamos construyendo Ballastasera <b class=\"font-medium text-bone\">entre dos</b>, por las noches, entre un trabajo y otro — porque nosotros también bailamos, y un lugar así todavía no existía. Si te gusta el proyecto, invítanos a un café: nos ayuda a mantenerlo vivo.",
-    "coffeeCta": "Invítanos a un café"
+    "text": "Ballastasera lo hago <b class=\"font-medium text-bone\">yo, solo</b>, por las noches, entre un trabajo y otro. Estoy aprendiendo a bailar y nunca sabía dónde se bailaba: un lugar así todavía no existía, así que lo hice. Si te resulta útil, invítame a un café: me ayuda a mantenerlo vivo.",
+    "coffeeCta": "Invítame a un café"
   },
   "footer": {
     "location": "Milán — Italia"
@@ -123,5 +124,11 @@
     "androidCta": "Instalar",
     "iosBody": "Agrégala a tu pantalla de inicio: toca Compartir y luego \"Agregar a inicio\".",
     "dismiss": "Cerrar"
+  },
+  "holidays": {
+    "eyebrow": "Nochevieja · Milán y provincia",
+    "title": "¿Dónde se baila en Nochevieja?",
+    "text": "Las noches latinas del 31 de diciembre, y las demás de las fiestas, en una sola página: horarios, precios y cómo llegar.",
+    "cta": "Ver las noches de Nochevieja"
   }
 }

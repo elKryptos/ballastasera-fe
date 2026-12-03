@@ -12,10 +12,11 @@
     "titlePrefix": "The map",
     "titleHighlight": "in real time",
     "badge": "Beta · Milan",
-    "description": "See <b class=\"font-semibold text-bone\">where people are dancing tonight</b>, night by night, in real time — freely, no sign-in needed. Every night has its own page, with times, price and how to get there. For now it covers <b class=\"font-semibold text-bone\">only Milan</b>, and the map itself is <b class=\"font-semibold text-bone\">in Italian</b>: we're opening it city by city.",
+    "description": "See <b class=\"font-semibold text-bone\">where people are dancing tonight</b>, night by night, in real time — freely, no sign-in needed. Every night has its own page, with times, price and how to get there. For now it covers <b class=\"font-semibold text-bone\">Milan and its province</b>, and the map itself is <b class=\"font-semibold text-bone\">in Italian</b>: we're opening it city by city.",
     "hint": "No login to look around — only to like or join a night.",
     "liveLabel": "Milan, live",
-    "titleIsLive": "is open"
+    "titleIsLive": "is open",
+    "cta": "Explore the map"
   },
   "status": {
     "titlePrefix": "We're in",
@@ -43,9 +44,9 @@
         "title": "Dance schools",
         "copy": "Milan's schools, for anyone who wants to start."
       },
-      "login": {
-        "title": "Sign in with Google",
-        "copy": "To like a night and say you're going."
+      "going": {
+        "title": "“I'm going” and who's going",
+        "copy": "Say which nights you're going to, see who else is going and follow your friends."
       },
       "translations": {
         "title": "The rest of the site in English",
@@ -57,7 +58,7 @@
       },
       "organizers": {
         "title": "Organiser area",
-        "copy": "To publish your own nights, without going through us."
+        "copy": "Publish your own nights: claim your venue's page or ask to become an organiser."
       }
     }
   },
@@ -88,11 +89,11 @@
   "partners": {
     "titleQuestion": "Do you run Latin nights?",
     "titleHighlight": "We've got great news for you.",
-    "badge": "We're coming",
-    "intro": "Venues, schools, instructors, event and social organisers: we're building something <b class=\"font-semibold text-bone\">made for you</b> — to get you found by whoever wants to dance tonight and doesn't yet know where. Not long now.",
+    "badge": "Now open",
+    "intro": "Venues, schools, instructors, event and social organisers: ballastasera is <b class=\"font-semibold text-bone\">made for you too</b> — to get you found by whoever wants to dance tonight and doesn't yet know where. Every venue already has its own page: <b class=\"font-semibold text-bone\">claim it</b> and publish your nights yourself.",
     "watchOnInstagram": "Watch on Instagram",
     "instagramCta": "Message us on Instagram",
-    "instagramHint": "Want to be among the first? Message us: we're starting from Milan.",
+    "instagramHint": "Can't find your venue, or have questions? Message us: we'll help you get started.",
     "events": {
       "label": "Organisers and socials",
       "copy": "Socials, festivals and one-nighters: one single place where every date ends up.",
@@ -111,8 +112,8 @@
   },
   "support": {
     "badge": "Behind the scenes",
-    "text": "We're building Ballastasera <b class=\"font-medium text-bone\">as a team of two</b>, in the evenings, between one job and the next — because we dance too, and a place like this didn't exist yet. If you like the project, buy us a coffee: it helps us keep it alive.",
-    "coffeeCta": "Buy us a coffee"
+    "text": "I build Ballastasera <b class=\"font-medium text-bone\">on my own</b>, in the evenings, between one job and the next. I’m learning to dance and never knew where people were dancing: there was no place like this yet, so I made one. If it’s useful to you, buy me a coffee: it helps me keep it alive.",
+    "coffeeCta": "Buy me a coffee"
   },
   "footer": {
     "location": "Milan — Italy"
@@ -123,5 +124,11 @@
     "androidCta": "Install",
     "iosBody": "Add it to your home screen: tap Share, then \"Add to Home Screen\".",
     "dismiss": "Close"
+  },
+  "holidays": {
+    "eyebrow": "New Year's Eve · Milan and around",
+    "title": "Where to dance on New Year's Eve?",
+    "text": "The Latin nights of 31 December, and the rest of the holidays, on one page: times, prices and how to get there.",
+    "cta": "See the New Year's Eve nights"
   }
 }

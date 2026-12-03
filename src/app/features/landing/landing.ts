@@ -4,6 +4,7 @@ import {
   ElementRef,
   OnDestroy,
   PLATFORM_ID,
+  afterNextRender,
   inject,
   signal,
   viewChild,
@@ -249,10 +250,10 @@ export class Landing implements AfterViewInit, OnDestroy {
       { key: 'list', flag: FEATURE_FLAGS.eventListPage, path: '/lista' },
       { key: 'learn', flag: FEATURE_FLAGS.learnToDancePage, path: '/impara-a-ballare' },
       { key: 'schools', flag: FEATURE_FLAGS.schoolListPage, path: '/scuole' },
-      { key: 'login', flag: FEATURE_FLAGS.googleAuth },
+      { key: 'going', flag: FEATURE_FLAGS.social, path: '/serate' },
       { key: 'translations' },
       { key: 'cities' },
-      { key: 'organizers' },
+      { key: 'organizers', flag: FEATURE_FLAGS.organizerRequestPage },
     ] as { key: string; flag?: FeatureFlag; path?: string }[]
   )
     .map(({ key, flag, path }) => {
@@ -331,6 +332,20 @@ export class Landing implements AfterViewInit, OnDestroy {
   }
 
   protected readonly year = new Date().getFullYear();
+
+  /** From 1 December to New Year's Day, the card leading to the Capodanno page, with its year
+   * ("Capodanno 2027" is the night of 31 December 2026). Decided in the browser only, after the first
+   * render: the home is prerendered, so a season decided at build time would stay baked into it,
+   * and one set before hydration would make the client disagree with that markup. */
+  protected readonly holidays = signal<{ year: number } | null>(null);
+
+  constructor() {
+    afterNextRender(() => {
+      const today = new Date();
+      if (today.getMonth() === 11) this.holidays.set({ year: today.getFullYear() + 1 });
+      else if (today.getMonth() === 0 && today.getDate() === 1) this.holidays.set({ year: today.getFullYear() });
+    });
+  }
 
   /** Maps each EventType to the transloco key its legend chip shows. The
    * special kinds (a congress) stay off this legend: they're rare, and

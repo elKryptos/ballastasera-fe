@@ -1,0 +1,130 @@
+<!-- /capodanno-latino-milano: the words up top are what the page is for Google, so they come first
+    and stay readable without the nights; the nights follow, the 31st first, as the Serate tab's rows
+    (SwipeRow) — slide, hold, tap. Colours: the --ev-* tokens (styles.css), as on /serate. -->
+<main appSidebarPush class="@container pt-(--header-h) md:pt-0">
+  <div class="mx-auto flex max-w-300 flex-col gap-6 px-4 pt-6 pb-16 @5xl:px-8 @5xl:pt-8">
+    <header class="flex max-w-[62ch] flex-col gap-3">
+      <p class="font-mono text-[0.7rem] tracking-[0.18em] text-(--ev-soft) uppercase">Capodanno {{ year }} · Milano e provincia</p>
+      <h1 class="font-display text-[2rem] leading-[1.05] font-extrabold tracking-[-0.02em] @5xl:text-5xl">
+        Capodanno latino a <span class="text-rose">Milano</span> {{ year }}
+      </h1>
+      <p class="text-[0.9375rem] leading-relaxed text-(--ev-soft)">
+        Dove ballare salsa, bachata e reggaeton la notte del 31 dicembre, a Milano e in provincia: le serate di
+        Capodanno dei locali latini, con l'orario, il prezzo e come arrivarci. La lista si aggiorna ogni giorno,
+        man mano che i locali pubblicano le loro serate.
+      </p>
+    </header>
+
+    @if (over) {
+    <section class="flex flex-col items-start gap-3 rounded-2xl border border-(--ev-edge) bg-(--ev-raised) p-5">
+      <h2 class="font-display text-xl font-extrabold">Capodanno è passato: buon anno!</h2>
+      <p class="text-sm leading-relaxed text-(--ev-soft)">Ma si balla anche stasera. Le serate dei prossimi giorni sono qui:</p>
+      <a routerLink="/serate"
+        class="rounded-xl bg-(--ev-primary) px-4 py-2.5 text-sm font-bold text-(--ev-on-primary) no-underline">Dove si balla stasera</a>
+    </section>
+    }
+
+    @if (inBrowser() && !coach.learned() && (newYearsEve().length || otherNights().length)) {
+    <!-- How the rows work, until the visitor has done it once (SwipeCoach): a tap slides the first one. -->
+    <button type="button" (click)="coach.play()"
+      class="flex h-9 cursor-pointer items-center justify-center gap-2 self-center rounded-full border border-(--ev-edge) bg-(--ev-raised) px-3.5 text-[0.8125rem] font-semibold text-(--ev-soft)">
+      <span>Scorri → <strong class="text-(--ev-text)">Ci vado</strong></span>
+      <span aria-hidden="true">·</span>
+      <span>← <strong class="text-(--ev-like)">Mi piace</strong></span>
+      <span aria-hidden="true">·</span>
+      <span>Tieni premuto: altro</span>
+    </button>
+    }
+
+    <section class="flex flex-col gap-2" aria-labelledby="nye-title">
+      <h2 id="nye-title" class="ev-day-heading">
+        La notte del 31 dicembre{{ newYearsEve().length ? ' · ' + newYearsEve().length + (newYearsEve().length === 1 ? ' serata' : ' serate') : '' }}
+      </h2>
+      @if (loading()) {
+      <!-- The rows' own shape, so nothing jumps when they come in. -->
+      <div class="grid grid-cols-1 gap-2 @5xl:grid-cols-2" aria-hidden="true">
+        @for (placeholder of [1, 2]; track placeholder) {
+        <div class="flex h-19.5 animate-pulse items-center gap-3 rounded-2xl border border-(--ev-edge) bg-(--ev-surface) p-1.75 pr-3">
+          <div class="h-16 w-12 shrink-0 rounded-[0.625rem] bg-(--ev-raised)"></div>
+          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div class="h-4 w-3/4 rounded-md bg-(--ev-raised)"></div>
+            <div class="h-3.5 w-1/2 rounded-md bg-(--ev-raised)"></div>
+          </div>
+        </div>
+        }
+      </div>
+      } @else if (failed()) {
+      <p class="text-sm text-(--ev-soft)">
+        Non riusciamo a caricare le serate in questo momento. Riprova tra poco, o guardale nelle
+        <a routerLink="/serate" class="font-semibold text-(--ev-link)">Serate</a>.
+      </p>
+      } @else if (newYearsEve().length) {
+      <div class="grid grid-cols-1 gap-2 @5xl:grid-cols-2">
+        @for (night of newYearsEve(); track night.id) {
+        <app-swipe-row [event]="night" [now]="now()" [going]="isGoing(night)" [liked]="isLiked(night)" [peek]="peekOf(night)"
+          (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)"
+          (inviteRequested)="openInvite(night)" (peopleRequested)="openPeople(night)" />
+        }
+      </div>
+      } @else if (!over) {
+      <p class="max-w-[62ch] rounded-2xl border border-dashed border-(--ev-edge) px-3.5 py-3 text-[0.8125rem] leading-relaxed text-(--ev-soft)">
+        Le serate di Capodanno stanno arrivando: i locali le pubblicano durante dicembre. Torna a trovarci, o
+        seguici su <a href="https://www.instagram.com/ballastasera.it/" target="_blank" rel="noopener noreferrer"
+          class="font-semibold text-(--ev-link)">Instagram</a> per sapere quando escono.
+      </p>
+      }
+    </section>
+
+    @if (otherNights().length) {
+    <h2 class="mt-2 font-display text-xl font-extrabold tracking-[-0.01em]">Le altre serate delle feste</h2>
+    @for (group of otherNights(); track group.night) {
+    <section class="flex flex-col gap-2" [attr.aria-labelledby]="'holidays-night-' + group.night">
+      <h3 [id]="'holidays-night-' + group.night" class="ev-day-heading">
+        {{ group.heading }} · {{ group.events.length }} {{ group.events.length === 1 ? 'serata' : 'serate' }}
+      </h3>
+      <div class="grid grid-cols-1 gap-2 @5xl:grid-cols-2">
+        @for (night of group.events; track night.id) {
+        <app-swipe-row [event]="night" [now]="now()" [going]="isGoing(night)" [liked]="isLiked(night)" [peek]="peekOf(night)"
+          (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)"
+          (inviteRequested)="openInvite(night)" (peopleRequested)="openPeople(night)" />
+        }
+      </div>
+    </section>
+    }
+    }
+
+    <section class="mt-2 flex max-w-[62ch] flex-col gap-3 border-t border-(--ev-edge) pt-6">
+      <h2 class="font-display text-xl font-extrabold">Prima di andare</h2>
+      <p class="text-sm leading-relaxed text-(--ev-soft)">
+        A Capodanno molti locali vogliono la prenotazione o il biglietto comprato prima, e i prezzi cambiano
+        rispetto alle altre sere: sulla pagina di ogni serata trovi il flyer, l'orario e i contatti del locale per
+        chiedere. Da lì puoi anche aggiungerla al calendario, mandarla agli amici su WhatsApp e farti portare fin
+        davanti alla porta.
+      </p>
+      <div class="flex flex-wrap gap-2.5 pt-1">
+        <a routerLink="/serate"
+          class="rounded-xl bg-(--ev-primary) px-4 py-2.5 text-sm font-bold text-(--ev-on-primary) no-underline">Tutte le serate</a>
+        <a routerLink="/mappa"
+          class="rounded-xl border border-(--ev-edge) px-4 py-2.5 text-sm font-semibold text-(--ev-text) no-underline">Vedile sulla mappa</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<app-auth-modal [(open)]="authOpen" [text]="authText()" returnUrl="/capodanno-latino-milano" />
+
+<app-night-actions [(open)]="actionsOpen" [event]="actionsEvent()" [going]="actionsEvent() ? isGoing(actionsEvent()!) : false"
+  (inviteRequested)="openInvite(actionsEvent()!)" (peopleRequested)="openPeople(actionsEvent()!)" />
+
+<!-- «Chi ci va», as on /serate: its people load only once it opens. Signed out, a tap on someone opens
+    the login. -->
+@if (showsPeople) {
+@if (peopleEvent(); as night) {
+<app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
+  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="signInFromPeople()" />
+}
+}
+
+@if (inviteEvent(); as night) {
+<app-invite-sheet [(open)]="inviteOpen" [eventId]="night.id" [eventTitle]="night.title" />
+}

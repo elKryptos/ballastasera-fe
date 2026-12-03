@@ -226,6 +226,14 @@ export const routes: Routes = [
       },
 
       {
+        // New Year's Eve and the holidays' nights, for Google ("capodanno latino milano"): the same
+        // path every year. Its title and description carry the year, so the page sets them itself.
+        path: 'capodanno-latino-milano',
+        canMatch: [featureFlagGuard(FEATURE_FLAGS.eventListPage)],
+        loadComponent: () => import('./features/holidays/holidays').then((m) => m.Holidays),
+      },
+
+      {
         path: 'admin/venues-list',
         canMatch: [featureFlagGuard(FEATURE_FLAGS.venueListPage), roleGuard('ADMIN')],
         loadComponent: () =>

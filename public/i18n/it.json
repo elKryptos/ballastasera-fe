@@ -12,10 +12,11 @@
     "titlePrefix": "La mappa",
     "titleHighlight": "in tempo reale",
     "badge": "Beta · Milano",
-    "description": "Guarda <b class=\"font-semibold text-bone\">dove si balla proprio stasera</b>, serata per serata, in tempo reale — liberamente, senza bisogno di accedere. Ogni serata ha la sua pagina, con orari, prezzo e come arrivarci. Per ora copre <b class=\"font-semibold text-bone\">solo Milano</b>: la apriamo città dopo città.",
+    "description": "Guarda <b class=\"font-semibold text-bone\">dove si balla proprio stasera</b>, serata per serata, in tempo reale — liberamente, senza bisogno di accedere. Ogni serata ha la sua pagina, con orari, prezzo e come arrivarci. Per ora copre <b class=\"font-semibold text-bone\">Milano e provincia</b>: la apriamo città dopo città.",
     "hint": "Niente login per guardare — solo per mettere like o partecipare.",
     "liveLabel": "Milano, in diretta",
-    "titleIsLive": "è aperta"
+    "titleIsLive": "è aperta",
+    "cta": "Esplora la mappa"
   },
   "status": {
     "titlePrefix": "Siamo in",
@@ -43,9 +44,9 @@
         "title": "Scuole di ballo",
         "copy": "Le scuole di Milano, per chi vuole iniziare."
       },
-      "login": {
-        "title": "Accesso con Google",
-        "copy": "Per mettere mi piace e dire che parteciperai a una serata."
+      "going": {
+        "title": "«Ci vado» e chi ci va",
+        "copy": "Di' a quali serate vai, guarda chi altro ci va e segui i tuoi amici."
       },
       "translations": {
         "title": "Sito in inglese e spagnolo",
@@ -57,7 +58,7 @@
       },
       "organizers": {
         "title": "Area organizzatori",
-        "copy": "Per pubblicare le tue serate da solo, senza passare da noi."
+        "copy": "Pubblica le tue serate da solo: rivendica la pagina del tuo locale o chiedi di diventare organizzatore."
       }
     }
   },
@@ -88,11 +89,11 @@
   "partners": {
     "titleQuestion": "Organizzi serate latine?",
     "titleHighlight": "Abbiamo una bella novità per te.",
-    "badge": "Stiamo arrivando",
-    "intro": "Locali, scuole, maestri, organizzatori di social ed eventi: stiamo costruendo qualcosa <b class=\"font-semibold text-bone\">pensato per voi</b> — per farvi trovare da chi stasera vuole ballare e non sa ancora dove. Ancora poco e ci siamo.",
+    "badge": "Ora disponibile",
+    "intro": "Locali, scuole, maestri, organizzatori di social ed eventi: ballastasera è <b class=\"font-semibold text-bone\">pensato anche per voi</b> — per farvi trovare da chi stasera vuole ballare e non sa ancora dove. Ogni locale ha già la sua pagina: <b class=\"font-semibold text-bone\">rivendicala</b> e pubblica le tue serate da solo.",
     "watchOnInstagram": "Guarda su Instagram",
     "instagramCta": "Scrivici su Instagram",
-    "instagramHint": "Vuoi essere tra i primi? Scrivici: partiamo da Milano.",
+    "instagramHint": "Non trovi il tuo locale o hai dubbi? Scrivici: ti aiutiamo a iniziare.",
     "events": {
       "label": "Organizzatori e social",
       "copy": "Social, festival e one night: un posto solo dove finiscono tutte le date.",
@@ -111,8 +112,8 @@
   },
   "support": {
     "badge": "Dietro le quinte",
-    "text": "Ballastasera lo stiamo costruendo <b class=\"font-medium text-bone\">in due</b>, la sera, tra un lavoro e l'altro — perché in pista ci balliamo anche noi, e un posto così non c'era ancora. Se il progetto ti piace, offrici un caffè: ci aiuta a tenerlo vivo.",
-    "coffeeCta": "Offrici un caffè"
+    "text": "Ballastasera lo faccio <b class=\"font-medium text-bone\">io, da solo</b>, la sera, tra un lavoro e l’altro. Sto imparando a ballare e non sapevo mai dove si ballava: un posto così non c’era ancora, e allora l’ho fatto. Se ti è utile, offrimi un caffè: mi aiuta a tenerlo vivo.",
+    "coffeeCta": "Offrimi un caffè"
   },
   "footer": {
     "location": "Milano — Italia"
@@ -123,5 +124,11 @@
     "androidCta": "Installa",
     "iosBody": "Aggiungila alla schermata home: tocca Condividi, poi \"Aggiungi a Home\".",
     "dismiss": "Chiudi"
+  },
+  "holidays": {
+    "eyebrow": "Capodanno {{year}} · Milano e provincia",
+    "title": "Dove si balla a Capodanno?",
+    "text": "Le serate latine del 31 dicembre, e le altre delle feste, in una pagina sola: orari, prezzi e come arrivarci.",
+    "cta": "Vedi le serate di Capodanno"
   }
 }

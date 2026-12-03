@@ -7,7 +7,7 @@ import { environment } from './environments/environment';
 
 /** The pages that are always there. Each has its own title, description and
  * canonical URL (PAGE_SEO; the home's are in index.html). */
-const FIXED_PAGES = ['/', '/lista', '/mappa', '/impara-a-ballare', '/playlist', '/scuole'];
+const FIXED_PAGES = ['/', '/lista', '/mappa', '/impara-a-ballare', '/playlist', '/scuole', '/capodanno-latino-milano'];
 
 /** The API answers in well under a second; past this the sitemap goes out
  * with the fixed pages alone rather than keep a crawler waiting. */

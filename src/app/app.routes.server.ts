@@ -23,6 +23,8 @@ export const serverRoutes: ServerRoute[] = [
   // indexes one by one.
   { path: 'evento/:id', renderMode: RenderMode.Server },
   { path: 'luogo/:id', renderMode: RenderMode.Server },
+  // Its nights change by the day: baked at build time they'd be the deploy's.
+  { path: 'capodanno-latino-milano', renderMode: RenderMode.Server },
 
   // Everything else, in the browser: /serate, /lista, /mappa and /scuole change
   // with the API's data and nobody shares them for it; the map only exists in

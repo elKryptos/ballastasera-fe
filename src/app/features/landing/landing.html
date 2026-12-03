@@ -170,7 +170,7 @@
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
           </a>
-          <a routerLink="/lista"
+          <a routerLink="/serate"
             class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-bone/5 px-5 py-3 text-[0.9rem] font-semibold text-bone no-underline
               transition-[background-color,border-color,transform] duration-200 hover:border-bone/40 hover:bg-bone/10 active:translate-y-px">
             {{ 'hero.ctaList' | transloco }}
@@ -179,6 +179,29 @@
       </div>
     </div>
   </main>
+
+  <!-- December: Capodanno's nights, on their own page (/capodanno-latino-milano). Only in the browser
+      (holidays, landing.ts): the prerendered home stays as it is, all year. -->
+  @if (holidays(); as season) {
+  <a routerLink="/capodanno-latino-milano"
+    class="group flex bg-linear-135 from-amber/15 to-rose/10 flex-col gap-3 rounded-2xl border border-amber/45 p-5 no-underline transition-colors hover:border-amber sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6 md:ml-4 lg:ml-4">
+    <span class="flex flex-col gap-1.5">
+      <span class="font-mono text-[0.68rem] tracking-[0.16em] text-amber uppercase">
+        {{ 'holidays.eyebrow' | transloco: { year: season.year } }}
+      </span>
+      <span class="font-display text-xl font-bold tracking-[-0.02em] text-bone sm:text-2xl">{{ 'holidays.title' | transloco }}</span>
+      <span class="max-w-[56ch] text-[0.9rem] leading-relaxed text-lead">{{ 'holidays.text' | transloco }}</span>
+    </span>
+    <span
+      class="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-amber px-5 py-3 text-[0.85rem] font-bold text-ink sm:self-auto">
+      {{ 'holidays.cta' | transloco }}
+      <svg viewBox="0 0 24 24" class="size-4 shrink-0 transition-transform group-hover:translate-x-1" fill="none"
+        stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </span>
+  </a>
+  }
 
   <!-- The live map, aimed at dancers (not the organiser pitch further down):
     free to browse, no login needed — only to like a night or say you're
@@ -222,7 +245,7 @@
             class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-bone/95 px-5 py-3 text-[0.85rem] font-semibold text-ink no-underline
               transition-all duration-200 hover:bg-bone active:translate-y-px">
             <ng-container [ngTemplateOutlet]="mapPin" />
-            {{ 'hero.ctaMap' | transloco }}
+            {{ 'mapTeaser.cta' | transloco }}
           </a>
           <p class="font-mono text-[0.7rem] text-muted">
             {{ 'mapTeaser.hint' | transloco }}

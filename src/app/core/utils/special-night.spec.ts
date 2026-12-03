@@ -10,7 +10,8 @@ describe('specialNightBadge', () => {
       when: '29 nov – 3 dic',
       style:
         '--special-from: #ff3d9a; --special-to: #ff9f1c; ' +
-        '--special-ring: #ff3d9a, #ff9f1c, #ffd166, #2dd4bf, #8b5cf6, #ff3d9a; --special-ink: #1b1819',
+        '--special-ring: #ff3d9a, #ff9f1c, #ffd166, #2dd4bf, #8b5cf6, #ff3d9a; --special-ink: #1b1819; ' +
+        '--special-lit-from: #ff3d9a; --special-lit-to: #ff9f1c',
       pill: 'linear-gradient(90deg, #ff3d9a, #ff9f1c)',
     });
   });
@@ -22,7 +23,8 @@ describe('specialNightBadge', () => {
       when: '21:30',
       style:
         '--special-from: #0891b2; --special-to: #7c3aed; ' +
-        '--special-ring: #0891b2, #7c3aed, #0891b2; --special-ink: #ffffff',
+        '--special-ring: #0891b2, #7c3aed, #0891b2; --special-ink: #ffffff; ' +
+        '--special-lit-from: #22d3ee; --special-lit-to: #a78bfa',
       pill: 'linear-gradient(90deg, #67e8f9, #c4b5fd)',
     });
   });

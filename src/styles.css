@@ -850,7 +850,7 @@ a ring and a glow, the ✓ in --go-badge) — rose into gold, by night about 14%
 and its Ci vado reward (GoBurst) in --go-from and --go-to, gold and rose. A congress or a concert
 (data-kind) in its own colours instead, which its row sets (specialNightBadge's style: its pin's
 gradient, --special-from and --special-to; its ring, --special-ring; the ink on its gradient,
---special-ink), and washed with them at rest too (--rest-wash), a little less: mixed over the card's
+--special-ink; its reward's lights, --special-lit-from and --special-lit-to), and washed with them at rest too (--rest-wash), a little less: mixed over the card's
 own --ev-surface, so they hold by day and by night, and a new special kind needs nothing here. Global,
 not in swipe-row.css: GoBurst and SpecialSign, inside the row, read them too. */
 app-swipe-row {
@@ -895,8 +895,9 @@ app-swipe-row[data-kind] {
   --go-gold: color-mix(in srgb, var(--special-from) 65%, var(--ev-text));
   --go-badge: linear-gradient(135deg, var(--special-from), var(--special-to));
   --go-badge-ink: var(--special-ink);
-  --go-from: var(--special-from);
-  --go-to: var(--special-to);
+  /* Its reward in its lights (SPECIAL_LIGHTS), bright where its gradient is deep. */
+  --go-from: var(--special-lit-from);
+  --go-to: var(--special-lit-to);
 }
 
 /* A ring in a gradient over an element's border (its own background, set where it's used): a special

@@ -41,6 +41,14 @@ export const CONCERT_NOTE_COLORS = ['#ffffff', ...CONCERT_LIGHTS];
 /** The party's gold: a congress's confetti and fireworks, the sblocco's sparks, the heart's burst. */
 export const PARTY_GOLD = '#ffd166';
 
+/** A special night's lights in its Ci vado reward (GoBurst): its flash, waves, beams and «CI VAI!».
+ * Its pin's gradient where that's bright already; a concert's body is deep (for its white glyph) and
+ * lit its reward dimly on a dark card, so it gets its stage lights at full strength. */
+export const SPECIAL_LIGHTS: Record<SpecialEventType, readonly [string, string]> = {
+  CONGRESS: SPECIAL_GRADIENTS.CONGRESS,
+  CONCERT: [PIN_COLORS.CONCERT, '#a78bfa'],
+};
+
 /** What ink reads on each special kind's gradient (its ✓ badge in Serate). */
 export const SPECIAL_INKS: Record<SpecialEventType, string> = {
   CONGRESS: '#1b1819',

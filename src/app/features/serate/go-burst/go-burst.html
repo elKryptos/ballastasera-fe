@@ -5,6 +5,9 @@
 <span class="fx-rays"></span>
 }
 @if (kind() === 'CONCERT') {
+@for (bar of eqBars; track $index) {
+<span class="fx-eq" [style]="bar.style"></span>
+}
 <span class="fx-beam fx-beam-left"></span>
 <span class="fx-beam fx-beam-right"></span>
 }
@@ -29,7 +32,7 @@
 @for (n of notes; track $index) {
 <span class="fx-p" [style]="n.at">
   <span class="fx-note" [style]="n.style">
-    <svg viewBox="0 0 10 11" [style.transform]="n.upright"><path [attr.d]="note" [attr.fill]="n.color" /></svg>
+    <svg viewBox="0 0 10 11" [style]="n.svg"><path [attr.d]="note" fill="currentColor" /></svg>
   </span>
 </span>
 }

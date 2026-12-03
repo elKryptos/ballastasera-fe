@@ -67,22 +67,31 @@ const PIECES: Partial<Record<GoBurstKind, Piece[]>> = {
   CONGRESS: [...FIREWORK_FLASHES, ...FIREWORK_SPARKS, ...RAIN],
 };
 
-/** A concert's Sul palco: eight notes flying up from the ✓, in white and its stage lights, each kept
- * upright (its svg turned back) as its way turns. */
-const NOTES = [-150, -128, -110, -95, -80, -65, -48, -30].map((angle, i) => ({
+/** A concert's Sul palco: twelve notes flying up from the ✓ three distances, swaying as they go, in
+ * white and its stage lights and glowing in them, each kept upright (its svg turned back) as its way
+ * turns. */
+const NOTES = [-156, -142, -128, -116, -104, -92, -80, -68, -56, -44, -32, -20].map((angle, i) => ({
   at: `${FROM_CHECK}; transform: rotate(${angle}deg)`,
-  style: `animation-delay: ${(i % 4) * 0.08}s`,
-  upright: `rotate(${-angle}deg)`,
-  color: CONCERT_NOTE_COLORS[i % CONCERT_NOTE_COLORS.length],
+  style: `--fly: ${[100, 128, 112][i % 3]}px; animation-delay: ${((i % 4) * 0.07).toFixed(2)}s`,
+  svg: `transform: rotate(${-angle}deg); color: ${CONCERT_NOTE_COLORS[i % CONCERT_NOTE_COLORS.length]}`,
+}));
+
+/** A concert's equaliser: bars along the foot of the row, behind its content, jumping to the beat, each
+ * to its own height (--peak) and a beat of its own. */
+const EQ_PEAKS = [0.9, 0.55, 1, 0.7, 0.45, 0.85, 0.6, 0.95, 0.5];
+const EQ_BARS = Array.from({ length: 18 }, (_, i) => ({
+  style:
+    `left: ${(1 + i * 5.5).toFixed(1)}%; --peak: ${EQ_PEAKS[i % EQ_PEAKS.length]}; ` +
+    `animation-delay: ${(((i * 5) % 7) * 0.025).toFixed(3)}s`,
 }));
 
 /**
  * The reward for saying Ci vado on a Serate row (canvas «Menu rivisto», the Prova and its note «Ci
  * vado · la ricompensa»), 1.3 s, CSS only. Any night gets the sblocco: a warm flash, gold rays and
  * waves from the ✓, sparks, a shine across, «CI VAI!» and a «+1». A congress its Fuochi: fireworks
- * over the row and confetti raining down it. A concert its Sul palco: two stage lights crossing it,
- * sound waves and notes from the ✓. A special night's in its pin's colours, which its row passes down
- * (--special-from, --special-to). In three parts, wherever SwipeRow puts them: `back`, behind the
+ * over the row and confetti raining down it. A concert its Sul palco: a strobe on the row's double
+ * beat, two stage lights sweeping it, an equaliser along its foot, sound waves and notes from the ✓.
+ * A special night's in its lights, which its row passes down (--go-from, --go-to). In three parts, wherever SwipeRow puts them: `back`, behind the
  * row's content and clipped to its card; `front`, over it (the sblocco's shine); `out`, what flies out
  * of the row, from its host, past the card's clip. With "Riduci movimento" there's none of it.
  */
@@ -98,5 +107,6 @@ export class GoBurst {
 
   protected readonly pieces = PIECES;
   protected readonly notes = NOTES;
+  protected readonly eqBars = EQ_BARS;
   protected readonly note = CONCERT_NOTE;
 }

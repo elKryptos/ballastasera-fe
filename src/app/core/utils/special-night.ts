@@ -3,6 +3,7 @@ import {
   EVENT_TYPE_LABELS,
   SPECIAL_GRADIENTS,
   SPECIAL_INKS,
+  SPECIAL_LIGHTS,
   SPECIAL_PILL_GRADIENTS,
   SPECIAL_RINGS,
 } from '../config/map-pins';
@@ -14,18 +15,20 @@ type SpecialNight = { eventType: EventType; startAt: string; endAt: string };
 
 /** Each special kind's look in a list, worked out once: what its card (or its Serate row) sets as its
  * style — its pin's gradient (--special-from, --special-to: its glow, its row's colours), its ring
- * (--special-ring, a conic gradient's stops) and the ink on its gradient (--special-ink) — and its
- * pill's background. */
+ * (--special-ring, a conic gradient's stops), the ink on its gradient (--special-ink) and the lights of
+ * its Ci vado reward (--special-lit-from, --special-lit-to) — and its pill's background. */
 const LOOKS = Object.fromEntries(
   SPECIAL_EVENT_TYPES.map((type) => {
     const [from, to] = SPECIAL_GRADIENTS[type];
     const [pillFrom, pillTo] = SPECIAL_PILL_GRADIENTS[type];
+    const [litFrom, litTo] = SPECIAL_LIGHTS[type];
     return [
       type,
       {
         style:
           `--special-from: ${from}; --special-to: ${to}; ` +
-          `--special-ring: ${SPECIAL_RINGS[type]}; --special-ink: ${SPECIAL_INKS[type]}`,
+          `--special-ring: ${SPECIAL_RINGS[type]}; --special-ink: ${SPECIAL_INKS[type]}; ` +
+          `--special-lit-from: ${litFrom}; --special-lit-to: ${litTo}`,
         pill: `linear-gradient(90deg, ${pillFrom}, ${pillTo})`,
       },
     ];

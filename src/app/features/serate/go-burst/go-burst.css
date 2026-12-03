@@ -73,27 +73,57 @@ gold and rose, a special night's own. */
   animation-delay: 0.3s;
 }
 
-/* A concert's two stage lights, in its colours, from above the row, sweeping across it. */
+/* A concert's flash strobes on the row's double beat (swipe-row.css, go-beat: 0.9 s, its peaks at 10%
+and 34%). */
+:host([data-kind='CONCERT']) .fx-flash {
+  animation: go-strobe 0.9s ease-out both;
+}
+
+/* A concert's two stage lights, in its colours, from above the row, sweeping it there and back: hot
+at the lamp, soft at the edges (the mask), fading down the row. */
 .fx-beam {
   position: absolute;
-  top: -30px;
-  width: 70px;
-  height: 240px;
+  top: -40px;
+  width: 110px;
+  height: 260px;
   transform-origin: 50% 0;
-  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
   opacity: 0;
 }
 
 .fx-beam-left {
-  left: 30px;
-  background: linear-gradient(color-mix(in srgb, var(--wave) 60%, transparent), transparent);
+  left: 20px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--wave) 70%, #fff),
+    color-mix(in srgb, var(--wave) 60%, transparent) 40%,
+    transparent 90%
+  );
   animation: go-beam-left 1.3s ease-in-out both;
 }
 
 .fx-beam-right {
-  right: 30px;
-  background: linear-gradient(color-mix(in srgb, var(--wave-2) 60%, transparent), transparent);
+  right: 20px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--wave-2) 70%, #fff),
+    color-mix(in srgb, var(--wave-2) 60%, transparent) 40%,
+    transparent 90%
+  );
   animation: go-beam-right 1.3s 0.1s ease-in-out both;
+}
+
+/* A concert's equaliser along the row's foot, behind its content: a bar every 5.5% (inline), up to
+--peak of its height, in its two colours. */
+.fx-eq {
+  position: absolute;
+  bottom: 0;
+  width: 3.5%;
+  height: 55%;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to top, var(--wave), var(--wave-2));
+  opacity: 0.4;
+  transform-origin: 50% 100%;
+  animation: go-eq 1.3s ease-out both;
 }
 
 .fx-shine {
@@ -172,19 +202,21 @@ gold and rose, a special night's own. */
   animation: go-rain 1.4s cubic-bezier(0.3, 0.1, 0.6, 1) both;
 }
 
+/* Its way (--fly) inline; it sways across it as it goes. */
 .fx-note {
   position: absolute;
-  animation: go-note 1.2s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation: go-note 1.25s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
+/* Glowing in its own colour (inline, `color`), outlined so it reads on a light card too. */
 .fx-note svg {
   position: absolute;
-  left: -5px;
-  top: -6px;
-  width: 11px;
-  height: 12px;
+  left: -7px;
+  top: -8px;
+  width: 15px;
+  height: 16.5px;
   overflow: visible;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 5px currentColor);
 }
 
 .fx-stamp {
@@ -246,31 +278,84 @@ gold and rose, a special night's own. */
   }
 }
 
-@keyframes go-beam-left {
+@keyframes go-strobe {
   0% {
-    transform: rotate(-40deg);
+    opacity: 0;
   }
-  20%,
-  80% {
+  8% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.15;
+  }
+  34% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: rotate(35deg);
+  }
+}
+
+@keyframes go-beam-left {
+  0% {
+    transform: rotate(-45deg);
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-8deg);
   }
 }
 
 @keyframes go-beam-right {
   0% {
-    transform: rotate(40deg);
+    transform: rotate(45deg);
   }
-  20%,
+  15%,
   80% {
     opacity: 1;
   }
+  50% {
+    transform: rotate(-32deg);
+  }
   100% {
     opacity: 0;
-    transform: rotate(-35deg);
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes go-eq {
+  0% {
+    transform: scaleY(0.05);
+  }
+  10% {
+    transform: scaleY(var(--peak));
+  }
+  22% {
+    transform: scaleY(calc(var(--peak) * 0.3));
+  }
+  34% {
+    transform: scaleY(calc(var(--peak) * 0.95));
+  }
+  48% {
+    transform: scaleY(calc(var(--peak) * 0.4));
+  }
+  62% {
+    transform: scaleY(calc(var(--peak) * 0.75));
+  }
+  80% {
+    opacity: 0.4;
+    transform: scaleY(calc(var(--peak) * 0.3));
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.05);
   }
 }
 
@@ -325,14 +410,20 @@ gold and rose, a special night's own. */
 @keyframes go-note {
   0% {
     opacity: 0;
-    transform: translateX(0) scale(0.4);
+    transform: translate(0, 0) scale(0.4);
   }
   15% {
     opacity: 1;
   }
+  35% {
+    transform: translate(calc(var(--fly) * 0.42), -7px) scale(1.25);
+  }
+  65% {
+    transform: translate(calc(var(--fly) * 0.74), 7px) scale(1.1);
+  }
   100% {
     opacity: 0;
-    transform: translateX(96px) scale(1.1);
+    transform: translate(var(--fly), 0) scale(0.9);
   }
 }
 

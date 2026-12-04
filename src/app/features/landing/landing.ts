@@ -9,7 +9,6 @@ import {
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -23,9 +22,7 @@ import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { TranslocoService, TranslocoPipe } from '@jsverse/transloco';
 import { writeLangCookie } from '../../core/i18n/lang-cookie';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
-import { PIN_COLORS, PIN_TYPES } from '../../core/config/map-pins';
-import { RegularEventType, isSpecialEventType } from '../../core/config/event-types';
-import { EventCardDto, EventType } from '../../core/models/event.model';
+import { EventCardDto } from '../../core/models/event.model';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
 import { CitiesService } from '../../core/services/cities.service';
 import { CityEventsService } from '../../core/services/city-events.service';
@@ -36,6 +33,10 @@ import { addressPrimary, addressTown, formatClock, formatPrice } from '../../cor
 const PANEL_ROWS = 4;
 /** Days the panel offers, from tonight on: the ones that have nights. */
 const PANEL_DAYS = 4;
+/** Flyers in the phones' strip of next nights; the rest are on the Serate tab. */
+const STRIP_NIGHTS = 10;
+/** Nights a day needs for the strip to be that day's alone. */
+const STRIP_MIN_DAY = 3;
 /** The weekday on a day's chip, in the page's language. */
 const LOCALES: Record<string, string> = { it: 'it-IT', en: 'en-GB', es: 'es-ES' };
 
@@ -66,14 +67,6 @@ interface PartnerCard {
   creditName?: string;
   /** Their handle, without the @. Links to instagram.com/<handle>. */
   creditHandle?: string;
-}
-
-/** One pin kind from the real map's legend, reproduced here so visitors
- * already recognise the shapes and colours once the map itself opens. */
-interface PinLegendItem {
-  type: EventType;
-  label: string;
-  color: string;
 }
 
 interface MediaItem {
@@ -115,21 +108,16 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private revealObserver?: IntersectionObserver;
-  /** Aborts every pointer listener this component attaches (ambient parallax,
-   * map tilt) in one shot — see ngOnDestroy. */
+  /** Aborts the pointer listener of the ambient parallax — see ngOnDestroy. */
   private readonly listenerAbort = new AbortController();
 
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
-  private readonly teaserVisual = viewChild<ElementRef<HTMLAnchorElement>>('teaserVisual');
 
-  async ngAfterViewInit(): Promise<void> {
+  ngAfterViewInit(): void {
     this.setupRevealAnimations();
-    if (this.isBrowser) {
-      if (!this.prefersReducedMotion()) {
-        this.setupAmbientParallax();
-        this.setupTeaserTilt();
-      }
+    if (this.isBrowser && !this.prefersReducedMotion()) {
+      this.setupAmbientParallax();
     }
   }
 
@@ -189,39 +177,6 @@ export class Landing implements AfterViewInit, OnDestroy {
         });
       },
       { passive: true, signal: this.listenerAbort.signal },
-    );
-  }
-
-  /**
-   * The map preview tilts toward the cursor and reveals a spotlight under
-   * it (see .teaser-visual in landing.css) — a small "it's alive" flourish
-   * on the section's hero element, reset flat on pointerleave.
-   */
-  private setupTeaserTilt(): void {
-    const el = this.teaserVisual()?.nativeElement;
-    if (!el) return;
-
-    el.addEventListener(
-      'pointermove',
-      (event: PointerEvent) => {
-        const rect = el.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width;
-        const py = (event.clientY - rect.top) / rect.height;
-        el.style.setProperty('--tiltx', `${(px - 0.5) * 10}deg`);
-        el.style.setProperty('--tilty', `${(0.5 - py) * 10}deg`);
-        el.style.setProperty('--spot-x', `${px * 100}%`);
-        el.style.setProperty('--spot-y', `${py * 100}%`);
-      },
-      { passive: true, signal: this.listenerAbort.signal },
-    );
-
-    el.addEventListener(
-      'pointerleave',
-      () => {
-        el.style.setProperty('--tiltx', '0deg');
-        el.style.setProperty('--tilty', '0deg');
-      },
-      { signal: this.listenerAbort.signal },
     );
   }
 
@@ -382,12 +337,32 @@ export class Landing implements AfterViewInit, OnDestroy {
   protected readonly shownNights = computed(() => this.day()?.nights.slice(0, PANEL_ROWS) ?? []);
   protected readonly moreCount = computed(() => Math.max(0, (this.day()?.nights.length ?? 0) - PANEL_ROWS));
 
-  /** In December, the nights of the 31st: the Capodanno card's flyers. */
-  protected readonly newYearsEve = computed(() => {
+  /** Phones: the strip's day, as in "Venerdì 4 · 6 serate": the first day with nights, when it has
+   * enough of them to fill the strip; null when it doesn't, and the strip runs on into the next days. */
+  protected readonly stripDay = computed(() => {
+    const first = this.days()[0];
+    return first && first.nights.length >= STRIP_MIN_DAY ? first : null;
+  });
+
+  /** Phones: the strip of flyers under the H1, the strip's day or the next nights whatever their day. */
+  protected readonly nextNights = computed(() =>
+    (this.stripDay()?.nights ?? this.upcoming() ?? []).slice(0, STRIP_NIGHTS),
+  );
+
+  /** The night "Come funziona" slides to Ci vado: the first coming up with a flyer. */
+  protected readonly demoNight = computed(() => (this.upcoming() ?? []).find((event) => event.flyerUrl) ?? null);
+
+  /** The place on the phones' map card: the next night's venue, its flyer if there is one. */
+  protected readonly featured = computed(() => (this.upcoming() ?? []).find((event) => event.venueName) ?? null);
+
+  /** In December, the Capodanno card's flyer: the first of the 31st's nights that has one. */
+  protected readonly eveFlyer = computed(() => {
     const season = this.holidays();
-    if (!season) return [];
+    if (!season) return null;
     const eve = nightOn(season.year - 1, 11, 31);
-    return (this.upcoming() ?? []).filter((event) => nightOf(Date.parse(event.startAt)) === eve);
+    return (
+      (this.upcoming() ?? []).find((event) => event.flyerUrl && nightOf(Date.parse(event.startAt)) === eve)?.flyerUrl ?? null
+    );
   });
 
   private loadNights(): void {
@@ -417,6 +392,17 @@ export class Landing implements AfterViewInit, OnDestroy {
     return capitalize(new Date(night * DAY_MS).toLocaleDateString(locale, { ...options, timeZone: 'UTC' }).replace(/\./g, ''));
   }
 
+  /** The night an event belongs to (eventNight), for its day's name. */
+  protected nightOfEvent(event: EventCardDto): number {
+    return eventNight(event, this.now());
+  }
+
+  /** The town before the day on the map card's place: "Pioltello · ", or nothing. */
+  protected townOf(event: EventCardDto): string {
+    const town = addressTown(event.address);
+    return town ? `${town} · ` : '';
+  }
+
   protected isTonight(night: number): boolean {
     return night === nightOf(this.now());
   }
@@ -436,39 +422,6 @@ export class Landing implements AfterViewInit, OnDestroy {
     if (event.venueName) return town ? ` · ${town}` : '';
     return town ?? addressPrimary(event.address);
   }
-
-  /** Maps each EventType to the transloco key its legend chip shows. The
-   * special kinds (a congress) stay off this legend: they're rare, and
-   * the home page's content stays as it ranks. */
-  private static readonly LEGEND_LABEL_KEYS: Record<RegularEventType, string> = {
-    EVENT: 'legend.event',
-    SCHOOL: 'legend.school',
-    CLUB: 'legend.club',
-    BAR: 'legend.bar',
-    RESTAURANT: 'legend.restaurant',
-  };
-
-  /** Same theme tokens the rest of the UI uses for these accents — kept as
-   * CSS vars here (unlike PIN_COLORS' raw hex) so this flat legend list
-   * follows the current theme. The restaurant's brick red has no token: it's
-   * the pin's own, which reads on both grounds. */
-  private static readonly LEGEND_COLOR_VARS: Record<RegularEventType, string> = {
-    EVENT: 'var(--color-rose)',
-    SCHOOL: 'var(--color-violet)',
-    CLUB: 'var(--color-mint)',
-    BAR: 'var(--color-amber)',
-    RESTAURANT: PIN_COLORS.RESTAURANT,
-  };
-
-  /** Drawn by the same EventPinIcon as the real map's legend, so the
-   * surfaces can't drift apart. */
-  protected readonly legendPins: PinLegendItem[] = PIN_TYPES.filter(
-    (type): type is RegularEventType => !isSpecialEventType(type),
-  ).map((type) => ({
-    type,
-    label: Landing.LEGEND_LABEL_KEYS[type],
-    color: Landing.LEGEND_COLOR_VARS[type],
-  }));
 
   protected isHeld(beat: number): boolean {
     return beat % 4 === 0;

@@ -1,5 +1,5 @@
-import { EventDetailDto } from '../models/event.model';
-import { eventStructuredData } from './event-structured-data';
+import { EventCardDto, EventDetailDto } from '../models/event.model';
+import { eventStructuredData, nightsStructuredData } from './event-structured-data';
 
 const night = (overrides: Partial<EventDetailDto> = {}): EventDetailDto =>
   ({
@@ -67,5 +67,57 @@ describe('eventStructuredData', () => {
     expect(data['image']).toBeUndefined();
     expect(data['organizer']).toBeUndefined();
     expect(data['location']).toMatchObject({ name: 'Pioltello' });
+  });
+});
+
+const row = (overrides: Partial<EventCardDto> = {}): EventCardDto =>
+  ({
+    id: 'e2',
+    title: 'Capodanno Havana Night',
+    flyerUrl: null,
+    startAt: '2026-12-31T21:30:00Z',
+    endAt: '2027-01-01T04:00:00Z',
+    free: false,
+    price: 40,
+    currency: 'EUR',
+    latitude: 45.69,
+    longitude: 9.21,
+    address: 'Via Cristoforo Colombo 1, 20841, Carate Brianza, Lombardy, Italy',
+    organizerName: 'Polaris Studios',
+    organizerInstagram: 'polarisstudios',
+    venueName: 'Polaris Studios',
+    danceStyles: ['Salsa'],
+    status: 'PUBLISHED',
+    ...overrides,
+  }) as EventCardDto;
+
+describe('nightsStructuredData', () => {
+  it('lists the nights in order, each a dance event linking to its own page', () => {
+    const data = nightsStructuredData({ name: 'Capodanno', path: '/capodanno-latino-milano' }, [row(), row({ id: 'e3' })], 'Milano');
+    expect(data).toMatchObject({
+      '@type': 'ItemList',
+      url: 'https://ballastasera.it/capodanno-latino-milano',
+      numberOfItems: 2,
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          item: {
+            '@type': 'DanceEvent',
+            url: 'https://ballastasera.it/evento/e2',
+            location: { name: 'Polaris Studios', address: { addressLocality: 'Carate Brianza' } },
+            organizer: { name: 'Polaris Studios', url: 'https://www.instagram.com/polarisstudios/' },
+            offers: { price: 40 },
+          },
+        },
+        { position: 2, item: { url: 'https://ballastasera.it/evento/e3' } },
+      ],
+    });
+  });
+
+  it('places a night without a venue or a town in the address in the city', () => {
+    const data = nightsStructuredData({ name: 'Capodanno', path: '/x' }, [row({ venueName: null, address: 'Somewhere' })], 'Milano');
+    const item = (data['itemListElement'] as { item: Record<string, unknown> }[])[0].item;
+    expect(item['location']).toMatchObject({ name: 'Milano', address: { addressLocality: 'Milano' } });
   });
 });

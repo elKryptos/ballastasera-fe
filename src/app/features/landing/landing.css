@@ -113,6 +113,25 @@ kept in lockstep with it via the shared --header-h custom property. */
   padding-top: calc(var(--header-h) + 1rem);
 }
 
+/* The guide's wrap (/impara-a-ballare): the same side gutter at every width, kept in a variable so
+the flyer strip can run past it to the screen's edges. */
+.wrap {
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  padding-inline: var(--gutter);
+}
+
+/* Phones: the next nights' flyers scroll edge to edge, but start and snap at the gutter. */
+.bleed {
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.bleed::-webkit-scrollbar {
+  display: none;
+}
+
 /* app-navbar's sidebar only shows a fixed top bar (this same --header-h)
 on phones — on desktop it's a left icon rail instead, so the page needs
 left padding, not top, from md up. Scoped to .sidebar-layout (set only
@@ -279,9 +298,9 @@ the beat rather than dropping, which is what makes the tap stand out. */
   }
 }
 
-/* ---------- map teaser: the live pin ---------- */
+/* ---------- partners ---------- */
 
-/* The card drawings get the same violet glow as the teaser map preview. */
+/* The card drawings get a violet glow from the top. */
 .art {
   background-image: radial-gradient(85% 120% at 50% 0%,
     color-mix(in srgb, var(--color-violet) 32%, transparent), transparent 65%);
@@ -327,9 +346,7 @@ the beat rather than dropping, which is what makes the tap stand out. */
 .eyebrow,
 .line,
 .lead,
-.hero-cta,
-.map-teaser,
-.count {
+.hero-cta {
   animation: rise 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
@@ -338,8 +355,6 @@ the beat rather than dropping, which is what makes the tap stand out. */
 .line:nth-child(2) { animation-delay: 0.75s; }
 .lead { animation-delay: 1.05s; }
 .hero-cta { animation-delay: 1.3s; }
-.map-teaser { animation-delay: 1.5s; }
-.count { animation-delay: 1.65s; }
 
 /* A cinematic push-in: fades and de-blurs while easing down from a slight
 scale-up, instead of just sliding up flat. Shared by the hero's load-time
@@ -383,12 +398,7 @@ into view, so the appear effect isn't limited to just the first screenful. */
   }
 }
 
-/* Above-the-fold cascade (map-teaser, count): timed just after their own
-section finishes rising in. */
-.map-teaser .section-title { animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) 1.85s both; }
-.count .section-title { animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) 2s both; }
-
-/* Below-the-fold (social, partners): fires once the section scrolls into view. */
+/* Every section below the hero: fires once the section scrolls into view. */
 .reveal.in-view .section-title {
   animation: wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
 }
@@ -422,46 +432,13 @@ divider itself. */
   100% { opacity: 0; background-position: -100% 0; }
 }
 
-.map-teaser.hud-divider::before { animation: scanline 1.4s ease-out 1.6s both; }
-.count.hud-divider::before { animation: scanline 1.4s ease-out 1.75s both; }
 .reveal.hud-divider.in-view::before { animation: scanline 1.4s ease-out 0s both; }
-
-/* ---------- map teaser: cursor tilt + spotlight ---------- */
-
-/* --tiltx/--tilty/--spot-x/--spot-y are set from JS on pointer move (see
-setupTeaserTilt in landing.ts) — defaulting to a flat, centred spotlight
-when the listener isn't attached (no JS, or prefers-reduced-motion). */
-.teaser-visual {
-  --tiltx: 0deg;
-  --tilty: 0deg;
-  --spot-x: 50%;
-  --spot-y: 50%;
-  transform: perspective(900px) rotateX(var(--tilty)) rotateY(var(--tiltx));
-  transition: transform 0.25s ease-out;
-}
-
-.teaser-visual::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), rgba(255, 255, 255, 0.18), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-.teaser-visual:hover::after {
-  opacity: 1;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .eyebrow,
   .line,
   .lead,
   .hero-cta,
-  .map-teaser,
-  .count,
   .bar,
   .coffee-btn,
   .coffee-bounce,
@@ -479,10 +456,6 @@ when the listener isn't attached (no JS, or prefers-reduced-motion). */
 
   .section-title {
     clip-path: none;
-  }
-
-  .teaser-visual {
-    transition: none;
   }
 
   /* Still, but slid: Ci vado shows. */

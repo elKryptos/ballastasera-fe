@@ -14,6 +14,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { ToastService } from '../../core/services/toast.service';
 import { capitalize, nightDate, nightOf, nightOn } from '../../core/utils/event-filters';
 import { nightPlace } from '../../core/utils/event-format';
+import { nightsStructuredData } from '../../core/utils/event-structured-data';
 import { friendsWho } from '../../core/utils/profile-view';
 import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
@@ -134,13 +135,29 @@ export class Holidays {
 
   constructor() {
     const year = this.year;
+    const path = `/${HOLIDAYS_PATH}`;
+    const heading = `Capodanno latino a Milano ${year}`;
     this.seo.set(
       {
-        title: `Capodanno latino a Milano ${year}: serate di salsa e bachata`,
+        title: `${heading}: serate di salsa e bachata`,
         description: `Dove ballare a Capodanno ${year} a Milano e provincia: le serate di salsa, bachata e reggaeton del 31 dicembre, con orari, prezzi e locali. Aggiornate ogni giorno.`,
       },
-      `/${HOLIDAYS_PATH}`,
+      path,
     );
+
+    // The 31st's nights as data too (an ItemList of DanceEvents), for Google's events results: set
+    // once they're in, on the server as well, so the page goes out with them.
+    effect(() => {
+      const nights = this.newYearsEve();
+      if (!nights.length) return;
+      this.seo.setStructuredData(
+        nightsStructuredData(
+          { name: `${heading}: le serate del 31 dicembre`, path },
+          nights,
+          'Milano',
+        ),
+      );
+    });
 
     inject(CitiesService)
       .getCities()

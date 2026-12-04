@@ -5,7 +5,10 @@
     "titleLine2Plain": "dance",
     "titleLine2Highlight": "tonight?",
     "lead": "Salsa, bachata and more: Latin nights out in one place, updated day by day. We're in beta and starting from Milan: the map is already open.",
-    "ctaMap": "Open the map"
+    "ctaMap": "Open the map",
+    "checkNights": "{{count}} nights coming up",
+    "checkPlace": "Milan and its province",
+    "checkFree": "Free, no sign-in"
   },
   "tonight": {
     "title": "Coming up",
@@ -17,18 +20,18 @@
     "moreOne": "+ one more night",
     "all": "See all nights",
     "allCount": "See all {{count}} nights",
+    "allShort": "All →",
+    "allShortCount": "All {{count}} →",
+    "countNights": "{{count}} nights",
     "empty": "No nights in the coming days yet: venues post them during the week, check back soon.",
     "failed": "We can’t load the nights right now: they’re all in the list."
   },
-  "mapTeaser": {
-    "titlePrefix": "The map",
-    "titleHighlight": "in real time",
-    "badge": "Beta · Milan",
-    "description": "See <b class=\"font-semibold text-bone\">where people are dancing tonight</b>, night by night, in real time — freely, no sign-in needed. Every night has its own page, with times, price and how to get there. For now it covers <b class=\"font-semibold text-bone\">Milan and its province</b>, and the map itself is <b class=\"font-semibold text-bone\">in Italian</b>: we're opening it city by city.",
-    "hint": "No login to look around — only to like or join a night.",
-    "liveLabel": "Milan, live",
-    "titleIsLive": "is open",
-    "cta": "Explore the map"
+  "mapCard": {
+    "title": "What's near you?",
+    "text": "Clubs, schools and nights on the map of Milan and its province.",
+    "titleDesktop": "The map, live",
+    "textDesktop": "Every night is a pin: find the one closest to you.",
+    "live": "Milan, live"
   },
   "howItWorks": {
     "title": "How it works",
@@ -45,13 +48,6 @@
       "title": "Don’t go alone",
       "text": "See who else is going, invite your friends with a message, or tick «Cerco qualcuno» to find someone to dance with."
     }
-  },
-  "legend": {
-    "event": "Event",
-    "school": "School",
-    "club": "Club",
-    "bar": "Bar",
-    "restaurant": "Restaurant"
   },
   "count": {
     "title": "How to dance bachata",
@@ -97,11 +93,12 @@
   },
   "support": {
     "badge": "Behind the scenes",
-    "text": "I build Ballastasera <b class=\"font-medium text-bone\">on my own</b>, in the evenings, between one job and the next. I’m learning to dance and never knew where people were dancing: there was no place like this yet, so I made one. If it’s useful to you, buy me a coffee: it helps me keep it alive.",
+    "text": "Ballastasera started with a simple question: I’m learning to dance and never knew <b class=\"font-medium text-bone\">where to dance tonight</b>. I keep it going in the evenings, after work. If it’s useful to you, buy me a coffee: it helps keep it alive.",
     "coffeeCta": "Buy me a coffee"
   },
   "footer": {
-    "location": "Milan — Italy"
+    "location": "Milan — Italy",
+    "holidays": "Latin New Year's Eve in Milan"
   },
   "installBanner": {
     "title": "Install ballastasera",
@@ -114,7 +111,6 @@
     "eyebrow": "New Year's Eve · Milan and around",
     "title": "Where to dance on New Year's Eve?",
     "text": "The Latin nights of 31 December, and the rest of the holidays, on one page: times, prices and how to get there.",
-    "cta": "See the New Year's Eve nights",
-    "nights": "The nights of 31 December"
+    "cta": "See the New Year's Eve nights"
   }
 }

@@ -25,8 +25,40 @@
   </svg>
 </ng-template>
 
+<!-- What the hero says is included, one tick each. -->
+<ng-template #check>
+  <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-mint" fill="none" stroke="currentColor" stroke-width="2.2"
+    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </svg>
+</ng-template>
+
+<ng-template #arrow>
+  <svg viewBox="0 0 24 24" class="size-4 shrink-0 transition-transform group-hover:translate-x-1" fill="none"
+    stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+</ng-template>
+
+<!-- A night's day: "Stasera", "Domani", the weekday, past this week the date too (dayLabel, landing.ts). -->
+<ng-template #dayName let-night>@if (dayLabel(night); as label) {{{ label }}} @else {{{ (isTonight(night) ? 'tonight.tonight' : 'tonight.tomorrow') | transloco }}}</ng-template>
+
+<!-- A night's flyer, filling the box it's put in; its pin when it has none. -->
+<ng-template #flyerOrPin let-night let-size="size">@if (night.flyerUrl; as url) {<img class="absolute inset-0 size-full object-cover" [src]="url" alt="" loading="lazy" decoding="async" />} @else {<app-event-pin-icon [type]="night.eventType" [size]="size" />}</ng-template>
+
+<!-- Where a night is: the venue in mint, then the town (placeAfterVenue, landing.ts). -->
+<ng-template #where let-night>@if (night.venueName) {<span class="font-bold text-mint">{{ night.venueName }}</span>}{{ placeAfterVenue(night) }}</ng-template>
+
+<!-- When the nights didn't come, or there are none: under the panel and under the strip. -->
+<ng-template #nightsNote>@if (nightsFailed()) {<p class="text-[0.85rem] leading-relaxed text-lead">{{ 'tonight.failed' | transloco }}</p>} @else if (!nightsLoading() && !upcomingCount()) {<p class="text-[0.85rem] leading-relaxed text-lead">{{ 'tonight.empty' | transloco }}</p>}</ng-template>
+
+<!-- What a night costs, when it says. -->
+<ng-template #cost let-night>@if (night.free) {<span class="shrink-0 text-[0.85rem] font-extrabold text-mint">{{ 'tonight.free' | transloco }}</span>} @else if (price(night); as amount) {<span class="shrink-0 text-[0.85rem] font-extrabold text-amber">{{ amount }}</span>}</ng-template>
+
+
+<!-- With the new navbar, the beta badge shows from md up: on phones the H1 starts right under the top bar. -->
 <div class="top-right-float fixed z-header inline-flex shrink-0 items-center gap-2.5"
-  [class.sidebar-layout]="showNewNavbar">
+  [class.sidebar-layout]="showNewNavbar" [class.max-md:hidden]="showNewNavbar">
   @if (showNewNavbar) {
   <!-- app-navbar no longer carries this — pinned here instead, at every
       width. -->
@@ -80,9 +112,11 @@
 </a>
 }
 
-<div class="page relative z-10 mx-auto flex min-h-dvh max-w-295 flex-col gap-5 px-5 pb-5 sm:gap-10 sm:px-8"
-  [class.sidebar-layout]="showNewNavbar"
-  [appSidebarPush]="showNewNavbar">
+<!-- The sidebar's push (appSidebarPush) goes on this outer box and the width on the one inside, so the
+    rail never eats into the content: the guide's gutter (/impara-a-ballare), and up to 96rem wide, so big
+    screens are used rather than left as margins. -->
+<div class="page relative z-10 min-h-dvh pb-5" [class.sidebar-layout]="showNewNavbar" [appSidebarPush]="showNewNavbar">
+  <div class="wrap mx-auto flex w-full max-w-[96rem] flex-col gap-8 lg:gap-14">
   @if (!showNewNavbar) {
   <header class="sticky-header fixed inset-x-0 top-0 z-30">
     <div
@@ -108,30 +142,48 @@
   </header>
   }
 
-  <main class="flex flex-1 items-center mt-14 md:ml-4 lg:ml-4">
-    <div class="grid w-full items-center gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-      <!-- What the site is, in the words it ranks for: the eyebrow, the H1 and the lead stay as they were. -->
-      <div class="flex min-w-0 flex-col">
-        <p class="eyebrow mb-2 font-mono text-[0.7rem] tracking-[0.22em] text-amber uppercase sm:mb-6 sm:text-[0.78rem]">
+  <!-- The hero. Phones (direction B): the H1 and the lead, then the nights' flyers to scroll through.
+      Desktop (direction A): the same words on the left, with what's included, and the nights a day at a
+      time on the right. The eyebrow, the H1 and the lead are the words the home ranks for: one copy each. -->
+  <main class="mt-4 md:mt-14">
+    <div class="grid w-full items-start gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div class="flex min-w-0 flex-col lg:pt-4">
+        <p class="eyebrow mb-5 hidden font-mono text-[0.78rem] tracking-[0.22em] text-amber uppercase lg:block">
           {{ 'hero.eyebrow' | transloco }}
         </p>
 
         <h1
-          class="mb-3 font-display text-[clamp(1.95rem,8.6vw,7rem)] leading-[0.9] lg:text-[clamp(3rem,6vw,6.25rem)] font-extrabold tracking-[-0.035em] text-balance sm:mb-7">
-          <span class="line block">{{ 'hero.titleLine1' | transloco }}</span>
-          <span class="line block whitespace-nowrap">{{ 'hero.titleLine2Plain' | transloco }}<span
-              class="night text-rose">{{ 'hero.titleLine2Highlight' | transloco }}</span></span>
+          class="mb-3 font-display text-[clamp(2.5rem,10.5vw,3rem)] leading-[0.92] font-extrabold tracking-[-0.035em] sm:mb-5 lg:text-[clamp(2.75rem,4.6vw,4.75rem)]">
+          <span class="line block whitespace-nowrap">{{ 'hero.titleLine1' | transloco }} {{ 'hero.titleLine2Plain' | transloco }}</span>
+          <span class="line block"><span class="night text-rose">{{ 'hero.titleLine2Highlight' | transloco }}</span></span>
         </h1>
 
-        <p class="lead max-w-[46ch] text-[clamp(0.85rem,3.5vw,1.15rem)] leading-[1.35] text-lead sm:leading-relaxed">
+        <p class="lead max-w-[46ch] text-[1rem] leading-[1.45] text-lead lg:text-[1.1rem]">
           {{ 'hero.lead' | transloco }}
         </p>
+
+        <ul class="lead mt-6 hidden list-none flex-wrap gap-x-5 gap-y-2 p-0 text-[0.9rem] text-muted lg:flex">
+          @if (upcomingCount()) {
+          <li class="flex items-center gap-1.5">
+            <ng-container [ngTemplateOutlet]="check" />
+            {{ 'hero.checkNights' | transloco: { count: upcomingCount() } }}
+          </li>
+          }
+          <li class="flex items-center gap-1.5">
+            <ng-container [ngTemplateOutlet]="check" />
+            {{ 'hero.checkPlace' | transloco }}
+          </li>
+          <li class="flex items-center gap-1.5">
+            <ng-container [ngTemplateOutlet]="check" />
+            {{ 'hero.checkFree' | transloco }}
+          </li>
+        </ul>
       </div>
 
-      <!-- The answer to the H1, right under it: the next nights, a day at a time, each a link to its page.
+      <!-- Desktop: the answer to the H1, beside it: the next nights, a day at a time, each a link to its page.
           They come in the browser only (loadNights, landing.ts), so the prerendered page has the panel's
           shape — its placeholders and its two links — and nothing in it that would go stale. -->
-      <section class="hero-cta flex min-w-0 flex-col gap-3 rounded-3xl border border-line bg-ink-2/70 p-3 backdrop-blur-sm sm:p-3.5"
+      <section class="hero-cta hidden min-w-0 flex-col gap-3 rounded-3xl border border-line bg-ink-2/70 p-3.5 backdrop-blur-sm lg:flex"
         aria-labelledby="tonight-title">
         <h2 id="tonight-title" class="sr-only">{{ 'tonight.title' | transloco }}</h2>
 
@@ -145,11 +197,7 @@
           <button type="button" (click)="pickedNight.set(option.night)" [attr.aria-pressed]="option.night === day()?.night"
             class="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-[0.85rem] font-bold transition-colors"
             [class]="option.night === day()?.night ? 'border-bone bg-bone text-ink' : 'border-line text-lead hover:border-bone/40'">
-            @if (dayLabel(option.night); as label) {
-            {{ label }}
-            } @else {
-            {{ (isTonight(option.night) ? 'tonight.tonight' : 'tonight.tomorrow') | transloco }}
-            }
+            <ng-container [ngTemplateOutlet]="dayName" [ngTemplateOutletContext]="{ $implicit: option.night }" />
             <span class="font-mono text-[0.7rem] font-medium opacity-75">{{ option.nights.length }}</span>
           </button>
           }
@@ -157,7 +205,7 @@
 
         <ul class="flex list-none flex-col gap-2 p-0">
           @if (nightsLoading()) {
-          @for (placeholder of [1, 2, 3]; track placeholder) {
+          @for (placeholder of [1, 2, 3, 4]; track placeholder) {
           <li class="flex h-19.5 animate-pulse items-center gap-3 rounded-2xl border border-line bg-bone/4 p-1.75" aria-hidden="true">
             <span class="h-16 w-12 shrink-0 rounded-[0.625rem] bg-bone/8"></span>
             <span class="flex flex-1 flex-col gap-1.5">
@@ -172,22 +220,14 @@
             <a [routerLink]="['/evento', night.id]"
               class="flex min-h-19.5 items-center gap-3 rounded-2xl border border-line bg-bone/4 p-1.75 pr-3 no-underline transition-colors hover:border-bone/35 hover:bg-bone/8">
               <span class="relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] bg-ink-2">
-                @if (night.flyerUrl; as flyer) {
-                <img class="absolute inset-0 size-full object-cover" [src]="flyer" alt="" loading="lazy" decoding="async" />
-                } @else {
-                <app-event-pin-icon [type]="night.eventType" [size]="26" />
-                }
+                <ng-container [ngTemplateOutlet]="flyerOrPin" [ngTemplateOutletContext]="{ $implicit: night, size: 26 }" />
               </span>
               <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span class="text-[0.8rem] font-extrabold text-bone tabular-nums">{{ clock(night) }}</span>
                 <span class="truncate font-display text-[1rem] leading-tight font-extrabold text-bone">{{ night.title }}</span>
-                <span class="truncate text-[0.8rem] text-muted">@if (night.venueName) {<span class="font-bold text-mint">{{ night.venueName }}</span>}{{ placeAfterVenue(night) }}</span>
+                <span class="truncate text-[0.8rem] text-muted"><ng-container [ngTemplateOutlet]="where" [ngTemplateOutletContext]="{ $implicit: night }" /></span>
               </span>
-              @if (night.free) {
-              <span class="shrink-0 text-[0.85rem] font-extrabold text-mint">{{ 'tonight.free' | transloco }}</span>
-              } @else if (price(night); as cost) {
-              <span class="shrink-0 text-[0.85rem] font-extrabold text-amber">{{ cost }}</span>
-              }
+              <ng-container [ngTemplateOutlet]="cost" [ngTemplateOutletContext]="{ $implicit: night }" />
             </a>
           </li>
           }
@@ -198,21 +238,14 @@
           {{ (moreCount() === 1 ? 'tonight.moreOne' : 'tonight.more') | transloco: { count: moreCount() } }}
         </p>
         }
-        @if (nightsFailed()) {
-        <p class="px-1 text-[0.85rem] leading-relaxed text-lead">{{ 'tonight.failed' | transloco }}</p>
-        } @else if (!nightsLoading() && !days().length) {
-        <p class="px-1 text-[0.85rem] leading-relaxed text-lead">{{ 'tonight.empty' | transloco }}</p>
-        }
+        <ng-container [ngTemplateOutlet]="nightsNote" />
 
         <div class="flex flex-wrap gap-2">
           <a routerLink="/serate"
             class="group inline-flex min-h-12 flex-[1_1_11rem] cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose px-5 text-[0.9rem] font-bold text-ink no-underline shadow-[0_10px_26px_-8px_rgba(255,47,109,0.65)]
               transition-[background-color,transform] duration-200 hover:bg-rose-lit active:translate-y-px">
             {{ upcomingCount() ? ('tonight.allCount' | transloco: { count: upcomingCount() }) : ('tonight.all' | transloco) }}
-            <svg viewBox="0 0 24 24" class="size-4 shrink-0 transition-transform group-hover:translate-x-1" fill="none"
-              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
+            <ng-container [ngTemplateOutlet]="arrow" />
           </a>
           <a routerLink="/mappa"
             class="inline-flex min-h-12 flex-[1_1_9rem] cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-bone/5 px-5 text-[0.9rem] font-semibold text-bone no-underline
@@ -225,138 +258,142 @@
     </div>
   </main>
 
-  <!-- December: Capodanno's nights, on their own page (/capodanno-latino-milano), and the 31st's flyers to
-      scroll through. Only in the browser (holidays, landing.ts): the prerendered home stays as it is, all year. -->
-  @if (holidays(); as season) {
-  <section class="flex flex-col gap-4 rounded-2xl border border-amber/45 bg-linear-135 from-amber/15 to-rose/10 p-5 sm:p-6 md:ml-4 lg:ml-4"
-    aria-labelledby="holidays-title">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div class="flex flex-col gap-1.5">
-        <p class="font-mono text-[0.68rem] tracking-[0.16em] text-amber uppercase">
-          {{ 'holidays.eyebrow' | transloco: { year: season.year } }}
-        </p>
-        <h2 id="holidays-title" class="font-display text-xl font-bold tracking-[-0.02em] text-bone sm:text-2xl">{{ 'holidays.title' | transloco }}</h2>
-        <p class="max-w-[56ch] text-[0.9rem] leading-relaxed text-lead">{{ 'holidays.text' | transloco }}</p>
-      </div>
-      <a routerLink="/capodanno-latino-milano"
-        class="group inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-xl bg-amber px-5 text-[0.85rem] font-bold text-ink no-underline sm:self-auto">
-        {{ 'holidays.cta' | transloco }}
-        <svg viewBox="0 0 24 24" class="size-4 shrink-0 transition-transform group-hover:translate-x-1" fill="none"
-          stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
+  <!-- Phones: the next nights as flyers, side by side, edge to edge. Same nights as the desktop panel,
+      in the browser only, so the prerendered page keeps its placeholders and its link. -->
+  <section class="hero-cta -mt-2 flex flex-col gap-3 lg:hidden" aria-labelledby="next-title">
+    <div class="flex items-baseline justify-between gap-3">
+      <h2 id="next-title" class="font-display text-[1.35rem] font-extrabold tracking-[-0.01em] text-bone">
+        @if (stripDay(); as strip) {
+        <ng-container [ngTemplateOutlet]="dayName" [ngTemplateOutletContext]="{ $implicit: strip.night }" /> ·
+        {{ 'tonight.countNights' | transloco: { count: strip.nights.length } }}
+        } @else {
+        {{ 'tonight.title' | transloco }}
+        }
+      </h2>
+      <a routerLink="/serate" class="flex min-h-11 shrink-0 items-center text-[0.875rem] font-bold text-mint no-underline">
+        {{ upcomingCount() ? ('tonight.allShortCount' | transloco: { count: upcomingCount() }) : ('tonight.allShort' | transloco) }}
       </a>
     </div>
 
-    @if (newYearsEve().length) {
-    <ul class="-mx-5 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 sm:-mx-6 sm:px-6"
-      [attr.aria-label]="'holidays.nights' | transloco">
-      @for (night of newYearsEve(); track night.id) {
-      <li class="w-40 shrink-0 snap-start sm:w-44">
-        <a [routerLink]="['/evento', night.id]" class="group flex flex-col gap-1.5 no-underline">
-          <span class="relative flex aspect-4/5 items-center justify-center overflow-hidden rounded-xl border border-line bg-ink-2">
-            @if (night.flyerUrl; as flyer) {
-            <img class="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105" [src]="flyer"
-              alt="" loading="lazy" decoding="async" />
-            } @else {
-            <app-event-pin-icon [type]="night.eventType" [size]="40" />
-            }
+    <ul class="bleed flex list-none snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+      @if (nightsLoading()) {
+      @for (placeholder of [1, 2]; track placeholder) {
+      <li class="flex w-55 shrink-0 animate-pulse flex-col gap-2" aria-hidden="true">
+        <span class="aspect-4/5 rounded-[1.125rem] bg-bone/8"></span>
+        <span class="h-4 w-3/4 rounded-md bg-bone/8"></span>
+        <span class="h-3.5 w-1/2 rounded-md bg-bone/8"></span>
+      </li>
+      }
+      }
+      @for (night of nextNights(); track night.id) {
+      <li class="w-55 shrink-0 snap-start">
+        <a [routerLink]="['/evento', night.id]" class="flex flex-col gap-2 no-underline">
+          <span class="relative flex aspect-4/5 items-center justify-center overflow-hidden rounded-[1.125rem] border border-line bg-ink-2">
+            <ng-container [ngTemplateOutlet]="flyerOrPin" [ngTemplateOutletContext]="{ $implicit: night, size: 48 }" />
           </span>
-          <span class="flex justify-between gap-2 text-[0.78rem] font-extrabold text-bone tabular-nums">
-            {{ clock(night) }}
-            @if (night.free) {
-            <span class="text-mint">{{ 'tonight.free' | transloco }}</span>
-            } @else if (price(night); as cost) {
-            <span class="text-amber">{{ cost }}</span>
-            }
+          <span class="flex justify-between gap-2 text-[0.8rem] font-extrabold text-bone tabular-nums">
+            <span class="truncate">@if (!stripDay()) {<ng-container [ngTemplateOutlet]="dayName" [ngTemplateOutletContext]="{ $implicit: nightOfEvent(night) }" /> · }{{ clock(night) }}</span>
+            <ng-container [ngTemplateOutlet]="cost" [ngTemplateOutletContext]="{ $implicit: night }" />
           </span>
-          <span class="line-clamp-2 font-display text-[0.95rem] leading-tight font-extrabold text-bone">{{ night.title }}</span>
-          <span class="truncate text-[0.78rem] text-muted">{{ night.venueName ?? placeAfterVenue(night) }}</span>
+          <span class="line-clamp-2 font-display text-[1.05rem] leading-tight font-extrabold text-bone">{{ night.title }}</span>
+          <span class="truncate text-[0.8rem] text-muted"><ng-container [ngTemplateOutlet]="where" [ngTemplateOutletContext]="{ $implicit: night }" /></span>
         </a>
       </li>
       }
     </ul>
-    }
+
+    <ng-container [ngTemplateOutlet]="nightsNote" />
   </section>
-  }
 
-  <!-- The live map, aimed at dancers (not the organiser pitch further down):
-    free to browse, no login needed — only to like a night or say you're
-    going — and Milan the only city so far. -->
-  <section class="map-teaser hud-divider flex flex-col gap-6 border-t border-line pt-8 md:ml-4 lg:ml-4">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-      <h2 class="section-title font-display text-2xl font-bold tracking-[-0.02em] text-balance">
-        {{ 'mapTeaser.titlePrefix' | transloco }} <span class="text-mint">{{ 'mapTeaser.titleHighlight' | transloco }}</span><span> {{ 'mapTeaser.titleIsLive' | transloco }}</span>
-      </h2>
-      <p class="font-mono text-[0.7rem] tracking-[0.16em] text-amber uppercase">
-        {{ 'mapTeaser.badge' | transloco }}
-      </p>
-    </div>
-
-    <div class="grid gap-6 lg:grid-cols-[minmax(0,20rem)_1fr] lg:items-center">
-      <!-- A picture of the live map's basemap — rendered from /mappa's own
-        styles, one per theme (see MapSnapshot) — rather than the map itself:
-        here it's only a teaser, so no map library or tiles to load. -->
-      <a #teaserVisual routerLink="/mappa" aria-label="{{ 'hero.ctaMap' | transloco }}"
-        class="teaser-visual group relative isolate block aspect-4/5 w-full shrink-0 overflow-hidden rounded-3xl border border-line bg-ink-2/60 no-underline sm:aspect-square">
-        <app-map-snapshot variant="landing" class="pointer-events-none absolute inset-0" />
-        <span
-          class="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center gap-1.5 bg-linear-to-t from-ink/90 to-transparent px-3 pt-8 pb-3">
-          <span class="relative flex size-1.5 shrink-0">
-            <span class="absolute inline-flex size-full animate-ping rounded-full bg-rose opacity-75"></span>
-            <span class="relative inline-flex size-1.5 rounded-full bg-rose"></span>
-          </span>
-          <span class="font-mono text-[0.62rem] tracking-[0.14em] text-bone uppercase transition-transform group-hover:translate-x-0.5">
-            {{ 'mapTeaser.liveLabel' | transloco }}
-          </span>
+  <!-- Phones: the map as the second way in, tall, with a place on it. -->
+  <a routerLink="/mappa"
+    class="relative isolate block h-95 overflow-hidden rounded-3xl border border-line bg-ink-2 no-underline lg:hidden">
+    <app-map-snapshot variant="landing" class="pointer-events-none absolute inset-0" />
+    <span class="absolute inset-x-0 top-0 z-10 flex flex-col gap-1 bg-linear-to-b from-ink/95 to-transparent px-4.5 pt-4.5 pb-14">
+      <span class="font-display text-2xl font-extrabold tracking-[-0.01em] text-bone">{{ 'mapCard.title' | transloco }}</span>
+      <span class="text-[0.875rem] text-lead">{{ 'mapCard.text' | transloco }}</span>
+    </span>
+    <span class="absolute inset-x-4 bottom-4 z-10 flex items-center gap-3 rounded-2xl border border-line bg-ink-2/95 p-2.5 backdrop-blur-sm">
+      @if (featured(); as place) {
+      <span class="relative flex h-13 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[0.5625rem] bg-ink">
+        <ng-container [ngTemplateOutlet]="flyerOrPin" [ngTemplateOutletContext]="{ $implicit: place, size: 24 }" />
+      </span>
+      <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span class="truncate font-display text-[0.95rem] font-extrabold text-bone">{{ place.venueName }}</span>
+        <span class="truncate text-[0.8rem] text-muted">{{ townOf(place) }}<ng-container [ngTemplateOutlet]="dayName" [ngTemplateOutletContext]="{ $implicit: nightOfEvent(place) }" /> · {{ clock(place) }}</span>
+      </span>
+      } @else {
+      <span class="flex min-w-0 flex-1 items-center gap-2 pl-1.5">
+        <span class="relative flex size-1.5 shrink-0">
+          <span class="absolute inline-flex size-full animate-ping rounded-full bg-rose opacity-75"></span>
+          <span class="relative inline-flex size-1.5 rounded-full bg-rose"></span>
         </span>
-      </a>
+        <span class="truncate font-mono text-[0.68rem] tracking-[0.14em] text-bone uppercase">{{ 'mapCard.live' | transloco }}</span>
+      </span>
+      }
+      <span class="flex min-h-11 shrink-0 items-center rounded-xl bg-rose px-3.5 text-[0.875rem] font-bold text-ink">{{ 'hero.ctaMap' | transloco }}</span>
+    </span>
+  </a>
 
-      <div class="flex flex-col gap-4">
-        <p class="max-w-[60ch] text-[clamp(0.9rem,3.2vw,1.05rem)] leading-relaxed text-lead"
-          [innerHTML]="'mapTeaser.description' | transloco">
-        </p>
+  <!-- December: Capodanno's nights, on their own page (/capodanno-latino-milano), with a flyer of the 31st:
+      big on phones, beside the text on desktop, where the map sits next to it. Only in the browser (holidays,
+      landing.ts): the prerendered home stays as it is, all year. -->
+  <div [class]="holidays() ? 'grid gap-4 lg:grid-cols-2' : 'hidden lg:grid'">
+    @if (holidays(); as season) {
+    <a routerLink="/capodanno-latino-milano"
+      class="group flex flex-col overflow-hidden rounded-3xl border border-amber/45 bg-linear-135 from-amber/12 to-rose/8 no-underline lg:flex-row lg:gap-4 lg:p-4">
+      @if (eveFlyer(); as flyer) {
+      <img [src]="flyer" alt="" loading="lazy" decoding="async"
+        class="h-65 w-full shrink-0 object-cover object-top lg:h-33.5 lg:w-27 lg:self-start lg:rounded-2xl" />
+      }
+      <span class="flex flex-1 flex-col gap-2 p-5 lg:p-0 lg:py-0.5">
+        <span class="font-mono text-[0.68rem] tracking-[0.16em] text-amber uppercase">
+          {{ 'holidays.eyebrow' | transloco: { year: season.year } }}
+        </span>
+        <span class="font-display text-[1.6rem] leading-[1.05] font-extrabold tracking-[-0.01em] text-bone lg:text-[1.4rem]">{{ 'holidays.title' | transloco }}</span>
+        <span class="text-[0.875rem] leading-relaxed text-lead">{{ 'holidays.text' | transloco }}</span>
+        <span class="mt-auto inline-flex items-center gap-1.5 pt-1 text-[0.875rem] font-bold text-amber">
+          {{ 'holidays.cta' | transloco }}
+          <ng-container [ngTemplateOutlet]="arrow" />
+        </span>
+      </span>
+    </a>
+    }
 
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <a routerLink="/mappa"
-            class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-bone/95 px-5 py-3 text-[0.85rem] font-semibold text-ink no-underline
-              transition-all duration-200 hover:bg-bone active:translate-y-px">
-            <ng-container [ngTemplateOutlet]="mapPin" />
-            {{ 'mapTeaser.cta' | transloco }}
-          </a>
-          <p class="font-mono text-[0.7rem] text-muted">
-            {{ 'mapTeaser.hint' | transloco }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-line pt-4">
-          @for (pin of legendPins; track pin.label) {
-          <div class="flex items-center gap-1.5">
-            <app-event-pin-icon [type]="pin.type" [fill]="pin.color" [size]="28" />
-            <span class="font-mono text-[0.66rem] tracking-widest text-muted uppercase">{{ pin.label | transloco }}</span>
-          </div>
-          }
-        </div>
-      </div>
-    </div>
-  </section>
+    <!-- Desktop: the map, beside Capodanno. -->
+    <a routerLink="/mappa"
+      class="relative isolate hidden min-h-55 overflow-hidden rounded-3xl border border-line bg-ink-2 no-underline lg:block">
+      <app-map-snapshot variant="landing" class="pointer-events-none absolute inset-0" />
+      <span class="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 bg-linear-to-t from-ink/95 to-transparent px-5 pt-14 pb-4.5">
+        <span class="flex flex-col gap-1">
+          <span class="font-display text-[1.4rem] font-extrabold tracking-[-0.01em] text-bone">{{ 'mapCard.titleDesktop' | transloco }}</span>
+          <span class="text-[0.875rem] text-lead">{{ 'mapCard.textDesktop' | transloco }}</span>
+        </span>
+        <span class="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-rose px-4 text-[0.875rem] font-bold text-ink">
+          <ng-container [ngTemplateOutlet]="mapPin" />
+          {{ 'hero.ctaMap' | transloco }}
+        </span>
+      </span>
+    </a>
+  </div>
 
   <!-- What you do here, in three steps. The second shows the Serate rows' gesture: the card slides
-      right and uncovers Ci vado (.how-slide, landing.css). The third, who else goes, needs the social side. -->
-  <section class="reveal hud-divider flex flex-col gap-5 border-t border-line pt-8 md:ml-4 lg:ml-4">
-    <h2 class="section-title font-display text-2xl font-bold tracking-[-0.02em] text-balance">{{ 'howItWorks.title' | transloco }}</h2>
+      right and uncovers Ci vado (.how-slide, landing.css), on a real night when there's one with a flyer.
+      The third, who else goes, needs the social side. -->
+  <section class="reveal flex flex-col gap-5">
+    <h2 class="section-title font-display text-[1.75rem] font-extrabold tracking-[-0.02em] text-balance lg:text-[1.9rem]">{{ 'howItWorks.title' | transloco }}</h2>
 
-    <ol class="grid list-none gap-3 p-0 sm:grid-cols-2" [class]="socialOn ? 'lg:grid-cols-3' : ''">
-      <li class="flex flex-col gap-2.5 rounded-2xl border border-line bg-bone/3 p-5">
-        <span class="font-mono text-[0.7rem] text-amber" aria-hidden="true">01</span>
-        <h3 class="font-display text-lg leading-tight font-bold tracking-[-0.01em] text-bone">{{ 'howItWorks.find.title' | transloco }}</h3>
-        <p class="text-[0.9rem] leading-relaxed text-lead">{{ 'howItWorks.find.text' | transloco }}</p>
+    <ol class="grid list-none gap-3.5 p-0" [class]="socialOn ? 'md:grid-cols-3' : 'md:grid-cols-2'">
+      <li class="flex flex-col gap-2.5 rounded-[1.25rem] border border-line bg-ink-2/60 p-5">
+        <span class="font-mono text-[0.75rem] text-amber" aria-hidden="true">01</span>
+        <h3 class="font-display text-[1.25rem] leading-tight font-extrabold tracking-[-0.01em] text-bone">{{ 'howItWorks.find.title' | transloco }}</h3>
+        <p class="text-[0.95rem] leading-relaxed text-lead">{{ 'howItWorks.find.text' | transloco }}</p>
       </li>
-      <li class="flex flex-col gap-2.5 rounded-2xl border border-line bg-bone/3 p-5">
-        <span class="font-mono text-[0.7rem] text-amber" aria-hidden="true">02</span>
-        <h3 class="font-display text-lg leading-tight font-bold tracking-[-0.01em] text-bone">{{ 'howItWorks.go.title' | transloco }}</h3>
-        <span class="relative block h-14 overflow-hidden rounded-xl bg-rose" aria-hidden="true">
-          <span class="absolute inset-y-0 left-3.5 flex items-center gap-1.5 text-[0.85rem] font-extrabold text-ink">
+      <li class="flex flex-col gap-2.5 rounded-[1.25rem] border border-line bg-ink-2/60 p-5">
+        <span class="font-mono text-[0.75rem] text-amber" aria-hidden="true">02</span>
+        <h3 class="font-display text-[1.25rem] leading-tight font-extrabold tracking-[-0.01em] text-bone">{{ 'howItWorks.go.title' | transloco }}</h3>
+        <span class="relative block h-14.5 overflow-hidden rounded-[0.875rem] bg-mint" aria-hidden="true">
+          <span class="absolute inset-y-0 left-3.5 flex items-center gap-1.5 text-[0.875rem] font-extrabold text-ink">
             <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
@@ -364,21 +401,26 @@
             </svg>
             {{ 'howItWorks.go.demo' | transloco }}
           </span>
-          <span class="how-slide absolute inset-0 flex items-center gap-2.5 rounded-xl border border-line bg-ink-2 px-2">
-            <span class="h-10 w-7.5 shrink-0 rounded-md bg-linear-135 from-amber via-rose to-violet"></span>
+          <span class="how-slide absolute inset-0 flex items-center gap-2.5 rounded-[0.875rem] border border-line bg-ink-2 px-2.5">
+            @if (demoNight(); as demo) {
+            <img class="h-10.5 w-8 shrink-0 rounded-md object-cover" [src]="demo.flyerUrl" alt="" loading="lazy" decoding="async" />
+            <span class="truncate font-display text-[0.95rem] font-extrabold text-bone">{{ demo.title }}</span>
+            } @else {
+            <span class="h-10.5 w-8 shrink-0 rounded-md bg-linear-135 from-amber via-rose to-violet"></span>
             <span class="flex flex-col gap-1">
               <span class="h-2.5 w-24 rounded-full bg-bone/30"></span>
               <span class="h-2 w-16 rounded-full bg-bone/15"></span>
             </span>
+            }
           </span>
         </span>
-        <p class="text-[0.9rem] leading-relaxed text-lead">{{ 'howItWorks.go.text' | transloco }}</p>
+        <p class="text-[0.95rem] leading-relaxed text-lead">{{ 'howItWorks.go.text' | transloco }}</p>
       </li>
       @if (socialOn) {
-      <li class="flex flex-col gap-2.5 rounded-2xl border border-line bg-bone/3 p-5">
-        <span class="font-mono text-[0.7rem] text-amber" aria-hidden="true">03</span>
-        <h3 class="font-display text-lg leading-tight font-bold tracking-[-0.01em] text-bone">{{ 'howItWorks.together.title' | transloco }}</h3>
-        <p class="text-[0.9rem] leading-relaxed text-lead">{{ 'howItWorks.together.text' | transloco }}</p>
+      <li class="flex flex-col gap-2.5 rounded-[1.25rem] border border-line bg-ink-2/60 p-5">
+        <span class="font-mono text-[0.75rem] text-amber" aria-hidden="true">03</span>
+        <h3 class="font-display text-[1.25rem] leading-tight font-extrabold tracking-[-0.01em] text-bone">{{ 'howItWorks.together.title' | transloco }}</h3>
+        <p class="text-[0.95rem] leading-relaxed text-lead">{{ 'howItWorks.together.text' | transloco }}</p>
       </li>
       }
     </ol>
@@ -386,7 +428,7 @@
 
   <!-- The bachata count: three steps then a tap, once to the right, once to the left.
       The bars run on a 4s loop — one beat every 0.5s. -->
-  <section class="count hud-divider flex flex-col gap-4 border-t border-line pt-5 md:ml-4 lg:ml-4">
+  <section class="count reveal hud-divider flex flex-col gap-4 border-t border-line pt-5">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
       <h2 class="section-title font-display text-lg font-bold tracking-[-0.02em]">{{ 'count.title' | transloco }}</h2>
       <p class="font-mono text-[0.7rem] tracking-[0.16em] text-muted uppercase">
@@ -423,17 +465,14 @@
       class="group inline-flex min-h-11 items-center gap-2 self-start rounded-xl border border-line bg-bone/5 px-4 text-[0.85rem] font-semibold text-bone no-underline
         transition-[background-color,border-color] duration-200 hover:border-bone/40 hover:bg-bone/10">
       {{ 'count.learnCta' | transloco }}
-      <svg viewBox="0 0 24 24" class="size-4 shrink-0 transition-transform group-hover:translate-x-1" fill="none"
-        stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
+      <ng-container [ngTemplateOutlet]="arrow" />
     </a>
     }
   </section>
 
   <!-- Nothing is fetched from YouTube or Instagram until the visitor presses play. -->
   @if (media.length) {
-  <section id="video" class="social reveal hud-divider flex flex-col gap-5 border-t border-line pt-8 md:ml-4 lg:ml-4">
+  <section id="video" class="social reveal hud-divider flex flex-col gap-5 border-t border-line pt-8">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
       <h2 class="section-title font-display text-2xl font-bold tracking-[-0.02em]">{{ 'social.title' | transloco }}</h2>
       <p class="font-mono text-[0.7rem] tracking-[0.16em] text-amber uppercase">
@@ -456,7 +495,7 @@
   }
 
   <!-- For the other side of the page: whoever puts the nights on. -->
-  <section class="partners reveal hud-divider flex flex-col gap-6 border-t border-line pt-8 md:ml-4 lg:ml-4">
+  <section class="partners reveal hud-divider flex flex-col gap-6 border-t border-line pt-8">
     <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
       <h2 class="section-title font-display text-2xl font-bold tracking-[-0.02em] text-balance">
         {{ 'partners.titleQuestion' | transloco }} <span class="text-amber">{{ 'partners.titleHighlight' | transloco }}</span>
@@ -555,7 +594,7 @@
 
   <!-- A short, honest note from the one who makes it, deliberately styled apart from
     the structured sections above it — a postcard, not another feature block. -->
-  <section class="support-wrap reveal flex justify-center pt-4 md:ml-4 lg:ml-4">
+  <section class="support-wrap reveal flex justify-center pt-4">
     <div
       class="support relative flex w-full max-w-4xl flex-col items-center gap-5 rounded-[1.75rem] border border-dashed border-amber/45 bg-bone/[0.035] p-6 text-center backdrop-blur-sm sm:flex-row sm:justify-between sm:gap-6 sm:p-8 sm:text-left">
       <span
@@ -583,15 +622,19 @@
   </section>
 
   <footer
-    class="reveal flex flex-col items-center gap-x-7 gap-y-3 text-center font-mono text-[0.72rem] text-muted sm:flex-row sm:flex-wrap sm:justify-between sm:text-left md:ml-4 lg:ml-4">
+    class="reveal flex flex-col items-center gap-x-7 gap-y-3 text-center font-mono text-[0.72rem] text-muted sm:flex-row sm:flex-wrap sm:justify-between sm:text-left">
     <span>© {{ year }} ballastasera</span>
     <span class="tracking-[0.04em]">ballastasera.it · ballastasera.com</span>
     <span class="hidden tracking-[0.04em] sm:inline">{{ 'footer.location' | transloco }}</span>
+    <!-- All year and in the prerendered page: the home's link to the Capodanno page, which Google
+        follows from the site's strongest page. The December card above is the browser's only. -->
+    <a routerLink="/capodanno-latino-milano" class="no-underline transition-colors hover:text-bone">{{ 'footer.holidays' | transloco }}</a>
     <nav class="flex gap-4.5" aria-label="Social">
       <a href="https://www.instagram.com/ballastasera.it/" target="_blank" rel="noopener noreferrer"
         class="no-underline transition-colors hover:text-green-500">Instagram</a>
     </nav>
   </footer>
+  </div>
 </div>
 
 <app-install-banner />

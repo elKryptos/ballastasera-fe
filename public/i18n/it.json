@@ -5,7 +5,10 @@
     "titleLine2Plain": "balla",
     "titleLine2Highlight": "stasera?",
     "lead": "Salsa, bachata e molto altro: le serate latine in un posto solo, aggiornate giorno per giorno. Siamo in beta e si parte da Milano: la mappa è già aperta.",
-    "ctaMap": "Apri la mappa"
+    "ctaMap": "Apri la mappa",
+    "checkNights": "{{count}} serate in arrivo",
+    "checkPlace": "Milano e provincia",
+    "checkFree": "Gratis, senza accedere"
   },
   "tonight": {
     "title": "Le prossime serate",
@@ -17,18 +20,18 @@
     "moreOne": "+ un’altra serata",
     "all": "Vedi tutte le serate",
     "allCount": "Vedi tutte le {{count}} serate",
+    "allShort": "Tutte →",
+    "allShortCount": "Tutte e {{count}} →",
+    "countNights": "{{count}} serate",
     "empty": "Nei prossimi giorni non c’è ancora nessuna serata: i locali le pubblicano durante la settimana, torna a trovarci.",
     "failed": "Non riusciamo a caricare le serate in questo momento: le trovi tutte nella lista."
   },
-  "mapTeaser": {
-    "titlePrefix": "La mappa",
-    "titleHighlight": "in tempo reale",
-    "badge": "Beta · Milano",
-    "description": "Guarda <b class=\"font-semibold text-bone\">dove si balla proprio stasera</b>, serata per serata, in tempo reale — liberamente, senza bisogno di accedere. Ogni serata ha la sua pagina, con orari, prezzo e come arrivarci. Per ora copre <b class=\"font-semibold text-bone\">Milano e provincia</b>: la apriamo città dopo città.",
-    "hint": "Niente login per guardare — solo per mettere like o partecipare.",
-    "liveLabel": "Milano, in diretta",
-    "titleIsLive": "è aperta",
-    "cta": "Esplora la mappa"
+  "mapCard": {
+    "title": "Cosa c'è vicino a te?",
+    "text": "Locali, scuole e serate sulla mappa di Milano e provincia.",
+    "titleDesktop": "La mappa, in diretta",
+    "textDesktop": "Ogni serata è un pin: trova quella più vicina a te.",
+    "live": "Milano, in diretta"
   },
   "howItWorks": {
     "title": "Come funziona",
@@ -45,13 +48,6 @@
       "title": "Non andarci da solo",
       "text": "Guarda chi altro ci va, invita i tuoi amici con un messaggio o segna «Cerco qualcuno» per trovare con chi ballare."
     }
-  },
-  "legend": {
-    "event": "Evento",
-    "school": "Scuola",
-    "club": "Discoteca",
-    "bar": "Bar",
-    "restaurant": "Ristorante"
   },
   "count": {
     "title": "Come si balla la bachata",
@@ -97,11 +93,12 @@
   },
   "support": {
     "badge": "Dietro le quinte",
-    "text": "Ballastasera lo faccio <b class=\"font-medium text-bone\">io, da solo</b>, la sera, tra un lavoro e l’altro. Sto imparando a ballare e non sapevo mai dove si ballava: un posto così non c’era ancora, e allora l’ho fatto. Se ti è utile, offrimi un caffè: mi aiuta a tenerlo vivo.",
+    "text": "Ballastasera è nato da una domanda semplice: sto imparando a ballare e non sapevo mai <b class=\"font-medium text-bone\">dove si balla stasera</b>. Lo porto avanti la sera, dopo il lavoro. Se ti è utile, offrimi un caffè: aiuta a tenerlo vivo.",
     "coffeeCta": "Offrimi un caffè"
   },
   "footer": {
-    "location": "Milano — Italia"
+    "location": "Milano — Italia",
+    "holidays": "Capodanno latino a Milano"
   },
   "installBanner": {
     "title": "Installa ballastasera",
@@ -114,7 +111,6 @@
     "eyebrow": "Capodanno {{year}} · Milano e provincia",
     "title": "Dove si balla a Capodanno?",
     "text": "Le serate latine del 31 dicembre, e le altre delle feste, in una pagina sola: orari, prezzi e come arrivarci.",
-    "cta": "Vedi le serate di Capodanno",
-    "nights": "Le serate del 31 dicembre"
+    "cta": "Vedi le serate di Capodanno"
   }
 }

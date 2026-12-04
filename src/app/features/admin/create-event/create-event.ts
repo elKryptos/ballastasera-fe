@@ -16,9 +16,11 @@ import { EventsService } from '../../../core/services/events.service';
 import { CitiesService } from '../../../core/services/cities.service';
 import { DanceStylesService } from '../../../core/services/dance-styles.service';
 import { VenuesService } from '../../../core/services/venues.service';
+import { OrganizersService } from '../../../core/services/organizers.service';
 import { EventCreateDto, EventDetailDto, EventType } from '../../../core/models/event.model';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
+import { VenuesSummaryDto } from '../../../core/models/venue.model';
 import { EVENT_TYPE_CHOICES } from '../../../core/config/event-types';
 import { instagramUrl as toInstagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
@@ -60,6 +62,7 @@ export class CreateEvent {
   private readonly citiesService = inject(CitiesService);
   private readonly danceStylesService = inject(DanceStylesService);
   private readonly venuesService = inject(VenuesService);
+  private readonly organizersService = inject(OrganizersService);
   private readonly router = inject(Router);
 
   readonly eventTypes = EVENT_TYPE_CHOICES;
@@ -118,6 +121,9 @@ export class CreateEvent {
   protected readonly address = injectAddressSearch(this.form.controls);
   protected readonly venue = injectVenuePicker(this.form.controls, this.address.search);
 
+  /** The venue the last organizer brought in: a new organizer may replace it, never one picked by hand. */
+  private autofilledVenueId: string | null = null;
+
   protected openOrganizerDropdown(): void {
     this.organizerAutocomplete()?.open();
   }
@@ -167,6 +173,37 @@ export class CreateEvent {
       .subscribe(([organizer, venue]) => {
         this.form.controls.instagramUrl.setValue(venue.instagramUrl ?? organizer.instagramUrl ?? '');
         this.form.controls.whatsappUrl.setValue(venue.whatsappUrl ?? organizer.whatsappUrl ?? '');
+      });
+
+    // An organizer with just the one venue linked to its page: that's where the night is. Its city
+    // (by name: the summary has no id) goes first, since changing the city drops the venue; its name
+    // in the search keeps it in the picker's list, which then fills in the address.
+    toObservable(this.organizer.selected)
+      .pipe(
+        switchMap((organizer) =>
+          organizer
+            ? this.organizersService.getVenues(organizer.id).pipe(catchError(() => of<VenuesSummaryDto[]>([])))
+            : of<VenuesSummaryDto[]>([]),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((venues) => {
+        const current = this.form.controls.venueId.value;
+        if (current && current !== this.autofilledVenueId) {
+          return; // Picked by hand.
+        }
+        const city = venues.length === 1 ? this.cities().find((c) => c.name === venues[0].cityName) : undefined;
+        if (city) {
+          this.form.controls.cityId.setValue(city.id);
+          this.form.controls.venueId.setValue(venues[0].id);
+          this.venue.search.set(venues[0].name);
+          this.autofilledVenueId = venues[0].id;
+        } else if (current) {
+          // The last organizer's venue isn't this one's.
+          this.form.controls.venueId.setValue('');
+          this.venue.search.set('');
+          this.autofilledVenueId = null;
+        }
       });
 
     inject(DestroyRef).onDestroy(() => this.clearStagedFlyer());
@@ -231,6 +268,7 @@ export class CreateEvent {
     this.organizer.search.set('');
     this.venue.search.set('');
     this.address.search.set('');
+    this.autofilledVenueId = null;
     this.createdEvent.set(null);
     this.flyerState.set('idle');
     this.flyerError.set(null);

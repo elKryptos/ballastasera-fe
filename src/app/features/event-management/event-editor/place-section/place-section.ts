@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
 import { CityDto } from '../../../../core/models/city.model';
 import { VenuesSummaryDto } from '../../../../core/models/venue.model';
 import { CitiesService } from '../../../../core/services/cities.service';
@@ -47,10 +47,11 @@ export class PlaceSection {
   protected readonly canLeaveVenue = computed(
     () => !this.store.venueBound() && !(this.store.scope() === 'admin' && this.store.event()?.venue),
   );
-  protected readonly ownVenuesOf = computed(() =>
-    this.store.scope() === 'organizer' ? (this.store.organizer()?.id ?? null) : null,
-  );
+  /** The organizer's page, or the one the admin picked. */
+  protected readonly ownVenuesOf = computed(() => this.store.organizer()?.id ?? null);
   private readonly organizers = inject(OrganizersService);
+  /** The venue autoPick() put there: the admin's next organizer may replace it. */
+  private autoPickedVenueId: string | null = null;
   /** The organizer's own venues, the ones the admin linked to their page. Loaded here and not in
    * OwnVenues, which is gone once a venue is picked: "Cambia" depends on them too. Undefined while loading. */
   protected readonly ownVenues = toSignal(
@@ -58,7 +59,13 @@ export class PlaceSection {
       switchMap((id) =>
         id ? this.organizers.getVenues(id).pipe(catchError(() => of<VenuesSummaryDto[]>([]))) : of<VenuesSummaryDto[]>([]),
       ),
+      tap((venues) => this.autoPick(venues)),
     ),
+  );
+  /** Only with something to show: an empty one would still take the section's gap. A CLUB or a VENUE
+   * sees it loading and empty too, since its venues are its only choice. */
+  protected readonly showOwnVenues = computed(
+    () => this.ownVenuesOf() !== null && (this.store.venueBound() || (this.ownVenues()?.length ?? 0) > 0),
   );
   /** A CLUB or a VENUE publishes only in its own venues (D12): with a single one, there's nothing to change it for. */
   protected readonly canChangeVenue = computed(() => !this.store.venueBound() || (this.ownVenues()?.length ?? 0) > 1);
@@ -76,4 +83,23 @@ export class PlaceSection {
     ),
     { initialValue: false },
   );
+
+  /** A new night at the organizer's one venue: a CLUB or a VENUE publishing for itself has no other
+   * choice (D12), and the admin picking an organizer means the venue linked to their page. Once per
+   * organizer, as their venues come in, so "Cambia" leaves the choice open; never over a venue picked
+   * by hand, nor over "Altro indirizzo". */
+  private autoPick(venues: VenuesSummaryDto[]): void {
+    if (this.store.mode() !== 'create' || (this.store.scope() !== 'admin' && !this.store.venueBound())) return;
+    const { venueId, placeMode } = this.controls;
+    const autoPicked = this.autoPickedVenueId !== null && venueId.value === this.autoPickedVenueId;
+    if (venueId.value && !autoPicked) return;
+    if (venues.length === 1 && placeMode.value === 'venue') {
+      this.store.pickVenue(venues[0]);
+      this.autoPickedVenueId = venues[0].id;
+    } else if (autoPicked) {
+      // The last organizer's venue isn't this one's.
+      this.store.clearVenue();
+      this.autoPickedVenueId = null;
+    }
+  }
 }

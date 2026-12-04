@@ -1,9 +1,9 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { VenuesSummaryDto } from '../../../../../core/models/venue.model';
 import { EventEditorFormStore } from '../../event-editor-form.store';
 
 /** The organizer's own venues, the ones the admin linked to their page, to pick with a tap. The only
- * choice for a CLUB or a VENUE (D12), picked on its own when there's just one. PlaceSection loads them. */
+ * choice for a CLUB or a VENUE (D12). PlaceSection loads them, and picks the one when there's just one. */
 @Component({
   selector: 'app-own-venues',
   host: { class: 'flex flex-col gap-2' },
@@ -40,16 +40,6 @@ export class OwnVenues {
   readonly venues = input<VenuesSummaryDto[] | undefined>();
   /** Only these can be picked (D12): an empty list is worth saying. */
   readonly required = input(false);
-
-  constructor() {
-    // A new night with just the one venue to choose: it's that one. Only while no venue has been
-    // picked or dropped yet, so "Cambia" really leaves the choice open.
-    effect(() => {
-      const venues = this.venues();
-      const untouched = this.store.mode() === 'create' && this.store.form.controls.venueId.pristine;
-      if (this.required() && venues?.length === 1 && untouched) this.pick(venues[0]);
-    });
-  }
 
   protected pick(venue: VenuesSummaryDto): void {
     this.store.pickVenue(venue);

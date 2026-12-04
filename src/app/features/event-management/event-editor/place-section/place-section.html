@@ -36,7 +36,7 @@
   </div>
   <p class="text-[0.8125rem] leading-[1.4] text-muted">Indirizzo, città e punto sulla mappa li prendiamo dal locale.</p>
   } @else {
-  @if (ownVenuesOf()) {
+  @if (showOwnVenues()) {
   <app-own-venues [venues]="ownVenues()" [required]="store.venueBound()" />
   }
   @if (!store.venueBound()) {

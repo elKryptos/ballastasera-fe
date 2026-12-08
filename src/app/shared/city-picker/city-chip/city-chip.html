@@ -1,0 +1,30 @@
+@let name = currentCity.city()?.name;
+<button type="button" aria-haspopup="dialog" [attr.popovertarget]="wide() ? popoverId : null" (click)="clicked()"
+  [attr.aria-label]="name ? 'Città: ' + name + ' e dintorni. Cambia città' : 'Scegli la città'"
+  class="flex shrink-0 cursor-pointer items-center gap-1 font-bold whitespace-nowrap text-(--ev-text)"
+  [class]="variant() === 'floating'
+    ? 'pointer-events-auto h-9 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm shadow-(--ev-chip-shadow)'
+    : 'h-8 rounded-lg pr-1'">
+  <svg viewBox="0 0 24 24" class="size-4 shrink-0 text-(--ev-badge-bg)" fill="none" stroke="currentColor"
+    stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+    <circle cx="12" cy="9.5" r="2.5" />
+  </svg>
+  {{ name ? name + (variant() === 'floating' ? '' : ' e dintorni') : '…' }}
+  <svg viewBox="0 0 24 24" class="size-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4"
+    stroke-linecap="round" aria-hidden="true">
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+</button>
+
+<!-- md up: "Dove balli?" under the chip. Its own text size and pointer events: it sits inside the page's
+    line of text (/lista's 0.8125rem) or the map's toolbar, which turns pointer events off. -->
+<div #popover [id]="popoverId" popover="auto" role="dialog" [attr.aria-labelledby]="popoverId + '-title'"
+  (toggle)="toggled($event)"
+  class="city-popover pointer-events-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-(--ev-edge) bg-(--ev-surface) p-4 text-left text-base font-normal whitespace-normal text-(--ev-text) shadow-(--ev-shadow)">
+  @if (popoverOpen()) {
+  <h2 [id]="popoverId + '-title'" class="font-display text-lg leading-tight font-extrabold">{{ title }}</h2>
+  <p class="mt-1 mb-4 text-[0.8125rem] text-(--ev-soft)">{{ subtitle }}</p>
+  <app-city-choices (chosen)="chosen()" />
+  }
+</div>

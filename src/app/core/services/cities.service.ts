@@ -18,7 +18,16 @@ export class CitiesService {
     .get<CityDto[]>(`${environment.apiUrl}${endpoints.cities.list}`, { context: publicApi() })
     .pipe(shareReplay(1));
 
+  /** The cities "in arrivo" (citta-plan.md C6), for "Dove balli?". Same caching as getCities. */
+  private readonly upcoming$ = this.http
+    .get<CityDto[]>(`${environment.apiUrl}${endpoints.cities.upcoming}`, { context: publicApi() })
+    .pipe(shareReplay(1));
+
   getCities(): Observable<CityDto[]> {
     return this.cities$;
+  }
+
+  getUpcoming(): Observable<CityDto[]> {
+    return this.upcoming$;
   }
 }

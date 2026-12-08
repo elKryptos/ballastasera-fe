@@ -11,6 +11,7 @@ import { friendsWho } from '../../core/utils/profile-view';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
 import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
+import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
@@ -39,6 +40,7 @@ const TOAST_FRIENDS = 2;
   imports: [
     AttendeesSheet,
     AuthModal,
+    CityChip,
     SidebarPushDirective,
     DateRangeChips,
     EventFiltersDialog,

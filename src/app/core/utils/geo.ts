@@ -100,17 +100,46 @@ export function startingCity(
 }
 
 /** How far a city's events reach: its province too. Nights out in the
- * hinterland (Brianza, 20+ km from Milano's centre) belong to the city. */
-const CITY_AREA_KM = 50;
+ * hinterland (Brianza, 20+ km from Milano's centre) belong to the city. Also
+ * how near the GPS must fall to an "in arrivo" city for its notice (citta-plan.md C6). */
+export const CITY_AREA_KM = 50;
+
+/** How much of a city the map opens on (citta-plan.md C6c): the centre and the
+ * near hinterland, about zoom 10. Zoom 11 on the centre made Milano look empty. */
+export const CITY_VIEW_KM = 25;
 
 /** Box reaching CITY_AREA_KM from a city's centre each way — what /lista asks
  * the backend for. /lista adds the city's id on top, so another
  * city inside the box stays out. A tighter box (it was ~12 km) silently left
  * the hinterland's nights out of "in tutta Milano". */
 export function cityBounds(city: Pick<CityDto, 'latitude' | 'longitude'>): MapBounds {
-  const dLat = CITY_AREA_KM / KM_PER_DEGREE;
+  return boxAround(city, CITY_AREA_KM);
+}
+
+/** Box reaching CITY_VIEW_KM from a city's centre each way: what the map fits
+ * when it opens on a city. Smaller than cityBounds, which is what's loaded. */
+export function cityViewBounds(city: Pick<CityDto, 'latitude' | 'longitude'>): MapBounds {
+  return boxAround(city, CITY_VIEW_KM);
+}
+
+/** How far from an open city the map can be panned (citta-plan.md C7): the city's zone (CITY_AREA_KM)
+ * with room around its edge. The map searches whatever is on screen, so a venue past this would never
+ * show: Milano's farthest is 34 km out (8/12/2026). Raise it if a city gets venues further away. */
+export const MAP_REACH_KM = 70;
+
+/** The part of the world the map can show: MAP_REACH_KM around each open city, null with none. Beyond
+ * it, dragging or zooming far away would download basemap tiles for places without a night. */
+export function mapReach(cities: Pick<CityDto, 'latitude' | 'longitude'>[]): MapBounds | null {
+  return cities.map((city) => boxAround(city, MAP_REACH_KM)).reduce<MapBounds | null>(
+    (reach, box) => (reach ? boundsUnion(reach, box) : box),
+    null,
+  );
+}
+
+function boxAround(city: Pick<CityDto, 'latitude' | 'longitude'>, km: number): MapBounds {
+  const dLat = km / KM_PER_DEGREE;
   // A degree of longitude shrinks with the latitude.
-  const dLng = CITY_AREA_KM / (KM_PER_DEGREE * Math.cos(toRad(city.latitude)));
+  const dLng = km / (KM_PER_DEGREE * Math.cos(toRad(city.latitude)));
   return {
     minLat: city.latitude - dLat,
     maxLat: city.latitude + dLat,

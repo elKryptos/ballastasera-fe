@@ -8,12 +8,14 @@ import { ALL_PLACES_QUERY, VENUE_TYPE_LABELS } from '../../core/config/map-pins'
 import { CityDto } from '../../core/models/city.model';
 import { VenueMapPinDto, VenueType } from '../../core/models/venue.model';
 import { CitiesService } from '../../core/services/cities.service';
+import { followCurrentCity } from '../../core/services/current-city.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
 import { UserLocationService } from '../../core/services/user-location.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { addressPrimary } from '../../core/utils/event-format';
 import { distanceKm, formatDistance, startingCity } from '../../core/utils/geo';
+import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { VenuePinIcon } from '../../shared/event-filters/pin-icons';
 import { ViewSwitch } from '../../shared/event-filters/view-switch';
@@ -56,7 +58,7 @@ interface PlaceRow {
  */
 @Component({
   selector: 'app-school-list',
-  imports: [RouterLink, SidebarPushDirective, VenuePinIcon, ViewSwitch],
+  imports: [RouterLink, CityChip, SidebarPushDirective, VenuePinIcon, ViewSwitch],
   templateUrl: './school-list.html',
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
 })
@@ -72,6 +74,8 @@ export class SchoolList {
   /** Off, a card links nowhere: /luogo/:id wouldn't match. */
   protected readonly detailsOn = this.flags.isEnabled(FEATURE_FLAGS.venueDetailsPage);
   protected readonly mapOn = this.flags.isEnabled(FEATURE_FLAGS.mapPage);
+  /** The app's city (citta-plan.md): its CityChip instead of the <select>. */
+  protected readonly cityPickerOn = this.flags.isEnabled(FEATURE_FLAGS.cityPicker);
   protected readonly contact = SCHOOLS_CONTACT;
 
   protected readonly cities = signal<CityDto[]>([]);
@@ -147,7 +151,10 @@ export class SchoolList {
   });
 
   constructor() {
-    if (this.isBrowser) {
+    if (this.isBrowser && this.cityPickerOn) {
+      // The app's city (CurrentCityService), the same on every page.
+      followCurrentCity(this.cities, this.cityId, () => this.error.set(true));
+    } else if (this.isBrowser) {
       // The city starts as the one the map was last looking at, else the
       // visitor's, else Milano — as on /lista.
       this.citiesService

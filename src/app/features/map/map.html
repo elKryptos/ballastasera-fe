@@ -18,7 +18,7 @@
         MapPage.observeInsets(). -->
     <div #panel
       class="pointer-events-none absolute inset-0 z-map-content flex flex-col justify-between md:inset-y-4 md:right-auto md:left-4 md:w-100 md:justify-start md:gap-3">
-      <app-map-toolbar class="shrink-0 md:pointer-events-auto" [layer]="mapLayer()" [listEnabled]="listEnabled" [schoolListEnabled]="schoolListEnabled"
+      <app-map-toolbar class="shrink-0 md:pointer-events-auto" [layer]="mapLayer()" [cityChip]="cityPickerOn" [listEnabled]="listEnabled" [schoolListEnabled]="schoolListEnabled"
         (filtersOpened)="filtersOpen.set(true)" (layerChanged)="selectLayer($event)" />
 
       <app-map-sheet class="pointer-events-auto md:flex md:min-h-0 md:flex-col" [events]="eventsInView()"
@@ -129,7 +129,8 @@
     }
   </section>
 
-  @if (cities().length) {
+  <!-- With the flag cityPicker the toolbar's CityChip does this ("Dove balli?"). -->
+  @if (cities().length && !cityPickerOn) {
   <section class="flex flex-col gap-2.5" aria-labelledby="map-filters-city">
     <h3 id="map-filters-city" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">
       Vai in città

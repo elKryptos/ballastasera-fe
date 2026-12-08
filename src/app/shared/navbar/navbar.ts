@@ -15,6 +15,7 @@ import { SeasonService } from '../../core/services/season.service';
 import { NavIcon } from '../nav-icon/nav-icon';
 import { HalloweenBats, HalloweenWeb } from '../season/halloween';
 import { NavMenu } from './nav-menu/nav-menu';
+import { CityPicker } from '../city-picker/city-picker';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
 import { TabBarState } from './tab-bar-state';
 
@@ -37,6 +38,7 @@ import { TabBarState } from './tab-bar-state';
     NavMenu,
     HalloweenBats,
     HalloweenWeb,
+    CityPicker,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
@@ -60,6 +62,8 @@ export class Navbar {
   protected readonly listEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.eventListPage);
   /** Following and friends (docs/social-fe.md): the Amici tab and the bell with its number. */
   protected readonly socialEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.social);
+  /** The app's city (citta-plan.md): "Dove balli?" lives here, once for every page. */
+  protected readonly cityPickerOn = this.featureFlags.isEnabled(FEATURE_FLAGS.cityPicker);
   protected readonly publishUrl = injectPublishUrl();
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();

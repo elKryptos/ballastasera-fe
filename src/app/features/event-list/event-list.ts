@@ -13,6 +13,7 @@ import { SpecialNightBadge, specialNightBadge } from '../../core/utils/special-n
 import { formatDistance } from '../../core/utils/geo';
 import { facesSeenBy, injectOwnFace } from '../../core/utils/going-faces';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
+import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
@@ -70,7 +71,7 @@ interface ListGroup {
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, AuthModal, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, SpecialNightPill, ViewSwitch],
+  imports: [RouterLink, AuthModal, CityChip, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, SpecialNightPill, ViewSwitch],
   templateUrl: './event-list.html',
   providers: [provideNightsList({ mapFilters: true, sort: 'time' })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },

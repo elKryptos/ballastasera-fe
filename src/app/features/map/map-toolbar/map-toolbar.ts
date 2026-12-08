@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ALL_PLACES_QUERY, EVENT_TYPE_LABELS } from '../../../core/config/map-pins';
 import { EventFiltersService } from '../../../core/services/event-filters.service';
+import { CityChip } from '../../../shared/city-picker/city-chip/city-chip';
 import { DateRangeChips } from '../../../shared/event-filters/date-range-chips';
 import { VenuePinIcon } from '../../../shared/event-filters/pin-icons';
 import { ViewSwitch } from '../../../shared/event-filters/view-switch';
@@ -28,7 +29,7 @@ interface ActiveChip {
  */
 @Component({
   selector: 'app-map-toolbar',
-  imports: [DateRangeChips, ViewSwitch, NgTemplateOutlet, VenuePinIcon],
+  imports: [CityChip, DateRangeChips, ViewSwitch, NgTemplateOutlet, VenuePinIcon],
   templateUrl: './map-toolbar.html',
   host: { class: 'block' },
 })
@@ -36,6 +37,8 @@ export class MapToolbar {
   protected readonly filters = inject(EventFiltersService);
 
   readonly layer = input.required<MapLayer>();
+  /** The app's city chip ("Dove balli?"), first in the top row: the flag cityPicker is on. */
+  readonly cityChip = input(false);
   /** The /lista route is on (feature flag) — otherwise no Mappa | Lista. */
   readonly listEnabled = input(false);
   /** The /scuole route is on: while only places show, Lista goes there. */

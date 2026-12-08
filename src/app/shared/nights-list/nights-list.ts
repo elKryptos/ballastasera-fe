@@ -7,6 +7,9 @@ import { CityDto } from '../../core/models/city.model';
 import { EventCardDto } from '../../core/models/event.model';
 import { CitiesService } from '../../core/services/cities.service';
 import { CityEventsService } from '../../core/services/city-events.service';
+import { followCurrentCity } from '../../core/services/current-city.service';
+import { FeatureFlagService } from '../../core/services/feature-flag.service';
+import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
@@ -89,6 +92,8 @@ export class NightsList {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  /** The app's city (citta-plan.md): the pages show its CityChip instead of their <select>. */
+  readonly cityPickerOn = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.cityPicker);
 
   readonly cities = signal<CityDto[]>([]);
   readonly cityId = signal<number | null>(null);
@@ -207,7 +212,10 @@ export class NightsList {
       }
     });
 
-    if (this.isBrowser) {
+    if (this.isBrowser && this.cityPickerOn) {
+      // The app's city (CurrentCityService), the same on every page.
+      followCurrentCity(this.cities, this.cityId, () => this.error.set(true));
+    } else if (this.isBrowser) {
       // Same list the map uses, cached for the visit (CitiesService). The city starts as the one the
       // map was last looking at, else the visitor's, else Milano's.
       this.citiesService
@@ -222,7 +230,9 @@ export class NightsList {
           },
           error: () => this.error.set(true),
         });
+    }
 
+    if (this.isBrowser) {
       // One request for every heart on the page, and one for every ✓, instead of one per card.
       this.engagement.syncAllLikes();
       this.engagement.syncAllGoing();

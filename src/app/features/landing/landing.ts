@@ -13,7 +13,7 @@ import {
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { map, switchMap, tap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { EmbedKind, MediaEmbed } from '../../shared/media-embed/media-embed';
 import { MapSnapshot } from '../../shared/map-snapshot/map-snapshot';
 import { InstallBanner } from '../../shared/install-banner/install-banner';
@@ -25,6 +25,7 @@ import { SidebarPushDirective } from '../../shared/directives/sidebar-push.direc
 import { EventCardDto } from '../../core/models/event.model';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
 import { CitiesService } from '../../core/services/cities.service';
+import { CurrentCityService } from '../../core/services/current-city.service';
 import { CityEventsService } from '../../core/services/city-events.service';
 import { DAY_MS, capitalize, eventNight, nightOf, nightOn } from '../../core/utils/event-filters';
 import { addressPrimary, addressTown, formatClock, formatPrice } from '../../core/utils/event-format';
@@ -288,6 +289,8 @@ export class Landing implements AfterViewInit, OnDestroy {
   // ---------- the nights panel ----------
 
   private readonly cities = inject(CitiesService);
+  private readonly currentCity = inject(CurrentCityService);
+  private readonly cityPickerOn = this.flags.isEnabled(FEATURE_FLAGS.cityPicker);
   private readonly cityEvents = inject(CityEventsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly cityId = signal<number | null>(null);
@@ -365,17 +368,20 @@ export class Landing implements AfterViewInit, OnDestroy {
     );
   });
 
+  /** The nights of the app's city (CurrentCityService) with the flag cityPicker, else Milano's. Never asks
+   * "Dove balli?": the home is where shared links land (citta-plan.md C4). */
   private loadNights(): void {
-    this.cities
-      .getCities()
+    const city$ = this.cityPickerOn
+      ? this.currentCity.resolve()
+      : this.cities.getCities().pipe(map((list) => list.find((city) => city.slug === 'milano') ?? list[0]));
+    city$
       .pipe(
-        map((list) => list.find((city) => city.slug === 'milano') ?? list[0]),
-        tap((city) => {
+        switchMap((city) => {
           if (!city) throw new Error('No city');
           this.now.set(Date.now());
           this.cityId.set(city.id);
+          return this.cityEvents.load(city);
         }),
-        switchMap((city) => this.cityEvents.load(city)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({ error: () => this.nightsFailed.set(true) });

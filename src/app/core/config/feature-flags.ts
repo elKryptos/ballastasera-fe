@@ -62,6 +62,11 @@ export const FEATURE_FLAGS = {
    * /il-tuo-profilo, /amici, /avvisi, the admin's reports, and "Il tuo account" as "Modifica
    * profilo". Off, the account still sends the new fields when saving (see toUserUpdate). */
   social: 'social',
+  /** The visitor's city (citta-plan.md in the backend repo): asked once with "Dove balli?", remembered
+   * (preferredCityId signed in, localStorage too) and shared by /lista, /serate, /scuole, /mappa and the
+   * home. Off, every page picks its city as before. Needs the backend's /users/me/city and
+   * /cities/upcoming. */
+  cityPicker: 'cityPicker',
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

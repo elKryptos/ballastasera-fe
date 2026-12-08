@@ -156,3 +156,8 @@
 </hlm-sidebar>
 
 <app-auth-modal [(open)]="authOpen" [returnUrl]="authReturnUrl()" />
+
+<!-- "Dove balli?"'s sheet, one for the whole app (citta-plan.md): opened by the pages' city chip on phones, or by itself. -->
+@if (cityPickerOn) {
+<app-city-picker />
+}

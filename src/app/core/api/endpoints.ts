@@ -66,10 +66,14 @@ export const endpoints = {
     myAvatarSource: '/rest/users/me/avatar/source',
     myUsername: '/rest/users/me/username',
     usernameAvailable: '/rest/users/username-available',
+    // The city of "Dove balli?" (citta-plan.md): PATCH { cityId } saves it, DELETE removes it.
+    myCity: '/rest/users/me/city',
   },
 
   cities: {
     list: '/rest/cities',
+    /** The cities "in arrivo": not open yet (isActive false), shown apart in "Dove balli?". Public. */
+    upcoming: '/rest/cities/upcoming',
     detail: (id: number) => `rest/cities/${id}`,
   },
 

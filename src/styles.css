@@ -1020,7 +1020,8 @@ with its "Lista scuole" rows, "Menu rivisto" with its tab Tu) translated onto th
 above. Global rather than in each component: they're read by components of
 all three, the dialog included. The nights' management (features/event-management:
 its list, a night's page and its form) is on it too, and so are the social pages (profiles, Amici, Avvisi, the
-admin's reports and bans), the Tu tab and the toast. By day the brand tokens switch to the
+admin's reports and bans), the Tu tab, the toast and "Dove balli?" (shared/city-picker, mounted by the navbar,
+outside every page). By day the brand tokens switch to the
 basemap's paper palette, same values as the daytime sidebar's, and the few
 colours that don't follow from them get their own. */
 app-map,
@@ -1046,7 +1047,8 @@ app-banned-users,
 app-you,
 app-serate,
 app-holidays,
-app-toast {
+app-toast,
+app-city-picker {
   /* The ink of these pages' cards, one step above the charcoal ground (25/11), like the light theme's
   own swap below; everything else on them is mixed from it. */
   --color-ink: #252122;
@@ -1127,7 +1129,7 @@ app-toast {
   --ev-invert-link: #be123c;
 }
 
-:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast) {
+:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast, app-city-picker) {
   --color-ground: #fbf8f3;
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;

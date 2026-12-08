@@ -1,0 +1,12 @@
+/* The popover under the chip (modern-web-guidance "viewport-aware-dropdowns"): popovertarget makes the chip
+its anchor, and it flips where the screen's edge would cut it. Only where the browser has anchor
+positioning: elsewhere (Firefox, for now) it keeps the browser's own place for a popover, the middle of
+the screen, which works as well. */
+@supports (position-area: block-end) {
+  .city-popover {
+    inset: auto;
+    margin: 0.5rem 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}

@@ -21,15 +21,23 @@
 
 <div
   class="flex flex-col gap-2 pt-3 select-none max-md:pointer-events-none [--ev-chip-shadow:var(--ev-float-shadow)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] md:gap-2.5 md:rounded-[1.25rem] md:border md:border-(--ev-edge) md:bg-(--ev-surface) md:p-3 md:shadow-(--ev-shadow) md:[--ev-chip-shadow:none]">
-  <!-- Phones: the switch alone, centred. md up: switch and Filtri share the row. -->
-  <div class="flex items-center justify-center md:justify-between" [class]="showSwitch() ? '' : 'max-md:hidden'">
+  <!-- Phones: the switch alone, centred. md up: switch and Filtri share the row. With the city
+      (cityPicker): the city first, then the switch, on every screen; Filtri goes down to the days' row,
+      as on phones, or the three wouldn't fit the panel. -->
+  <div class="flex items-center justify-center gap-2 md:justify-between"
+    [class]="showSwitch() || cityChip() ? '' : 'max-md:hidden'">
+    @if (cityChip()) {
+    <app-city-chip variant="floating" />
+    }
     @if (showSwitch()) {
     <app-view-switch active="map" [listPath]="listPath()" [listQueryParams]="listQueryParams()"
       class="pointer-events-auto" />
     }
+    @if (!cityChip()) {
     <div class="max-md:hidden">
       <ng-container [ngTemplateOutlet]="filtersButton" />
     </div>
+    }
   </div>
 
   <!-- md up: what the map shows, one click away. Phones keep it in Filtri
@@ -45,12 +53,14 @@
     }
   </div>
 
-  <div class="flex items-center">
-    <!-- Phones: Filtri, then the schools at a tap (the "Scuole" layer), before the days. -->
-    <div class="flex gap-2 pl-4 md:hidden">
+  <!-- md up the days wrap onto two lines: Filtri, when here, lines up with the first. -->
+  <div class="flex items-center md:items-start">
+    <!-- Phones: Filtri, then the schools at a tap (the "Scuole" layer), before the days. md up, with the
+        city in the top row: Filtri here too (Scuole stays on phones, md up has the layer switch). -->
+    <div class="flex gap-2 pl-4" [class]="cityChip() ? 'md:pl-0 md:pr-2' : 'md:hidden'">
       <ng-container [ngTemplateOutlet]="filtersButton" />
       <button type="button"
-        class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-semibold text-(--ev-text) shadow-(--ev-chip-shadow) aria-pressed:border-(--ev-primary) aria-pressed:bg-(--ev-primary) aria-pressed:text-(--ev-on-primary)"
+        class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-semibold text-(--ev-text) shadow-(--ev-chip-shadow) md:hidden aria-pressed:border-(--ev-primary) aria-pressed:bg-(--ev-primary) aria-pressed:text-(--ev-on-primary)"
         [attr.aria-pressed]="layer() === 'schools'" (click)="layerChanged.emit(layer() === 'schools' ? 'events' : 'schools')">
         <app-venue-pin-icon type="SCHOOL" [size]="14" />
         Scuole

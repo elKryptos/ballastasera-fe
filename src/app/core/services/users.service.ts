@@ -76,4 +76,11 @@ export class UsersService {
       .patch<void>(`${this.api}${endpoints.users.myEmailNotifications}`, { enabled })
       .pipe(tap(() => this.auth.patchUser({ emailNotifications: enabled })));
   }
+
+  /** "Dove balli?": the city the app opens on. Only an open one (404 for one "in arrivo"). */
+  setPreferredCity(cityId: number): Observable<void> {
+    return this.http
+      .patch<void>(`${this.api}${endpoints.users.myCity}`, { cityId })
+      .pipe(tap(() => this.auth.patchUser({ preferredCityId: cityId })));
+  }
 }

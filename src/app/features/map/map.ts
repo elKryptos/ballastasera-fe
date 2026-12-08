@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, interval } from 'rxjs';
+import { Subscription, firstValueFrom, interval } from 'rxjs';
 import type { LatLng, LatLngBounds, Layer, Map as LeafletMap, MaplibreGL, Marker } from 'leaflet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { EventsService, MapBounds } from '../../core/services/events.service';
@@ -43,10 +43,13 @@ import {
   boundsContain,
   boundsEqual,
   boundsUnion,
+  cityViewBounds,
   distanceKm,
+  mapReach,
   nearestCity,
   pointInBounds,
 } from '../../core/utils/geo';
+import { CurrentCityService } from '../../core/services/current-city.service';
 import { preconnect } from '../../core/utils/preconnect';
 import { loadStylesheet } from '../../core/utils/stylesheet';
 import { supportsWebGL } from '../../core/utils/webgl';
@@ -167,6 +170,14 @@ function toMapBounds(bounds: LatLngBounds): MapBounds {
   };
 }
 
+/** The other way round, as Leaflet takes a box: south-west, north-east. */
+function toCorners(bounds: MapBounds): [[number, number], [number, number]] {
+  return [
+    [bounds.minLat, bounds.minLng],
+    [bounds.maxLat, bounds.maxLng],
+  ];
+}
+
 /** For pins on the very same spot — a venue's nights, each its own pin —
  * how many of them come after each one (compareByLiveThenStart, as in the
  * sheet), to add to its stacking: the soonest is on top, and what a tap
@@ -234,6 +245,17 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   /** Off, the venue card has no "Vedi dettagli": /luogo/:id wouldn't match
    * and the link would land on the home page instead. */
   protected readonly venuePageEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.venueDetailsPage);
+  /** On, the map opens on the app's city (CurrentCityService) by zone and follows it when it changes, the
+   * toolbar has its CityChip in place of Filtri's "Vai in città", and it pans as far as the open cities
+   * reach (citta-plan.md). */
+  protected readonly cityPickerOn = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.cityPicker);
+  private readonly currentCity = inject(CurrentCityService);
+  /** The app's city the map last went to: it moves again only when that city changes. */
+  private shownCityId: number | null = null;
+  /** The app's city changed while the page sat detached: it goes there once back (onRouteAttached). */
+  private pendingCity: CityDto | null = null;
+  /** How far the map pans: MAP_BOUNDS, or with the flag the open cities' reach (mapReach). */
+  private maxBounds: [[number, number], [number, number]] = MAP_BOUNDS;
 
   private readonly mapArea = viewChild<ElementRef<HTMLDivElement>>('mapArea');
   private readonly mapContainer = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
@@ -451,6 +473,14 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     // The open card has the screen's bottom to itself.
     effect(() => this.tabBar.hidden.set(this.cardOpen()));
 
+    // The app's city changed ("Dove balli?", from this page's chip or another's): the map goes there.
+    if (this.cityPickerOn) {
+      effect(() => {
+        const city = this.currentCity.city();
+        if (city) untracked(() => this.followCity(city));
+      });
+    }
+
     // Client-only: the HTTP transfer cache isn't picking these up, so
     // fetching them during SSR too just means fetching them twice (see
     // events/Leaflet below, which already avoid this the same way). Both are
@@ -520,7 +550,13 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       // never runs if the page is left first.
       this.loadGlModule().catch(() => undefined);
     }
-    const [leafletModule] = await Promise.all([import('leaflet'), loadStylesheet('leaflet.css')]);
+    // With the flag, the app's city too (one request, cached for the visit): the map opens on it. Failed,
+    // the map opens as it always did.
+    const [leafletModule] = await Promise.all([
+      import('leaflet'),
+      loadStylesheet('leaflet.css'),
+      this.cityPickerOn ? firstValueFrom(this.currentCity.resolve()).catch(() => null) : null,
+    ]);
     // Page left while Leaflet loaded: ngOnDestroy has already run, so a map
     // built now would never be removed.
     if (this.destroyRef.destroyed) return;
@@ -586,6 +622,15 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     }
     this.takePageRequests();
     if (moved && this.areaStale()) this.searchArea();
+
+    // The app's city changed meanwhile (followCity): the map goes there now, unless the page the visitor
+    // came from sent it somewhere on purpose (an event's or a place's page).
+    const pending = this.pendingCity;
+    this.pendingCity = null;
+    if (pending && !moved) this.showCity(pending);
+    // Sent elsewhere instead: that city change is spent all the same, or picking the city shown before
+    // would look like no change (followCity) and leave the map where the other page sent it.
+    else if (pending) this.shownCityId = pending.id;
   }
 
   /** What the page the visitor came from asked of the map, each read once
@@ -629,19 +674,36 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     // zoom sharp). The wheel needs wheelPxPerZoomLevel doubled to follow: at
     // Leaflet's 60 a single notch still rounds up to a whole level. zoomDelta
     // stays 1 — a double tap or the +/- keys are one deliberate step.
+    // With the flag cityPicker: as far as the open cities reach instead
+    // (mapReach), and the first view is the app's city by zone (showCity),
+    // unless mapViewState already has one.
+    const reach = this.cityPickerOn ? mapReach(this.currentCity.cities()) : null;
+    if (reach) this.maxBounds = toCorners(reach);
     const map = L.map(container, {
       zoomControl: false,
       maxZoom: 20,
       minZoom: MAP_MIN_ZOOM,
-      maxBounds: MAP_BOUNDS,
+      maxBounds: this.maxBounds,
       maxBoundsViscosity: 1,
       zoomSnap: 0.5,
       wheelPxPerZoomLevel: 120,
-    }).setView(
-      this.mapViewState.center ?? DEFAULT_CENTER,
-      this.mapViewState.zoom ?? DEFAULT_ZOOM,
-    );
+    });
     this.map = map;
+    // With the reach, zooming out stops where it fills the screen: further out there's only empty map.
+    // Again on every 'resize' (Leaflet fires it on a window resize and on invalidateSize): a turned
+    // phone or a wider window fits it at another zoom.
+    if (reach) {
+      const limitZoomOut = () => map.setMinZoom(map.getBoundsZoom(this.maxBounds, true));
+      limitZoomOut();
+      map.on('resize', limitZoomOut);
+    }
+    const city = this.cityPickerOn ? this.currentCity.city() : null;
+    if (city && !this.mapViewState.center) {
+      this.fitCity(city);
+    } else {
+      map.setView(this.mapViewState.center ?? DEFAULT_CENTER, this.mapViewState.zoom ?? DEFAULT_ZOOM);
+      this.shownCityId = city?.id ?? null;
+    }
 
     // Minimal attribution: OpenStreetMap — the data behind every basemap
     // layer — credited once here, so each layer only adds its own short
@@ -1080,10 +1142,15 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     const point = L.latLng(position.lat, position.lng);
     // Outside MAP_BOUNDS the map couldn't pan there anyway (it would stop at
     // the edge with the dot off screen), so say why instead.
-    if (!L.latLngBounds(MAP_BOUNDS).contains(point)) {
+    if (!L.latLngBounds(this.maxBounds).contains(point)) {
       this.userLocationLayer?.remove();
       this.userLocationLayer = null;
-      this.showLocateMessage('Per ora la mappa copre solo la Lombardia.');
+      const cities = this.cityPickerOn ? this.currentCity.cities() : [];
+      this.showLocateMessage(
+        cities.length
+          ? `Per ora siamo solo a: ${cities.map((city) => city.name).join(', ')}.`
+          : 'Per ora la mappa copre solo la Lombardia.',
+      );
       return;
     }
 
@@ -1181,6 +1248,33 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     this.filtersOpen.set(false);
     this.searchAfterMove();
     map.setView([city.latitude, city.longitude], DEFAULT_ZOOM);
+  }
+
+  /** The app's city was picked (the effect in the constructor): the map goes there, also when it's the same
+   * city again but the map is looking elsewhere (panned away). Before the map is built, initMap opens on it;
+   * detached, it waits for onRouteAttached, as a detached map measures 0×0. */
+  private followCity(city: CityDto): void {
+    if (!this.map || (city.id === this.shownCityId && this.viewCity()?.id === city.id)) return;
+    if (this.onScreen) this.showCity(city);
+    else this.pendingCity = city;
+  }
+
+  /** A jump to a city, searched on arrival. */
+  private showCity(city: CityDto): void {
+    this.searchAfterMove();
+    this.fitCity(city);
+  }
+
+  /** The city by zone (citta-plan.md C6c): its centre and near hinterland (cityViewBounds), in the part of
+   * the map the floating UI leaves free, no closer than the old city view (DEFAULT_ZOOM). */
+  private fitCity(city: CityDto): void {
+    this.shownCityId = city.id;
+    const { top, bottom, left } = this.insets();
+    this.map?.fitBounds(toCorners(cityViewBounds(city)), {
+      maxZoom: DEFAULT_ZOOM,
+      paddingTopLeft: [left, top],
+      paddingBottomRight: [0, bottom],
+    });
   }
 
   /** The sheet's close: whichever card is open, event or venue. */

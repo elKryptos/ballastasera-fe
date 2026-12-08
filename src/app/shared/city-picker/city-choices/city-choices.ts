@@ -1,0 +1,70 @@
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { CityDto } from '../../../core/models/city.model';
+import { CitiesService } from '../../../core/services/cities.service';
+import { CurrentCityService } from '../../../core/services/current-city.service';
+import { UserLocationService } from '../../../core/services/user-location.service';
+import { cityNearby, namesList, sortByName } from '../../../core/utils/current-city';
+import { CITY_AREA_KM } from '../../../core/utils/geo';
+
+/** "Dove balli?"'s heading, the same in the phones' sheet (CityPicker) and the popover from md up (CityChip). */
+export const CITY_CHOICES_TITLE = 'Dove balli?';
+export const CITY_CHOICES_SUBTITLE = 'La ricordiamo noi: la prossima volta apri già lì.';
+
+/**
+ * The body of "Dove balli?" (citta-plan.md C4), in the sheet and in the popover alike: the open cities,
+ * the current one marked; "Usa la mia posizione" once there's more than one to choose from; the cities
+ * "in arrivo" as a line of text (C6), since they can't be picked. Picking one picks it everywhere
+ * (CurrentCityService.select) and says so with `chosen`, for the popover to close.
+ */
+@Component({
+  selector: 'app-city-choices',
+  templateUrl: './city-choices.html',
+  host: { class: 'flex flex-col gap-4' },
+})
+export class CityChoices {
+  protected readonly currentCity = inject(CurrentCityService);
+  private readonly citiesService = inject(CitiesService);
+  private readonly userLocation = inject(UserLocationService);
+
+  /** Shown right now: each opening starts clean and fetches what's "in arrivo" (cached after the first time). */
+  readonly open = input(true);
+  readonly chosen = output<void>();
+
+  protected readonly areaKm = CITY_AREA_KM;
+  protected readonly locating = this.userLocation.locating;
+  protected readonly sortedCities = computed(() => sortByName(this.currentCity.cities()));
+  private readonly upcoming = signal<CityDto[]>([]);
+  protected readonly upcomingNames = computed(() => namesList(this.upcoming()));
+  /** Why "Usa la mia posizione" picked nothing: one "in arrivo" near, nothing near, a position refused. */
+  protected readonly notice = signal<string | null>(null);
+
+  constructor() {
+    effect(() => {
+      if (!this.open()) return;
+      untracked(() => {
+        this.notice.set(null);
+        // Missing, only the "Presto anche a" line is: the open cities are still there to pick.
+        this.citiesService.getUpcoming().subscribe({ next: (cities) => this.upcoming.set(cities), error: () => undefined });
+      });
+    });
+  }
+
+  protected choose(city: CityDto): void {
+    this.currentCity.select(city);
+    this.chosen.emit();
+  }
+
+  /** The nearest open city, if the visitor is in one's reach; asked on this tap only. */
+  protected async locate(): Promise<void> {
+    this.notice.set(null);
+    const result = await this.userLocation.locate();
+    if (!result.ok) {
+      this.notice.set(result.message);
+      return;
+    }
+    const nearby = cityNearby(this.currentCity.cities(), this.upcoming(), result.position);
+    if (!nearby) this.notice.set('Vicino a te non ci siamo ancora: scegli la città più comoda.');
+    else if ('open' in nearby) this.choose(nearby.open);
+    else this.notice.set(`A ${nearby.upcoming.name} non ci siamo ancora: stiamo arrivando.`);
+  }
+}

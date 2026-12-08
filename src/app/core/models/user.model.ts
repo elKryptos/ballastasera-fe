@@ -67,6 +67,9 @@ export interface UserDto {
   originCountry: string | null;
   homeCity: HomeCityDto | null;
   showHomeCity: boolean;
+  /** The city of "Dove balli?" (CurrentCityService), always an open one, or null. Changed on its own
+   * (UsersService.setPreferredCity), never by PATCH /auth/me. Missing from a user stored before it. */
+  preferredCityId?: number | null;
   /** "Ricevi email": changed on its own (UsersService.setEmailNotifications), never by PATCH /auth/me. */
   emailNotifications: boolean;
   /** Changed on its own too (UsersService.setUsername). */

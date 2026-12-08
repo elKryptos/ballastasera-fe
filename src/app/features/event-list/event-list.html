@@ -14,6 +14,9 @@
 
       <!-- Dove: the city, then how far from the visitor. -->
       <div class="ev-scroll-row flex items-center gap-2 overflow-x-auto px-4 py-0.5" role="group" aria-label="Dove">
+        @if (list.cityPickerOn) {
+        <span class="shrink-0 text-[0.8125rem]"><app-city-chip /></span>
+        } @else {
         <span class="flex shrink-0 items-center gap-1 pr-1 text-[0.8125rem] font-bold">
           <svg viewBox="0 0 24 24" class="size-4 text-(--ev-badge-bg)" fill="none" stroke="currentColor"
             stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
@@ -39,6 +42,7 @@
           {{ list.city()?.name ?? '…' }}
           }
         </span>
+        }
         @for (option of areas; track option.id) {
         <button type="button"
           class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--ev-edge) px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ev-soft) transition-colors aria-pressed:border-(--ev-badge-bg) aria-pressed:bg-(--ev-zone-on-bg) aria-pressed:text-(--ev-zone-on-text)"

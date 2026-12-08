@@ -1,0 +1,57 @@
+@let cities = sortedCities();
+@let currentId = currentCity.city()?.id;
+
+<!-- With a single open city there's nothing for the position to choose. GPS only on this tap, and said why
+    before the browser asks (privacy guide). -->
+@if (cities.length > 1) {
+<div class="flex flex-col gap-1.5">
+  <button type="button" [disabled]="locating()" (click)="locate()"
+    class="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-(--ev-primary) px-4 text-sm font-bold text-(--ev-on-primary) disabled:cursor-default disabled:opacity-60">
+    <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.5" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </svg>
+    {{ locating() ? 'Cerco la tua posizione…' : 'Usa la mia posizione' }}
+  </button>
+  <p class="text-center text-xs text-(--ev-soft)">Solo per trovare la città più vicina: la posizione resta sul tuo telefono.</p>
+  <!-- Always there, so screen readers hear it when it fills in (a live region added with its text isn't). -->
+  <p role="status" class="text-center text-sm font-semibold">{{ notice() }}</p>
+</div>
+}
+
+<!-- A city is a zone (citta-plan.md C6b): "e dintorni". autofocus on the current one: it opens with the
+    focus on what's already picked (dialog guide: the primary control). -->
+<div class="flex flex-col gap-2">
+  @for (city of cities; track city.id) {
+  <button type="button"
+    class="group flex min-h-15 w-full cursor-pointer items-center gap-3 rounded-2xl border-[1.5px] border-(--ev-edge) bg-(--ev-raised) px-3.5 py-2.5 text-left transition-colors aria-pressed:border-(--ev-text)"
+    [attr.aria-pressed]="city.id === currentId" [attr.autofocus]="city.id === currentId ? '' : null"
+    (click)="choose(city)">
+    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--ev-badge-bg)/15 text-(--ev-badge-bg)">
+      <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+        <circle cx="12" cy="9.5" r="2.5" />
+      </svg>
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col">
+      <span class="text-[0.9375rem] font-bold">{{ city.name }} e dintorni</span>
+      <!-- The list's reach (cityBounds); with several cities, where each one is. -->
+      <span class="text-xs text-(--ev-soft)">{{ cities.length > 1 ? city.region : 'Serate fino a ' + areaKm + ' km dal centro' }}</span>
+    </span>
+    <svg viewBox="0 0 24 24" class="invisible size-5 shrink-0 group-aria-pressed:visible" fill="none"
+      stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m5 12 5 5 9-10" />
+    </svg>
+  </button>
+  }
+</div>
+
+<!-- Text, not buttons: they can't be picked yet (citta-plan.md C6). -->
+@if (upcomingNames(); as names) {
+<section class="flex flex-col gap-1.5 border-t border-(--ev-edge) pt-3">
+  <h3 class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Presto anche a</h3>
+  <p class="text-sm leading-snug">{{ names }}.</p>
+</section>
+}

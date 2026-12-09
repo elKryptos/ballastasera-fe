@@ -14,6 +14,7 @@ import { initialOf } from '../../core/utils/initials';
 import { SeasonService } from '../../core/services/season.service';
 import { NavIcon } from '../nav-icon/nav-icon';
 import { HalloweenBats, HalloweenWeb } from '../season/halloween';
+import { NataleLights, NataleSnow } from '../season/natale';
 import { NavMenu } from './nav-menu/nav-menu';
 import { CityPicker } from '../city-picker/city-picker';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
@@ -38,6 +39,8 @@ import { TabBarState } from './tab-bar-state';
     NavMenu,
     HalloweenBats,
     HalloweenWeb,
+    NataleSnow,
+    NataleLights,
     CityPicker,
   ],
   templateUrl: './navbar.html',
@@ -78,6 +81,8 @@ export class Navbar {
 
   /** Halloween's extras in the bar and the rail (shared/season), there only in its season. */
   protected readonly halloween = this.seasonService.halloween;
+  /** Natale's snow (the page, the bar, the rail) and the rail's lights (shared/season), only in its season. */
+  protected readonly natale = this.seasonService.natale;
 
   constructor() {
     // Here, not in the "Organizza" card: the card only exists while the rail or the Tu tab is showing.

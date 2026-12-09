@@ -1,0 +1,168 @@
+/* Natale: <html data-season="natale">, set by SeasonService from 1 December to the Epiphany. Like
+season-halloween.css, a layer over what's there: nothing in the base styles changed for it, and the
+pieces it styles (shared/season/natale.ts, the logo's ornament) aren't in the page the rest of the year.
+Global and unlayered, as Halloween's.
+
+The rule it keeps: nothing here covers what's already on a page. The snow falls behind the content
+(z-index -1), so the cards and their flyers hide it by themselves; the lights take their own room in
+the flow. The bottom bar stays as it is. */
+
+/* Natale's palette, the one place its colours are set. The lights wear the brand's: gold, rose, mint
+and ice. */
+:root {
+  --natale-gold: #ffcf7a;
+  --natale-rose: var(--color-rose-lit);
+  --natale-mint: #5eead4;
+  --natale-ice: #dcebff;
+  --natale-wire: #33443b;
+  --natale-flake: #ffffff;
+}
+
+/* On the paper of the light theme, white snow wouldn't show: a pale blue-grey instead. */
+:root[data-theme='light'] {
+  --natale-flake: #b6cbe2;
+  --natale-wire: #9aa89f;
+}
+
+/* The logo turns into a bauble: its ring, gold cap and shine (navbar.html, .season-natale). */
+.season-natale {
+  display: none;
+}
+
+:root[data-season='natale'] .season-natale {
+  display: inline;
+}
+
+/* The snow (NataleSnow): behind the content of the box it's in, never in the way of a tap. It only
+shows with motion allowed and not stopped from the menu (data-snow="off"): below. */
+.season-snow {
+  position: absolute;
+  inset: 0;
+  /* Behind its box's content. A page with layers of its own sets --snow-z to slip in between them
+  (the home: over its glow, under its page). */
+  z-index: var(--snow-z, -1);
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  /* How far a flake falls, how fast compared with the page's, and how far it sways. */
+  --snow-fall: 100dvh;
+  --snow-pace: 1;
+  --snow-sway: 0.4rem;
+}
+
+/* The whole screen, behind a page's content (Serate, Lista, the home). */
+.season-snow-page {
+  position: fixed;
+}
+
+/* The box the snow is in becomes the one it's under: the page's host (whose own ground it then falls
+over, under everything else on it), or the rail's panel. Only while it's Natale. */
+:root[data-season='natale'] :has(> .season-snow-page),
+:root[data-season='natale'] app-navbar [data-slot='sidebar-inner'] {
+  isolation: isolate;
+}
+
+/* The phones' top bar: a short fall, at the same speed as the page's, with the far flakes only — the
+big near ones looked like snowballs in so low a bar — and a gentler sway. */
+.season-snow-bar {
+  --snow-fall: calc(var(--header-h) + 1rem);
+  --snow-pace: 0.15;
+  --snow-sway: 0.15rem;
+}
+
+.season-snow-bar .season-flake {
+  max-width: 3px;
+  max-height: 3px;
+}
+
+.season-snow-bar .season-flake-near {
+  display: none;
+}
+
+.season-flake {
+  position: absolute;
+  top: -1rem;
+  border-radius: 50%;
+  background: var(--natale-flake);
+}
+
+.season-flake-near {
+  filter: blur(1.5px);
+}
+
+/* The lights (NataleLights): bulbs hanging from the wire, each glowing in its colour. In the
+components layer, so the utilities of where they're put win over it (md:hidden, the home's absolute).
+Its host is block. */
+@layer components {
+  .season-lights {
+    position: relative;
+    height: 2rem;
+    pointer-events: none;
+  }
+}
+
+.season-bulb {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.6875rem;
+  margin-left: -0.25rem;
+  border-radius: 45% 45% 50% 50% / 35% 35% 65% 65%;
+  background: var(--bulb);
+  box-shadow:
+    0 0 6px 1px var(--bulb),
+    0 0 16px 3px color-mix(in srgb, var(--bulb) 33%, transparent);
+}
+
+/* Its socket. */
+.season-bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--natale-wire);
+}
+
+/* Motion only for whoever hasn't asked for less, and while it isn't stopped from the menu: otherwise
+no snow, and the lights simply on. Only translate, transform and opacity move. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-snow='off']) .season-snow {
+    display: block;
+  }
+
+  .season-flake {
+    animation:
+      season-fall calc(var(--fall) * var(--snow-pace)) linear calc(var(--delay) * var(--snow-pace))
+        infinite,
+      season-sway var(--sway) ease-in-out infinite alternate;
+  }
+
+  :root:not([data-snow='off']) .season-bulb {
+    animation: season-twinkle var(--twinkle) ease-in-out var(--delay) infinite;
+  }
+}
+
+/* Keyframes top-level, out of @media blocks, where the built CSS has dropped them before
+(season-halloween.css). */
+@keyframes season-fall {
+  to {
+    translate: 0 var(--snow-fall);
+  }
+}
+
+@keyframes season-sway {
+  from {
+    transform: translateX(calc(-1 * var(--snow-sway)));
+  }
+  to {
+    transform: translateX(var(--snow-sway));
+  }
+}
+
+@keyframes season-twinkle {
+  50% {
+    opacity: 0.4;
+  }
+}

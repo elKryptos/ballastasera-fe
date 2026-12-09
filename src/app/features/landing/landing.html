@@ -1,5 +1,10 @@
 <div class="glow" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
+<!-- Natale only: snow over the glow (z-index 0) and under the page (10), its cards and flyers covering
+    it (season-natale.css). -->
+@if (natale()) {
+<app-natale-snow class="season-snow-page [--snow-z:1]" [count]="50" />
+}
 
 <!-- Where the site stands, in one word: live, not finished. A steady pulse
     rather than a spinning gear — it's open, not under construction. -->
@@ -116,6 +121,13 @@
     rail never eats into the content: the guide's gutter (/impara-a-ballare), and up to 96rem wide, so big
     screens are used rather than left as margins. -->
 <div class="page relative z-10 min-h-dvh pb-5" [class.sidebar-layout]="showNewNavbar" [appSidebarPush]="showNewNavbar">
+  <!-- Natale on phones: lights hanging from the top bar's edge, edge to edge, in the 2rem already
+      between the bar and the hero (the page's 1rem, then main's mt-4). Out of the flow: this page is
+      prerendered and they come in once it's on screen, so they must not push the hero down. They
+      scroll away with the page; on desktop they're the rail's. -->
+  @if (natale()) {
+  <app-natale-lights class="absolute inset-x-0 top-(--header-h) md:hidden" />
+  }
   <div class="wrap mx-auto flex w-full max-w-[96rem] flex-col gap-8 lg:gap-14">
   @if (!showNewNavbar) {
   <header class="sticky-header fixed inset-x-0 top-0 z-30">

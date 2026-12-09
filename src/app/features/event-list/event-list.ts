@@ -25,6 +25,8 @@ import { GoingFaces } from '../../shared/going-faces/going-faces';
 import { AREAS, ListSort, NightsList, NightsListItem, provideNightsList } from '../../shared/nights-list/nights-list';
 import { LiveBadge } from '../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../shared/special-night-pill/special-night-pill';
+import { SeasonService } from '../../core/services/season.service';
+import { NataleLights, NataleSnow } from '../../shared/season/natale';
 
 /** One card, already formatted for the template. */
 interface ListRow {
@@ -71,13 +73,15 @@ interface ListGroup {
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, AuthModal, CityChip, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, SpecialNightPill, ViewSwitch],
+  imports: [RouterLink, AuthModal, CityChip, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, NataleLights, NataleSnow, SpecialNightPill, ViewSwitch],
   templateUrl: './event-list.html',
   providers: [provideNightsList({ mapFilters: true, sort: 'time' })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
 })
 export class EventList {
   private readonly destroyRef = inject(DestroyRef);
+  /** Natale's snow behind the list and its lights over the search (shared/season), only in its season. */
+  protected readonly natale = inject(SeasonService).natale;
   protected readonly list = inject(NightsList);
   protected readonly filters = inject(EventFiltersService);
 

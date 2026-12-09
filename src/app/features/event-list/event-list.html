@@ -5,7 +5,17 @@
     event's page (max-w-300, 32px sides from @5xl up), with the cards in two
     columns there: a container query on <main>, like the event page's, so the
     sidebar opening never squeezes them. -->
+<!-- Natale only: snow behind the list, the cards and their flyers covering it (season-natale.css). -->
+@if (natale()) {
+<app-natale-snow class="season-snow-page" [count]="50" />
+}
+
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
+  <!-- Natale on phones: lights hanging from the top bar, over the search. In the flow, so they scroll
+      away and the search sticks as it does; on desktop they're the rail's. -->
+  @if (natale()) {
+  <app-natale-lights class="md:hidden" />
+  }
   <!-- The search stays in reach while the list scrolls under it. -->
   <header
     class="sticky top-(--header-h) z-10 border-b border-(--ev-edge) bg-ground/95 backdrop-blur-md select-none [-webkit-tap-highlight-color:transparent] md:top-0">

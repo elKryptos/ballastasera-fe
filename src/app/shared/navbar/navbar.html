@@ -10,10 +10,16 @@
     <path class="season-halloween" d="M107 30 C109 20 112 12 120 8" stroke="#65a30d" stroke-width="12"
       stroke-linecap="round" fill="none" />
     <path class="season-halloween" d="M116 14 C132 2 152 6 158 18 C142 22 128 22 116 14 Z" fill="#84cc16" />
+    <!-- Natale only (season-natale.css): the bauble's ring and gold cap, then its shine over the drop. -->
+    <circle class="season-natale" cx="100" cy="9" r="7" fill="none" stroke="#ffcf7a" stroke-width="5" />
+    <rect class="season-natale" x="83" y="16" width="34" height="16" rx="4" fill="#e9b45a" />
+    <path class="season-natale" d="M91 18v12M100 18v12M109 18v12" stroke="#b9832e" stroke-width="3" />
     <path d="M100,182 C78,140 48,116 48,80 A52 52 0 1 1 152,80 C152,116 122,140 100,182 Z"
       fill="var(--color-rose)" />
     <path class="season-halloween" d="M80 34 C64 58 64 100 84 136 M120 34 C136 58 136 100 116 136" fill="none"
       stroke="#c2410c" stroke-width="5" stroke-linecap="round" />
+    <path class="season-natale" d="M66 70 A38 38 0 0 1 90 40" fill="none" stroke="#fff" stroke-opacity="0.5"
+      stroke-width="8" stroke-linecap="round" />
     <g fill="var(--color-ink)">
       <rect x="74" y="66" width="13" height="30" rx="6.5" />
       <rect x="93" y="54" width="13" height="54" rx="6.5" />
@@ -30,6 +36,9 @@
 <header class="mobile-bar md:hidden">
   @if (halloween()) {
   <app-halloween-bats />
+  }
+  @if (natale()) {
+  <app-natale-snow class="season-snow-bar" [count]="14" />
   }
   <div class="relative grid h-full grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center px-1.5">
     @if (publishUrl(); as url) {
@@ -142,6 +151,9 @@
     @if (halloween()) {
     <app-halloween-web />
     }
+    @if (natale()) {
+    <app-natale-snow [count]="24" />
+    }
     <!-- The rail's collapse/expand trigger, plus the brand mark once it's wide enough. -->
     <div class="flex items-center gap-2 px-1.5">
       <button hlmSidebarTrigger type="button" srOnlyText="Comprimi/espandi il menu"></button>
@@ -149,6 +161,9 @@
         <ng-container *ngTemplateOutlet="brand; context: { $implicit: 'w-5' }" />
       </a>
     </div>
+    @if (natale()) {
+    <app-natale-lights class="rail-hide -mx-3.5 -my-1" />
+    }
 
     <app-nav-menu variant="rail" (signIn)="openAuth()" />
   </nav>

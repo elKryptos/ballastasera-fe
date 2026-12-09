@@ -29,6 +29,8 @@ import { CurrentCityService } from '../../core/services/current-city.service';
 import { CityEventsService } from '../../core/services/city-events.service';
 import { DAY_MS, capitalize, eventNight, nightOf, nightOn } from '../../core/utils/event-filters';
 import { addressPrimary, addressTown, formatClock, formatPrice } from '../../core/utils/event-format';
+import { SeasonService } from '../../core/services/season.service';
+import { NataleLights, NataleSnow } from '../../shared/season/natale';
 
 /** Nights the panel lists for a day; the rest are a "+ N" and the Serate tab. */
 const PANEL_ROWS = 4;
@@ -84,7 +86,7 @@ interface MediaItem {
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, NgTemplateOutlet, MediaEmbed, TranslocoPipe, SidebarPushDirective, InstallBanner, MapSnapshot, EventPinIcon],
+  imports: [RouterLink, NgTemplateOutlet, MediaEmbed, TranslocoPipe, SidebarPushDirective, InstallBanner, MapSnapshot, EventPinIcon, NataleLights, NataleSnow],
   templateUrl: './landing.html',
   styleUrl: './landing.css',
 })
@@ -95,6 +97,10 @@ export class Landing implements AfterViewInit, OnDestroy {
   // until it's signed off on staging — see environment.staging.ts. The
   // production header below stays byte-for-byte what already shipped.
   protected readonly showNewNavbar = this.flags.isEnabled(FEATURE_FLAGS.navbarAuth);
+
+  /** Natale's snow between the glow and the page, and its lights over the hero on phones
+   * (shared/season), only in its season: the prerendered home stays as it is. */
+  protected readonly natale = inject(SeasonService).natale;
 
   private readonly transloco = inject(TranslocoService);
 

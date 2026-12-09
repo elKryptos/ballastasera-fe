@@ -1,8 +1,18 @@
 <!-- Colours: the --ev-* tokens in styles.css. From canvas "Menu rivisto", proposta B, "tab Serate":
     one column on a phone; on a desktop as wide as the app's other lists (max-w-300), the cards in two
     columns there — a container query, so the rail opening never squeezes them. -->
+<!-- Natale only: snow behind the page, the rows and their flyers covering it (season-natale.css). -->
+@if (natale()) {
+<app-natale-snow class="season-snow-page" [count]="50" />
+}
+
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
   <div class="mx-auto flex max-w-300 flex-col gap-3 px-4 pt-4 pb-10 @5xl:px-8 @5xl:pt-8">
+    <!-- Natale on phones: lights hanging from the top bar, over the title. In the flow, so they take
+        their own room and scroll away with the page. On desktop they're the rail's. -->
+    @if (natale()) {
+    <app-natale-lights class="-mx-4 -mt-4 md:hidden" />
+    }
     <h1 class="font-display text-[1.625rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
       Dove si balla <span class="text-rose">stasera</span>?
     </h1>

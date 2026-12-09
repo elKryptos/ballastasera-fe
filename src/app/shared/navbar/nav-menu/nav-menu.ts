@@ -91,11 +91,19 @@ export class NavMenu {
     initialValue: this.transloco.getActiveLang(),
   });
 
+  private readonly season = inject(SeasonService);
   /** Halloween's card under the profile (shared/season), there only in its season. */
-  protected readonly halloween = inject(SeasonService).halloween;
+  protected readonly halloween = this.season.halloween;
+  /** Natale's "Neve" switch, under the theme's, there only in its season. */
+  protected readonly natale = this.season.natale;
+  protected readonly snowing = this.season.snowing;
 
   protected toggleTheme(): void {
     this.themeService.toggle();
+  }
+
+  protected toggleSnow(): void {
+    this.season.toggleSnow();
   }
 
   protected setLang(lang: string): void {

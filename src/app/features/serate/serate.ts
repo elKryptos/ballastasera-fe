@@ -16,6 +16,8 @@ import { SidebarPushDirective } from '../../shared/directives/sidebar-push.direc
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
 import { AREAS, ListSort, NightsList, SORTS, provideNightsList } from '../../shared/nights-list/nights-list';
+import { SeasonService } from '../../core/services/season.service';
+import { NataleLights, NataleSnow } from '../../shared/season/natale';
 import { NextNight } from './next-night/next-night';
 import { NightActions } from './night-actions/night-actions';
 import { PendingNight, pendingNightSignInText, rememberPendingNight, resumePendingNight } from './pending-night';
@@ -45,6 +47,8 @@ const TOAST_FRIENDS = 2;
     DateRangeChips,
     EventFiltersDialog,
     InviteSheet,
+    NataleLights,
+    NataleSnow,
     NextNight,
     NightActions,
     SwipeRow,
@@ -57,6 +61,8 @@ const TOAST_FRIENDS = 2;
   host: { class: 'block min-h-dvh overflow-clip bg-ground text-(--ev-text)' },
 })
 export class Serate {
+  /** Natale's snow behind the page and its lights over the title (shared/season), only in its season. */
+  protected readonly natale = inject(SeasonService).natale;
   protected readonly list = inject(NightsList);
   protected readonly coach = inject(SwipeCoach);
   private readonly filters = inject(EventFiltersService);

@@ -37,12 +37,19 @@ export class CityChoices {
   protected readonly upcomingNames = computed(() => namesList(this.upcoming()));
   /** Why "Usa la mia posizione" picked nothing: one "in arrivo" near, nothing near, a position refused. */
   protected readonly notice = signal<string | null>(null);
+  /** The open cities failed to load again on opening (the server or the network down). */
+  protected readonly citiesFailed = signal(false);
 
   constructor() {
     effect(() => {
       if (!this.open()) return;
       untracked(() => {
         this.notice.set(null);
+        // The open cities failed to load with the page: asked again, or there'd be nothing to pick.
+        if (!this.currentCity.cities().length) {
+          this.citiesFailed.set(false);
+          this.currentCity.resolve().subscribe({ error: () => this.citiesFailed.set(true) });
+        }
         // Missing, only the "Presto anche a" line is: the open cities are still there to pick.
         this.citiesService.getUpcoming().subscribe({ next: (cities) => this.upcoming.set(cities), error: () => undefined });
       });

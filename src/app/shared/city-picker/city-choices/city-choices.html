@@ -45,6 +45,10 @@
       <path d="m5 12 5 5 9-10" />
     </svg>
   </button>
+  } @empty {
+  <p role="status" class="text-center text-sm text-(--ev-soft)">
+    {{ citiesFailed() ? 'Non riusciamo a caricare le città: riprova tra poco.' : 'Carico le città…' }}
+  </p>
   }
 </div>
 

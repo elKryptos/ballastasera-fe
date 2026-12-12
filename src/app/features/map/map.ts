@@ -78,6 +78,10 @@ import { TabBarState } from '../../shared/navbar/tab-bar-state';
 const DEFAULT_CENTER = MILAN_CENTER;
 const DEFAULT_ZOOM = MILAN_DEFAULT_ZOOM;
 
+/** How long the map waits for the open cities before it opens without them: a slow server or a phone's
+ * network would otherwise leave the page without a map, looking hung. */
+const CITY_WAIT_MS = 3000;
+
 /** Ticks the `now` signal: the card's LIVE badge and countdowns, the pins'
  * live pulse and the day filter all depend on the clock, not just on the
  * data — an event can go live, or end, with no new fetch. */
@@ -562,11 +566,13 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       this.loadGlModule().catch(() => undefined);
     }
     // With the flag, the app's city too (one request, cached for the visit): the map opens on it. Failed,
-    // the map opens as it always did.
+    // the map opens as it always did; slow, it doesn't wait past CITY_WAIT_MS, and the city arriving later
+    // moves it there (followCity).
+    const city = this.cityPickerOn ? firstValueFrom(this.currentCity.resolve()).catch(() => null) : null;
     const [leafletModule] = await Promise.all([
       import('leaflet'),
       loadStylesheet('leaflet.css'),
-      this.cityPickerOn ? firstValueFrom(this.currentCity.resolve()).catch(() => null) : null,
+      city && Promise.race([city, new Promise((done) => setTimeout(done, CITY_WAIT_MS))]),
     ]);
     // Page left while Leaflet loaded: ngOnDestroy has already run, so a map
     // built now would never be removed.

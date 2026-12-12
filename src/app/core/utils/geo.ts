@@ -104,9 +104,11 @@ export function startingCity(
  * how near the GPS must fall to an "in arrivo" city for its notice (citta-plan.md C6). */
 export const CITY_AREA_KM = 50;
 
-/** How much of a city the map opens on (citta-plan.md C6c): the centre and the
- * near hinterland, about zoom 10. Zoom 11 on the centre made Milano look empty. */
-export const CITY_VIEW_KM = 25;
+/** How much of a city the map opens on (citta-plan.md C6c): its centre and hinterland, zoom 9.5 on most
+ * phones, 10.5 on a desktop. Zoom 11 on the centre made Milano look empty; 35 km (zoom 9, every venue in
+ * view on a phone) too far out. On a phone Busto Arsizio's, ~29 km west, sits at the edge; on a desktop
+ * it's in view. */
+export const CITY_VIEW_KM = 28;
 
 /** Box reaching CITY_AREA_KM from a city's centre each way — what /lista asks
  * the backend for. /lista adds the city's id on top, so another
@@ -127,13 +129,11 @@ export function cityViewBounds(city: Pick<CityDto, 'latitude' | 'longitude'>): M
  * show: Milano's farthest is 34 km out (8/12/2026). Raise it if a city gets venues further away. */
 export const MAP_REACH_KM = 70;
 
-/** The part of the world the map can show: MAP_REACH_KM around each open city, null with none. Beyond
- * it, dragging or zooming far away would download basemap tiles for places without a night. */
-export function mapReach(cities: Pick<CityDto, 'latitude' | 'longitude'>[]): MapBounds | null {
-  return cities.map((city) => boxAround(city, MAP_REACH_KM)).reduce<MapBounds | null>(
-    (reach, box) => (reach ? boundsUnion(reach, box) : box),
-    null,
-  );
+/** The part of the world the map can show while it's on `city`: MAP_REACH_KM around it. One city at a
+ * time, never a box around them all: that one held everything between Torino and Roma, and a phone
+ * zoomed out over half of Italy, panned to the other cities and couldn't centre its own. */
+export function cityReach(city: Pick<CityDto, 'latitude' | 'longitude'>): MapBounds {
+  return boxAround(city, MAP_REACH_KM);
 }
 
 function boxAround(city: Pick<CityDto, 'latitude' | 'longitude'>, km: number): MapBounds {

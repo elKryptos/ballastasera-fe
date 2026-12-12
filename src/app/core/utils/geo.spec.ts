@@ -3,9 +3,9 @@ import {
   CITY_VIEW_KM,
   MAP_REACH_KM,
   cityBounds,
+  cityReach,
   cityViewBounds,
   distanceKm,
-  mapReach,
   parseCoordinates,
   pointInBounds,
 } from './geo';
@@ -32,9 +32,9 @@ describe('cityViewBounds', () => {
   });
 });
 
-describe('mapReach', () => {
+describe('cityReach', () => {
   it("holds the city's whole zone and its surroundings, not the next cities", () => {
-    const reach = mapReach([MILANO])!;
+    const reach = cityReach(MILANO);
     const area = cityBounds(MILANO);
     expect(reach.minLat).toBeLessThan(area.minLat);
     expect(reach.maxLng).toBeGreaterThan(area.maxLng);
@@ -45,17 +45,10 @@ describe('mapReach', () => {
     expect(pointInBounds(reach, 45.5416, 10.2118)).toBe(false); // Brescia
   });
 
-  it('holds every open city', () => {
-    const roma = { latitude: 41.9028, longitude: 12.4964 };
-    const reach = mapReach([MILANO, roma])!;
-    expect(pointInBounds(reach, roma.latitude, roma.longitude)).toBe(true);
-    expect(pointInBounds(reach, MILANO.latitude, MILANO.longitude)).toBe(true);
-    const romaCentre = { lat: roma.latitude, lng: roma.longitude };
-    expect(distanceKm(romaCentre, { lat: reach.minLat, lng: roma.longitude })).toBeCloseTo(MAP_REACH_KM, 0);
-  });
-
-  it('is null without open cities', () => {
-    expect(mapReach([])).toBeNull();
+  it('holds only its own city, never the space to the next one', () => {
+    const reach = cityReach(MILANO);
+    expect(pointInBounds(reach, 44.4056, 8.9463)).toBe(false); // Genova
+    expect(pointInBounds(reach, 41.9028, 12.4964)).toBe(false); // Roma
   });
 });
 

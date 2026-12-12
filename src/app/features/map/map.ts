@@ -43,9 +43,11 @@ import {
   boundsContain,
   boundsEqual,
   boundsUnion,
+  cityBounds,
+  cityReach,
   cityViewBounds,
   distanceKm,
-  mapReach,
+  GeoPoint,
   nearestCity,
   pointInBounds,
 } from '../../core/utils/geo';
@@ -254,8 +256,10 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   private shownCityId: number | null = null;
   /** The app's city changed while the page sat detached: it goes there once back (onRouteAttached). */
   private pendingCity: CityDto | null = null;
-  /** How far the map pans: MAP_BOUNDS, or with the flag the open cities' reach (mapReach). */
+  /** How far the map pans: MAP_BOUNDS, or with the flag the reach of the city it's on (lockTo). */
   private maxBounds: [[number, number], [number, number]] = MAP_BOUNDS;
+  /** With the flag, the open city the map is kept to (lockTo). */
+  private lockedCity: CityDto | null = null;
 
   private readonly mapArea = viewChild<ElementRef<HTMLDivElement>>('mapArea');
   private readonly mapContainer = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
@@ -603,6 +607,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       map.invalidateSize();
       const { center, zoom } = this.mapViewState;
       if (center && zoom !== null && (!map.getCenter().equals(center) || map.getZoom() !== zoom)) {
+        // Sent to a pin in another city (openOnMap): the map locks to that one first, or it stops at the edge.
+        if (this.cityPickerOn) this.lockToCityAt(center);
         map.setView(center, zoom, { animate: false });
         moved = true;
       }
@@ -677,34 +683,31 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     // zoom sharp). The wheel needs wheelPxPerZoomLevel doubled to follow: at
     // Leaflet's 60 a single notch still rounds up to a whole level. zoomDelta
     // stays 1 — a double tap or the +/- keys are one deliberate step.
-    // With the flag cityPicker: as far as the open cities reach instead
-    // (mapReach), and the first view is the app's city by zone (showCity),
-    // unless mapViewState already has one.
-    const reach = this.cityPickerOn ? mapReach(this.currentCity.cities()) : null;
-    if (reach) this.maxBounds = toCorners(reach);
+    // bounceAtZoomLimits off: a pinch stops at the limit, instead of
+    // shrinking the map past it and springing back.
+    // With the flag cityPicker: no further than the city it's on (lockTo),
+    // and the first view is the app's city by zone (fitCity), unless
+    // mapViewState already has one.
     const map = L.map(container, {
       zoomControl: false,
       maxZoom: 20,
       minZoom: MAP_MIN_ZOOM,
       maxBounds: this.maxBounds,
       maxBoundsViscosity: 1,
+      bounceAtZoomLimits: false,
       zoomSnap: 0.5,
       wheelPxPerZoomLevel: 120,
     });
     this.map = map;
-    // With the reach, zooming out stops where it fills the screen: further out there's only empty map.
-    // Again on every 'resize' (Leaflet fires it on a window resize and on invalidateSize): a turned
-    // phone or a wider window fits it at another zoom.
-    if (reach) {
-      const limitZoomOut = () => map.setMinZoom(map.getBoundsZoom(this.maxBounds, true));
-      limitZoomOut();
-      map.on('resize', limitZoomOut);
-    }
+    // Leaflet fires 'resize' on a window resize and on invalidateSize.
+    if (this.cityPickerOn) map.on('resize', () => this.limitZoomOut());
     const city = this.cityPickerOn ? this.currentCity.city() : null;
     if (city && !this.mapViewState.center) {
       this.fitCity(city);
     } else {
-      map.setView(this.mapViewState.center ?? DEFAULT_CENTER, this.mapViewState.zoom ?? DEFAULT_ZOOM);
+      const center = this.mapViewState.center ?? DEFAULT_CENTER;
+      if (this.cityPickerOn) this.lockToCityAt(center);
+      map.setView(center, this.mapViewState.zoom ?? DEFAULT_ZOOM);
       this.shownCityId = city?.id ?? null;
     }
 
@@ -1143,9 +1146,13 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     if (!L || !map) return;
 
     const point = L.latLng(position.lat, position.lng);
-    // Outside MAP_BOUNDS the map couldn't pan there anyway (it would stop at
-    // the edge with the dot off screen), so say why instead.
-    if (!L.latLngBounds(this.maxBounds).contains(point)) {
+    // Outside MAP_BOUNDS, or with the flag outside the nearest open city's
+    // reach, the map couldn't pan there anyway (it would stop at the edge
+    // with the dot off screen), so say why instead. Inside, the map locks to
+    // that city: the visitor may be in another one than the app's.
+    const near = this.cityPickerOn ? this.openCityNear(position) : null;
+    const reach = near ? toCorners(cityReach(near)) : this.maxBounds;
+    if (!L.latLngBounds(reach).contains(point)) {
       this.userLocationLayer?.remove();
       this.userLocationLayer = null;
       const cities = this.cityPickerOn ? this.currentCity.cities() : [];
@@ -1156,6 +1163,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       );
       return;
     }
+    if (near) this.lockTo(near);
 
     const precise = position.accuracy <= PRECISE_FIX_METERS;
     const dot = L.marker(point, {
@@ -1262,6 +1270,58 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     else this.pendingCity = city;
   }
 
+  /** Keeps the map to `city` (flag cityPicker): it pans no further than its reach (cityReach) and zooms
+   * out no further than its zone (limitZoomOut), so the backend is never asked for more than one city.
+   * Called before the map moves there: Leaflet clamps every move to the bounds already in place. */
+  private lockTo(city: CityDto): void {
+    const L = this.leaflet;
+    const map = this.map;
+    if (!L || !map || this.lockedCity?.id === city.id) return;
+    this.lockedCity = city;
+    this.maxBounds = toCorners(cityReach(city));
+    // The options alone, not setMaxBounds/setMinZoom: those move the map on the spot, and a jump between
+    // cities resets the view at once, firing the moveend searchAfterMove waits for, before the caller's
+    // move: it would search the edge of the new reach. The caller's move keeps to both.
+    map.options.maxBounds = L.latLngBounds(this.maxBounds);
+    map.options.minZoom = this.zoomOutLimit() ?? map.options.minZoom;
+  }
+
+  /** The open city nearest `point`, however far: the one the map locks to for a view kept from before, a
+   * pin sent from an event's page, the GPS. Null without open cities (they failed to load). */
+  private openCityNear(point: GeoPoint): CityDto | null {
+    return nearestCity(this.currentCity.cities(), point, Infinity);
+  }
+
+  private lockToCityAt([lat, lng]: [number, number]): void {
+    const city = this.openCityNear({ lat, lng });
+    if (city) this.lockTo(city);
+  }
+
+  /** On a 'resize': a turned phone or a wider window fits the city's zone at another zoom. */
+  private limitZoomOut(): void {
+    const zoom = this.zoomOutLimit();
+    if (zoom !== null) this.map?.setMinZoom(zoom);
+  }
+
+  /** How far out the map zooms: where the locked city's zone (cityBounds, what /lista loads) fits the
+   * screen. Past it the reach no longer fills the screen and Leaflet holds the city in the middle. Null
+   * without a lock, or while the map measures 0×0 (detached: see onRouteAttached), which would let it zoom
+   * out all the way. */
+  private zoomOutLimit(): number | null {
+    const map = this.map;
+    const city = this.lockedCity;
+    if (!map || !city) return null;
+    const size = map.getSize();
+    if (!size.x || !size.y) return null;
+    // getBoundsZoom never answers below the current minZoom: unset while it measures, a phone turned back
+    // upright (it fits the zone further out) gets its lower minimum instead of keeping the landscape one.
+    const current = map.options.minZoom;
+    map.options.minZoom = undefined;
+    const zoom = map.getBoundsZoom(toCorners(cityBounds(city)));
+    map.options.minZoom = current;
+    return zoom;
+  }
+
   /** A jump to a city, searched on arrival. */
   private showCity(city: CityDto): void {
     this.searchAfterMove();
@@ -1272,6 +1332,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
    * the map the floating UI leaves free, no closer than the old city view (DEFAULT_ZOOM). */
   private fitCity(city: CityDto): void {
     this.shownCityId = city.id;
+    if (this.cityPickerOn) this.lockTo(city);
     const { top, bottom, left } = this.insets();
     this.map?.fitBounds(toCorners(cityViewBounds(city)), {
       maxZoom: DEFAULT_ZOOM,

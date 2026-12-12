@@ -11,6 +11,7 @@ import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/p
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { rateLimitInterceptor } from './core/interceptors/rate-limit.interceptor';
 import { KeepAliveReuseStrategy } from './core/routing/keep-alive-reuse.strategy';
+import { provideScrollMemory } from './core/routing/scroll-memory';
 import { AuthService } from './core/services/auth.service';
 import { SeoService } from './core/services/seo.service';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
@@ -44,6 +45,8 @@ export const appConfig: ApplicationConfig = {
     // Keeps routes flagged `data: { keepAlive: true }` (the map) alive
     // across navigations instead of rebuilding them on every visit.
     { provide: RouteReuseStrategy, useClass: KeepAliveReuseStrategy },
+    // A new page at its top; back to one already seen, where it was left (a list from a night's page).
+    provideScrollMemory(),
     // Each page's own title, description and canonical URL, after every
     // navigation — see SeoService.
     { provide: TitleStrategy, useExisting: SeoService },

@@ -50,15 +50,18 @@ Quitar estas dos líneas, debajo del import de Halloween:
 
 ### 2.3 `src/app/shared/navbar/navbar.html`
 
-- En el SVG del logo, los 4 elementos con `class="season-natale"` (aro, tapón dorado, estrías y brillo),
+- En el SVG del logo, los 4 elementos con `class="season-natale"` (el gorro: cono, su sombra, la franja y el pompón),
   con su comentario `<!-- Natale only ... -->`.
+- La clase `brand-drop` de la gota del logo puede quedarse: sin `season-natale.css` no hace nada
+  (o quítala junto con su comentario).
 - Dentro de `header.mobile-bar`: el bloque `@if (natale()) { <app-natale-snow class="season-snow-bar" [count]="14" /> }`.
 - En el rail: `@if (natale()) { <app-natale-snow [count]="24" /> }`.
 - En el rail: `@if (natale()) { <app-natale-lights class="rail-hide -mx-3.5 -my-1" /> }`.
 
 ### 2.4 `src/app/shared/navbar/navbar.ts`
 
-- `import { NataleLights, NataleSnow } from '../season/natale';`.
+- `import { NataleLights, NataleSnow, injectNataleLed } from '../season/natale';`.
+- En el constructor, `injectNataleLed();` y su comentario (el LED del logo).
 - `NataleSnow` y `NataleLights` en `imports`.
 - `protected readonly natale = this.seasonService.natale;` y su comentario.
 
@@ -86,9 +89,8 @@ Quitar estas dos líneas, debajo del import de Halloween:
 ### 2.8 `src/app/features/event-list/event-list.html` / `event-list.ts` (/lista)
 
 - HTML: `@if (natale()) { <app-natale-snow class="season-snow-page" [count]="50" /> }` antes de `<main>`.
-- HTML: `@if (natale()) { <app-natale-lights class="md:hidden" /> }` al principio de `<main>`.
-- TS: los imports de `SeasonService` y de `NataleLights, NataleSnow`, los dos en `imports` y
-  `protected readonly natale = inject(SeasonService).natale;`.
+- TS: el import de `SeasonService` y de `NataleSnow` (solo la nieve: sin luces, su cabecera es la barra de la mapa),
+  `NataleSnow` en `imports` y `protected readonly natale = inject(SeasonService).natale;`.
 
 ### 2.9 `src/app/features/landing/landing.html` / `landing.ts`
 

@@ -14,7 +14,7 @@ import { initialOf } from '../../core/utils/initials';
 import { SeasonService } from '../../core/services/season.service';
 import { NavIcon } from '../nav-icon/nav-icon';
 import { HalloweenBats, HalloweenWeb } from '../season/halloween';
-import { NataleLights, NataleSnow } from '../season/natale';
+import { NataleLights, NataleSnow, injectNataleLed } from '../season/natale';
 import { NavMenu } from './nav-menu/nav-menu';
 import { CityPicker } from '../city-picker/city-picker';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
@@ -89,6 +89,8 @@ export class Navbar {
     watchOrganizerRequest();
     // The bell's number, for as long as the app is open.
     watchUnreadNotifications();
+    // Natale: the logo's drop changes colour, as a Christmas LED.
+    injectNataleLed();
   }
 
   /** On the collapsed rail, a tap on anything that isn't a link or a button

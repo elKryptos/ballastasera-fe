@@ -14,6 +14,7 @@ and ice. */
   --natale-rose: var(--color-rose-lit);
   --natale-mint: #5eead4;
   --natale-ice: #dcebff;
+  --natale-blue: #7cb4ff;
   --natale-wire: #33443b;
   --natale-flake: #ffffff;
 }
@@ -24,13 +25,29 @@ and ice. */
   --natale-wire: #9aa89f;
 }
 
-/* The logo turns into a bauble: its ring, gold cap and shine (navbar.html, .season-natale). */
+/* The logo's Santa hat (navbar.html, .season-natale). */
 .season-natale {
   display: none;
 }
 
 :root[data-season='natale'] .season-natale {
   display: inline;
+}
+
+/* And its drop a Christmas LED: it takes the mark's colour, and its glow (navbar.css' .brand-mark,
+outdone here) goes the same colour. Rose when still; with motion, rose, gold, mint and blue in turn,
+jumping from one to the next as a light string does: data-led, which injectNataleLed (natale.ts) moves
+on every 1.5s. No CSS animation of `color`: it restyled and repainted the mark on every frame.
+:root raises it over the navbar's own encapsulated rule. */
+:root[data-season='natale'] .brand-mark {
+  /* The hat's tip and pompom stand above the viewBox. */
+  overflow: visible;
+  color: var(--color-rose);
+  filter: drop-shadow(0 0 7px color-mix(in srgb, currentColor 70%, transparent));
+}
+
+:root[data-season='natale'] .brand-drop {
+  fill: currentColor;
 }
 
 /* The snow (NataleSnow): behind the content of the box it's in, never in the way of a tap. It only
@@ -141,6 +158,18 @@ no snow, and the lights simply on. Only translate, transform and opacity move. *
 
   :root:not([data-snow='off']) .season-bulb {
     animation: season-twinkle var(--twinkle) ease-in-out var(--delay) infinite;
+  }
+
+  :root[data-season='natale']:not([data-snow='off']) .brand-mark[data-led='1'] {
+    color: var(--natale-gold);
+  }
+
+  :root[data-season='natale']:not([data-snow='off']) .brand-mark[data-led='2'] {
+    color: var(--natale-mint);
+  }
+
+  :root[data-season='natale']:not([data-snow='off']) .brand-mark[data-led='3'] {
+    color: var(--natale-blue);
   }
 }
 

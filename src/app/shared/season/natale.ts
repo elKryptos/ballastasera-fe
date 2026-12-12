@@ -1,7 +1,10 @@
-import { Component, computed, input } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, ElementRef, PLATFORM_ID, computed, effect, inject, input } from '@angular/core';
+import { SeasonService } from '../../core/services/season.service';
 
 /* Natale's pieces, added only while SeasonService says it's Natale: the snow (the page, the top bar
-and the rail, one component) and the lights (on phones over Serate, Lista and the home, on desktop under the rail's logo).
+and the rail, one component), the lights (on phones over Serate, Lista and the home, on desktop under the rail's logo)
+and the logo's LED (injectNataleLed).
 Styles: season-natale.css, global like Halloween's. Decoration only: hidden from screen readers and
 from the pointer, and still for anyone who asks for less motion or stops it from the menu. */
 
@@ -119,4 +122,35 @@ const BULBS = Array.from({ length: SWAGS }, (_, swag) =>
 })
 export class NataleLights {
   protected readonly bulbs = BULBS;
+}
+
+/** How long the logo's LED holds each colour, and how many it goes through (season-natale.css,
+ * .brand-mark[data-led]). */
+const LED_MS = 1500;
+const LED_COLORS = 4;
+
+/** The logo's drop as a Christmas LED: every LED_MS the marks in the host (.brand-mark) take the next
+ * colour, by data-led, which season-natale.css paints. A timer on the DOM, not a CSS animation of
+ * `color`: that restyled and repainted the mark on every frame, most of a slow phone's main thread;
+ * this is one change per colour. Not through a signal either, which would run change detection each
+ * time. Only while it's Natale, the snow isn't stopped from the menu and the visitor hasn't asked for
+ * less motion: otherwise no timer, and the drop stays rose. Call from an injection context. */
+export function injectNataleLed(): void {
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+  const season = inject(SeasonService);
+  const host: HTMLElement = inject(ElementRef).nativeElement;
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const marks = () => host.querySelectorAll('.brand-mark');
+  effect((onCleanup) => {
+    if (lessMotion || !season.natale() || !season.snowing()) return;
+    let step = 0;
+    const timer = setInterval(() => {
+      step = (step + 1) % LED_COLORS;
+      for (const mark of marks()) mark.setAttribute('data-led', String(step));
+    }, LED_MS);
+    onCleanup(() => {
+      clearInterval(timer);
+      for (const mark of marks()) mark.removeAttribute('data-led');
+    });
+  });
 }

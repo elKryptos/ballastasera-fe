@@ -1322,8 +1322,10 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     return zoom;
   }
 
-  /** A jump to a city, searched on arrival. */
+  /** A jump to a city, searched on arrival. The open card (event or venue) closes, as ✕ does: it belongs
+   * to the city left behind. */
   private showCity(city: CityDto): void {
+    this.closeDetail();
     this.searchAfterMove();
     this.fitCity(city);
   }

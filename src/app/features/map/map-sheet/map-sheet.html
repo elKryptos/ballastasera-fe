@@ -41,7 +41,8 @@
     @if (selected(); as event) {
     <div class="px-4 pt-1">
       <app-event-map-card [event]="event" [now]="now()" [going]="going()" [liked]="liked()"
-        [distanceKm]="distanceKm()" (closed)="closed.emit()" (goingToggled)="goingToggled.emit()"
+        [distanceKm]="distanceKm()" [spotNights]="spotNights()" (nightPicked)="eventSelected.emit($event)"
+        (closed)="closed.emit()" (goingToggled)="goingToggled.emit()"
         (likeToggled)="likeToggled.emit()" />
     </div>
     } @else if (selectedVenue(); as venue) {

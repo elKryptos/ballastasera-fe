@@ -27,7 +27,7 @@
         [venuesLoading]="venuesLoading()" [venuesError]="venuesError()"
         [going]="selectedGoing()"
         [liked]="selectedLiked()"
-        [distanceKm]="selectedDistanceKm()" [listEnabled]="listEnabled" (eventSelected)="selectFromSheet($event)"
+        [distanceKm]="selectedDistanceKm()" [spotNights]="selectedSpotNights()" [listEnabled]="listEnabled" (eventSelected)="selectFromSheet($event)"
         (closed)="closeDetail()" (goingToggled)="toggleGoing(selectedEvent()!)"
         (likeToggled)="toggleLike(selectedEvent()!)" (searchRequested)="searchArea()" />
     </div>

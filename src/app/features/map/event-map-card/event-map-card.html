@@ -78,6 +78,28 @@
     </div>
   </div>
 
+  <!-- The venue's other nights, its pin showing only one: a tap opens that
+      one, its pin turning to it. Styled as the date chips (DateRangeChips);
+      one line, sideways-scrolling. -->
+  @if (nights().length) {
+  <div class="flex flex-col gap-1.5">
+    <span id="map-card-nights" class="text-[0.6875rem] font-extrabold tracking-[0.06em] text-(--ev-soft) uppercase">Altre serate qui</span>
+    <div class="ev-scroll-row -mx-1 flex gap-2 overflow-x-auto px-1 py-0.5" role="group" aria-labelledby="map-card-nights">
+      @for (night of nights(); track night.event.id) {
+      <button type="button"
+        class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-(--ev-edge) bg-(--ev-surface) px-3.5 text-sm font-semibold whitespace-nowrap text-(--ev-text) tabular-nums transition-colors aria-pressed:border-rose aria-pressed:bg-rose aria-pressed:font-bold aria-pressed:text-(--ev-on-rose)"
+        [attr.aria-pressed]="night.event.id === event().id" (click)="nightPicked.emit(night.event)">
+        <span class="size-2 shrink-0 rounded-full" [style.background]="night.color" aria-hidden="true"></span>
+        {{ night.label }}
+        @if (night.live) {
+        <span class="text-[0.625rem] font-extrabold tracking-[0.06em]">LIVE</span>
+        }
+      </button>
+      }
+    </div>
+  </div>
+  }
+
   <!-- Pressed styling comes from aria-pressed via Tailwind's aria-pressed: variant. -->
   <div class="flex gap-2.5">
     <button type="button"

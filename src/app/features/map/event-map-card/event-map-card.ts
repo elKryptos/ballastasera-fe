@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { EVENT_TYPE_LABELS } from '../../../core/config/map-pins';
+import { EVENT_TYPE_LABELS, PIN_COLORS, PIN_GRADIENTS } from '../../../core/config/map-pins';
 import { EventCardDto } from '../../../core/models/event.model';
 import {
   addressPrimary,
@@ -8,6 +8,7 @@ import {
   eventBadge,
   formatClock,
   googleMapsUrl,
+  isLiveAt,
 } from '../../../core/utils/event-format';
 import { nightShortLabel } from '../../../core/utils/event-filters';
 import { formatDistance } from '../../../core/utils/geo';
@@ -37,8 +38,14 @@ export class EventMapCard {
   readonly liked = input(false);
   /** From the visitor's position, once "Intorno a me" found it. */
   readonly distanceKm = input<number | null>(null);
+  /** Every night at the event's spot, this one among them, soonest first
+   * (MapPage.selectedSpotNights): the venue's pin shows one of them, so its
+   * card lists them all. Empty for a venue's only night. */
+  readonly spotNights = input<EventCardDto[]>([]);
 
   readonly closed = output<void>();
+  /** Another night of the spot, picked from its row: MapPage opens it. */
+  readonly nightPicked = output<EventCardDto>();
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
 
@@ -68,4 +75,22 @@ export class EventMapCard {
   });
 
   protected readonly directionsUrl = computed(() => googleMapsUrl(this.event().address));
+
+  /** "Altre serate qui": each night's when ("Stasera · 23:00", "Dom 14 dic ·
+   * 21:30"), its type where it isn't the spot's usual one (a concert at a
+   * club), LIVE once underway, and a dot in its pin's colour. */
+  protected readonly nights = computed(() => {
+    const nights = this.spotNights();
+    if (nights.length < 2) return [];
+    const now = this.now();
+    const usual = nights[0].eventType;
+    return nights.map((night) => ({
+      event: night,
+      label:
+        `${nightShortLabel(night, now)} · ${formatClock(night.startAt)}` +
+        (night.eventType === usual ? '' : ` · ${EVENT_TYPE_LABELS[night.eventType]}`),
+      live: isLiveAt(night, now),
+      color: PIN_GRADIENTS[night.eventType]?.[0] ?? PIN_COLORS[night.eventType],
+    }));
+  });
 }

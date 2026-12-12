@@ -69,6 +69,49 @@ function ensureSprite(): void {
   document.body.appendChild(sprite);
 }
 
+/** The pins' running light and +N, styled from here rather than in
+ * styles.css: only the map needs them, and the global stylesheet is on every
+ * page's critical path (its budget is spent). In @layer components, with the
+ * rest of the pins' styles there, so the cascade is the same.
+ *
+ * The light (CHASE): each type's outline as a mask, stroked 1.6 wide in a box
+ * 2 units bigger each way than the pin's viewBox so the stroke isn't cut; in
+ * it, a square centred on the head, wide enough to cover the box whatever its
+ * turn, carrying a conic gradient, a white head with a fading tail, turned by
+ * map-pin-spin (styles.css). Motion off, it isn't drawn.
+ *
+ * The +N: a small neon pill by the tip, right of the point, clear of the
+ * crown and the LIVE tag; its edge in the pin's colour (the wrapper's), its
+ * figure white. No glow: a blur on many pins costs every zoom. */
+const PIN_STYLES_ID = 'map-pin-styles';
+
+const PIN_STYLES =
+  '.map-pin-light>.map-pin-chase{display:none;inset:auto;top:-6.25%;left:-8.333%;width:116.667%;height:93.75%;' +
+  '-webkit-mask-size:100% 100%;mask-size:100% 100%;pointer-events:none}' +
+  '.map-pin-chase i{position:absolute;top:-25%;left:-21.43%;width:142.86%;height:133.33%;' +
+  'background:conic-gradient(transparent 0 326deg,rgba(255,255,255,.55) 346deg,#fff 353deg 359deg,transparent 360deg)}' +
+  '@media (prefers-reduced-motion:no-preference){.map-pin-light>.map-pin-chase{display:block}' +
+  '.map-pin-chase i{animation:map-pin-spin 3.2s linear infinite}}' +
+  '.map-pin-more{position:absolute;top:24px;left:18px;display:inline-flex;align-items:center;justify-content:center;' +
+  'min-width:18px;height:15px;box-sizing:border-box;padding:0 4px;border:1.5px solid;border-radius:999px;' +
+  'background:#17112a;font:800 9px/1 var(--font-body);-webkit-text-fill-color:#fff}' +
+  '.map-pin-wrap--special .map-pin-more{top:27px;left:20px}';
+
+function ensurePinStyles(): void {
+  if (document.getElementById(PIN_STYLES_ID)) return;
+  const masks = PIN_TYPES.map((type) => {
+    const svg =
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 28 30'><path d='${PIN_SHAPES[type]}' ` +
+      `fill='none' stroke='#000' stroke-width='1.6' stroke-linejoin='round'/></svg>`;
+    const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    return `.map-pin-wrap--${type.toLowerCase()} .map-pin-chase{-webkit-mask-image:${url};mask-image:${url}}`;
+  }).join('');
+  const style = document.createElement('style');
+  style.id = PIN_STYLES_ID;
+  style.textContent = `@layer components{${PIN_STYLES}${masks}}`;
+  document.head.appendChild(style);
+}
+
 /** A live pin's light, all of it rising from its tip (styled in styles.css):
  * the shockwave of its entrance, a beam, a glow pooling on the ground, three
  * rings with a ripple between them, sparks, and a white dot at the tip. At
@@ -83,6 +126,13 @@ const LIGHT_FX = (open: boolean) => `<span class="map-pin-fx">
   <span class="map-pin-spark map-pin-spark--1"></span><span class="map-pin-spark map-pin-spark--2"></span>
   <span class="map-pin-spark map-pin-spark--3"></span><span class="map-pin-tip"></span>
 </span>`;
+
+/** A light running round the pin's tube, like a worm along a neon sign: a
+ * turning conic gradient, a bright head with a fading tail, seen only through
+ * the outline's mask (PIN_STYLES). It's the gradient that turns, so the
+ * compositor runs it; the mask stays put. On every pin but the open one, lit
+ * whole, at every zoom. */
+const CHASE = '<span class="map-pin-chase"><i></i></span>';
 
 /** The LIVE tag on a live pin's shoulder, saying what the light means — it
  * stays with motion off. */
@@ -144,6 +194,7 @@ export class MapPinIcons {
   private readonly venueIcons = new Map<string, DivIcon>();
   constructor(private readonly L: typeof import('leaflet')) {
     ensureSprite();
+    ensurePinStyles();
   }
 
   /** A pin in the Tubo look (canvas «Pines v2»): a neon sign of its type's
@@ -155,17 +206,28 @@ export class MapPinIcons {
    * the hum; -inner and -glyph: the inner tube's flicker and the glyph's
    * gesture), so the compositor runs them: nothing inside an svg moves.
    *
+   * A venue's other nights at its spot (more, see MapPage.drawMarkers()) are
+   * a +N by its tip, clear of the crown and the LIVE tag.
+   *
    * A special night's pin (SPECIAL_EVENT_TYPES) takes its when (a congress's
    * days, "29 nov – 3 dic"; a concert's "12 dic · 21:30": specialPinLabel),
    * shown under its tip once it's open: everyone knows its kind from its pin,
    * and a chip at rest hid the pins around it. */
-  event(eventType: EventType, live: boolean, selected: boolean, crowned: boolean, label: string | null = null): DivIcon {
+  event(
+    eventType: EventType,
+    live: boolean,
+    selected: boolean,
+    crowned: boolean,
+    label: string | null = null,
+    more = 0,
+  ): DivIcon {
     const marks = isSpecialEventType(eventType) ? SPECIAL_MARKS[eventType] : null;
     const special = marks !== null;
     const chip = special && selected && label ? `<span class="map-pin-chip">${label}</span>` : '';
     const cacheKey =
       `${eventType}:${live ? 'live' : 'idle'}:${selected ? 'selected' : 'idle'}:${crowned ? 'crowned' : 'plain'}` +
-      (chip ? `:${label}` : '');
+      (chip ? `:${label}` : '') +
+      (more > 0 ? `:+${more}` : '');
     const cached = this.eventIcons.get(cacheKey);
     if (cached) return cached;
 
@@ -225,8 +287,8 @@ export class MapPinIcons {
       className: 'map-pin',
       html:
         `<span class="${classes}" style="${style}">${marks?.behind ?? ''}${live || selected ? LIGHT_FX(selected) : ''}` +
-        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light"><span class="map-pin-aura"></span>${body}${inner}${glyph}</span></span></span>` +
-        `${marks?.over ?? ''}${live ? LIVE_TAG : ''}${chip}</span>`,
+        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light"><span class="map-pin-aura"></span>${body}${selected ? '' : CHASE}${inner}${glyph}</span></span></span>` +
+        `${marks?.over ?? ''}${live ? LIVE_TAG : ''}${more > 0 ? `<span class="map-pin-more">+${more}</span>` : ''}${chip}</span>`,
       iconSize: [size.width, size.height],
       iconAnchor: [size.width / 2, size.height],
     });

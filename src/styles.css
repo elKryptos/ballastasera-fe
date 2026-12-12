@@ -1139,6 +1139,7 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
   }
 }
 
+/* Also the pins' running light (map-pin-icons.ts' PIN_STYLES). */
 @keyframes map-pin-spin {
   to {
     transform: rotate(360deg);

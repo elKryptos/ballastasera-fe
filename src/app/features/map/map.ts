@@ -196,26 +196,33 @@ function withinBounds(offset: number, min: number, max: number, size: number): n
   return Math.min(Math.max(Math.round(offset), Math.ceil(min)), Math.floor(max - size));
 }
 
-/** For pins on the very same spot — a venue's nights, each its own pin —
- * how many of them come after each one (compareByLiveThenStart, as in the
- * sheet), to add to its stacking: the soonest is on top, and what a tap
- * opens. Left alone, the same spot ties and the last pin added wins, which is
- * the latest night (the backend sends them soonest first). */
-function soonestOnTop(events: readonly EventCardDto[], now: number): Map<string, number> {
+/** A venue's nights on the map: every event at the very same spot, soonest
+ * first (compareByLiveThenStart, as in the sheet: one underway first). */
+interface PinSpot {
+  key: string;
+  nights: EventCardDto[];
+}
+
+/** The events by the spot they're pinned on. A venue's nights all share it,
+ * and stacked as pins of their own they showed through each other's smoked
+ * bodies, their halos adding up, with only the top one to tap: the map draws
+ * one pin per spot (see drawMarkers()), and its card lists the others. */
+function pinSpots(events: readonly EventCardDto[], now: number): PinSpot[] {
   const bySpot = new Map<string, EventCardDto[]>();
   for (const event of events) {
-    const key = `${event.latitude},${event.longitude}`;
-    const spot = bySpot.get(key);
-    if (spot) spot.push(event);
+    const key = spotKey(event);
+    const nights = bySpot.get(key);
+    if (nights) nights.push(event);
     else bySpot.set(key, [event]);
   }
-  const ranks = new Map<string, number>();
-  for (const spot of bySpot.values()) {
-    if (spot.length < 2) continue;
-    spot.sort((a, b) => compareByLiveThenStart(a, b, now));
-    spot.forEach((event, i) => ranks.set(event.id, spot.length - 1 - i));
-  }
-  return ranks;
+  return [...bySpot].map(([key, nights]) => ({
+    key,
+    nights: nights.length > 1 ? nights.sort((x, y) => compareByLiveThenStart(x, y, now)) : nights,
+  }));
+}
+
+function spotKey(event: { latitude: number; longitude: number }): string {
+  return `${event.latitude},${event.longitude}`;
 }
 
 /**
@@ -394,6 +401,18 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     return [...events, selected];
   });
 
+  /** The nights at the open card's spot, the open one among them, soonest
+   * first: its card's "Altre serate qui". Empty for a venue's only night. */
+  protected readonly selectedSpotNights = computed(() => {
+    const selected = this.selectedEvent();
+    if (!selected) return [];
+    const key = spotKey(selected);
+    const nights = this.pinnedEvents().filter((event) => spotKey(event) === key);
+    if (nights.length < 2) return [];
+    const now = this.now();
+    return nights.sort((x, y) => compareByLiveThenStart(x, y, now));
+  });
+
   /** The filtered events inside the view, live first — the sheet's cards. */
   protected readonly eventsInView = computed(() => {
     const view = this.viewBounds();
@@ -460,10 +479,10 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   );
 
   private map: LeafletMap | null = null;
-  /** One marker per pinned event, by id — see drawMarkers(). `event` is
-  refreshed on every sync, so a click never opens the card with a stale copy
-  (e.g. the counts from before a like); `live`, so the sync can tell a pin
-  that just went live. */
+  /** One marker per spot (pinSpots()), by its key — see drawMarkers(). `event`
+  is the night it shows, refreshed on every sync, so a click never opens the
+  card with a stale copy (e.g. the counts from before a like); `live`, so the
+  sync can tell a pin that just went live. */
   private markers = new Map<string, { marker: Marker; event: EventCardDto; live: boolean }>();
   /** One marker per visible venue, by id — see drawVenueMarkers(). */
   private venueMarkers = new Map<string, Marker>();
@@ -931,14 +950,16 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     if (!alreadyOpen) this.engagement.sync(match.id);
   }
 
-  /** Syncs the markers with pinnedEvents(): pins already on the map stay put
-  and only get a new icon when their live/selected state changed, and only
-  events that appeared or went away are added/removed. Rebuilding every
+  /** Syncs the markers with pinnedEvents(), one per spot (pinSpots()): the
+  open night where it's one of the spot's, else its soonest, live first, with
+  a +N for the others. Pins already on the map stay put and only get a new
+  icon when their look changed (live, open, which night, how many more), and
+  only spots that appeared or went away are added/removed. Rebuilding every
   marker instead restarted every live pin's pulse animation on each
   selection, search or like. Icons come from MapPinIcons' cache, so an
   unchanged state is the very same object. Live pins that just showed up
-  (the first search, a new area, a filter letting them back) or just went
-  live make their entrance. */
+  (the first search, a new area, a filter letting them back) or whose night
+  just went live make their entrance. */
   private drawMarkers(): void {
     const L = this.leaflet;
     const map = this.map;
@@ -950,10 +971,10 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     const previous = this.markers;
     const entering: Marker[] = [];
     const appearing: Marker[] = [];
-    const events = untracked(() => this.pinnedEvents());
-    const ranks = soonestOnTop(events, now);
+    const spots = pinSpots(untracked(() => this.pinnedEvents()), now);
     this.markers = new Map();
-    for (const event of events) {
+    for (const { key, nights } of spots) {
+      const event = nights.find((night) => night.id === selectedId) ?? nights[0];
       // Pins go live only once the event is actually underway — before that
       // (even "starting soon") the pin just sits there plain.
       const live = isLiveAt(event, now);
@@ -961,31 +982,27 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       const crowned = CROWNED_ORGANIZER_INSTAGRAMS.has(event.organizerInstagram?.toLowerCase() ?? '');
       const special = isSpecialEventType(event.eventType);
       // Its when is only shown on the open pin: worked out for that one alone.
-      const icon = icons.event(event.eventType, live, selected, crowned, special && selected ? specialPinLabel(event) : null);
-      const zIndexOffset =
-        (selected
-          ? SELECTED_PIN_Z_OFFSET
-          : (live ? LIVE_PIN_Z_OFFSET : 0) + (special ? SPECIAL_PIN_Z_OFFSET : 0) + (crowned ? CROWNED_PIN_Z_OFFSET : 0)) +
-        (ranks.get(event.id) ?? 0);
-      const existing = previous.get(event.id);
+      const label = special && selected ? specialPinLabel(event) : null;
+      const icon = icons.event(event.eventType, live, selected, crowned, label, nights.length - 1);
+      const zIndexOffset = selected
+        ? SELECTED_PIN_Z_OFFSET
+        : (live ? LIVE_PIN_Z_OFFSET : 0) + (special ? SPECIAL_PIN_Z_OFFSET : 0) + (crowned ? CROWNED_PIN_Z_OFFSET : 0);
+      const existing = previous.get(key);
       if (existing) {
-        previous.delete(event.id);
-        existing.event = event;
+        previous.delete(key);
         if (existing.marker.options.icon !== icon) existing.marker.setIcon(icon);
-        // Not only with the icon: a night joining or leaving its spot (a
-        // filter, a search) reorders the ones left there.
         if (existing.marker.options.zIndexOffset !== zIndexOffset) existing.marker.setZIndexOffset(zIndexOffset);
-        const { lat, lng } = existing.marker.getLatLng();
-        if (lat !== event.latitude || lng !== event.longitude) existing.marker.setLatLng([event.latitude, event.longitude]);
-        if (live && !existing.live) entering.push(existing.marker);
+        // The same night going live, not another night of the spot shown.
+        if (live && !existing.live && existing.event.id === event.id) entering.push(existing.marker);
+        existing.event = event;
         existing.live = live;
-        this.markers.set(event.id, existing);
+        this.markers.set(key, existing);
       } else {
         const marker = L.marker([event.latitude, event.longitude], { icon, zIndexOffset }).addTo(map);
         const entry = { marker, event, live };
         marker.on('click', () => this.selectEvent(entry.event, marker.getLatLng()));
         (live ? entering : appearing).push(marker);
-        this.markers.set(event.id, entry);
+        this.markers.set(key, entry);
       }
     }
     previous.forEach(({ marker }) => marker.remove());

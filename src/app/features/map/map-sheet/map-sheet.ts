@@ -53,6 +53,8 @@ export class MapSheet {
   readonly liked = input(false);
   /** The selected event's distance from the visitor, when known. */
   readonly distanceKm = input<number | null>(null);
+  /** The other nights at the open event's spot, for its card (EventMapCard). */
+  readonly spotNights = input<EventCardDto[]>([]);
   readonly listEnabled = input(false);
 
   readonly eventSelected = output<EventCardDto>();

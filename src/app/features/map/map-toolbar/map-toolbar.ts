@@ -1,40 +1,29 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { ALL_PLACES_QUERY, EVENT_TYPE_LABELS } from '../../../core/config/map-pins';
+import { ALL_PLACES_QUERY } from '../../../core/config/map-pins';
 import { EventFiltersService } from '../../../core/services/event-filters.service';
 import { CityChip } from '../../../shared/city-picker/city-chip/city-chip';
+import { ActiveChip, ActiveFilterChips, FiltersButton, filterChips } from '../../../shared/event-filters/active-filters';
 import { DateRangeChips } from '../../../shared/event-filters/date-range-chips';
-import { VenuePinIcon } from '../../../shared/event-filters/pin-icons';
 import { ViewSwitch } from '../../../shared/event-filters/view-switch';
-import { LAYER_CHIPS, LAYER_OPTIONS, MapLayer } from '../map-layer';
-
-interface ActiveChip {
-  key: string;
-  label: string;
-  remove: () => void;
-  /** From md up the layer has its own switch, so its chip would repeat it. */
-  mobileOnly?: boolean;
-}
+import { LAYER_CHIPS, MapLayer } from '../map-layer';
 
 /**
- * The map's top bar: Mappa | Lista, the Filtri button (on phones with Scuole, the
- * schools' layer at a tap, beside it) and the day chips next to it, and — only while any is on — one removable chip per active filter
- * plus "Azzera". Floating straight on the map on phones; the top card of the
- * left-hand panel from md up, where what the map shows (Serate | Locali e
- * scuole | Scuole | Entrambi) gets a switch of its own, one click away instead
- * of inside Filtri. While only places show, Lista is theirs: /scuole, every
- * place on "Locali e scuole" (ALL_PLACES_QUERY), the schools on "Scuole". Day,
- * styles, types and price are EventFiltersService's; the layer is MapPage's,
- * hence the output.
+ * The map's top bar, the same as /lista's: the city and Mappa | Lista, the Filtri button and the day
+ * chips next to it, and — only while any is on — one removable chip per active filter (the places on
+ * the map among them) plus "Azzera". Floating straight on the map on phones; the top card of the
+ * left-hand panel from md up. What the map shows is in Filtri. While only places show, Lista is
+ * theirs: /scuole, every place on "Solo locali e scuole" (ALL_PLACES_QUERY), the schools on "Solo
+ * scuole". Day, styles, types and price are EventFiltersService's; the layer is MapPage's, hence the
+ * output.
  */
 @Component({
   selector: 'app-map-toolbar',
-  imports: [CityChip, DateRangeChips, ViewSwitch, NgTemplateOutlet, VenuePinIcon],
+  imports: [ActiveFilterChips, CityChip, DateRangeChips, FiltersButton, ViewSwitch],
   templateUrl: './map-toolbar.html',
   host: { class: 'block' },
 })
 export class MapToolbar {
-  protected readonly filters = inject(EventFiltersService);
+  private readonly filters = inject(EventFiltersService);
 
   readonly layer = input.required<MapLayer>();
   /** The app's city chip ("Dove balli?"), first in the top row: the flag cityPicker is on. */
@@ -45,10 +34,9 @@ export class MapToolbar {
   readonly schoolListEnabled = input(false);
 
   readonly filtersOpened = output<void>();
-  /** Picked on the switch, or 'events' when the layer's chip is removed. */
+  /** 'events': the layer's chip removed, or "Azzera". */
   readonly layerChanged = output<MapLayer>();
 
-  protected readonly layerOptions = LAYER_OPTIONS;
   /** Mappa | Lista: the nights' list, or the places' while only they show. */
   private readonly toPlaces = computed(
     () => (this.layer() === 'schools' || this.layer() === 'venues') && this.schoolListEnabled(),
@@ -59,30 +47,10 @@ export class MapToolbar {
     this.toPlaces() && this.layer() === 'venues' ? ALL_PLACES_QUERY : null,
   );
 
+  /** The layer's chip first, then the shared filters'. */
   protected readonly chips = computed<ActiveChip[]>(() => {
-    const chips: ActiveChip[] = [];
-    // "Solo scuole" is the Scuole chip, pressed, on phones: no chip of its own there.
-    const layerLabel = this.layer() === 'schools' ? null : LAYER_CHIPS[this.layer()];
-    if (layerLabel) {
-      chips.push({ key: 'layer', label: layerLabel, remove: () => this.layerChanged.emit('events'), mobileOnly: true });
-    }
-    for (const name of this.filters.styles()) {
-      chips.push({ key: `style:${name}`, label: name, remove: () => this.filters.toggleStyle(name) });
-    }
-    for (const type of this.filters.types()) {
-      chips.push({ key: `type:${type}`, label: EVENT_TYPE_LABELS[type], remove: () => this.filters.toggleType(type) });
-    }
-    if (this.filters.freeOnly()) {
-      chips.push({ key: 'free', label: 'Gratis', remove: () => this.filters.freeOnly.set(false) });
-    }
-    return chips;
+    const layerLabel = LAYER_CHIPS[this.layer()];
+    const layerChip = layerLabel ? [{ key: 'layer', label: layerLabel, remove: () => this.layerChanged.emit('events') }] : [];
+    return [...layerChip, ...filterChips(this.filters)];
   });
-
-  /** From md up, the chips row only shows when there's more than the layer's. */
-  protected readonly hasDesktopChips = computed(() => this.chips().some((chip) => !chip.mobileOnly));
-
-  protected clearAll(): void {
-    this.filters.clear();
-    this.layerChanged.emit('events');
-  }
 }

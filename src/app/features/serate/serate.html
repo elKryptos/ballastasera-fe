@@ -108,7 +108,7 @@
     } @empty {
     <div class="mt-4 flex flex-col items-center gap-2.5 rounded-[1.25rem] border border-dashed border-(--ev-edge) p-6 text-center">
       <p class="font-display text-[1.0625rem] font-extrabold">Nessuna serata per ora</p>
-      <p class="text-sm leading-relaxed text-(--ev-soft)">Prova un altro giorno o allarga la zona.</p>
+      <p class="text-sm leading-relaxed text-(--ev-soft)">Prova un altro giorno o un'altra città.</p>
       <button type="button"
         class="mt-1.5 h-11 cursor-pointer rounded-xl bg-(--ev-primary) px-5 text-sm font-bold text-(--ev-on-primary)"
         (click)="list.showEverything()">
@@ -144,7 +144,8 @@
 <app-invite-sheet [(open)]="inviteOpen" [eventId]="night.id" [eventTitle]="night.title" />
 }
 
-<!-- Its own few filters (the city, how far, the order), in the shared dialog without the map's. -->
+<!-- Its own few filters (the city, the order), in the shared dialog without the map's. No "how far":
+    the city is the area, and Distanza in Ordina puts the nearest first. -->
 <app-event-filters-dialog [(open)]="filtersOpen" [danceStyles]="[]" [showStyles]="false" [mapFilters]="false"
   [resultCount]="list.resultCount()" [extraActive]="filterCount() > 0" (cleared)="resetFilters()">
   <section filtersLead class="flex flex-col gap-2.5" aria-labelledby="serate-filters-where">
@@ -169,25 +170,7 @@
       } @else {
       <span class="px-1 text-sm font-extrabold">{{ list.city()?.name ?? '…' }}</span>
       }
-      @for (option of areas; track option.id) {
-      <button type="button"
-        class="h-9 cursor-pointer rounded-full border border-(--ev-edge) px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ev-soft) transition-colors aria-pressed:border-(--ev-badge-bg) aria-pressed:bg-(--ev-zone-on-bg) aria-pressed:text-(--ev-zone-on-text)"
-        [attr.aria-pressed]="list.area() === option.id" [disabled]="list.locating()" (click)="list.selectArea(option.id)">
-        {{ option.label }}
-      </button>
-      }
     </div>
   </section>
-  <section filtersLead class="flex flex-col gap-2.5" aria-labelledby="serate-filters-sort">
-    <h3 id="serate-filters-sort" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Ordina</h3>
-    <div role="group" aria-labelledby="serate-filters-sort" class="flex rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) p-0.75">
-      @for (option of sorts; track option.value) {
-      <button type="button"
-        class="h-9 flex-1 cursor-pointer rounded-[0.6875rem] text-[0.8125rem] font-bold text-(--ev-soft) aria-pressed:bg-(--ev-text) aria-pressed:font-extrabold aria-pressed:text-ground"
-        [attr.aria-pressed]="list.sort() === option.value" [disabled]="list.locating()" (click)="list.selectSort(option.value)">
-        {{ option.label }}
-      </button>
-      }
-    </div>
-  </section>
+  <app-sort-choice filtersLead />
 </app-event-filters-dialog>

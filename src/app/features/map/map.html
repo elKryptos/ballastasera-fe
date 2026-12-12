@@ -96,7 +96,7 @@
 </main>
 
 <!-- Filtri: the shared sections, plus what only the map has — "Sulla mappa"
-    first (filtersLead), since it decides what the rest even applies to. -->
+    first (filtersLead): the nights, everything, or the places without them. -->
 <app-event-filters-dialog [(open)]="filtersOpen" [danceStyles]="danceStyles()" [resultCount]="dialogResultCount()"
   [doneLabel]="showEvents() ? null : mapLayer() === 'schools' ? 'Mostra le scuole' : 'Mostra locali e scuole'" [extraActive]="mapLayer() !== 'events'"
   (cleared)="selectLayer('events')">
@@ -104,15 +104,18 @@
     <h3 id="map-filters-layer" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">
       Sulla mappa
     </h3>
-    <div class="flex flex-wrap gap-2" role="group" aria-labelledby="map-filters-layer">
+    <!-- One choice of three, segmented like /serate's Ordina; the hint under it says what's on the map. -->
+    <div role="group" aria-labelledby="map-filters-layer"
+      class="flex rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) p-0.75">
       @for (option of layerOptions; track option.value) {
       <button type="button"
-        class="h-10 cursor-pointer rounded-xl border border-(--ev-edge) bg-(--ev-raised) px-4 text-sm font-semibold transition-colors aria-pressed:border-(--ev-primary) aria-pressed:bg-(--ev-primary) aria-pressed:text-(--ev-on-primary)"
-        [attr.aria-pressed]="mapLayer() === option.value" (click)="selectLayer(option.value)">
+        class="h-9 flex-1 cursor-pointer rounded-[0.6875rem] px-2 text-[0.8125rem] font-bold whitespace-nowrap text-(--ev-soft) aria-pressed:bg-(--ev-text) aria-pressed:font-extrabold aria-pressed:text-ground"
+        [attr.aria-pressed]="pickedLayer() === option.value" (click)="selectLayer(option.value)">
         {{ option.label }}
       </button>
       }
     </div>
+    <p class="text-[0.8125rem] text-(--ev-soft)" aria-live="polite">{{ layerHint() }}</p>
     @if (showVenues()) {
     <!-- The venue badges' legend, while they're on the map. -->
     <ul class="flex flex-wrap gap-x-4 gap-y-1.5 text-[0.8125rem] text-(--ev-soft)" aria-label="Legenda dei luoghi">

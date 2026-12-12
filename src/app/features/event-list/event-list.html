@@ -11,114 +11,46 @@
 }
 
 <main appSidebarPush class="@container pt-(--header-h) md:pt-0">
-  <!-- Natale on phones: lights hanging from the top bar, over the search. In the flow, so they scroll
-      away and the search sticks as it does; on desktop they're the rail's. -->
-  @if (natale()) {
-  <app-natale-lights class="md:hidden" />
-  }
-  <!-- The search stays in reach while the list scrolls under it. -->
+  <!-- The search stays in reach while the list scrolls under it. The map's toolbar (MapToolbar), row for
+      row, so Mappa | Lista only swaps what's below it: the city and the switch, then Filtri and the days,
+      then — only while any is on — one removable chip per filter and "Azzera". Styles and the order are
+      in Filtri, as on the map. -->
   <header
     class="sticky top-(--header-h) z-10 border-b border-(--ev-edge) bg-ground/95 backdrop-blur-md select-none [-webkit-tap-highlight-color:transparent] md:top-0">
-    <div class="mx-auto flex max-w-300 flex-col gap-2.5 py-3 @5xl:px-4">
-      <app-view-switch active="list" class="self-center" />
-
-      <!-- Dove: the city, then how far from the visitor. -->
-      <div class="ev-scroll-row flex items-center gap-2 overflow-x-auto px-4 py-0.5" role="group" aria-label="Dove">
+    <div class="mx-auto flex max-w-300 flex-col gap-2 py-3 md:gap-2.5 @5xl:px-4">
+      <div class="flex items-center justify-center gap-2 px-4">
         @if (list.cityPickerOn) {
-        <span class="shrink-0 text-[0.8125rem]"><app-city-chip /></span>
-        } @else {
-        <span class="flex shrink-0 items-center gap-1 pr-1 text-[0.8125rem] font-bold">
-          <svg viewBox="0 0 24 24" class="size-4 text-(--ev-badge-bg)" fill="none" stroke="currentColor"
-            stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
-            <circle cx="12" cy="9.5" r="2.5" />
-          </svg>
-          @if (list.cities().length > 1) {
-          <label class="relative flex items-center">
-            <span class="sr-only">Città</span>
-            <select
-              class="h-8 cursor-pointer appearance-none rounded-lg bg-transparent pr-6 pl-1 font-bold text-(--ev-text)"
-              (change)="selectCity($event)">
-              @for (option of list.cities(); track option.id) {
-              <option [value]="option.id" [selected]="option.id === list.cityId()">{{ option.name }}</option>
-              }
-            </select>
-            <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-1 size-3.5" fill="none"
-              stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </label>
-          } @else {
-          {{ list.city()?.name ?? '…' }}
-          }
-        </span>
+        <app-city-chip variant="floating" />
         }
-        @for (option of areas; track option.id) {
-        <button type="button"
-          class="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--ev-edge) px-3 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ev-soft) transition-colors aria-pressed:border-(--ev-badge-bg) aria-pressed:bg-(--ev-zone-on-bg) aria-pressed:text-(--ev-zone-on-text)"
-          [attr.aria-pressed]="list.area() === option.id" [disabled]="list.locating()" (click)="list.selectArea(option.id)">
-          {{ option.label }}
-        </button>
-        }
-        @if (list.locating()) {
-        <svg class="size-4 shrink-0 animate-spin text-(--ev-soft)" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-label="Cerco la tua posizione">
-          <path d="M21 12a9 9 0 1 1-6.22-8.56" />
-        </svg>
-        }
+        <app-view-switch active="list" />
       </div>
 
-      <app-date-range-chips class="[--ev-row-pad:1rem]" />
-
-      <!-- Stili inline (the dialog has types and price). -->
       <div class="flex items-center">
-        <button type="button"
-          class="ml-4 flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-semibold"
-          (click)="filtersOpen.set(true)" aria-haspopup="dialog"
-          [attr.aria-label]="dialogFilterCount() ? 'Filtri, ' + dialogFilterCount() + ' attivi' : 'Filtri'">
-          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" aria-hidden="true">
-            <path d="M4 6h16M7 12h10M10 18h4" />
-          </svg>
-          Filtri
-          @if (dialogFilterCount()) {
-          <span
-            class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-(--ev-badge-bg) px-1 text-[0.6875rem] font-extrabold text-(--ev-badge-text)"
-            aria-hidden="true">{{ dialogFilterCount() }}</span>
-          }
-        </button>
-        <span class="mx-2 h-6 w-px shrink-0 bg-(--ev-edge)" aria-hidden="true"></span>
-        <div class="ev-scroll-row flex min-w-0 flex-1 gap-2 overflow-x-auto py-0.5 pr-4" role="group"
-          aria-label="Stile">
-          @for (style of danceStyles(); track style.id) {
-          <button type="button"
-            class="h-9 shrink-0 cursor-pointer rounded-[0.625rem] border border-(--ev-edge) px-3.5 text-[0.8125rem] font-semibold whitespace-nowrap text-(--ev-soft) transition-colors aria-pressed:border-(--ev-primary) aria-pressed:bg-(--ev-primary) aria-pressed:text-(--ev-on-primary)"
-            [attr.aria-pressed]="filters.styles().has(style.name)" (click)="filters.toggleStyle(style.name)">
-            {{ style.name }}
-          </button>
-          }
+        <div class="flex pl-4">
+          <app-filters-button [count]="chips().length" (opened)="filtersOpen.set(true)" />
         </div>
+        <app-date-range-chips class="min-w-0 flex-1 [--ev-row-pad:0.75rem]" />
       </div>
+
+      @if (chips().length) {
+      <app-active-filter-chips class="[--ev-row-pad:1rem]" [chips]="chips()" (cleared)="list.sort.set(defaultSort)" />
+      }
     </div>
   </header>
 
   <div class="mx-auto max-w-300 px-4 pt-3 pb-10 @5xl:px-8">
-    <div class="flex items-center justify-between gap-3 text-[0.8125rem] text-(--ev-soft)">
-      <span role="status">{{ list.hasData() ? list.countLabel() : '' }}</span>
-      <label class="relative flex shrink-0 items-center gap-1">
-        Ordina:
-        <select
-          class="h-8 cursor-pointer appearance-none bg-transparent pr-5 font-bold text-(--ev-text)"
-          [value]="list.sort()" (change)="selectSort($event)">
-          <option value="time">orario</option>
-          <option value="distance">distanza</option>
-          <option value="popular">più popolari</option>
-        </select>
-        <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-0 size-3.5" fill="none" stroke="currentColor"
+    <div class="text-[0.8125rem] text-(--ev-soft)">
+      <span role="status" class="flex items-center gap-2">
+        @if (list.locating()) {
+        <svg class="size-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
+          <path d="M21 12a9 9 0 1 1-6.22-8.56" />
         </svg>
-      </label>
+        Cerco la tua posizione
+        } @else {
+        {{ list.hasData() ? list.countLabel() : '' }}
+        }
+      </span>
     </div>
 
     @if (list.locateMessage(); as message) {
@@ -280,7 +212,7 @@
       class="mt-8 flex flex-col items-center gap-2.5 rounded-[1.25rem] border border-dashed border-(--ev-edge) p-6 text-center">
       <p class="font-display text-[1.0625rem] font-extrabold">Nessuna serata con questi filtri</p>
       <p class="text-sm leading-relaxed text-(--ev-soft)">
-        Prova ad allargare la zona o togliere qualche filtro.
+        Prova un'altra data o togli qualche filtro.
       </p>
       <button type="button"
         class="mt-1.5 h-11 cursor-pointer rounded-xl bg-(--ev-primary) px-5 text-sm font-bold text-(--ev-on-primary)"
@@ -299,5 +231,27 @@
   </div>
 </main>
 
-<app-event-filters-dialog [(open)]="filtersOpen" [danceStyles]="danceStyles()" [showStyles]="false"
-  [resultCount]="list.resultCount()" />
+<!-- Filtri: the order first, as on /serate, then the map's own (styles, types, price). The city is the
+    toolbar's chip; with the flag cityPicker off, its <select> here instead, as the map's "Vai in città". -->
+<app-event-filters-dialog [(open)]="filtersOpen" [danceStyles]="danceStyles()" [resultCount]="list.resultCount()"
+  [extraActive]="list.sort() !== defaultSort" (cleared)="list.sort.set(defaultSort)">
+  <app-sort-choice filtersLead />
+
+  @if (!list.cityPickerOn && list.cities().length > 1) {
+  <section filtersLead class="flex flex-col gap-2.5" aria-labelledby="list-filters-city">
+    <h3 id="list-filters-city" class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Città</h3>
+    <label class="relative flex items-center self-start font-extrabold">
+      <span class="sr-only">Città</span>
+      <select class="h-9 cursor-pointer appearance-none bg-transparent pr-6 pl-1 text-(--ev-text)" (change)="selectCity($event)">
+        @for (option of list.cities(); track option.id) {
+        <option [value]="option.id" [selected]="option.id === list.cityId()">{{ option.name }}</option>
+        }
+      </select>
+      <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-1 size-3.5" fill="none" stroke="currentColor"
+        stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </label>
+  </section>
+  }
+</app-event-filters-dialog>

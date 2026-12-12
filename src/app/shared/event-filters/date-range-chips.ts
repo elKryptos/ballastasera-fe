@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, viewChild } from '@angular/core';
 import { EventFiltersService } from '../../core/services/event-filters.service';
 import { SeasonService } from '../../core/services/season.service';
 import { DATE_RANGES } from '../../core/utils/event-filters';
@@ -6,7 +6,9 @@ import { HalloweenPumpkin } from '../season/halloween';
 
 /** Stasera / Domani / Weekend / Settimana / Tutte le date: one picked at a
  * time, straight into EventFiltersService. A sideways-scrolling row on
- * phones, wrapping from md up; the host page sets its padding
+ * phones, wrapping from md up unless the page has no room for the lines
+ * (wrap false: the map's narrow panel), where the mouse wheel scrolls it
+ * sideways too. The host page sets its padding
  * (--ev-row-pad) so the chips scroll edge to edge. The seasonal ones
  * (Halloween, in pumpkin: season-halloween.css) only in their season — or
  * once a link has picked one, so the picked day always shows. */
@@ -16,7 +18,8 @@ import { HalloweenPumpkin } from '../season/halloween';
   template: `
     <div
       #row
-      class="ev-scroll-row relative flex gap-2 overflow-x-auto px-(--ev-row-pad,0px) py-1 md:flex-wrap"
+      class="ev-scroll-row relative flex gap-2 overflow-x-auto px-(--ev-row-pad,0px) py-1"
+      [class]="wrap() ? 'md:flex-wrap' : ''"
       role="group"
       aria-label="Quando">
       <!-- What a page puts before the days, in the same row (the Serate tab's Filtri). -->
@@ -41,6 +44,8 @@ import { HalloweenPumpkin } from '../season/halloween';
 export class DateRangeChips {
   protected readonly filters = inject(EventFiltersService);
   private readonly season = inject(SeasonService);
+  /** From md up the chips wrap onto more lines; false keeps them on one, scrolling sideways. */
+  readonly wrap = input(true);
   protected readonly options = computed(() => {
     const range = this.filters.range();
     const halloween = this.season.halloween();
@@ -49,7 +54,26 @@ export class DateRangeChips {
 
   private readonly row = viewChild.required<ElementRef<HTMLDivElement>>('row');
 
+  /** A mouse wheel only goes up and down: on a row that scrolls sideways, that's sideways. Not past
+   * either end, so the wheel goes on to the page there; a trackpad's own sideways swipe is left alone. */
+  private scrollSideways(event: WheelEvent): void {
+    const row = this.row().nativeElement;
+    if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || row.scrollWidth <= row.clientWidth) return;
+    const max = row.scrollWidth - row.clientWidth;
+    if ((event.deltaY < 0 && row.scrollLeft <= 0) || (event.deltaY > 0 && row.scrollLeft >= max)) return;
+    row.scrollLeft += event.deltaY;
+    event.preventDefault();
+  }
+
   constructor() {
+    // The wheel only where the row never wraps. Not passive (it may take the wheel from the page), so
+    // only there: a listener like it makes the browser wait on the page's script before scrolling.
+    afterNextRender(() => {
+      if (!this.wrap()) {
+        this.row().nativeElement.addEventListener('wheel', (event) => this.scrollSideways(event), { passive: false });
+      }
+    });
+
     // The day can change from elsewhere ("Vedi tutta la settimana" in the
     // map's sheet, the list's empty state): bring the picked chip into view.
     // The row's own scroll only, never the page's — hence no scrollIntoView.

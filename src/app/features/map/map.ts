@@ -65,7 +65,7 @@ import {
   VENUE_TYPE_LABELS,
 } from '../../core/config/map-pins';
 import { MAP_STYLE_URLS, MAP_TILES_ORIGIN } from '../../core/config/map-styles';
-import { LAYER_OPTIONS, MapLayer, layerShowsEvents } from './map-layer';
+import { LAYER_HINTS, LAYER_OPTIONS, MapLayer, layerShowsEvents } from './map-layer';
 import { MapPinIcons } from './map-pin-icons';
 import { MapPlaceholder } from './map-placeholder';
 import { MapSheet } from './map-sheet/map-sheet';
@@ -294,12 +294,15 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   /** What's on screen, updated on every moveend — costs no request. */
   private readonly viewBounds = signal<MapBounds | null>(null);
 
-  /** What the map shows, picked under "Sulla mappa" in the filters: events
-   * (the default), places only, schools only, or events and places both. */
+  /** What the map shows, picked under "Sulla mappa" in the filters (LAYER_OPTIONS): events (the
+   * default), everything, or places without events; schools only when /scuole sent the visitor here. */
   protected readonly mapLayer = signal<MapLayer>('events');
   protected readonly showEvents = computed(() => layerShowsEvents(this.mapLayer()));
   protected readonly showVenues = computed(() => this.mapLayer() !== 'events');
   protected readonly layerOptions = LAYER_OPTIONS;
+  /** The schools alone are a part of "Locali e scuole": that choice stays pressed, the chip says "Solo scuole". */
+  protected readonly pickedLayer = computed(() => (this.mapLayer() === 'schools' ? 'venues' : this.mapLayer()));
+  protected readonly layerHint = computed(() => LAYER_HINTS[this.mapLayer()]);
   protected readonly venueLegend = VENUE_TYPES.map((type) => ({ type, label: VENUE_TYPE_LABELS[type] }));
 
   protected readonly venuesError = signal(false);

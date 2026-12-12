@@ -15,6 +15,7 @@ import { facesSeenBy, injectOwnFace } from '../../core/utils/going-faces';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
+import { ActiveChip, ActiveFilterChips, FiltersButton, filterChips } from '../../shared/event-filters/active-filters';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
 import { EventPinIcon } from '../../shared/event-filters/pin-icons';
@@ -22,11 +23,12 @@ import { ViewSwitch } from '../../shared/event-filters/view-switch';
 import { EventPlace } from '../../shared/event-place/event-place';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { GoingFaces } from '../../shared/going-faces/going-faces';
-import { AREAS, ListSort, NightsList, NightsListItem, provideNightsList } from '../../shared/nights-list/nights-list';
+import { ListSort, NightsList, NightsListItem, SORTS, provideNightsList } from '../../shared/nights-list/nights-list';
+import { SortChoice } from '../../shared/nights-list/sort-choice';
 import { LiveBadge } from '../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../shared/special-night-pill/special-night-pill';
 import { SeasonService } from '../../core/services/season.service';
-import { NataleLights, NataleSnow } from '../../shared/season/natale';
+import { NataleSnow } from '../../shared/season/natale';
 
 /** One card, already formatted for the template. */
 interface ListRow {
@@ -59,6 +61,9 @@ interface ListRow {
   special: SpecialNightBadge | null;
 }
 
+/** How the list opens: the most popular first, each night, as the Serate tab. */
+const DEFAULT_SORT: ListSort = 'popular';
+
 interface ListGroup {
   night: number;
   heading: string;
@@ -67,32 +72,41 @@ interface ListGroup {
 
 /**
  * /lista, the map's Lista (Mappa | Lista): the same search as the map, as a list of big cards grouped
- * by night, with every filter the map has — the days, styles, type and price shared with /mappa
- * (EventFiltersService) — plus the area and the order. The search itself is NightsList, which the
- * Serate tab shares in its compact form.
+ * by night, under the map's own toolbar (the city, Mappa | Lista, Filtri and the days, the active
+ * chips): the days, styles, type and price are shared with /mappa (EventFiltersService); the order (in
+ * Filtri, the most popular first by default) is the list's. No "how far": the city is the area. The
+ * search itself is NightsList, which the Serate tab shares in its compact form.
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, AuthModal, CityChip, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, NataleLights, NataleSnow, SpecialNightPill, ViewSwitch],
+  imports: [RouterLink, ActiveFilterChips, AuthModal, CityChip, FiltersButton, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, NataleSnow, SortChoice, SpecialNightPill, ViewSwitch],
   templateUrl: './event-list.html',
-  providers: [provideNightsList({ mapFilters: true, sort: 'time' })],
+  providers: [provideNightsList({ mapFilters: true, sort: DEFAULT_SORT })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
 })
 export class EventList {
   private readonly destroyRef = inject(DestroyRef);
-  /** Natale's snow behind the list and its lights over the search (shared/season), only in its season. */
+  /** Natale's snow behind the list (shared/season), only in its season. No lights over the search: it's the
+   * map's toolbar, and Mappa | Lista only swaps what's below it. */
   protected readonly natale = inject(SeasonService).natale;
   protected readonly list = inject(NightsList);
-  protected readonly filters = inject(EventFiltersService);
+  private readonly filters = inject(EventFiltersService);
 
-  protected readonly areas = AREAS;
+  protected readonly defaultSort = DEFAULT_SORT;
   protected readonly danceStyles = signal<DanceStyleDto[]>([]);
   protected readonly filtersOpen = signal(false);
   protected readonly authOpen = signal(false);
   private readonly ownFace = injectOwnFace();
 
-  /** Types and price — the styles have their own row here, outside the dialog. */
-  protected readonly dialogFilterCount = computed(() => this.filters.types().size + (this.filters.freeOnly() ? 1 : 0));
+  /** The active filters, one chip each, as the map's toolbar has them, and the order when it isn't
+   * the default (it's in Filtri now, so it shows and counts as one, as on /serate). */
+  protected readonly chips = computed<ActiveChip[]>(() => {
+    const sort = SORTS.find((option) => option.value === this.list.sort());
+    const sortChip = sort && sort.value !== DEFAULT_SORT
+      ? [{ key: 'sort', label: `Per ${sort.label.toLowerCase()}`, remove: () => this.list.sort.set(DEFAULT_SORT) }]
+      : [];
+    return [...sortChip, ...filterChips(this.filters)];
+  });
 
   protected readonly groups = computed<ListGroup[]>(() => {
     const now = this.list.now();
@@ -115,11 +129,6 @@ export class EventList {
 
   protected selectCity(event: Event): void {
     this.list.cityId.set(Number((event.target as HTMLSelectElement).value));
-  }
-
-  protected async selectSort(event: Event): Promise<void> {
-    const select = event.target as HTMLSelectElement;
-    if (!(await this.list.selectSort(select.value as ListSort))) select.value = this.list.sort();
   }
 
   /** "Ci vado" straight from the card, as on the map's: signed out, the sign-in instead. */

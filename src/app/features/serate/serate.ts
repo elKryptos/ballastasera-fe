@@ -15,7 +15,8 @@ import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { DateRangeChips } from '../../shared/event-filters/date-range-chips';
 import { EventFiltersDialog } from '../../shared/event-filters/event-filters-dialog';
-import { AREAS, ListSort, NightsList, SORTS, provideNightsList } from '../../shared/nights-list/nights-list';
+import { ListSort, NightsList, provideNightsList } from '../../shared/nights-list/nights-list';
+import { SortChoice } from '../../shared/nights-list/sort-choice';
 import { SeasonService } from '../../core/services/season.service';
 import { NataleLights, NataleSnow } from '../../shared/season/natale';
 import { NextNight } from './next-night/next-night';
@@ -49,6 +50,7 @@ const TOAST_FRIENDS = 2;
     InviteSheet,
     NataleLights,
     NataleSnow,
+    SortChoice,
     NextNight,
     NightActions,
     SwipeRow,
@@ -70,8 +72,6 @@ export class Serate {
   private readonly toasts = inject(ToastService);
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
 
-  protected readonly areas = AREAS;
-  protected readonly sorts = SORTS;
   protected readonly filtersOpen = signal(false);
   protected readonly authOpen = signal(false);
   /** The sign-in's words: which night it's for, once a row asked for it. */
@@ -88,9 +88,7 @@ export class Serate {
   protected readonly placeOf = nightPlace;
 
   /** On the Filtri button and for "Azzera": what differs from how the tab opens. */
-  protected readonly filterCount = computed(
-    () => Number(this.list.area() !== 'city') + Number(this.list.sort() !== DEFAULT_SORT),
-  );
+  protected readonly filterCount = computed(() => Number(this.list.sort() !== DEFAULT_SORT));
 
   /** All the days and nothing tonight: tonight's heading stays, saying so, over the next nights. */
   protected readonly quietTonight = computed(() => {
@@ -124,7 +122,6 @@ export class Serate {
 
   /** "Azzera": back to how the tab opens. */
   protected resetFilters(): void {
-    this.list.area.set('city');
     this.list.sort.set(DEFAULT_SORT);
   }
 

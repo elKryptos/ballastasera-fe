@@ -30,17 +30,6 @@ import { distanceKm, startingCity } from '../../core/utils/geo';
 /** Keeps the LIVE badges current, and drops a night once it's over, with the page left open. */
 const CLOCK_TICK_MS = 30 * 1000;
 
-export type AreaId = 'city' | 'near10' | 'near3' | 'near1';
-
-export const AREAS: readonly { id: AreaId; label: string; km: number | null }[] = [
-  // The city with its province (cityBounds): up to ~50 km out.
-  { id: 'city', label: 'Tutta la città', km: null },
-  // The city without the farther hinterland.
-  { id: 'near10', label: 'Entro 10 km', km: 10 },
-  { id: 'near3', label: 'Entro 3 km', km: 3 },
-  { id: 'near1', label: 'Entro 1,5 km', km: 1.5 },
-];
-
 export type ListSort = 'time' | 'distance' | 'popular';
 
 export const SORTS: readonly { value: ListSort; label: string }[] = [
@@ -73,10 +62,10 @@ const NIGHTS_LIST_OPTIONS = new InjectionToken<NightsListOptions>('NightsListOpt
 /**
  * The nights of a city by day, for the two lists that show them: the Serate tab (compact, by
  * popularity, its own few filters) and the map's Lista (every filter the map has). One request per
- * city (CityEventsService, cached for a few minutes); the day — shared with the map — the distance
- * and the order all work on that copy, client-side. Distances need the visitor's position, asked
- * only when they pick a distance or sort by it. Provided by each list page, so each keeps its own
- * city, area and order; build it with `provideNightsList`.
+ * city (CityEventsService, cached for a few minutes); the day — shared with the map — and the order
+ * work on that copy, client-side. No "how far": the city (with its province) is the area. Distances
+ * need the visitor's position, asked only when they sort by it. Provided by each list page, so each
+ * keeps its own city and order; build it with `provideNightsList`.
  */
 @Injectable()
 export class NightsList {
@@ -99,8 +88,6 @@ export class NightsList {
   readonly cityId = signal<number | null>(null);
   readonly city = computed(() => this.cities().find((city) => city.id === this.cityId()) ?? null);
 
-  readonly area = signal<AreaId>('city');
-  readonly areaKm = computed(() => AREAS.find((area) => area.id === this.area())?.km ?? null);
   readonly sort = signal<ListSort>(this.options.sort);
 
   readonly error = signal(false);
@@ -122,14 +109,12 @@ export class NightsList {
       : { ...state, styles: new Set<string>(), types: new Set<EventCardDto['eventType']>(), freeOnly: false };
     const now = this.now();
     const position = this.userLocation.position();
-    const maxKm = this.areaKm();
     return (this.entry()?.events ?? [])
       .filter((event) => matchesEventFilters(event, filters, now))
       .map((event) => ({
         event,
         km: position ? distanceKm(position, { lat: event.latitude, lng: event.longitude }) : null,
-      }))
-      .filter((item) => maxKm === null || (item.km !== null && item.km <= maxKm));
+      }));
   });
 
   /** The soonest night not over yet that the signed-in visitor said "Ci vado" to, among the city's
@@ -174,8 +159,7 @@ export class NightsList {
 
   readonly countLabel = computed(() => {
     const count = this.items().length;
-    const km = this.areaKm();
-    const where = km === null ? `in tutta ${this.city()?.name ?? 'la città'}` : `entro ${formatKm(km)}`;
+    const where = `in tutta ${this.city()?.name ?? 'la città'}`;
     if (count === 0) return `Nessuna serata ${where}`;
     return `${count} ${count === 1 ? 'serata' : 'serate'} ${where}`;
   });
@@ -254,15 +238,8 @@ export class NightsList {
     if (city) this.load(city, true);
   }
 
-  /** A distance needs the visitor's position: asked on this tap, the first time. Refused or failed,
-   * the area stays as it was and the reason shows. */
-  async selectArea(area: AreaId): Promise<void> {
-    const needsPosition = AREAS.find((option) => option.id === area)?.km != null;
-    if (needsPosition && !(await this.ensurePosition())) return;
-    this.area.set(area);
-  }
-
-  /** False when it couldn't be picked (by distance, without a position). */
+  /** False when it couldn't be picked (by distance, without a position: asked on this tap, the first
+   * time; refused or failed, the order stays as it was and the reason shows). */
   async selectSort(sort: ListSort): Promise<boolean> {
     if (sort === 'distance' && !(await this.ensurePosition())) return false;
     this.sort.set(sort);
@@ -271,7 +248,6 @@ export class NightsList {
 
   /** "Tutta Milano, tutte le date": the widest search there is. */
   showEverything(): void {
-    this.area.set('city');
     this.filters.range.set('all');
     if (this.options.mapFilters) this.filters.clear();
   }
@@ -326,8 +302,4 @@ export class NightsList {
 /** A page's own NightsList: the map's filters or only its days, and the order it opens in. */
 export function provideNightsList(options: NightsListOptions): Provider[] {
   return [{ provide: NIGHTS_LIST_OPTIONS, useValue: options }, NightsList];
-}
-
-function formatKm(km: number): string {
-  return `${String(km).replace('.', ',')} km`;
 }

@@ -1,6 +1,6 @@
 import { Component, booleanAttribute, input } from '@angular/core';
 import { SpecialEventType } from '../../../core/config/event-types';
-import { CONGRESS_BURST, CONGRESS_CONFETTI, PIN_GLYPHS } from '../../../core/config/map-pins';
+import { CONGRESS_BURST, CONGRESS_CONFETTI, TYPE_GLYPHS } from '../../../core/config/map-pins';
 import { svgId } from '../../../core/utils/svg-id';
 
 /** The congress's confetti, fanned upward each its own way (--dx, --dy) and spun (--r), as on its
@@ -185,6 +185,6 @@ export class SpecialSign {
   protected readonly gradientId = svgId('special-sign');
   protected readonly fill = `url(#${this.gradientId})`;
   protected readonly burst = CONGRESS_BURST;
-  protected readonly star = PIN_GLYPHS.CONGRESS;
+  protected readonly star = TYPE_GLYPHS.CONGRESS;
   protected readonly confetti = CONFETTI;
 }

@@ -3,7 +3,6 @@ import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
 import { SpecialEventType, isSpecialEventType } from '../../core/config/event-types';
 import {
-  CONCERT_NOTE_COLORS,
   CONCERT_NOTE,
   CONGRESS_CONFETTI,
   PIN_COLORS,
@@ -11,13 +10,16 @@ import {
   PIN_CROWN_COLOR,
   PIN_CROWN_EDGE,
   PIN_CROWN_SEATS,
-  PIN_GLYPHS,
+  PIN_GLYPH_PARTS,
+  PIN_GLYPH_PIVOTS,
   PIN_GRADIENTS,
+  PIN_HEADS,
+  PIN_NIGHT,
   PIN_SHAPES,
+  PIN_TYPES,
   VENUE_PIN_COLORS,
   VENUE_PIN_GLYPHS,
 } from '../../core/config/map-pins';
-import { svgId } from '../../core/utils/svg-id';
 
 /** Big enough not to pass for the basemap's own transit and POI icons at
  * city zoom. The event pin is 3:4 like its viewBox; .map-pin-wrap and its
@@ -29,13 +31,53 @@ const EVENT_PIN = { width: 30, height: 40 };
 const SPECIAL_PIN = { width: 33, height: 44 };
 const VENUE_PIN_SIZE = 26;
 
+/** The paths every pin draws (each type's outline, head and glyph parts) and
+ * the special kinds' gradients, declared once in the page and drawn by
+ * reference (<use>): a city's night is a couple of hundred markers, and each
+ * carrying its own copy of the paths was kilobytes of markup apiece. */
+const SPRITE_ID = 'map-pin-sprite';
+const shapeRef = (type: EventType) => `map-pin-shape-${type}`;
+const headRef = (type: EventType) => `map-pin-head-${type}`;
+const glyphRef = (type: EventType, part: number) => `map-pin-glyph-${type}-${part}`;
+const paintRef = (type: EventType) => `map-pin-paint-${type}`;
+
+function spriteMarkup(): string {
+  const paths = PIN_TYPES.map(
+    (type) =>
+      `<path id="${shapeRef(type)}" d="${PIN_SHAPES[type]}"/><path id="${headRef(type)}" d="${PIN_HEADS[type]}"/>` +
+      PIN_GLYPH_PARTS[type].map((d, i) => `<path id="${glyphRef(type, i)}" d="${d}"/>`).join(''),
+  ).join('');
+  const gradients = PIN_TYPES.map((type) => {
+    const stops = PIN_GRADIENTS[type];
+    return stops
+      ? `<linearGradient id="${paintRef(type)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${stops[0]}"/><stop offset="1" stop-color="${stops[1]}"/></linearGradient>`
+      : '';
+  }).join('');
+  return `<defs>${paths}${gradients}</defs>`;
+}
+
+/** Puts the sprite in the page once. Not display: none, which would break the
+ * gradients drawn from it; out of sight and of the accessibility tree. */
+function ensureSprite(): void {
+  if (document.getElementById(SPRITE_ID)) return;
+  const sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  sprite.id = SPRITE_ID;
+  sprite.setAttribute('aria-hidden', 'true');
+  sprite.setAttribute('focusable', 'false');
+  sprite.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  sprite.innerHTML = spriteMarkup();
+  document.body.appendChild(sprite);
+}
+
 /** A live pin's light, all of it rising from its tip (styled in styles.css):
  * the shockwave of its entrance, a beam, a glow pooling on the ground, three
  * rings with a ripple between them, sparks, and a white dot at the tip. At
  * rest only the glow, the first ring and the dot show; the rest is the full
- * effect — selected, entering (MapPage.playIntro()) or zoomed in (CLOSE_ZOOM). */
-const LIVE_FX = `<span class="map-pin-fx">
-  <span class="map-pin-shock"></span><span class="map-pin-beam"></span><span class="map-pin-glow"></span>
+ * effect — entering (MapPage.playIntro()) or zoomed in (CLOSE_ZOOM). The open
+ * pin, live or not, gets all of it as its reward, with a flash going out from
+ * its tip (the burst) and its pool of light opening wider. */
+const LIGHT_FX = (open: boolean) => `<span class="map-pin-fx">
+  ${open ? '<span class="map-pin-burst"></span>' : '<span class="map-pin-shock"></span>'}<span class="map-pin-beam"></span><span class="map-pin-glow"></span>
   <span class="map-pin-ripple"></span><span class="map-pin-ring"></span>
   <span class="map-pin-ring map-pin-ring--2"></span><span class="map-pin-ring map-pin-ring--3"></span>
   <span class="map-pin-spark map-pin-spark--1"></span><span class="map-pin-spark map-pin-spark--2"></span>
@@ -47,50 +89,48 @@ const LIVE_FX = `<span class="map-pin-fx">
 const LIVE_TAG = '<span class="map-pin-live-tag"><i class="live-dot"></i>LIVE</span>';
 
 /** A congress's light, behind its head and always on, live or not: a warm
- * halo and a crown of rays turning. */
+ * halo and a crown of neon rays turning, in its two colours. */
 const CONGRESS_FX = '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-rays"></span></span>';
 
-/** A concert's, behind its head the same way: the halo and three sound waves
- * going out from it in turn, while the pin beats (.map-pin-wrap--concert). */
+/** A concert's, behind its head the same way: the halo and three neon sound
+ * waves going out from it in turn, while the pin beats (.map-pin-wrap--concert). */
 const CONCERT_FX =
   '<span class="map-pin-head"><span class="map-pin-halo"></span><span class="map-pin-sound"></span>' +
   '<span class="map-pin-sound map-pin-sound--2"></span><span class="map-pin-sound map-pin-sound--3"></span></span>';
 
-/** Four notes rising from a concert's head one after another, each drifting
- * its own way (--dx) and tilting (--r), in white and its stage lights. From
- * behind the pin, like its halo: each shows as it rises out of the head. */
+/** Fireworks over a congress's head every few seconds, with the pin's hop:
+ * twelve neon sparks fanned upward (each turned its own way by its wrapper,
+ * so the motion itself needs no variable), white-hot in its festival colours. */
+const FIREWORKS = `<span class="map-pin-head map-pin-fireworks">${Array.from(
+  { length: 12 },
+  (_, i) =>
+    `<span style="transform:rotate(${Math.round((i - 5.5) * 15)}deg)"><i class="${i % 3 === 1 ? 'map-pin-fw--far' : ''}" ` +
+    `style="--c:${CONGRESS_CONFETTI[i % CONGRESS_CONFETTI.length]};animation-delay:${(i % 3) * 40}ms"></i></span>`,
+).join('')}</span>`;
+
+/** Four lit notes rising from a concert's head one after another, each
+ * leaning its own way, in its stage lights. */
+const NOTE_LIGHTS = ['#67e8f9', '#c4b5fd', '#22d3ee', '#a78bfa'];
 const NOTES = `<span class="map-pin-head map-pin-notes">${(
   [
-    [-14, -20, 0],
-    [10, 18, 900],
-    [-4, -10, 1800],
-    [16, 24, 2700],
+    [-24, 0],
+    [18, 900],
+    [-8, 1800],
+    [28, 2700],
   ] as const
 )
   .map(
-    ([dx, r, delay], i) =>
-      `<svg viewBox="0 0 10 11" style="--dx:${dx}px;--r:${r}deg;animation-delay:${delay}ms"><path d="${CONCERT_NOTE}" fill="${CONCERT_NOTE_COLORS[i % CONCERT_NOTE_COLORS.length]}"/></svg>`,
+    ([lean, delay], i) =>
+      `<span style="transform:rotate(${lean}deg)"><span class="map-pin-note" style="--c:${NOTE_LIGHTS[i]};animation-delay:${delay}ms">` +
+      `<svg viewBox="0 0 10 11"><path d="${CONCERT_NOTE}" fill="#fff" stroke="${NOTE_LIGHTS[i]}" stroke-width="0.8" paint-order="stroke"/></svg></span></span>`,
   )
   .join('')}</span>`;
 
-/** Confetti popping out of a congress's pin head, with the pin's hop, every
- * few seconds: each piece fanned upward its own way (--dx, --dy) and spun
- * (--r), in its colours (CONGRESS_CONFETTI). */
-const CONFETTI = `<span class="map-pin-head map-pin-confetti">${Array.from({ length: 12 }, (_, i) => {
-  const angle = ((-90 + (i - 5.5) * 16) * Math.PI) / 180;
-  const reach = 22 + (i % 4) * 6;
-  const spin = (i % 2 ? 1 : -1) * (160 + (i % 5) * 60);
-  return (
-    `<i style="--c:${CONGRESS_CONFETTI[i % CONGRESS_CONFETTI.length]};--dx:${Math.round(Math.cos(angle) * reach)}px;` +
-    `--dy:${Math.round(Math.sin(angle) * reach)}px;--r:${spin}deg;animation-delay:${(i % 3) * 40}ms"></i>`
-  );
-}).join('')}</span>`;
-
-/** Each special kind's own marks: behind its head, over it, and its motion's class (styles.css:
- * a congress throbs and hops, a concert beats). */
-const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string; motion: string }> = {
-  CONGRESS: { behind: CONGRESS_FX, over: CONFETTI, motion: 'map-pin-wrap--congress' },
-  CONCERT: { behind: CONCERT_FX, over: NOTES, motion: 'map-pin-wrap--concert' },
+/** Each special kind's own marks: behind its head and over it. Its motion
+ * comes from its type's class (.map-pin-wrap--congress hops, --concert beats). */
+const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string }> = {
+  CONGRESS: { behind: CONGRESS_FX, over: FIREWORKS },
+  CONCERT: { behind: CONCERT_FX, over: NOTES },
 };
 
 /** Leaflet icons for the map's markers, built once per look and then reused:
@@ -102,9 +142,20 @@ const SPECIAL_MARKS: Record<SpecialEventType, { behind: string; over: string; mo
 export class MapPinIcons {
   private readonly eventIcons = new Map<string, DivIcon>();
   private readonly venueIcons = new Map<string, DivIcon>();
-  constructor(private readonly L: typeof import('leaflet')) {}
+  constructor(private readonly L: typeof import('leaflet')) {
+    ensureSprite();
+  }
 
-  /** A special night's pin (SPECIAL_EVENT_TYPES) takes its when (a congress's
+  /** A pin in the Tubo look (canvas «Pines v2»): a neon sign of its type's
+   * head — a coloured tube with a white-hot core round a smoked body, a second
+   * tube inside, the glyph white-hot — glowing in its colour. Open, it lights
+   * up whole (its body in its colour, the tube white, the glyph dark) and
+   * lifts. Every moving piece is an HTML layer of its own (.map-pin-body: the
+   * press and the entrance; -motion: float, hop, beat, the opening; -light:
+   * the hum; -inner and -glyph: the inner tube's flicker and the glyph's
+   * gesture), so the compositor runs them: nothing inside an svg moves.
+   *
+   * A special night's pin (SPECIAL_EVENT_TYPES) takes its when (a congress's
    * days, "29 nov – 3 dic"; a concert's "12 dic · 21:30": specialPinLabel),
    * shown under its tip once it's open: everyone knows its kind from its pin,
    * and a chip at rest hid the pins around it. */
@@ -118,61 +169,59 @@ export class MapPinIcons {
     const cached = this.eventIcons.get(cacheKey);
     if (cached) return cached;
 
-    const color = PIN_COLORS[eventType];
     const gradient = PIN_GRADIENTS[eventType];
-    const id = gradient ? svgId('map-pin-defs') : null;
-    // The body's paint: the gradient where the type has one.
-    const paint = id ? `url(#${id})` : color;
+    // Its light: the gradient's first colour where it has one.
+    const lit = gradient ? gradient[0] : PIN_COLORS[eventType];
+    const paint = gradient ? `url(#${paintRef(eventType)})` : lit;
     const size = special ? SPECIAL_PIN : EVENT_PIN;
     const classes = [
       'map-pin-wrap',
+      `map-pin-wrap--${eventType.toLowerCase()}`,
       live && 'map-pin-wrap--live',
       selected && 'map-pin-wrap--selected',
       crowned && 'map-pin-wrap--crowned',
       special && 'map-pin-wrap--special',
-      marks?.motion,
-    ].filter(Boolean).join(' ');
-    // The rays and the chip in the pin's own gradient.
-    const style = `color:${color}` + (gradient ? `;--map-pin-from:${gradient[0]};--map-pin-to:${gradient[1]}` : '');
-    // A gleam crossing a gradient body now and then, kept inside its outline
-    // by a clip of it. Not on the open pin's white body.
-    const shines = id !== null && !selected;
-    const defs = gradient
-      ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${gradient[0]}"/><stop offset="1" stop-color="${gradient[1]}"/></linearGradient>` +
-        (shines ? `<clipPath id="${id}-clip"><path d="${PIN_SHAPES[eventType]}"/></clipPath>` : '') +
-        '</defs>'
-      : '';
-    const shine = shines ? `<g clip-path="url(#${id}-clip)"><path class="map-pin-shine" d="M-4 -2h4l-6 36h-4z" fill="#fff" opacity="0.35"/></g>` : '';
-    // Inside the pin's own svg, so the crown hovers, drops in and glows with
-    // it. paint-order: the edge is stroked under the fill, which leaves one
+    ]
+      .filter(Boolean)
+      .join(' ');
+    // The rays, the waves and the chip in the pin's own colours.
+    const style = `color:${lit}` + (gradient ? `;--map-pin-from:${gradient[0]};--map-pin-to:${gradient[1]}` : '');
+    const box = `viewBox="0 0 24 32" width="${size.width}" height="${size.height}"`;
+    const shape = `href="#${shapeRef(eventType)}"`;
+    // Inside the body's svg, so the crown moves, lights and drops in with it.
+    // paint-order: the edge is stroked under the fill, which leaves one
     // outline around the body and the balls on its tips.
     const crown = crowned
       ? `<path d="${PIN_CROWN}" transform="${PIN_CROWN_SEATS[eventType]}" fill="${PIN_CROWN_COLOR}" stroke="${PIN_CROWN_EDGE}" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>`
       : '';
-    // Selected pin is drawn inverted (white body, outline and glyph in the type
-    // colour): the one hollow pin among filled ones stands out on both basemaps
-    // and still reads as its type. Live, it also plays the full effect. A
-    // gradient body unselected is white-edged, so it stands off any tile.
-    const shapeAttrs = selected
-      ? `fill="#fff" stroke="${paint}" stroke-width="2" stroke-linejoin="round"`
-      : `fill="${paint}"` + (gradient ? ' stroke="#fff" stroke-width="1.3" stroke-linejoin="round" paint-order="stroke"' : '');
-    const glyphFill = selected ? paint : '#fff';
+    // The body: the lit dot on the ground, the smoked body (lit whole when
+    // open), the tube over it (its own stroke: under a see-through body it
+    // showed two-tone) and its white-hot core.
+    const body =
+      `<svg ${box}><circle cx="12" cy="29.4" r="1.5" fill="${paint}"/>` +
+      `<use ${shape} fill="${selected ? paint : PIN_NIGHT}" fill-opacity="${selected ? 1 : 0.7}"/>` +
+      `<use ${shape} fill="none" stroke="${selected ? '#fff' : paint}" stroke-width="2.2" stroke-linejoin="round"/>` +
+      (selected ? '' : `<use ${shape} fill="none" stroke="#fff" stroke-width="0.6" stroke-linejoin="round" opacity="0.95"/>`) +
+      `${crown}</svg>`;
+    const inner = selected
+      ? ''
+      : `<span class="map-pin-inner"><svg ${box}><use href="#${headRef(eventType)}" transform="translate(12 10.5) scale(0.8) translate(-12 -10.5)" fill="none" stroke="${paint}" stroke-width="0.9" opacity="0.9"/></svg></span>`;
+    const glyphPaint = selected
+      ? `fill="${PIN_NIGHT}"`
+      : `fill="#fff" stroke="${lit}" stroke-width="1" stroke-linejoin="round" paint-order="stroke"`;
+    const glyph = PIN_GLYPH_PARTS[eventType]
+      .map(
+        (_, i) =>
+          `<span class="map-pin-glyph map-pin-glyph--${i}" style="transform-origin:${PIN_GLYPH_PIVOTS[eventType][i]}">` +
+          `<svg ${box}><use href="#${glyphRef(eventType, i)}" ${glyphPaint}/></svg></span>`,
+      )
+      .join('');
     const icon = this.L.divIcon({
       className: 'map-pin',
-      html: `<span class="${classes}" style="${style}">
-        ${marks?.behind ?? ''}
-        ${live ? LIVE_FX : ''}
-        <svg viewBox="0 0 24 32" width="${size.width}" height="${size.height}" xmlns="http://www.w3.org/2000/svg">
-          ${defs}
-          <path d="${PIN_SHAPES[eventType]}" ${shapeAttrs}/>
-          ${shine}
-          <path d="${PIN_GLYPHS[eventType]}" fill="${glyphFill}"/>
-          ${crown}
-        </svg>
-        ${marks?.over ?? ''}
-        ${live ? LIVE_TAG : ''}
-        ${chip}
-      </span>`,
+      html:
+        `<span class="${classes}" style="${style}">${marks?.behind ?? ''}${live || selected ? LIGHT_FX(selected) : ''}` +
+        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light">${body}${inner}${glyph}</span></span></span>` +
+        `${marks?.over ?? ''}${live ? LIVE_TAG : ''}${chip}</span>`,
       iconSize: [size.width, size.height],
       iconAnchor: [size.width / 2, size.height],
     });

@@ -949,6 +949,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     const now = Date.now();
     const previous = this.markers;
     const entering: Marker[] = [];
+    const appearing: Marker[] = [];
     const events = untracked(() => this.pinnedEvents());
     const ranks = soonestOnTop(events, now);
     this.markers = new Map();
@@ -983,21 +984,23 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
         const marker = L.marker([event.latitude, event.longitude], { icon, zIndexOffset }).addTo(map);
         const entry = { marker, event, live };
         marker.on('click', () => this.selectEvent(entry.event, marker.getLatLng()));
-        if (live) entering.push(marker);
+        (live ? entering : appearing).push(marker);
         this.markers.set(event.id, entry);
       }
     }
     previous.forEach(({ marker }) => marker.remove());
-    this.playIntro(entering);
+    this.playIntro(entering, appearing);
   }
 
-  /** A live pin's entrance: it drops in with a shockwave and plays its full
-  effect for INTRO_MS, then rests — the pins nearest the middle of the view
-  first, the rest rippling outward. A class on Leaflet's marker element, not
-  an icon of its own: going back to rest rebuilds nothing. Should the icon
-  change meanwhile (the pin is tapped), Leaflet resets the class itself. */
-  private playIntro(markers: Marker[]): void {
+  /** Pins' entrance, the ones nearest the middle of the view first, the rest
+  rippling outward: every new pin switches on like a neon sign (the ignite);
+  a live one (entering) also drops in with a shockwave and plays its full
+  effect for INTRO_MS, then rests. Classes on Leaflet's marker element, not
+  icons of their own: going back to rest rebuilds nothing. Should the icon
+  change meanwhile (the pin is tapped), Leaflet resets the classes itself. */
+  private playIntro(entering: Marker[], appearing: Marker[]): void {
     const map = this.map;
+    const markers = [...entering, ...appearing];
     if (!map || !this.onScreen || markers.length === 0) return;
 
     const middle = map.getSize().divideBy(2);
@@ -1009,10 +1012,11 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       lastDelay = Math.max(lastDelay, delay);
       const element = marker.getElement();
       element?.style.setProperty('--map-pin-delay', `${delay}ms`);
-      element?.classList.add('map-pin--intro');
+      element?.classList.add('map-pin--ignite');
+      if (i < entering.length) element?.classList.add('map-pin--intro');
     });
     setTimeout(() => {
-      for (const marker of markers) marker.getElement()?.classList.remove('map-pin--intro');
+      for (const marker of markers) marker.getElement()?.classList.remove('map-pin--intro', 'map-pin--ignite');
     }, lastDelay + INTRO_MS);
   }
 

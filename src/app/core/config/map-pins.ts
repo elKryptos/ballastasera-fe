@@ -89,41 +89,43 @@ const BURST_LEFT = 'L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.0
  * on (12, 11.5): also its sign by its pill in Serate (SpecialSign). */
 export const CONGRESS_BURST = `${BURST_RIGHT}L14.48 20.77L12 23.3L9.52 20.77${BURST_LEFT}`;
 
-/** Rounded square on a point: the bar's outline, and the restaurant's. */
-const PIN_SHAPE_SQUARE =
-  'M4 0h16a4 4 0 0 1 4 4v14a4 4 0 0 1-1.2 2.9L12 32 1.2 20.9A4 4 0 0 1 0 18V4a4 4 0 0 1 4-4z';
-
-/** Outer pin outline per EventType — colour alone isn't enough to distinguish
- * them (colourblindness, greyscale printouts), so the shape itself changes too.
- * Six outlines for seven types, so the map doesn't turn into a catalogue of
- * shapes: a restaurant shares the bar's, a place to sit like it, and is told
- * apart by its glyph. Each path fills a 24x32 viewBox, tip at (12, 32), and
- * is one outline, never pieces laid over each other: the open pin strokes its
- * outline over a white body, where each piece's own edge would show inside. */
-export const PIN_SHAPES: Record<EventType, string> = {
-  // Classic teardrop.
-  EVENT: 'M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20c0-6.6-5.4-12-12-12z',
-  // Shield.
-  SCHOOL: 'M12 0 1 4v9c0 9.4 6.3 15.8 11 19 4.7-3.2 11-9.6 11-19V4z',
-  // Hexagon on a point.
-  CLUB: 'M12 0 23 7v14L12 32 1 21V7z',
-  BAR: PIN_SHAPE_SQUARE,
-  RESTAURANT: PIN_SHAPE_SQUARE,
-  // A 12-point burst on a point, its top ray just past the viewBox: CONGRESS_BURST with its bottom ray
-  // swapped for the point, which leaves the burst where its sides cross its edges.
-  CONGRESS: `${BURST_RIGHT}L15.34 21.01L12 32L8.66 21.01${BURST_LEFT}`,
-  // A record on a thin point (the canvas «Pines en vivo»'s "Vinilo"): round where the congress is
-  // spiked, so the two special pins don't pass for each other, in grey too. The record is a circle on
-  // (12, 11.5), r 11.5; the point leaves it where its sides cross it.
-  CONCERT: 'M12 32 14.9 22.63A11.5 11.5 0 1 0 9.1 22.63z',
+/** The pins' heads (the Tubo look, canvas «Pines v2»): a shape per kind, colour alone not being enough
+ * (colourblindness, greyscale) — a circle for an evening of dancing, a hexagon for a school, a rhombus for
+ * a club, a soft square for a bar and a restaurant (a place to sit, told apart by its glyph), a star for a
+ * congress and a record for a concert (the circle, with its own gradient and marks). Each centred on
+ * (12, 10.5) of the 24x32 viewBox, clockwise. The inner tube is the head drawn again at 0.8. */
+const HEAD_CIRCLE = 'M12 0a10.5 10.5 0 1 1 0 21a10.5 10.5 0 1 1 0-21z';
+const HEAD_SQUIRCLE = 'M8 .5h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6v-8a6 6 0 0 1 6-6z';
+export const PIN_HEADS: Record<EventType, string> = {
+  EVENT: HEAD_CIRCLE,
+  SCHOOL: 'M13.73 .5L19.8 4Q21.53 5 21.53 7V14Q21.53 16 19.8 17L13.73 20.5Q12 21.5 10.27 20.5L4.2 17Q2.47 16 2.47 14V7Q2.47 5 4.2 4L10.27 .5Q12 -.5 13.73 .5z',
+  CLUB: 'M13.77 .77L21.73 8.73Q23.5 10.5 21.73 12.27L13.77 20.23Q12 22 10.23 20.23L2.27 12.27Q.5 10.5 2.27 8.73L10.23 .77Q12 -1 13.77 .77z',
+  BAR: HEAD_SQUIRCLE,
+  RESTAURANT: HEAD_SQUIRCLE,
+  CONGRESS: 'M12 -1.3L14.66 2.32L18.94 0.95L18.96 5.45L23.22 6.85L20.6 10.5L23.22 14.15L18.96 15.55L18.94 20.05L14.66 18.68L12 22.3L9.34 18.68L5.06 20.05L5.04 15.55L0.78 14.15L3.4 10.5L0.78 6.85L5.04 5.45L5.06 0.95L9.34 2.32z',
+  CONCERT: HEAD_CIRCLE,
 };
 
-/** Inner glyph per EventType, drawn in white centred around (12, 12). One
- * path each, so every surface draws it the same way (a single <path>): what
- * the design draws in the pin's colour over the white — the disco ball's
- * seams, the olive — is a gap in the path instead, which shows the pin's body
- * through it, white on a selected (inverted) pin. */
-export const PIN_GLYPHS: Record<EventType, string> = {
+/** Each head with its short pointer, as ONE outline (merged, the join and the tip rounded like a bent
+ * tube, generated from PIN_HEADS): a see-through body or a stroked tube never shows a seam where the
+ * two met. Tip at (12, 26.1); the pin's anchor stays (12, 32), where its lit dot sits on the ground. */
+const OUTLINE_CIRCLE = 'M11.9 0L12.79 0.03L13.89 0.17L14.95 0.42L15.9 0.75L16.9 1.21L17.77 1.73L18.21 2.04L18.71 2.43L19.38 3.03L20.07 3.78L20.44 4.25L20.78 4.74L21.3 5.63L21.75 6.59L22.07 7.54L22.33 8.61L22.47 9.69L22.5 10.6L22.47 11.28L22.36 12.19L22.23 12.87L22.02 13.63L21.79 14.29L21.44 15.1L21.05 15.83L20.62 16.49L20.08 17.21L19.59 17.76L18.95 18.37L18.2 18.98L17.53 19.42L16.9 19.79L16.1 20.17L14.94 20.62L14.62 20.88L14.42 21.14L14.3 21.39L12.65 25.7L12.53 25.9L12.35 26.05L12.13 26.13L11.89 26.13L11.67 26.06L11.48 25.91L11.35 25.69L9.68 21.34L9.48 20.99L9.26 20.76L8.99 20.58L7.9 20.17L7.18 19.83L6.47 19.42L5.75 18.94L5.05 18.37L4.41 17.76L3.74 16.98L3.22 16.26L2.8 15.56L2.44 14.85L2.14 14.12L1.92 13.46L1.73 12.66L1.59 11.88L1.52 11.2L1.5 10.4L1.57 9.29L1.73 8.34L1.95 7.45L2.32 6.43L2.7 5.63L3.22 4.74L3.51 4.32L3.92 3.79L4.53 3.12L5.28 2.43L6.07 1.83L6.91 1.31L7.93 0.82L8.95 0.45L9.86 0.22L10.9 0.06z';
+const OUTLINE_SQUIRCLE = 'M8 0.5L16.2 0.5L16.7 0.54L17.19 0.62L17.6 0.71L18.06 0.86L18.79 1.19L19.47 1.6L20.1 2.12L20.62 2.68L21.1 3.34L21.48 4.05L21.75 4.79L21.93 5.56L21.98 5.98L22 6.45L21.99 14.78L21.95 15.24L21.83 15.93L21.65 16.52L21.42 17.07L21.19 17.52L20.98 17.85L20.68 18.25L20.35 18.64L19.98 18.99L19.58 19.31L18.92 19.74L18.3 20.04L17.53 20.3L17.05 20.41L16.58 20.47L15.63 20.5L15.32 20.54L14.93 20.68L14.65 20.88L14.44 21.13L14.28 21.43L12.65 25.7L12.53 25.9L12.35 26.05L12.13 26.13L11.89 26.13L11.67 26.06L11.48 25.91L11.35 25.69L9.7 21.4L9.56 21.13L9.34 20.88L9.06 20.68L8.68 20.53L8.42 20.5L7.73 20.49L7.25 20.45L6.75 20.37L6.17 20.22L5.7 20.04L5.25 19.83L4.81 19.58L4.42 19.32L4.02 18.99L3.58 18.56L3.21 18.11L2.87 17.61L2.58 17.07L2.34 16.5L2.18 15.98L2.08 15.44L2 14.6L2 6.38L2.03 5.88L2.1 5.38L2.24 4.82L2.41 4.32L2.59 3.91L2.8 3.51L3.02 3.15L3.29 2.79L3.56 2.47L3.9 2.12L4.2 1.86L4.6 1.55L5.05 1.28L5.42 1.08L5.76 0.94L6.24 0.76L7.07 0.57L7.57 0.52z';
+export const PIN_SHAPES: Record<EventType, string> = {
+  EVENT: OUTLINE_CIRCLE,
+  SCHOOL: 'M11.97 0L12.34 0.02L12.84 0.12L13.3 0.28L13.65 0.46L19.94 4.08L20.27 4.32L20.5 4.51L20.79 4.81L20.97 5.05L21.17 5.39L21.35 5.82L21.46 6.25L21.52 6.69L21.53 14.02L21.48 14.68L21.4 15.04L21.28 15.38L21.1 15.75L20.95 15.99L20.71 16.28L20.46 16.53L20.15 16.78L19.83 16.98L15.5 19.47L15.2 19.66L14.99 19.86L14.71 20.32L12.65 25.7L12.53 25.9L12.35 26.05L12.13 26.13L11.89 26.13L11.67 26.06L11.48 25.91L11.35 25.69L9.29 20.31L9.1 19.97L8.87 19.73L8.67 19.58L4.21 17L3.88 16.8L3.57 16.55L3.26 16.25L3.01 15.92L2.81 15.57L2.67 15.25L2.56 14.87L2.51 14.56L2.47 14.17L2.47 6.98L2.49 6.55L2.55 6.19L2.64 5.83L2.8 5.44L2.99 5.11L3.2 4.83L3.51 4.5L3.81 4.25L4.27 3.96L10.47 0.39L10.85 0.22L11.26 0.09L11.61 0.03z',
+  CLUB: 'M11.97 -0.12L12.39 -0.07L12.83 0.08L13.32 0.38L13.71 0.71L21.9 8.9L22.26 9.38L22.46 9.76L22.57 10.11L22.61 10.53L22.57 10.9L22.45 11.25L22.25 11.64L21.93 12.06L15.57 18.43L15.38 18.67L15.25 18.91L12.65 25.7L12.53 25.9L12.35 26.05L12.13 26.13L11.89 26.13L11.67 26.06L11.48 25.91L11.35 25.69L8.82 19.11L8.61 18.65L8.42 18.42L2.07 12.06L1.77 11.66L1.56 11.29L1.43 10.91L1.39 10.51L1.44 10.05L1.59 9.64L1.89 9.16L2.28 8.72L10.41 0.6L10.83 0.27L11.17 0.08L11.55 -0.06z',
+  BAR: OUTLINE_SQUIRCLE,
+  RESTAURANT: OUTLINE_SQUIRCLE,
+  CONGRESS: 'M12.06 -0.81L12.29 -0.76L12.56 -0.54L14.04 1.48L14.26 1.72L14.53 1.91L14.84 2.03L15.16 2.08L15.58 2.02L18.03 1.24L18.27 1.21L18.5 1.26L18.7 1.38L18.85 1.56L18.93 1.78L18.94 1.91L18.96 4.47L19.01 4.82L19.11 5.06L19.29 5.33L19.53 5.56L19.9 5.76L22.31 6.55L22.52 6.66L22.68 6.83L22.77 7.05L22.79 7.29L22.73 7.51L22.66 7.63L21.23 9.63L21.05 9.93L20.95 10.25L20.93 10.58L20.98 10.9L21.15 11.25L22.66 13.38L22.77 13.59L22.79 13.82L22.74 14.05L22.61 14.25L22.43 14.4L19.9 15.24L19.58 15.4L19.33 15.62L19.18 15.82L19.04 16.11L18.96 16.54L18.94 19.09L18.9 19.32L18.79 19.53L18.61 19.69L18.39 19.78L18.16 19.79L16.6 19.3L16.14 19.22L15.81 19.25L15.57 19.32L15.28 19.48L15.04 19.7L14.78 20.13L12.65 25.7L12.53 25.9L12.35 26.05L12.13 26.13L11.89 26.13L11.67 26.06L11.48 25.91L11.35 25.69L9.22 20.13L9.02 19.77L8.85 19.59L8.59 19.39L8.27 19.27L7.95 19.22L7.46 19.28L5.97 19.76L5.74 19.79L5.51 19.75L5.3 19.63L5.15 19.45L5.07 19.22L5.06 19.09L5.04 16.59L5.01 16.28L4.9 15.96L4.73 15.68L4.48 15.45L4.1 15.24L1.69 14.45L1.48 14.34L1.32 14.16L1.23 13.95L1.21 13.71L1.32 13.39L2.81 11.31L2.97 11.02L3.05 10.77L3.07 10.44L3.02 10.12L2.82 9.7L1.34 7.63L1.24 7.42L1.21 7.19L1.25 6.96L1.38 6.75L1.56 6.61L4.1 5.75L4.42 5.59L4.67 5.38L4.82 5.19L4.99 4.81L5.04 4.42L5.06 1.91L5.1 1.68L5.21 1.47L5.39 1.31L5.61 1.22L5.84 1.21L5.97 1.24L8.1 1.93L8.65 2.07L8.99 2.06L9.3 1.98L9.67 1.77L9.96 1.48L11.44 -0.54L11.61 -0.7L11.83 -0.8z',
+  CONCERT: OUTLINE_CIRCLE,
+};
+
+/** Each type's glyph, drawn white and centred around (12, 12) of a 24-wide box: the venue badges and
+ * Serate's SpecialSign draw them as they are; PIN_GLYPHS fits them into the pins' heads. One path each:
+ * what the design draws in the pin's colour over the white — the disco ball's seams, the olive — is a
+ * gap in the path. */
+export const TYPE_GLYPHS: Record<EventType, string> = {
   // A couple dancing, holding hands, his other arm raised.
   EVENT:
     'M7.6 6.6a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1-3.4 0zM13.2 6.6a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1-3.4 0z' +
@@ -161,6 +163,40 @@ export const PIN_GLYPHS: Record<EventType, string> = {
     'M5.7 15.6a2.6 1.9 0 1 1 5.2 0a2.6 1.9 0 1 1-5.2 0zM12.4 14.2a2.6 1.9 0 1 1 5.2 0a2.6 1.9 0 1 1-5.2 0z',
 };
 
+/** TYPE_GLYPHS fitted into PIN_HEADS (scaled about their middle onto (12, 10.5)), in the parts the map
+ * moves on their own (MapPinIcons, the gestures in styles.css): the
+ * couple's two dancers, the disco ball and its sparkle, fork and knife; one part for the rest. */
+export const PIN_GLYPH_PARTS: Record<EventType, readonly string[]> = {
+  EVENT: ['M8.48 7.46A1.36 1.36 0 1 1 11.2 7.46 1.36 1.36 0 1 1 8.48 7.46ZM9.84 9.3L12 14.82H7.68Z', 'M12.96 7.46A1.36 1.36 0 1 1 15.68 7.46 1.36 1.36 0 1 1 12.96 7.46ZM13.44 9.3H15.16L16.34 7.8A0.48 0.48 0 0 1 17.1 8.4L15.2 10.8V14.9H13.44V10.98L10.91 11.14A0.48 0.48 0 0 1 10.85 10.18L13.44 10.02Z'],
+  SCHOOL: ['M12 6.51L6.68 8.79 12 11.07 17.32 8.79ZM8.58 10.46V12.97C8.58 13.81 10.1 14.49 12 14.49S15.42 13.81 15.42 12.97V10.46L12 12.21Z'],
+  CLUB: ['M11.58 6.16H12.42V7.67H11.58ZM12.81 8.07A3.5 3.5 0 0 1 15.21 10.08L13.66 10.08A3.81 1.78 90 0 0 12.81 8.07ZM11.2 8.07A3.81 1.78 90 0 0 10.34 10.08L8.79 10.08A3.5 3.5 0 0 1 11.2 8.07ZM10.96 10.08A3.18 1.15 90 0 1 13.04 10.08ZM13.74 10.64L15.4 10.64A3.5 3.5 0 0 1 15.49 11.2L13.78 11.2A3.81 1.78 90 0 0 13.74 10.64ZM8.61 10.64L10.26 10.64A3.81 1.78 90 0 0 10.22 11.2L8.51 11.2A3.5 3.5 0 0 1 8.61 10.64ZM10.89 10.64L13.11 10.64A3.18 1.15 90 0 1 13.15 11.2L10.85 11.2A3.18 1.15 90 0 1 10.89 10.64ZM13.78 11.76L15.49 11.76A3.5 3.5 0 0 1 15.4 12.32L13.74 12.32A3.81 1.78 90 0 0 13.78 11.76ZM8.51 11.76L10.22 11.76A3.81 1.78 90 0 0 10.26 12.32L8.61 12.32A3.5 3.5 0 0 1 8.51 11.76ZM10.85 11.76L13.15 11.76A3.18 1.15 90 0 1 13.11 12.32L10.89 12.32A3.18 1.15 90 0 1 10.85 11.76ZM13.66 12.88L15.21 12.88A3.5 3.5 0 0 1 12.81 14.89 3.81 1.78 90 0 0 13.66 12.88ZM8.79 12.88L10.34 12.88A3.81 1.78 90 0 0 11.2 14.89 3.5 3.5 0 0 1 8.79 12.88ZM10.96 12.88L13.04 12.88A3.18 1.15 90 0 1 10.96 12.88Z', 'M16.34 6.58L16.69 7.42 17.53 7.77 16.69 8.12 16.34 8.96 15.99 8.12 15.15 7.77 15.99 7.42Z'],
+  BAR: ['M8 6.5H16L12.8 10.74V13.7H14.4V14.5H9.6V13.7H11.2V10.74ZM13.2 7.78A0.8 0.8 0 1 0 14.8 7.78 0.8 0.8 0 1 0 13.2 7.78Z'],
+  RESTAURANT: ['M8.48 6.02V9.22A1.28 1.28 0 0 0 9.44 10.5V14.98H10.56V10.5A1.28 1.28 0 0 0 11.52 9.22V6.02H10.8V8.74H10.32V6.02H9.6V8.74H9.12V6.02Z', 'M14.72 6.02C16.24 6.82 16.4 9.54 15.6 11.14V14.98H14.48Z'],
+  CONGRESS: ['M12 6.83L13.02 9.46 15.84 9.61 13.64 11.39 14.37 14.12 12 12.59 9.63 14.12 10.36 11.39 8.16 9.61 10.98 9.46Z'],
+  CONCERT: ['M10.56 8.04L15.36 6.96V8.28L10.56 9.36ZM10.56 8.04H11.34V12.96H10.56ZM14.58 7.14H15.36V12.12H14.58ZM8.22 12.96A1.56 1.14 0 1 1 11.34 12.96 1.56 1.14 0 1 1 8.22 12.96ZM12.24 12.12A1.56 1.14 0 1 1 15.36 12.12 1.56 1.14 0 1 1 12.24 12.12Z'],
+};
+
+/** TYPE_GLYPHS fitted into PIN_HEADS, whole: the still pins (EventPinIcon). */
+export const PIN_GLYPHS = Object.fromEntries(
+  Object.entries(PIN_GLYPH_PARTS).map(([type, parts]) => [type, parts.join('')]),
+) as Record<EventType, string>;
+
+/** Where each part of PIN_GLYPH_PARTS turns, as a transform-origin over the whole pin: the dancers at
+ * their feet, the ball at its string, the glass, fork and knife at their foot, the cap and the star at
+ * their middle, the notes at their heads. */
+export const PIN_GLYPH_PIVOTS: Record<EventType, readonly string[]> = {
+  EVENT: ['41% 46.3%', '57.5% 46.6%'],
+  SCHOOL: ['50% 35.3%'],
+  CLUB: ['50% 19.3%', '68.1% 24.3%'],
+  BAR: ['50% 45.3%'],
+  RESTAURANT: ['41.7% 46.8%', '63.7% 46.8%'],
+  CONGRESS: ['50% 32.7%'],
+  CONCERT: ['49.1% 44.1%'],
+};
+
+/** The pins' night: the smoked body behind the tube, a selected pin's glyph. */
+export const PIN_NIGHT = '#17112a';
+
 /** A crown for the pin of an event singled out on the map (see
  * CROWNED_ORGANIZER_INSTAGRAMS): gold, dark-edged so it stands off every pin
  * colour and both basemaps. One path, drawn upwards from the middle of its
@@ -176,13 +212,13 @@ export const PIN_CROWN_EDGE = '#78350f';
 /** Where the crown sits on each PIN_SHAPES outline, as an SVG transform in
  * the pin's 24x32 viewBox. */
 export const PIN_CROWN_SEATS: Record<EventType, string> = {
-  EVENT: 'translate(7.2 1.7) rotate(-22)',
-  SCHOOL: 'translate(7 2.4) rotate(-20)',
-  CLUB: 'translate(7 3.8) rotate(-28)',
-  BAR: 'translate(7.2 1) rotate(-12)',
-  RESTAURANT: 'translate(7.2 1) rotate(-12)',
-  CONGRESS: 'translate(6.1 1.8) rotate(-30)',
-  CONCERT: 'translate(6.4 1.6) rotate(-28)',
+  EVENT: 'translate(4.8 3.3) rotate(-42)',
+  SCHOOL: 'translate(6.6 2.3) rotate(-30)',
+  CLUB: 'translate(6.2 4.6) rotate(-45)',
+  BAR: 'translate(4.6 2.9) rotate(-40)',
+  RESTAURANT: 'translate(4.6 2.9) rotate(-40)',
+  CONGRESS: 'translate(5 3.4) rotate(-36)',
+  CONCERT: 'translate(4.8 3.3) rotate(-42)',
 };
 
 /** The organizers whose events wear the crown, by Instagram handle in lower
@@ -214,7 +250,7 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
  * share with EventType reuse its colour and glyph — a school is violet with a
  * graduation cap whether it's the place or one of its events; OTHER (halls,
  * theatres, squares...) gets a neutral slate and a building glyph. Glyphs are
- * the same paths as PIN_GLYPHS, which fit the badge's 24x24 viewBox too. */
+ * the same paths as TYPE_GLYPHS, which fit the badge's 24x24 viewBox. */
 export const VENUE_PIN_COLORS: Record<VenueType, string> = {
   SCHOOL: PIN_COLORS.SCHOOL,
   CLUB: PIN_COLORS.CLUB,
@@ -224,10 +260,10 @@ export const VENUE_PIN_COLORS: Record<VenueType, string> = {
 };
 
 export const VENUE_PIN_GLYPHS: Record<VenueType, string> = {
-  SCHOOL: PIN_GLYPHS.SCHOOL,
-  CLUB: PIN_GLYPHS.CLUB,
-  BAR: PIN_GLYPHS.BAR,
-  RESTAURANT: PIN_GLYPHS.RESTAURANT,
+  SCHOOL: TYPE_GLYPHS.SCHOOL,
+  CLUB: TYPE_GLYPHS.CLUB,
+  BAR: TYPE_GLYPHS.BAR,
+  RESTAURANT: TYPE_GLYPHS.RESTAURANT,
   // House with a door.
   OTHER: 'M12 6.5 6 11.5V17h4v-3.5h4V17h4v-5.5z',
 };

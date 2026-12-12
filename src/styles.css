@@ -173,25 +173,31 @@ app-map .leaflet-control-attribution a {
   color: inherit;
 }
 
-/* Live pins — only once an event is actually underway. A pin starting soon
-shows plain until it crosses into --live; see drawMarkers() in map.ts.
-Global, not component-scoped: Leaflet injects marker markup straight into
-the DOM outside Angular's view, so component styles never reach it. In
-@layer components (not unlayered) so Tailwind utilities still win the
-cascade.
+/* Event pins, in the Tubo look (canvas «Pines v2»): each a neon sign of its type's head, built by
+MapPinIcons.event() in map-pin-icons.ts. Global, not component-scoped: Leaflet injects marker markup
+straight into the DOM outside Angular's view, so component styles never reach it. In @layer components
+(not unlayered) so Tailwind utilities still win the cascade.
 
-A live pin floats over light rising from its tip (LIVE_FX in
-map-pin-icons.ts), in two strengths. At rest: a glow on the ground, one ring
-and a white dot at the tip — a busy night shouldn't turn the map into a
-light show. The full effect adds a beam, two more rings with a ripple
-between them, sparks, and a glow on the pin itself. It's the reward for
-looking closer: the open pin (--selected, still drawn inverted), zooming
-in past the city view (.map-pins--close on the map's container, see
-CLOSE_ZOOM in map.ts) and a pin's first seconds
-on the map (.map-pin--intro on Leaflet's marker, see playIntro() in map.ts),
-when it also drops in with a shockwave. */
+Fast on phones first. Every moving piece is an HTML layer of its own and moves only on transform,
+scale or opacity, which the compositor runs without the main thread; nothing inside an svg moves
+(SVG animations always run on the main thread). Each layer to its job:
+  .map-pin-body    the press and hover, the entrance's ignition;
+  .map-pin-motion  a live pin's float, a congress's hop, a concert's beat, the opening's pop;
+  .map-pin-light   the neon's hum (its glow drawn once, on its svgs);
+  .map-pin-inner   the inner tube's flicker;  .map-pin-glyph--0/1  the glyph's gesture.
+
+What moves when, so a city's night isn't a light show nor a phone's battery drain:
+  - always: a live pin's light and float; a congress's rays, hop and fireworks; a concert's beat,
+    sound waves and notes (they're the big nights; few at a time);
+  - the open pin, zoomed in past the city view (.map-pins--close on the map's container, see
+    CLOSE_ZOOM in map.ts) and a pin's first seconds on the map (.map-pin--intro, see playIntro()):
+    every pin hums, its inner tube flickers and its glyph makes its gesture;
+  - entering the map (.map-pin--ignite, see playIntro()): a one-off flicker, a sign switching on.
+A live pin's light is in two strengths: at rest a glow on the ground, one ring and a white dot at the
+tip; the full effect adds a beam, two more rings with a ripple between them and sparks. The open pin,
+live or not, gets the full effect as its reward, with a flash from its tip and a wider pool of light. */
 @layer components {
-  /* EVENT_PIN_WIDTH x EVENT_PIN_HEIGHT in map-pin-icons.ts. */
+  /* EVENT_PIN in map-pin-icons.ts. */
   .map-pin-wrap {
     position: relative;
     display: block;
@@ -199,29 +205,60 @@ when it also drops in with a shockwave. */
     height: 40px;
   }
 
-  .map-pin-wrap--live svg {
-    transform-origin: 50% 100%;
-  }
-
-  /* A special night's pin (SPECIAL_PIN in map-pin-icons.ts): bigger, its
-  burst's top ray just past the viewBox, lifted off the tiles. Before the
-  selected and live rules, which change its filter. */
+  /* A special night's pin (SPECIAL_PIN in map-pin-icons.ts): a tenth bigger. */
   .map-pin-wrap--special {
     width: 33px;
     height: 44px;
   }
 
-  .map-pin-wrap--special svg {
-    overflow: visible;
+  .map-pin-body,
+  .map-pin-motion,
+  .map-pin-light,
+  .map-pin-light > span {
+    position: absolute;
+    inset: 0;
     transform-origin: 50% 100%;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+  }
+
+  /* Not positioned: a positioned svg picks up leaflet.css's `.leaflet-map-pane svg { z-index: 200 }`
+  (unlayered, so it beats this layer) and covers the LIVE tag. The glow is drawn once per svg and
+  never animated, so it's painted once. */
+  .map-pin-light svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 5px color-mix(in srgb, currentColor 65%, transparent));
+  }
+
+  /* Open: lit whole and lifted a little, its glow at its brightest. */
+  .map-pin-wrap--selected .map-pin-light {
+    scale: 1.1;
+  }
+
+  .map-pin-wrap--selected .map-pin-light svg {
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 12px currentColor);
+  }
+
+  /* Pressed: pushed in, its core white-hot. Hovered with a mouse: it leans out to meet it. The
+  marker's own class (.map-pin), so it holds while the icon is rebuilt. */
+  .map-pin:active .map-pin-body {
+    transform: scale(0.9);
+  }
+
+  .map-pin:active .map-pin-light svg {
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px currentColor);
+  }
+
+  @media (hover: hover) {
+    .map-pin:hover .map-pin-body {
+      transform: scale(1.08);
+    }
   }
 
   /* The point at the pin's tip every mark is centred on. Behind the pin
   (z-index -1, inside the marker's own stacking context, which Leaflet's
-  z-index on it makes) rather than the pin raised over it: a positioned svg
-  would pick up leaflet.css's `.leaflet-map-pane svg { z-index: 200 }` —
-  unlayered, so it beats this layer — and cover the LIVE tag. Decorative:
+  z-index on it makes), for the same reason as the svg above. Decorative:
   taps go through to the map, or the rings' reach would open the pin from
   afar. */
   .map-pin-fx {
@@ -248,11 +285,21 @@ when it also drops in with a shockwave. */
     opacity: 0.6;
   }
 
-  /* Rings spreading flat along the ground, each thinner than the last, and
-  the entrance's one-off shockwave, which spreads further. */
+  /* The open pin's reward: its pool opens wider. */
+  .map-pin-wrap--selected .map-pin-glow {
+    width: 68px;
+    height: 22px;
+    margin: -11px 0 0 -34px;
+    opacity: 0.7;
+  }
+
+  /* Rings spreading flat along the ground, each thinner than the last, the
+  entrance's one-off shockwave, which spreads further, and the opening's
+  flash. */
   .map-pin-ring,
   .map-pin-ripple,
-  .map-pin-shock {
+  .map-pin-shock,
+  .map-pin-burst {
     width: 30px;
     height: 11px;
     margin: -5.5px 0 0 -15px;
@@ -261,8 +308,13 @@ when it also drops in with a shockwave. */
   }
 
   .map-pin-ring,
-  .map-pin-shock {
+  .map-pin-shock,
+  .map-pin-burst {
     border: 2px solid currentColor;
+  }
+
+  .map-pin-burst {
+    box-shadow: 0 0 6px currentColor;
   }
 
   .map-pin-ring--2 {
@@ -278,7 +330,7 @@ when it also drops in with a shockwave. */
     background: radial-gradient(closest-side, transparent 50%, currentColor 100%);
   }
 
-  /* A faint column of light rising from the tip, behind the pin. */
+  /* A faint column of light rising from the tip, behind the pin; taller for the open one. */
   .map-pin-beam {
     top: auto;
     bottom: 0;
@@ -288,6 +340,14 @@ when it also drops in with a shockwave. */
     background: linear-gradient(to top, currentColor, transparent);
     clip-path: polygon(35% 100%, 65% 100%, 100% 0, 0 0);
     opacity: 0.26;
+    transform-origin: 50% 100%;
+  }
+
+  .map-pin-wrap--selected .map-pin-beam {
+    width: 24px;
+    height: 80px;
+    margin-left: -12px;
+    opacity: 0.35;
   }
 
   /* Sparks lifting off the ground, each drifting its own way. */
@@ -296,8 +356,10 @@ when it also drops in with a shockwave. */
     height: 4px;
     margin: -2px 0 0 -2px;
     border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 5px currentColor;
+    background: #fff;
+    box-shadow:
+      0 0 3px currentColor,
+      0 0 6px currentColor;
     opacity: 0;
   }
 
@@ -336,24 +398,6 @@ when it also drops in with a shockwave. */
     display: block;
   }
 
-  /* Full effect: the pin glows in its colour too. */
-  :is(.map-pins--close, .map-pin--intro) .map-pin-wrap--live svg {
-    filter: drop-shadow(0 0 3px currentColor);
-  }
-
-  /* Selected pin: drawn inverted in MapPinIcons.event() rather than styled
-  here — at the pins' size, the inversion alone reads clearly, so it stays
-  the same size. Overflow visible because the shapes touch the viewBox
-  edges, which would clip half of the outline stroke. */
-  .map-pin-wrap--selected svg {
-    overflow: visible;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-  }
-
-  .map-pin-wrap--selected.map-pin-wrap--live svg {
-    filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-  }
-
   /* Crowned pin (PIN_CROWN in map-pins.ts): the crown sits on the pin's
   shoulder, mostly above the viewBox. */
   .map-pin-wrap--crowned svg {
@@ -361,8 +405,8 @@ when it also drops in with a shockwave. */
   }
 
   /* The LIVE tag on the pin's shoulder, saying what the light means — in
-  the LIVE badges' red (--color-live), white-edged so it stands off a rose
-  pin and any tile. */
+  the LIVE badges' red (--color-live), white-edged so it stands off any pin
+  and any tile. */
   .map-pin-live-tag {
     position: absolute;
     top: -9px;
@@ -396,18 +440,18 @@ when it also drops in with a shockwave. */
   }
 
   /* A special pin's head (SPECIAL_MARKS in map-pin-icons.ts): the point a
-  congress's rays turn round and its confetti flies from, a concert's sound
-  waves and notes, at its head's centre (11.5 of the viewBox's 32). The rays
-  and the waves behind the pin, like the live light; the confetti over it.
-  Decorative, like the live light. */
+  congress's rays turn round and its fireworks fly from, a concert's sound
+  waves and notes, at its head's centre (10.5 of the viewBox's 32). The rays
+  and the waves behind the pin, like the live light; the fireworks and the
+  notes over it. Decorative, like the live light. */
   .map-pin-head {
     position: absolute;
-    top: 36%;
+    top: 32.8%;
     left: 50%;
     pointer-events: none;
   }
 
-  .map-pin-head:not(.map-pin-confetti) {
+  .map-pin-head:not(.map-pin-fireworks, .map-pin-notes) {
     z-index: -1;
   }
 
@@ -420,115 +464,249 @@ when it also drops in with a shockwave. */
   /* Halo and rays within about twice the pin's head: any wider and at city
   zoom they lay over the pins around. */
   .map-pin-halo {
-    width: 46px;
-    height: 46px;
-    margin: -23px 0 0 -23px;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
     border-radius: 50%;
     background: radial-gradient(closest-side, currentColor, transparent);
     opacity: 0.55;
   }
 
+  /* Thin neon rays in the congress's two colours, glowing; the open pin's
+  open wider. */
   .map-pin-rays {
-    width: 66px;
-    height: 66px;
-    margin: -33px 0 0 -33px;
+    width: 70px;
+    height: 70px;
+    margin: -35px 0 0 -35px;
     border-radius: 50%;
-    background: repeating-conic-gradient(var(--map-pin-to) 0deg 7deg, transparent 7deg 22.5deg);
-    -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 36% 52%, transparent 72%);
-    mask: radial-gradient(circle, transparent 0 34%, #000 36% 52%, transparent 72%);
+    background: repeating-conic-gradient(
+      var(--map-pin-from) 0deg 2.5deg,
+      transparent 2.5deg 11.25deg,
+      var(--map-pin-to) 11.25deg 13.75deg,
+      transparent 13.75deg 22.5deg
+    );
+    -webkit-mask: radial-gradient(circle, transparent 0 46%, #000 50% 62%, transparent 80%);
+    mask: radial-gradient(circle, transparent 0 46%, #000 50% 62%, transparent 80%);
+    filter: drop-shadow(0 0 2px currentColor);
+    opacity: 0.95;
   }
 
-  .map-pin-confetti i {
-    width: 5px;
+  .map-pin-wrap--selected .map-pin-rays {
+    scale: 1.35;
+  }
+
+  /* A congress's fireworks: each spark turned its own way by its wrapper. */
+  .map-pin-fireworks i {
+    position: absolute;
+    top: -4px;
+    left: -1px;
+    width: 2px;
     height: 8px;
-    margin: -4px 0 0 -2.5px;
-    border-radius: 1px;
-    background: var(--c);
+    border-radius: 2px;
+    background: #fff;
+    box-shadow:
+      0 0 2px var(--c),
+      0 0 5px var(--c);
     opacity: 0;
   }
 
-  .map-pin-confetti i:nth-child(3n) {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-  }
-
-  /* A concert's marks (CONCERT_FX, NOTES in map-pin-icons.ts): sound waves
-  going out from its head, within about twice it like the congress's rays,
-  and notes rising from behind it. Hidden until they move: with motion off
-  only the halo stays. */
+  /* A concert's sound waves, in its stage lights. Hidden until they move:
+  with motion off only the halo stays. */
   .map-pin-sound {
     width: 30px;
     height: 30px;
     margin: -15px 0 0 -15px;
     box-sizing: border-box;
-    border: 2px solid currentColor;
+    border: 1.5px solid #67e8f9;
     border-radius: 50%;
+    box-shadow:
+      0 0 4px #67e8f9,
+      inset 0 0 3px #67e8f9;
     opacity: 0;
   }
 
-  /* One shadow for the four notes, not one each. */
-  .map-pin-notes {
-    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  .map-pin-sound--2 {
+    border-color: #c4b5fd;
+    box-shadow:
+      0 0 4px #c4b5fd,
+      inset 0 0 3px #c4b5fd;
   }
 
-  /* Three classes: over every rule for a pin's own svg (its filter, its
-  float and the entrance's drop), which a note's svg would match too. */
-  .map-pin-wrap .map-pin-head.map-pin-notes svg {
+  /* A concert's lit notes: each leaning its own way by its wrapper, moving
+  as an HTML box (the svg inside never does). */
+  .map-pin-note {
+    position: absolute;
+    top: -6px;
+    left: -4.5px;
     width: 9px;
     height: 11px;
-    margin: -6px 0 0 -4.5px;
-    overflow: visible;
     opacity: 0;
-    filter: none;
-    animation: none;
   }
 
-  /* A special pin's when under its tip, in its gradient, once it's open
-  (MapPinIcons.event() draws it on the selected icon only): a congress's
-  days ("29 nov – 3 dic"), a concert's night and hour ("12 dic · 21:30").
-  White, as on the pin, with a dark shadow under it so it reads on any
-  gradient's lighter end too. */
+  .map-pin-note svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 0 1.5px var(--c)) drop-shadow(0 0 4px var(--c));
+  }
+
+  /* A special pin's when under its tip, once it's open (MapPinIcons.event()
+  draws it on the selected icon only): a congress's days ("29 nov – 3 dic"),
+  a concert's night and hour ("12 dic · 21:30"). A neon sign of its own, in
+  the pin's first colour. */
   .map-pin-chip {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 7px);
     left: 50%;
     transform: translateX(-50%);
     padding: 3px 7px;
-    border: 1.5px solid #fff;
-    border-radius: 6px;
-    background: linear-gradient(90deg, var(--map-pin-from), var(--map-pin-to));
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    border: 1.5px solid var(--map-pin-from);
+    border-radius: 999px;
+    background: #17112a;
+    box-shadow:
+      0 0 6px var(--map-pin-from),
+      inset 0 0 4px var(--map-pin-from);
     color: #fff;
     font: 800 10px/1 var(--font-body);
-    letter-spacing: 0.06em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 4px var(--map-pin-from);
     white-space: nowrap;
   }
 
   /* Motion is opt-in: with it off (the visitor's OS setting), the rings,
-  ripple, sparks and shockwave stay hidden at rest (opacity 0) and the pin
-  sits still over its glow, beam and tip dot — the LIVE tag still says it. */
+  ripple, sparks, waves, notes and fireworks stay hidden (opacity 0) and the
+  pins sit still, lit — the LIVE tag still says it. */
   @media (prefers-reduced-motion: no-preference) {
-    .map-pin-wrap--live svg {
+    .map-pin-body {
+      transition: transform 0.14s ease-out;
+    }
+
+    .map-pin-light,
+    .map-pin-rays {
+      transition: scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+    }
+
+    /* Entering the map: the sign switches on in fits, after its turn in the
+    stagger (--map-pin-delay, set by playIntro()). */
+    .map-pin--ignite .map-pin-body {
+      animation: map-pin-ignite 1.1s linear var(--map-pin-delay, 0ms) both;
+    }
+
+    /* The open pin, zoomed in, entering: the hum, the inner tube's flicker
+    and each glyph's gesture (below); every other pin sits still. */
+    .map-pin-wrap:not(.map-pins--close *, .map-pin--intro *, .map-pin-wrap--selected)
+      :is(.map-pin-light, .map-pin-inner, .map-pin-glyph) {
+      animation: none;
+    }
+
+    .map-pin-light {
+      animation: map-pin-hum 2.6s ease-in-out infinite;
+    }
+
+    .map-pin-inner {
+      animation: map-pin-flicker 5s steps(1) infinite;
+    }
+
+    /* The couple dances, each to their own sway. */
+    .map-pin-wrap--event .map-pin-glyph--0 {
+      animation: map-pin-sway 1.4s ease-in-out infinite alternate;
+    }
+
+    .map-pin-wrap--event .map-pin-glyph--1 {
+      animation: map-pin-sway-back 1.4s ease-in-out infinite alternate;
+    }
+
+    /* The cap is thrown and caught. */
+    .map-pin-wrap--school .map-pin-glyph--0 {
+      animation: map-pin-toss 2.4s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+    }
+
+    /* The ball swings on its string, its sparkle twinkling. */
+    .map-pin-wrap--club .map-pin-glyph--0 {
+      animation: map-pin-swing 1.8s ease-in-out infinite alternate;
+    }
+
+    .map-pin-wrap--club .map-pin-glyph--1 {
+      animation: map-pin-twinkle 1.6s ease-in-out infinite;
+    }
+
+    /* A toast. */
+    .map-pin-wrap--bar .map-pin-glyph--0 {
+      animation: map-pin-cheers 2.6s ease-in-out infinite;
+    }
+
+    /* Fork and knife meet. */
+    .map-pin-wrap--restaurant .map-pin-glyph--0 {
+      animation: map-pin-clink 2.2s ease-in-out infinite;
+    }
+
+    .map-pin-wrap--restaurant .map-pin-glyph--1 {
+      animation: map-pin-clink-back 2.2s ease-in-out infinite;
+    }
+
+    /* The star turns. */
+    .map-pin-wrap--congress .map-pin-glyph--0 {
+      animation: map-pin-spin 6s linear infinite;
+    }
+
+    /* The notes jump to the beat. */
+    .map-pin-wrap--concert .map-pin-glyph--0 {
+      animation: map-pin-jump 0.75s ease-out infinite;
+    }
+
+    /* A live pin floats. A congress hops with every burst of fireworks, a
+    concert beats like a bass drum: both on `scale`, so they add to a live
+    one's float. */
+    .map-pin-wrap--live .map-pin-motion {
       animation: map-pin-hover 1.6s ease-in-out infinite;
     }
 
-    /* Each special pin's motion (SPECIAL_MARKS' motion class). A congress
-    throbs (floats, live) and hops with every confetti pop: the hop on
-    `scale`, so it adds to either's transform. Before the entrance's drop,
-    which takes over a live one. */
-    .map-pin-wrap--congress svg {
-      animation:
-        map-pin-throb 2s ease-in-out infinite,
-        map-pin-pop 4.5s ease-out infinite;
+    .map-pin-wrap--congress .map-pin-motion {
+      animation: map-pin-pop 4.5s ease-out infinite;
     }
 
-    .map-pin-wrap--congress.map-pin-wrap--live svg {
+    .map-pin-wrap--congress.map-pin-wrap--live .map-pin-motion {
       animation:
         map-pin-hover 1.6s ease-in-out infinite,
         map-pin-pop 4.5s ease-out infinite;
+    }
+
+    .map-pin-wrap--concert .map-pin-motion {
+      animation: map-pin-beat 1.5s ease-out infinite;
+    }
+
+    .map-pin-wrap--concert.map-pin-wrap--live .map-pin-motion {
+      animation:
+        map-pin-hover 1.6s ease-in-out infinite,
+        map-pin-beat 1.5s ease-out infinite;
+    }
+
+    /* Opening: it lights up with a jump, then keeps its own motion. */
+    .map-pin-wrap--selected .map-pin-motion {
+      animation: map-pin-open 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+
+    .map-pin-wrap--selected.map-pin-wrap--live .map-pin-motion {
+      animation:
+        map-pin-open 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+        map-pin-hover 1.6s ease-in-out 0.5s infinite;
+    }
+
+    .map-pin-wrap--selected.map-pin-wrap--congress .map-pin-motion {
+      animation:
+        map-pin-open 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+        map-pin-pop 2.6s ease-out infinite;
+    }
+
+    .map-pin-wrap--selected.map-pin-wrap--concert .map-pin-motion {
+      animation:
+        map-pin-open 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both,
+        map-pin-beat 1.5s ease-out infinite;
+    }
+
+    .map-pin-burst {
+      animation: map-pin-burst 0.9s ease-out both;
     }
 
     .map-pin-rays {
@@ -539,24 +717,17 @@ when it also drops in with a shockwave. */
       animation: map-pin-glow 2s ease-in-out infinite;
     }
 
-    .map-pin-shine {
-      animation: map-pin-shine 3.2s ease-in-out infinite;
+    .map-pin-fireworks i {
+      animation: map-pin-fw 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
     }
 
-    .map-pin-confetti i {
-      animation: map-pin-confetti 4.5s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
+    .map-pin-fireworks .map-pin-fw--far {
+      animation-name: map-pin-fw-far;
     }
 
-    /* A concert beats like a bass drum: on `scale`, so it adds to a live
-    one's float. */
-    .map-pin-wrap--concert svg {
-      animation: map-pin-beat 1.5s ease-out infinite;
-    }
-
-    .map-pin-wrap--concert.map-pin-wrap--live svg {
-      animation:
-        map-pin-hover 1.6s ease-in-out infinite,
-        map-pin-beat 1.5s ease-out infinite;
+    /* Open, a congress's fireworks go off at once, bigger and more often. */
+    .map-pin-wrap--selected .map-pin-fireworks i {
+      animation: map-pin-fw-big 2.6s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
     }
 
     .map-pin-sound {
@@ -571,7 +742,13 @@ when it also drops in with a shockwave. */
       animation-delay: -1.2s;
     }
 
-    .map-pin-wrap .map-pin-head.map-pin-notes svg {
+    /* Open, a concert's waves reach further. */
+    .map-pin-wrap--selected .map-pin-sound {
+      animation-name: map-pin-sound-far;
+      animation-duration: 1.5s;
+    }
+
+    .map-pin-note {
       animation: map-pin-note 3.6s ease-out infinite;
     }
 
@@ -579,8 +756,20 @@ when it also drops in with a shockwave. */
       animation: map-pin-glow 1.6s ease-in-out infinite;
     }
 
+    .map-pin-wrap--selected .map-pin-glow {
+      animation:
+        map-pin-pool 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both,
+        map-pin-glow 2s ease-in-out 0.5s infinite;
+    }
+
     .map-pin-beam {
       animation: map-pin-beam 2.4s ease-in-out infinite;
+    }
+
+    .map-pin-wrap--selected .map-pin-beam {
+      animation:
+        map-pin-rise 0.5s ease-out both,
+        map-pin-beam 2.4s ease-in-out 0.5s infinite;
     }
 
     /* Staggered by negative delays, so they're already spread out on their
@@ -619,9 +808,9 @@ when it also drops in with a shockwave. */
       animation-delay: -0.7s;
     }
 
-    /* Entrance, after the pin's turn in the stagger (--map-pin-delay, set
-    by playIntro()). */
-    .map-pin--intro .map-pin-wrap--live svg {
+    /* A live pin's entrance, after its turn in the stagger (--map-pin-delay,
+    set by playIntro()). */
+    .map-pin--intro .map-pin-wrap--live .map-pin-motion {
       animation: map-pin-drop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--map-pin-delay, 0ms) both;
     }
 
@@ -714,16 +903,205 @@ when it also drops in with a shockwave. */
   }
 }
 
-@keyframes map-pin-throb {
-  0%,
-  100% {
-    transform: scale(1);
+/* A neon sign switching on: it catches, drops out, catches again. */
+@keyframes map-pin-ignite {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 0.1;
+  }
+  24% {
+    opacity: 0.9;
+  }
+  30% {
+    opacity: 0.2;
+  }
+  40% {
+    opacity: 1;
   }
   50% {
-    transform: scale(1.06);
+    opacity: 0.5;
+  }
+  60%,
+  100% {
+    opacity: 1;
   }
 }
 
+@keyframes map-pin-hum {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@keyframes map-pin-flicker {
+  0%,
+  86%,
+  90%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.2;
+  }
+  92% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes map-pin-open {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes map-pin-burst {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+@keyframes map-pin-pool {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 0.7;
+  }
+}
+
+@keyframes map-pin-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes map-pin-sway {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes map-pin-sway-back {
+  from {
+    transform: rotate(5deg);
+  }
+  to {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes map-pin-toss {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: translateY(-3px) rotate(-16deg);
+  }
+  85% {
+    transform: translateY(-0.5px) rotate(5deg);
+  }
+}
+
+@keyframes map-pin-swing {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes map-pin-twinkle {
+  0%,
+  100% {
+    transform: scale(0.3);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+@keyframes map-pin-cheers {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  65% {
+    transform: rotate(-18deg) translateY(-1px);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes map-pin-clink {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  72% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes map-pin-clink-back {
+  0%,
+  55%,
+  100% {
+    transform: none;
+  }
+  72% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes map-pin-jump {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  14% {
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+/* Also Serate's SpecialSign's, like map-pin-spin. */
 @keyframes map-pin-pop {
   0%,
   14%,
@@ -744,17 +1122,7 @@ when it also drops in with a shockwave. */
   }
 }
 
-/* Across the 24-wide viewBox, then a rest before the next. */
-@keyframes map-pin-shine {
-  0%,
-  60% {
-    transform: translateX(-6px);
-  }
-  100% {
-    transform: translateX(34px);
-  }
-}
-
+/* Not the map's: Serate's SpecialSign (special-sign.ts) pops its confetti with it. */
 @keyframes map-pin-confetti {
   0% {
     transform: translate(0, 0) rotate(0) scale(0.3);
@@ -769,6 +1137,69 @@ when it also drops in with a shockwave. */
   }
   40% {
     transform: translate(calc(var(--dx) * 1.15), calc(var(--dy) + 26px)) rotate(calc(var(--r) * 2)) scale(0.8);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes map-pin-fw {
+  0% {
+    transform: translateY(0) scaleY(0.3);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(-24px) scaleY(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(-30px) scaleY(0.3);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes map-pin-fw-far {
+  0% {
+    transform: translateY(0) scaleY(0.3);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  20% {
+    transform: translateY(-31px) scaleY(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(-37px) scaleY(0.3);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes map-pin-fw-big {
+  0% {
+    transform: translateY(0) scaleY(0.3);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  24% {
+    transform: translateY(-36px) scaleY(1.3);
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(-44px) scaleY(0.3);
     opacity: 0;
   }
   100% {
@@ -797,7 +1228,7 @@ when it also drops in with a shockwave. */
 @keyframes map-pin-sound {
   0% {
     transform: scale(0.75);
-    opacity: 0.85;
+    opacity: 0.9;
   }
   100% {
     transform: scale(1.9);
@@ -805,21 +1236,32 @@ when it also drops in with a shockwave. */
   }
 }
 
+@keyframes map-pin-sound-far {
+  0% {
+    transform: scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.7);
+    opacity: 0;
+  }
+}
+
 @keyframes map-pin-note {
   0% {
-    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    transform: translateY(0) scale(0.4);
     opacity: 0;
   }
   8% {
     opacity: 1;
   }
   55% {
-    transform: translate(var(--dx), -34px) scale(1) rotate(var(--r));
+    transform: translateY(-30px) scale(1);
     opacity: 1;
   }
   70%,
   100% {
-    transform: translate(var(--dx), -40px) scale(1) rotate(var(--r));
+    transform: translateY(-36px) scale(1);
     opacity: 0;
   }
 }

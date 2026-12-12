@@ -188,6 +188,14 @@ function toCorners(bounds: MapBounds): [[number, number], [number, number]] {
   ];
 }
 
+/** A pan of `offset` pixels along one axis, kept to the bounds running from `min` to `max` on it (container
+ * pixels): the view, `size` long, ends up inside them, or centred on them where it's the longer. Whole
+ * pixels rounded inwards, as panBy rounds: half a pixel out and Leaflet would nudge the map back after. */
+function withinBounds(offset: number, min: number, max: number, size: number): number {
+  if (max - min <= size) return Math.round((min + max - size) / 2);
+  return Math.min(Math.max(Math.round(offset), Math.ceil(min)), Math.floor(max - size));
+}
+
 /** For pins on the very same spot — a venue's nights, each its own pin —
  * how many of them come after each one (compareByLiveThenStart, as in the
  * sheet), to add to its stacking: the soonest is on top, and what a tap
@@ -1025,7 +1033,9 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
   /** Pans (doesn't zoom) the pin into the middle of the part of the map the
   toolbar, the sheet (or the desktop panel) leave visible — on phones
-  assuming the sheet already grown to the full card it's about to show. */
+  assuming the sheet already grown to the full card it's about to show. As
+  close as the map's bounds let it: near their edge the pin stays off-middle,
+  rather than the map panning past the edge and springing back. */
   private centerOn(position: LatLng): void {
     const L = this.leaflet;
     const map = this.map;
@@ -1035,11 +1045,18 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     const { top, left } = this.insets();
     const bottom = this.isDesktop() ? 0 : Math.max(this.insets().bottom, SELECTED_CARD_MIN_PX);
     const target = L.point(left + (size.x - left) / 2, top + Math.max(0, size.y - top - bottom) / 2);
+    const offset = map.latLngToContainerPoint(position).subtract(target);
+    // panBy doesn't keep to maxBounds: Leaflet pulls the map back in only once it has stopped.
+    const bounds = L.latLngBounds(this.maxBounds);
+    const nw = map.latLngToContainerPoint(bounds.getNorthWest());
+    const se = map.latLngToContainerPoint(bounds.getSouthEast());
     map.once('moveend', () => {
       const view = toMapBounds(map.getBounds());
       this.settledBounds.update((settled) => settled && boundsUnion(settled, view));
     });
-    map.panBy(map.latLngToContainerPoint(position).subtract(target), { animate: true });
+    map.panBy(L.point(withinBounds(offset.x, nw.x, se.x, size.x), withinBounds(offset.y, nw.y, se.y, size.y)), {
+      animate: true,
+    });
   }
 
   /** Fetches the venues of each city in `cityIds` that isn't cached or

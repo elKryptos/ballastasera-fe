@@ -232,17 +232,23 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
     overflow: visible;
   }
 
-  /* The neon's halo round its head: a plain gradient, no blur. */
+  /* The neon's halo round its head: a plain gradient, no blur. Behind the body (z-index -1: being
+  positioned, it would paint over the svg, which isn't) and squared by its padding, centred with a
+  transform: old phones' browsers have neither aspect-ratio nor the translate property. */
   .map-pin-light > .map-pin-aura {
+    z-index: -1;
     inset: auto;
     top: 32.8%;
     left: 50%;
     width: 150%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
+    height: 0;
+    padding-bottom: 150%;
+    transform: translate(-50%, -50%);
     border-radius: 50%;
     background: radial-gradient(closest-side, currentColor, transparent);
     opacity: 0.3;
+    /* Wider than the pin: taps on it go through to the map, as on the live light. */
+    pointer-events: none;
   }
 
   /* Open: lit whole and lifted a little, its glow at its brightest — the one pin with a blurred

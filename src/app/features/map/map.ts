@@ -97,14 +97,18 @@ const SELECTED_CARD_MIN_PX = 320;
  * (further south = in front), which a pin's height of offset already beats:
  * venue badges under every event pin (when a place hosts an event right now,
  * the event is what the visitor should be able to tap), events in progress
- * over the other events, a special night (SPECIAL_EVENT_TYPES) over those —
- * live over not, all three adding up — a crowned one
+ * over every other event (a concert days away included: what's on now is
+ * what the visitor can still go to, and its LIVE tag must show), then a
+ * special night (SPECIAL_EVENT_TYPES) over the plain ones, then a crowned one
  * (CROWNED_ORGANIZER_INSTAGRAMS) over its like so no neighbour hides the
- * crown, and the open pin or badge over everything. */
+ * crown — all three adding up, live outweighing the other two together — and
+ * "Intorno a me"'s dot over every pin but the open one (taps go through it),
+ * and the open pin or badge over everything. */
 const VENUE_PIN_Z_OFFSET = -1000;
 const CROWNED_PIN_Z_OFFSET = 250;
-const LIVE_PIN_Z_OFFSET = 500;
-const SPECIAL_PIN_Z_OFFSET = 750;
+const SPECIAL_PIN_Z_OFFSET = 500;
+const LIVE_PIN_Z_OFFSET = 1000;
+const USER_LOCATION_Z_OFFSET = 1900;
 const SELECTED_PIN_Z_OFFSET = 2000;
 
 /** Zoomed in past the city view (DEFAULT_ZOOM, where a jump to a city or
@@ -1175,7 +1179,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       }),
       interactive: false,
       keyboard: false,
-      zIndexOffset: 1000,
+      zIndexOffset: USER_LOCATION_Z_OFFSET,
     });
 
     const layers: Layer[] = [dot];

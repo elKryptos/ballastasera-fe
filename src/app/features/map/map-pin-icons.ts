@@ -194,11 +194,16 @@ export class MapPinIcons {
     const crown = crowned
       ? `<path d="${PIN_CROWN}" transform="${PIN_CROWN_SEATS[eventType]}" fill="${PIN_CROWN_COLOR}" stroke="${PIN_CROWN_EDGE}" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>`
       : '';
-    // The body: the lit dot on the ground, the smoked body (lit whole when
-    // open), the tube over it (its own stroke: under a see-through body it
-    // showed two-tone) and its white-hot core.
+    // The body: the lit dot on the ground, the tube's glow (two wide faint
+    // strokes under it: a blurred filter cost low-end phones every zoom), the
+    // smoked body (lit whole when open), the tube over it (its own stroke:
+    // under a see-through body it showed two-tone) and its white-hot core.
+    const glow = selected
+      ? ''
+      : `<use ${shape} fill="none" stroke="${paint}" stroke-width="6" stroke-linejoin="round" opacity="0.14"/>` +
+        `<use ${shape} fill="none" stroke="${paint}" stroke-width="4" stroke-linejoin="round" opacity="0.28"/>`;
     const body =
-      `<svg ${box}><circle cx="12" cy="29.4" r="1.5" fill="${paint}"/>` +
+      `<svg ${box}><circle cx="12" cy="29.4" r="1.5" fill="${paint}"/>${glow}` +
       `<use ${shape} fill="${selected ? paint : PIN_NIGHT}" fill-opacity="${selected ? 1 : 0.7}"/>` +
       `<use ${shape} fill="none" stroke="${selected ? '#fff' : paint}" stroke-width="2.2" stroke-linejoin="round"/>` +
       (selected ? '' : `<use ${shape} fill="none" stroke="#fff" stroke-width="0.6" stroke-linejoin="round" opacity="0.95"/>`) +
@@ -220,7 +225,7 @@ export class MapPinIcons {
       className: 'map-pin',
       html:
         `<span class="${classes}" style="${style}">${marks?.behind ?? ''}${live || selected ? LIGHT_FX(selected) : ''}` +
-        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light">${body}${inner}${glyph}</span></span></span>` +
+        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light"><span class="map-pin-aura"></span>${body}${inner}${glyph}</span></span></span>` +
         `${marks?.over ?? ''}${live ? LIVE_TAG : ''}${chip}</span>`,
       iconSize: [size.width, size.height],
       iconAnchor: [size.width / 2, size.height],

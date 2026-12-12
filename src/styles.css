@@ -183,7 +183,7 @@ scale or opacity, which the compositor runs without the main thread; nothing ins
 (SVG animations always run on the main thread). Each layer to its job:
   .map-pin-body    the press and hover, the entrance's ignition;
   .map-pin-motion  a live pin's float, a congress's hop, a concert's beat, the opening's pop;
-  .map-pin-light   the neon's hum (its glow drawn once, on its svgs);
+  .map-pin-light   the neon's hum (its glow drawn in, never blurred: see .map-pin-light svg);
   .map-pin-inner   the inner tube's flicker;  .map-pin-glyph--0/1  the glyph's gesture.
 
 What moves when, so a city's night isn't a light show nor a phone's battery drain:
@@ -221,33 +221,52 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
   }
 
   /* Not positioned: a positioned svg picks up leaflet.css's `.leaflet-map-pane svg { z-index: 200 }`
-  (unlayered, so it beats this layer) and covers the LIVE tag. The glow is drawn once per svg and
-  never animated, so it's painted once. */
+  (unlayered, so it beats this layer) and covers the LIVE tag. No filter: a blurred drop-shadow on
+  every pin's svgs made each zoom redraw them all, about 30 times the old pins' raster work, which a
+  low-end phone's GPU can't keep up with. The glow is the body's own soft strokes (MapPinIcons) and
+  the aura below, both cheap to draw. */
   .map-pin-light svg {
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
-    filter: drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 5px color-mix(in srgb, currentColor 65%, transparent));
   }
 
-  /* Open: lit whole and lifted a little, its glow at its brightest. */
+  /* The neon's halo round its head: a plain gradient, no blur. */
+  .map-pin-light > .map-pin-aura {
+    inset: auto;
+    top: 32.8%;
+    left: 50%;
+    width: 150%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, currentColor, transparent);
+    opacity: 0.3;
+  }
+
+  /* Open: lit whole and lifted a little, its glow at its brightest — the one pin with a blurred
+  glow, being only one. */
   .map-pin-wrap--selected .map-pin-light {
     scale: 1.1;
   }
 
-  .map-pin-wrap--selected .map-pin-light svg {
-    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 12px currentColor);
+  .map-pin-wrap--selected .map-pin-light > svg {
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 10px currentColor);
   }
 
-  /* Pressed: pushed in, its core white-hot. Hovered with a mouse: it leans out to meet it. The
+  .map-pin-wrap--selected .map-pin-aura {
+    opacity: 0.5;
+  }
+
+  /* Pressed: pushed in, its halo brighter. Hovered with a mouse: it leans out to meet it. The
   marker's own class (.map-pin), so it holds while the icon is rebuilt. */
   .map-pin:active .map-pin-body {
     transform: scale(0.9);
   }
 
-  .map-pin:active .map-pin-light svg {
-    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px currentColor);
+  .map-pin:active .map-pin-aura {
+    opacity: 0.6;
   }
 
   @media (hover: hover) {
@@ -487,7 +506,6 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
     );
     -webkit-mask: radial-gradient(circle, transparent 0 46%, #000 50% 62%, transparent 80%);
     mask: radial-gradient(circle, transparent 0 46%, #000 50% 62%, transparent 80%);
-    filter: drop-shadow(0 0 2px currentColor);
     opacity: 0.95;
   }
 
@@ -548,7 +566,6 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
     width: 100%;
     height: 100%;
     overflow: visible;
-    filter: drop-shadow(0 0 1.5px var(--c)) drop-shadow(0 0 4px var(--c));
   }
 
   /* A special pin's when under its tip, once it's open (MapPinIcons.event()

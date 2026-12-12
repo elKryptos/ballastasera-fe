@@ -79,12 +79,15 @@ export const SPECIAL_RINGS: Record<SpecialEventType, string> = {
 export const CONCERT_NOTE =
   'M6.2 0h1.2v8.6H6.2zM1.8 8.6a2.8 2.1 0 1 1 5.6 0a2.8 2.1 0 1 1-5.6 0zM7.4 0c1.2 1.6 2.6 2.4 2.2 4.6c-.4-1.2-1.2-1.8-2.2-2z';
 
-/** A congress's 12-point burst, its pin's head (PIN_SHAPES adds the point), centred on (12, 11.5):
- * also its sign by its pill in Serate (SpecialSign). */
-export const CONGRESS_BURST =
-  'M12 -0.3L14.48 2.23L17.9 1.28L18.79 4.71L22.22 5.6L21.27 9.02L23.8 11.5L21.27 13.98L22.22 17.4L18.79 18.29' +
-  'L17.9 21.72L14.48 20.77L12 23.3L9.52 20.77L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.02' +
-  'L1.78 5.6L5.21 4.71L6.1 1.28L9.52 2.23z';
+/** A congress's burst from its top ray round its right side to the foot of its bottom ray, and from
+ * the other foot up its left side: the burst and its pin share them, each with its own bottom. */
+const BURST_RIGHT =
+  'M12 -0.3L14.48 2.23L17.9 1.28L18.79 4.71L22.22 5.6L21.27 9.02L23.8 11.5L21.27 13.98L22.22 17.4L18.79 18.29L17.9 21.72';
+const BURST_LEFT = 'L6.1 21.72L5.21 18.29L1.78 17.4L2.73 13.98L0.2 11.5L2.73 9.02L1.78 5.6L5.21 4.71L6.1 1.28L9.52 2.23z';
+
+/** A congress's 12-point burst, its pin's head (PIN_SHAPES swaps its bottom ray for the point), centred
+ * on (12, 11.5): also its sign by its pill in Serate (SpecialSign). */
+export const CONGRESS_BURST = `${BURST_RIGHT}L14.48 20.77L12 23.3L9.52 20.77${BURST_LEFT}`;
 
 /** Rounded square on a point: the bar's outline, and the restaurant's. */
 const PIN_SHAPE_SQUARE =
@@ -92,9 +95,11 @@ const PIN_SHAPE_SQUARE =
 
 /** Outer pin outline per EventType — colour alone isn't enough to distinguish
  * them (colourblindness, greyscale printouts), so the shape itself changes too.
- * Five outlines for six types, so the map doesn't turn into a catalogue of
+ * Six outlines for seven types, so the map doesn't turn into a catalogue of
  * shapes: a restaurant shares the bar's, a place to sit like it, and is told
- * apart by its glyph. Each path fills a 24x32 viewBox, tip at (12, 32). */
+ * apart by its glyph. Each path fills a 24x32 viewBox, tip at (12, 32), and
+ * is one outline, never pieces laid over each other: the open pin strokes its
+ * outline over a white body, where each piece's own edge would show inside. */
 export const PIN_SHAPES: Record<EventType, string> = {
   // Classic teardrop.
   EVENT: 'M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20c0-6.6-5.4-12-12-12z',
@@ -104,11 +109,13 @@ export const PIN_SHAPES: Record<EventType, string> = {
   CLUB: 'M12 0 23 7v14L12 32 1 21V7z',
   BAR: PIN_SHAPE_SQUARE,
   RESTAURANT: PIN_SHAPE_SQUARE,
-  // A 12-point burst on a point, its top ray just past the viewBox.
-  CONGRESS: `${CONGRESS_BURST}M8.2 19.5 12 32l3.8-12.5z`,
+  // A 12-point burst on a point, its top ray just past the viewBox: CONGRESS_BURST with its bottom ray
+  // swapped for the point, which leaves the burst where its sides cross its edges.
+  CONGRESS: `${BURST_RIGHT}L15.34 21.01L12 32L8.66 21.01${BURST_LEFT}`,
   // A record on a thin point (the canvas «Pines en vivo»'s "Vinilo"): round where the congress is
-  // spiked, so the two special pins don't pass for each other, in grey too.
-  CONCERT: 'M12 0a11.5 11.5 0 1 1 0 23a11.5 11.5 0 1 1 0-23zM15.4 21 12 32 8.6 21z',
+  // spiked, so the two special pins don't pass for each other, in grey too. The record is a circle on
+  // (12, 11.5), r 11.5; the point leaves it where its sides cross it.
+  CONCERT: 'M12 32 14.9 22.63A11.5 11.5 0 1 0 9.1 22.63z',
 };
 
 /** Inner glyph per EventType, drawn in white centred around (12, 12). One

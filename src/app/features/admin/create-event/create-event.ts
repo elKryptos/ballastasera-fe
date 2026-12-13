@@ -17,7 +17,7 @@ import { CitiesService } from '../../../core/services/cities.service';
 import { DanceStylesService } from '../../../core/services/dance-styles.service';
 import { VenuesService } from '../../../core/services/venues.service';
 import { OrganizersService } from '../../../core/services/organizers.service';
-import { EventCreateDto, EventDetailDto, EventType } from '../../../core/models/event.model';
+import { EntryMode, EventCreateDto, EventDetailDto, EventType } from '../../../core/models/event.model';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { VenuesSummaryDto } from '../../../core/models/venue.model';
@@ -41,6 +41,10 @@ const endAfterStart = (group: AbstractControl): ValidationErrors | null => {
   const end = group.get('endAt')?.value;
   return start && end && end <= start ? { endBeforeStart: true } : null;
 };
+
+/** "A pagamento" needs its price; «Non lo so» goes without one. */
+const priceWhenPaid = (group: AbstractControl): ValidationErrors | null =>
+  group.get('entry')?.value === 'paid' && group.get('price')?.value == null ? { priceRequired: true } : null;
 
 /** Minimum time the flyer widget stays in the "processing" state, so the backend's conversion work is visible even when the response is fast. */
 const FLYER_PROCESSING_MIN_MS = 5000;
@@ -109,13 +113,20 @@ export class CreateEvent {
     whatsappUrl: [''],
     startAt: ['', [Validators.required]],
     endAt: ['', [Validators.required]],
-    free: [true],
+    entry: ['free' as EntryMode],
     price: [null as number | null, [Validators.min(0)]],
     currency: ['EUR'],
     address: ['', [Validators.required]],
     latitude: [null as number | null],
     longitude: [null as number | null],
-  }, { validators: endAfterStart });
+  }, { validators: [endAfterStart, priceWhenPaid] });
+
+  /** "Ingresso": free, a price, or «Non lo so» (sent as not free with no price). */
+  protected readonly entryChoices: { value: EntryMode; label: string }[] = [
+    { value: 'free', label: 'Gratis' },
+    { value: 'paid', label: 'A pagamento' },
+    { value: 'unknown', label: 'Non lo so' },
+  ];
 
   protected readonly organizer = injectOrganizerPicker(this.form.controls.organizerId);
   protected readonly address = injectAddressSearch(this.form.controls);
@@ -237,8 +248,8 @@ export class CreateEvent {
       whatsappUrl: value.whatsappUrl || null,
       startAt: this.toIsoString(value.startAt),
       endAt: this.toIsoString(value.endAt),
-      free: value.free,
-      price: value.free ? null : value.price,
+      free: value.entry === 'free',
+      price: value.entry === 'paid' ? value.price : null,
       currency: value.currency || 'EUR',
       address: value.address,
       latitude: value.latitude,
@@ -261,7 +272,7 @@ export class CreateEvent {
 
   protected createAnother(): void {
     this.form.enable();
-    this.form.reset({ eventType: '', free: true, currency: 'EUR' });
+    this.form.reset({ eventType: '', entry: 'free', currency: 'EUR' });
     this.selectedDanceStyleIds.set(new Set());
     // reset() empties the inputs but not the autocompletes' search terms,
     // which would keep filtering the next lists.

@@ -221,10 +221,20 @@ describe('EventEditorFormStore', () => {
     });
 
     it('wants a price for a paid night', () => {
-      store.form.controls.free.setValue(false);
+      store.form.controls.entry.setValue('paid');
       expect(store.form.hasError('priceRequired')).toBe(true);
       store.form.controls.price.setValue(10);
       expect(store.form.hasError('priceRequired')).toBe(false);
+    });
+
+    it('sends a price not known yet as not free, with no price', () => {
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
+      fillNewNight();
+      TestBed.tick();
+      store.form.controls.price.setValue(10);
+      store.form.controls.entry.setValue('unknown');
+      expect(store.form.hasError('priceRequired')).toBe(false);
+      expect(store.createBody()).toEqual(expect.objectContaining({ free: false, price: null }));
     });
 
     it('refuses a start already gone, once its day or time is touched', () => {
@@ -294,7 +304,7 @@ describe('EventEditorFormStore', () => {
         placeMode: 'venue',
         cityId: 1,
         venueId: 'v1',
-        free: false,
+        entry: 'paid',
         price: 10,
         instagram: 'salsaloca.milano',
         whatsapp: '+393331234567',
@@ -318,6 +328,17 @@ describe('EventEditorFormStore', () => {
       store.form.controls.title.setValue('Kizomba Night');
       store.form.controls.title.markAsDirty();
       expect(store.updateBody()).toEqual({ title: 'Kizomba Night' });
+    });
+
+    it('sends free and price together, clearing the old price when not known', () => {
+      store.form.controls.entry.setValue('unknown');
+      store.form.controls.entry.markAsDirty();
+      expect(store.updateBody()).toEqual({ free: false, price: null, currency: 'EUR' });
+    });
+
+    it('opens a night with no price and not free as not known', () => {
+      store.startEdit('organizer', { ...EVENT, price: null } as unknown as EventDetailDto, [MILANO], STYLES);
+      expect(store.form.controls.entry.value).toBe('unknown');
     });
 
     it('clears an emptied contact with ""', () => {

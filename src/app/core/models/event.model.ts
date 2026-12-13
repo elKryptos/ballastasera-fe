@@ -114,6 +114,10 @@ export interface EventDetailDto {
  * time changes. */
 export type EventUpdateDto = Partial<Omit<EventCreateDto, 'organizerId'>>;
 
+/** "Ingresso" in the forms: free, paid (with its price), or not known yet. The backend keeps the
+ * last one as free = false with no price, shown as «Prezzo non indicato». */
+export type EntryMode = 'free' | 'paid' | 'unknown';
+
 /** One of the people going, for "Chi ci va" on the event's page (GET
  * /events/{id}/attendees, a SpringPage of these; AttendeeDto in the backend).
  * Only public profiles are listed: tapping one opens it (UsersService.getProfile). */

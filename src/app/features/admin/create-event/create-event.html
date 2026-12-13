@@ -155,24 +155,35 @@
         }
       </div>
 
-      <div
-        class="md:col-span-2 mb-4 rounded-lg border overflow-hidden transition-colors has-checked:border-green-600 not-has-checked:border-yellow-600">
-        <label
-          class="flex items-center justify-between gap-4 px-4 py-3 cursor-pointer transition-colors has-checked:bg-green-600/10 not-has-checked:bg-yellow-600/10">
-          <span class="flex flex-col gap-0.5">
-            <span class="text-sm font-medium">Evento gratuito</span>
-            <span class="text-sm text-muted-foreground">Nessun biglietto o contributo richiesto per partecipare</span>
-          </span>
-          <input type="checkbox" formControlName="free"
-            class="size-5 shrink-0 rounded border accent-red-600 checked:accent-green-600" />
-        </label>
+      <div class="md:col-span-2 mb-4 rounded-lg border overflow-hidden"
+        [class.border-green-600]="form.controls.entry.value === 'free'"
+        [class.border-yellow-600]="form.controls.entry.value !== 'free'">
+        <fieldset class="px-4 py-3">
+          <legend class="sr-only">Ingresso</legend>
+          <span class="text-sm font-medium">Ingresso</span>
+          <div class="mt-2 grid grid-cols-3 gap-2">
+            @for (choice of entryChoices; track choice.value) {
+            <label
+              class="flex items-center justify-center gap-2 rounded border px-3 py-2 text-sm cursor-pointer has-checked:border-green-600 has-checked:bg-green-600/10">
+              <input type="radio" formControlName="entry" [value]="choice.value" class="accent-green-600" />
+              {{ choice.label }}
+            </label>
+            }
+          </div>
+          @if (form.controls.entry.value === 'unknown') {
+          <p class="mt-2 text-sm text-muted-foreground">Sulla serata comparirà «Prezzo non indicato».</p>
+          }
+        </fieldset>
 
-        @if (!form.controls.free.value) {
+        @if (form.controls.entry.value === 'paid') {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 border-t border-yellow-600/30 bg-yellow-600/5 p-4">
           <div class="space-y-1">
-            <label for="price" class="text-sm font-medium">Prezzo</label>
+            <label for="price" class="text-sm font-medium">Prezzo *</label>
             <input id="price" type="number" min="0" step="0.01" formControlName="price"
               class="w-full rounded border px-3 py-2" />
+            @if (form.hasError('priceRequired') && form.controls.price.touched) {
+            <p class="text-sm text-red-600">Inserisci il prezzo.</p>
+            }
           </div>
 
           <div class="space-y-1">

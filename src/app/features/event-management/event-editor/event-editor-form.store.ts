@@ -13,7 +13,7 @@ import {
 import { isVenueBound } from '../../../core/config/organizer-types';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
-import { EventCreateDto, EventDetailDto, EventType, EventUpdateDto } from '../../../core/models/event.model';
+import { EntryMode, EventCreateDto, EventDetailDto, EventType, EventUpdateDto } from '../../../core/models/event.model';
 import { OrganizerDetailDto } from '../../../core/models/organizer.model';
 import { VenueDetailDto, VenueType } from '../../../core/models/venue.model';
 import { EventManagementScope } from '../../../core/services/event-management.service';
@@ -24,6 +24,11 @@ import { notBlank, optionalInstagram } from '../../../core/utils/form-validators
 
 /** Where a night is held: one of the venues, or an address of its own. */
 export type PlaceMode = 'venue' | 'address';
+
+function entryOf(event: Pick<EventDetailDto, 'free' | 'price'>): EntryMode {
+  if (event.free) return 'free';
+  return event.price == null ? 'unknown' : 'paid';
+}
 
 /** The venue a night is held at, as the form shows it. Its type gives the night's kind. */
 export interface PickedVenue {
@@ -73,8 +78,8 @@ function placeChosen(form: AbstractControl): ValidationErrors | null {
 }
 
 function priceWhenPaid(form: AbstractControl): ValidationErrors | null {
-  const { free, price } = form.getRawValue();
-  return !free && price == null ? { priceRequired: true } : null;
+  const { entry, price } = form.getRawValue();
+  return entry === 'paid' && price == null ? { priceRequired: true } : null;
 }
 
 /** The number in a wa.me link, with its +. Empty for any other kind of link. */
@@ -128,7 +133,7 @@ export class EventEditorFormStore {
       address: [''],
       latitude: [null as number | null],
       longitude: [null as number | null],
-      free: [true],
+      entry: ['free' as EntryMode],
       price: [null as number | null, [Validators.min(0)]],
       instagram: ['', [optionalInstagram]],
       whatsapp: ['', [Validators.pattern(PHONE_PATTERN)]],
@@ -149,7 +154,7 @@ export class EventEditorFormStore {
   readonly placeMode = toSignal(this.form.controls.placeMode.valueChanges, {
     initialValue: this.form.controls.placeMode.value,
   });
-  readonly free = toSignal(this.form.controls.free.valueChanges, { initialValue: this.form.controls.free.value });
+  readonly entry = toSignal(this.form.controls.entry.valueChanges, { initialValue: this.form.controls.entry.value });
   /** Editing a night held at a venue, now at an address of its own: the venue has to come off first. */
   readonly removesVenue = computed(
     () => this.mode() === 'edit' && this.event()?.venue != null && this.placeMode() === 'address',
@@ -262,7 +267,7 @@ export class EventEditorFormStore {
       address: event.address,
       latitude: event.latitude,
       longitude: event.longitude,
-      free: event.free,
+      entry: entryOf(event),
       price: event.price,
       instagram: event.instagramUrl ? instagramHandle(event.instagramUrl) : '',
       whatsapp: phoneOf(event.whatsappUrl),
@@ -332,8 +337,8 @@ export class EventEditorFormStore {
       whatsappUrl: waMeUrl(value.whatsapp),
       startAt: range.startAt,
       endAt: range.endAt,
-      free: value.free,
-      price: value.free ? null : value.price,
+      free: value.entry === 'free',
+      price: value.entry === 'paid' ? value.price : null,
       currency: 'EUR',
       address: textOf(value.address),
       latitude: value.latitude,
@@ -367,12 +372,12 @@ export class EventEditorFormStore {
       body.latitude = value.latitude;
       body.longitude = value.longitude;
     }
-    if (controls.free.dirty || controls.price.dirty) {
-      body.free = value.free;
-      if (!value.free) {
-        body.price = value.price;
-        body.currency = 'EUR';
-      }
+    // free and price always go together: with free in the body the backend applies the price too,
+    // null included (not known, or free), which is the only way to clear an old price.
+    if (controls.entry.dirty || controls.price.dirty) {
+      body.free = value.entry === 'free';
+      body.price = value.entry === 'paid' ? value.price : null;
+      body.currency = 'EUR';
     }
     if (controls.instagram.dirty) body.instagramUrl = value.instagram.trim() ? instagramUrl(value.instagram) : '';
     if (controls.whatsapp.dirty) body.whatsappUrl = waMeUrl(value.whatsapp) ?? '';

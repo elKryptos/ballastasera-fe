@@ -105,7 +105,7 @@ export type Pricing = { free: boolean; price: number | null; currency: string | 
 
 export function formatPrice(event: Pricing): string {
   if (event.free) return 'Gratis';
-  if (event.price == null) return 'Prezzo su invito';
+  if (event.price == null) return 'Prezzo non indicato';
   return `${event.price} ${event.currency ?? ''}`.trim();
 }
 

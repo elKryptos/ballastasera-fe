@@ -66,7 +66,7 @@ import {
   VENUE_TYPES,
   VENUE_TYPE_LABELS,
 } from '../../core/config/map-pins';
-import { MAP_STYLE_URLS, MAP_TILES_ORIGIN } from '../../core/config/map-styles';
+import { MAP_STYLE_URLS, MAP_TILEJSON_URL, MAP_TILES_ORIGIN } from '../../core/config/map-styles';
 import { LAYER_HINTS, LAYER_OPTIONS, MapLayer, layerShowsEvents } from './map-layer';
 import { MapPinIcons } from './map-pin-icons';
 import { MapPlaceholder } from './map-placeholder';
@@ -591,6 +591,15 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       // A failure is handled where it's awaited, in showBaseLayer — which
       // never runs if the page is left first.
       this.loadGlModule().catch(() => undefined);
+      // The style and its TileJSON don't depend on the view: fetched now into
+      // the HTTP cache, alongside the chunks and the city, instead of one after
+      // the other once the map is built — the TileJSON is only fresh for an
+      // hour, so most visits would wait on it before the first tile. MapLibre
+      // asks with the same credentials (none cross-origin), so it gets them
+      // from there. A failure here changes nothing: MapLibre just asks again.
+      for (const url of [MAP_STYLE_URLS[this.themeService.theme()], MAP_TILEJSON_URL]) {
+        fetch(url).catch(() => undefined);
+      }
     }
     // With the flag, the app's city too (one request, cached for the visit): the map opens on it. Failed,
     // the map opens as it always did; slow, it doesn't wait past CITY_WAIT_MS, and the city arriving later
@@ -873,10 +882,12 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
   /** Vector basemap drawn by MapLibre inside Leaflet's tile pane (markers stay
    * above it), via @maplibre/maplibre-gl-leaflet. Its attribution
-   * ("© OpenMapTiles") comes from the style's own source. */
+   * ("© OpenMapTiles") comes from the style's own source. Drawn at most at
+   * 2x: on a 3x screen that's under half the pixels to fill (9 → 4 per CSS
+   * pixel), with no visible difference on a vector map. */
   private async createGlLayer(style: string): Promise<MaplibreGL> {
     const { maplibreGL } = await this.loadGlModule();
-    return maplibreGL({ style });
+    return maplibreGL({ style, pixelRatio: Math.min(window.devicePixelRatio, 2) });
   }
 
   /** The same import for ngAfterViewInit, which starts it early, and

@@ -17,3 +17,9 @@ export const MAP_STYLE_URLS: Record<Theme, string> = {
  * as soon as a map starts loading (see preconnect()), so the connection is
  * open by the time MapLibre, then the style, have come in. */
 export const MAP_TILES_ORIGIN = 'https://tiles.openfreemap.org';
+
+/** The TileJSON both styles' "openmaptiles" source points to (its "url", as
+ * OpenFreeMap's liberty style has it): it names the week's tile set, so it's
+ * only cached for an hour. Fetched ahead by /mappa (see MapPage) — if the
+ * styles ever point elsewhere, keep this in step or that fetch is wasted. */
+export const MAP_TILEJSON_URL = `${MAP_TILES_ORIGIN}/planet`;

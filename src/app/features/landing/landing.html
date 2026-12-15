@@ -525,10 +525,14 @@
       @for (partner of partners; track partner.label; let i = $index) {
       <li class="flex flex-col overflow-hidden rounded-xl border border-line bg-bone/3">
         @if (partner.video && !videoErrors().has(i)) {
-        <!-- Self-hosted clip: nothing leaves this page, nothing calls Instagram. -->
+        <!-- Self-hosted clip: nothing leaves this page, nothing calls Instagram.
+             preload="none": the static assets ignore Range, so even "metadata" opened a 7-17 MB download per
+             clip that the player then stopped reading, and the three of them filled the connection's window
+             to ballastasera.it — the app's own chunks waited behind them for ~15 s, and the home's links went
+             nowhere until then. The poster stands in until play. -->
         <div class="p-2 pb-0">
           <video class="aspect-9/16 w-full rounded-[14px] border border-line bg-ink-2 object-cover" controls
-            preload="metadata" [poster]="partner.poster ?? ''" (error)="onVideoError(i)">
+            preload="none" [poster]="partner.poster ?? ''" (error)="onVideoError(i)">
             <source [src]="partner.video" type="video/mp4" />
           </video>
         </div>

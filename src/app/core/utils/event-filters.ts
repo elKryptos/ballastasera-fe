@@ -194,23 +194,46 @@ export function nightDate(night: number, style: 'long' | 'short'): string {
   });
 }
 
+/** A night's name and its date apart, as Serate's days show them. */
+export interface NightTitle {
+  /** "Stasera", "Domani", then the weekday: "Domenica". */
+  name: string;
+  /** "venerdì 18 dicembre" for Stasera and Domani, whose names don't say the day; then "20 dicembre". */
+  date: string;
+  /** 0 = Sunday, as Date.getDay. */
+  weekday: number;
+}
+
+/** "Stasera" or "Domani" for those two nights, else null. */
+function nearNightName(night: number, now: number): string | null {
+  const relative = night - nightOf(now);
+  return relative === 0 ? 'Stasera' : relative === 1 ? 'Domani' : null;
+}
+
+export function nightTitle(night: number, now: number): NightTitle {
+  const day = new Date(night * DAY_MS);
+  const weekday = day.getUTCDay();
+  const near = nearNightName(night, now);
+  if (near) return { name: near, date: nightDate(night, 'long'), weekday };
+  return {
+    name: capitalize(day.toLocaleDateString('it-IT', { weekday: 'long', timeZone: 'UTC' })),
+    date: day.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
+    weekday,
+  };
+}
+
 /** Day heading of a night: "Stasera · giovedì 1 ottobre", "Domani · …", then
  * "Sabato 3 ottobre". */
 export function nightHeading(night: number, now: number): string {
+  const near = nearNightName(night, now);
   const long = nightDate(night, 'long');
-  const tonight = nightOf(now);
-  if (night === tonight) return `Stasera · ${long}`;
-  if (night === tonight + 1) return `Domani · ${long}`;
-  return capitalize(long);
+  return near ? `${near} · ${long}` : capitalize(long);
 }
 
 /** Short name of an event's night: "Stasera", "Domani", or "Sab 3 ott". */
 export function nightShortLabel(event: { startAt: string }, now: number): string {
   const night = eventNight(event, now);
-  const tonight = nightOf(now);
-  if (night === tonight) return 'Stasera';
-  if (night === tonight + 1) return 'Domani';
-  return capitalize(nightDate(night, 'short'));
+  return nearNightName(night, now) ?? capitalize(nightDate(night, 'short'));
 }
 
 /** The nights an event spans, short: "12 dic", "12–14 dic", "30 nov – 2 dic".

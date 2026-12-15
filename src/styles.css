@@ -1537,6 +1537,15 @@ app-city-picker {
   the main action's. Night ink on it, ~7.9:1. */
   --ev-pick: #8ab4ff;
   --ev-on-pick: #0d1a33;
+  /* Serate's days, one colour per weekday, always the same (0 = domenica, as Date.getDay): blu, lilla,
+  verde, ciano, oro, arancio on to orchidea. Only on a day's block, its dot and its name (.ev-day-block). */
+  --ev-day-1: #8ab4ff;
+  --ev-day-2: #c4a7ff;
+  --ev-day-3: #86efac;
+  --ev-day-4: #67e8f9;
+  --ev-day-5: #ffd166;
+  --ev-day-6: #ff9a5c;
+  --ev-day-0: #f0a6ff;
   /* Pressed toggles, picked filters and Parteciperò, and the buttons that were violet: the
   inverted pair (cream on charcoal by night, ink on paper by day), with --ev-on-primary on it.
   Rose stays the one loud colour. */
@@ -1645,6 +1654,14 @@ app-city-picker {
   /* The picked option by day: a deeper blue, white on it ~6.2:1. */
   --ev-pick: #2f5bd3;
   --ev-on-pick: #ffffff;
+  /* The days by day: the same hues, deep enough for a day's name on its block (>= 4.5:1). */
+  --ev-day-1: #2f5bd3;
+  --ev-day-2: #6d28d9;
+  --ev-day-3: #15803d;
+  --ev-day-4: #0e7490;
+  --ev-day-5: #a16207;
+  --ev-day-6: #c2410c;
+  --ev-day-0: #a21caf;
   /* The levels, deep enough to read on white, white on them. */
   --ev-level-1: #15803d;
   --ev-level-2: #4d7c0f;
@@ -1856,7 +1873,7 @@ across several components. 16px text, or iPhones zoom in on focus. */
     display: none;
   }
 
-  /* A day's heading in the lists of nights (the Serate tab, the map's Lista): each day stands apart
+  /* A day's heading in the lists of nights (the map's Lista, the holidays): each day stands apart
   from the last, in sky blue (--ev-pick, light by night, deep by day), which nothing else on the cards
   wears, with a rule after it as far as the row goes. */
   .ev-day-heading {
@@ -1876,6 +1893,35 @@ across several components. 16px text, or iPhones zoom in on focus. */
     flex: 1;
     height: 1px;
     background: var(--ev-edge);
+  }
+
+  /* Serate's days (canvas «Menu rivisto», «Serate · i giorni a colori»): each day a block in its
+  weekday's colour (--day, one of --ev-day-0…6), its nights in it. Opaque, so Natale's snow stays behind
+  it as behind the cards. Its outline is inset, painted under its content: the title, stuck at the top,
+  covers it, and no straight line shows beside the title's curve. */
+  .ev-day-block {
+    --day-wash: color-mix(in srgb, var(--day) 8%, var(--color-ground));
+    --day-ring: color-mix(in srgb, var(--day) 32%, transparent);
+    border-radius: 1.375rem;
+    background: var(--day-wash);
+    box-shadow: inset 0 0 0 1px var(--day-ring);
+  }
+
+  /* Its title keeps the block's curve when stuck: it's on the page's ground (its sticky box, 1px past
+  the block on each side), so what scrolls under it never shows in its corners. */
+  .ev-day-title {
+    border-radius: 1.375rem 1.375rem 0 0;
+    background: var(--day-wash);
+    box-shadow:
+      inset 0 1px 0 var(--day-ring),
+      inset 1px 0 0 var(--day-ring),
+      inset -1px 0 0 var(--day-ring),
+      0 1px 0 var(--day-ring);
+  }
+
+  .ev-day-dot {
+    background: var(--day);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--day) 22%, transparent);
   }
 }
 

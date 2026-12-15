@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { EventCardDto } from '../../core/models/event.model';
@@ -5,7 +6,7 @@ import { EventFiltersService } from '../../core/services/event-filters.service';
 import { EventsService } from '../../core/services/events.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { ToastService } from '../../core/services/toast.service';
-import { isHalloweenEvent, nightHeading, nightOf } from '../../core/utils/event-filters';
+import { isHalloweenEvent, nightOf, nightTitle } from '../../core/utils/event-filters';
 import { nightPlace } from '../../core/utils/event-format';
 import { friendsWho } from '../../core/utils/profile-view';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
@@ -50,6 +51,7 @@ const TOAST_FRIENDS = 2;
     InviteSheet,
     NataleLights,
     NataleSnow,
+    NgTemplateOutlet,
     SortChoice,
     NextNight,
     NightActions,
@@ -90,13 +92,23 @@ export class Serate {
   /** On the Filtri button and for "Azzera": what differs from how the tab opens. */
   protected readonly filterCount = computed(() => Number(this.list.sort() !== DEFAULT_SORT));
 
-  /** All the days and nothing tonight: tonight's heading stays, saying so, over the next nights. */
+  /** The list's days, each with its title (name, date, weekday for its colour) and its count. */
+  protected readonly days = computed(() => {
+    const now = this.list.now();
+    return this.list.groups().map((group) => ({
+      ...group,
+      title: nightTitle(group.night, now),
+      count: `${group.items.length} ${group.items.length === 1 ? 'serata' : 'serate'}`,
+    }));
+  });
+
+  /** All the days and nothing tonight: tonight's block stays, saying so, over the next nights. */
   protected readonly quietTonight = computed(() => {
     const now = this.list.now();
     const tonight = nightOf(now);
     const groups = this.list.groups();
     if (this.filters.range() !== 'all' || !groups.length || groups[0].night === tonight) return null;
-    return nightHeading(tonight, now);
+    return nightTitle(tonight, now);
   });
 
   constructor() {

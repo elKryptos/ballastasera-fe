@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, InjectionToken, PLATFORM_ID, Provider, computed
 import { Location, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { interval } from 'rxjs';
+import { filter, fromEvent, interval } from 'rxjs';
 import { CityDto } from '../../core/models/city.model';
 import { EventCardDto } from '../../core/models/event.model';
 import { CitiesService } from '../../core/services/cities.service';
@@ -224,6 +224,19 @@ export class NightsList {
       interval(CLOCK_TICK_MS)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => this.now.set(Date.now()));
+
+      // Back on the tab, or the app back from the background (a phone keeps it open for hours): the
+      // city's nights again, if what's here is over a minute old or a night was written since
+      // (CityEventsService). The list on screen stays until the new one is in.
+      fromEvent(document, 'visibilitychange')
+        .pipe(
+          filter(() => document.visibilityState === 'visible'),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe(() => {
+          const city = this.city();
+          if (city) this.load(city);
+        });
     }
 
     // A new city: its events, unless they're cached and fresh.

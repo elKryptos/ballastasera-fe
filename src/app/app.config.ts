@@ -10,6 +10,7 @@ import { routes } from './app.routes';
 import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { rateLimitInterceptor } from './core/interceptors/rate-limit.interceptor';
+import { eventCacheInterceptor } from './core/interceptors/event-cache.interceptor';
 import { KeepAliveReuseStrategy } from './core/routing/keep-alive-reuse.strategy';
 import { provideScrollMemory } from './core/routing/scroll-memory';
 import { AuthService } from './core/services/auth.service';
@@ -71,7 +72,8 @@ export const appConfig: ApplicationConfig = {
     // pass over them for a signed-in visitor.
     provideClientHydration(withHttpTransferCacheOptions({ includeNonCacheableRequests: true })),
     // rateLimitInterceptor: a 429 from the API tells the user to slow down, from any page.
-    provideHttpClient(withFetch(), withInterceptors([authInterceptor, rateLimitInterceptor])),
+    // eventCacheInterceptor: a night published or changed makes /serate's and /lista's copy stale.
+    provideHttpClient(withFetch(), withInterceptors([authInterceptor, rateLimitInterceptor, eventCacheInterceptor])),
     provideTransloco({
       config: {
         availableLangs: [...AVAILABLE_LANGS],

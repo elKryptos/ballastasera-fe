@@ -71,6 +71,12 @@ aren't repainted every frame). Held still: sinking slowly. Let go (or the sbirci
     background-color 0.2s;
 }
 
+/* Let go (or the sbirciata): what's under the row fades on the card's own curve and time, so its colour
+stays behind the card while it eases back — set at once, it went out with the card still 70px out. */
+.under-ease {
+  transition: opacity 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 /* The icon under the row, growing with the slide (its scale is bound in the template). */
 .under-icon {
   display: flex;
@@ -326,6 +332,7 @@ slide to take Ci vado back included. */
 /* "Riduci movimento": the states change (the wash, the ring, the gold ✓), nothing moves. */
 @media (prefers-reduced-motion: reduce) {
   .card,
+  .under-ease,
   .under-icon {
     transition: none !important;
   }

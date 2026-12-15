@@ -127,14 +127,18 @@ export class SwipeRow {
   protected readonly offset = computed(() => this.drag() ?? this.peek());
   protected readonly goReveal = computed(() => Math.min(1, Math.max(0, this.offset()) / 50));
   protected readonly likeReveal = computed(() => Math.min(1, Math.max(0, -this.offset()) / 50));
-  protected readonly goScale = computed(() => revealScale(Math.max(0, this.offset())));
-  protected readonly likeScale = computed(() => revealScale(Math.max(0, -this.offset())));
+  /** Past COMMIT_PX with the finger down: letting go would say it. Only the finger's: the sbirciata slides
+   * further than that, to show the whole label, and says nothing. */
+  private readonly commitGo = computed(() => (this.drag() ?? 0) >= COMMIT_PX);
+  private readonly commitLike = computed(() => (this.drag() ?? 0) <= -COMMIT_PX);
+  protected readonly goScale = computed(() => revealScale(Math.max(0, this.offset()), this.commitGo()));
+  protected readonly likeScale = computed(() => revealScale(Math.max(0, -this.offset()), this.commitLike()));
   protected readonly goLabel = computed(() => {
-    const commit = this.offset() >= COMMIT_PX;
+    const commit = this.commitGo();
     return this.going() ? (commit ? 'Non ci vado più' : 'Togli') : commit ? 'Ci vado!' : 'Ci vado';
   });
   protected readonly likeLabel = computed(() => {
-    const commit = this.offset() <= -COMMIT_PX;
+    const commit = this.commitLike();
     return this.liked() ? (commit ? 'Non mi piace più' : 'Togli') : commit ? 'Mi piace!' : 'Mi piace';
   });
   /** Following the finger: no easing. Held still: sinking slowly. Let go (or the sbirciata): easing back. */
@@ -309,8 +313,8 @@ export class SwipeRow {
 }
 
 /** The icon under the row: growing with the slide, and bigger still once letting go would say it. */
-function revealScale(px: number): number {
-  return px >= COMMIT_PX ? 1.25 : 0.7 + 0.3 * Math.min(1, px / COMMIT_PX);
+function revealScale(px: number, commit: boolean): number {
+  return commit ? 1.25 : 0.7 + 0.3 * Math.min(1, px / COMMIT_PX);
 }
 
 /** A short buzz where the phone has one (Android): the threshold passed, the hold taken, the sblocco's

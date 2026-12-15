@@ -2,9 +2,10 @@
 <!-- The clip for the card as it slides, 1px outside it all round (-m-px p-px, its radius 1px more): on the
     card's own curve it would shave its border at the corners, the rose one of Ci vado most of all. -->
 <div class="relative -m-px overflow-hidden rounded-[calc(var(--card-r)+1px)] p-px" (contextmenu)="$event.preventDefault()">
-  <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. -->
+  <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. Let go (or
+      the sbirciata) they fade with the card as it eases back (.under-ease), not at once with the card still out. -->
   <div class="absolute inset-px flex items-center gap-2 rounded-(--card-r) bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
-    [style.opacity]="goReveal()" aria-hidden="true">
+    [class.under-ease]="motion() === 'release'" [style.opacity]="goReveal()" aria-hidden="true">
     <span class="under-icon" [style.transform]="'scale(' + goScale() + ')'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round">
@@ -15,7 +16,7 @@
     {{ goLabel() }}
   </div>
   <div class="absolute inset-px flex items-center justify-end gap-2 rounded-(--card-r) bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
-    [style.opacity]="likeReveal()" aria-hidden="true">
+    [class.under-ease]="motion() === 'release'" [style.opacity]="likeReveal()" aria-hidden="true">
     {{ likeLabel() }}
     <span class="under-icon" [style.transform]="'scale(' + likeScale() + ')'">
       <svg viewBox="0 0 24 24" fill="currentColor">

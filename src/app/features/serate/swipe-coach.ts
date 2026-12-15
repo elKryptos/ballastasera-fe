@@ -5,13 +5,22 @@ import { SWIPE_LEARNED_KEY, readStored, writeStored } from '../../core/utils/swi
 /** How many times the first row has slid by itself: at most PEEK_MAX visits. */
 const PEEKS_KEY = 'ballastasera.swipe-peeks';
 const PEEK_MAX = 3;
-/** The sbirciata: right (Ci vado under it), back, left (Mi piace), back — [ms from now, px]. */
+/** How far it slides each way: the whole label under it in sight, «Ci vado» (103px from the row's edge,
+ * its icon included) and «Mi piace» (109px), with some room after it. */
+const PEEK_GO_PX = 116;
+const PEEK_LIKE_PX = 122;
+/** The sbirciata: right (Ci vado under it), back, left (Mi piace), back — [ms from its start, px]. */
 const PEEK_STEPS: readonly [number, number][] = [
-  [700, 72],
-  [1350, 0],
-  [1900, -72],
-  [2550, 0],
+  [0, PEEK_GO_PX],
+  [650, 0],
+  [1200, -PEEK_LIKE_PX],
+  [1850, 0],
 ];
+/** When it starts on a visit: the first rows come in with their flyers still loading and being painted,
+ * and a slide begun at 0.7 s skipped frames of 80-120 ms, two or three times, as they came in. */
+const VISIT_START_MS = 1500;
+/** When it starts from the pill: the page has long settled. */
+const TAP_START_MS = 700;
 
 /**
  * How the Serate tab teaches its gesture (canvas, «Come lo scoprono»): the first row slides by itself
@@ -42,14 +51,14 @@ export class SwipeCoach {
     const peeks = Number(readStored(PEEKS_KEY) ?? 0);
     if (peeks >= PEEK_MAX) return;
     writeStored(PEEKS_KEY, String(peeks + 1));
-    this.play();
+    this.play(VISIT_START_MS);
   }
 
   /** The pill was tapped: again. */
-  play(): void {
+  play(startMs = TAP_START_MS): void {
     if (!this.isBrowser || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     this.timers.forEach(clearTimeout);
-    this.timers = PEEK_STEPS.map(([ms, px]) => setTimeout(() => this.peek.set(px), ms));
+    this.timers = PEEK_STEPS.map(([ms, px]) => setTimeout(() => this.peek.set(px), startMs + ms));
   }
 
   /** A row was slid or acted on: no more coaching. */

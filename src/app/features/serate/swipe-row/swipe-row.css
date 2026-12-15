@@ -1,9 +1,10 @@
-/* Brought into view once gone to (SwipeRow.revealChips): clear of the header above and of the phones'
-bottom bar below, which its chips would otherwise open under. */
+/* Brought into view once gone to (SwipeRow.revealChips): clear of the header above, and of what the page
+sticks under it (--row-clear-top: Serate's day title and Natale's lights), and of the phones' bottom bar
+below, which its chips would otherwise open under. */
 :host {
   /* The card's radius, once: its clip, the layers under it, its ring and its reward follow it. */
   --card-r: 1rem;
-  scroll-margin-top: calc(var(--header-h) + 0.75rem);
+  scroll-margin-top: calc(var(--header-h) + var(--row-clear-top, 0px) + 0.75rem);
   scroll-margin-bottom: calc(var(--bottom-inset) + 0.75rem);
 }
 

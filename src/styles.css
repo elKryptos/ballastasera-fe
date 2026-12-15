@@ -1902,6 +1902,9 @@ across several components. 16px text, or iPhones zoom in on focus. */
   .ev-day-block {
     --day-wash: color-mix(in srgb, var(--day) 8%, var(--color-ground));
     --day-ring: color-mix(in srgb, var(--day) 32%, transparent);
+    /* Its title's height, set: a row brought into view clears it (swipe-row.css), and Natale's lights. */
+    --day-title-h: 2.25rem;
+    --row-clear-top: calc(var(--lights-h, 0px) + var(--day-title-h));
     border-radius: 1.375rem;
     background: var(--day-wash);
     box-shadow: inset 0 0 0 1px var(--day-ring);

@@ -140,11 +140,11 @@
 
 <!-- A day's title: stuck under the top bar while its nights scroll by, on the page's ground 1px past the
     block each side, so it keeps its curve (.ev-day-title). Dot and name in the day's colour, the date in sky
-    blue (--ev-pick), how many nights. z-4: under a row's Ci vado reward (GoBurst's out part, z-5), so
-    «CI VAI!» over a day's first night flies over its title. -->
+    blue (--ev-pick), how many nights; its height set (--day-title-h), so a row brought into view clears it.
+    z-4: under Natale's lights (z-5), and under a row while its Ci vado reward runs (SwipeRow, z-6). -->
 <ng-template #dayTitle let-title let-id="id" let-count="count">
   <div class="sticky top-[calc(var(--header-h)+var(--lights-h,0px))] z-4 -mx-2.25 bg-ground px-px md:top-0">
-    <h2 [id]="id" class="ev-day-title flex items-baseline gap-1.75 px-3.75 pt-2.25 pb-1.75 whitespace-nowrap">
+    <h2 [id]="id" class="ev-day-title flex h-(--day-title-h) items-baseline gap-1.75 px-3.75 pt-2.25 pb-1.75 leading-5 whitespace-nowrap">
       <span class="ev-day-dot size-2 shrink-0 self-center rounded-full" aria-hidden="true"></span>
       <span class="font-display text-[0.9375rem] font-extrabold text-(--day)">{{ title.name }}</span>
       <span class="min-w-0 truncate text-xs font-bold text-(--ev-pick)">{{ title.date }}</span>

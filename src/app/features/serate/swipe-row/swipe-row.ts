@@ -71,11 +71,13 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   imports: [RouterLink, EventPinIcon, EventPrice, GoBurst, GoingChips, GoingFaces, LiveBadge, SpecialNightPill, SpecialSign],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind and its
-  // look (specialNightBadge's style): a congress's or a concert's colours (styles.css, app-swipe-row's),
-  // which its card, its reward and its sign all read from here.
+  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip; while it runs, the
+  // whole row over what the page sticks over its rows (Serate's day titles, z-4; Natale's lights, z-5).
+  // data-kind and its look (specialNightBadge's style): a congress's or a concert's colours (styles.css,
+  // app-swipe-row's), which its card, its reward and its sign all read from here.
   host: {
     class: 'relative block',
+    '[class.z-6]': 'goBurst()',
     '[attr.data-kind]': 'special()?.type',
     '[style]': 'special()?.style',
   },

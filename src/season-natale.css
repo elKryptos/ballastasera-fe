@@ -17,6 +17,8 @@ and ice. */
   --natale-blue: #7cb4ff;
   --natale-wire: #33443b;
   --natale-flake: #ffffff;
+  /* The lights' height: what stays under the top bar where they're stuck (Serate). */
+  --natale-lights-h: 2rem;
 }
 
 /* On the paper of the light theme, white snow wouldn't show: a pale blue-grey instead. */
@@ -113,7 +115,7 @@ Its host is block. */
 @layer components {
   .season-lights {
     position: relative;
-    height: 2rem;
+    height: var(--natale-lights-h);
     pointer-events: none;
   }
 }

@@ -1,4 +1,12 @@
-import { inDateRange, listedNight, nightSpanLabel, nightTile } from './event-filters';
+import {
+  inDateRange,
+  listedNight,
+  nightHeading,
+  nightOf,
+  nightSpanLabel,
+  nightTile,
+  nightTitle,
+} from './event-filters';
 
 /** A local time, as an ISO string. */
 const at = (month: number, day: number, hour: number) => new Date(2026, month, day, hour, 0).toISOString();
@@ -22,6 +30,27 @@ describe('nightTile', () => {
       day: 29,
       tonight: false,
     });
+  });
+});
+
+describe('nightTitle', () => {
+  // Friday 18 December 2026, 21:00 local time.
+  const now = new Date(2026, 11, 18, 21, 0).getTime();
+  const tonight = nightOf(now);
+
+  it('names Stasera and Domani, with their whole date and weekday', () => {
+    expect(nightTitle(tonight, now)).toEqual({ name: 'Stasera', date: 'venerdì 18 dicembre', weekday: 5 });
+    expect(nightTitle(tonight + 1, now)).toEqual({ name: 'Domani', date: 'sabato 19 dicembre', weekday: 6 });
+  });
+
+  it('names a later night by its weekday, the date without it', () => {
+    expect(nightTitle(tonight + 2, now)).toEqual({ name: 'Domenica', date: '20 dicembre', weekday: 0 });
+  });
+
+  it('keeps nightHeading as it was', () => {
+    expect(nightHeading(tonight, now)).toBe('Stasera · venerdì 18 dicembre');
+    expect(nightHeading(tonight + 1, now)).toBe('Domani · sabato 19 dicembre');
+    expect(nightHeading(tonight + 5, now)).toBe('Mercoledì 23 dicembre');
   });
 });
 

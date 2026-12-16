@@ -24,6 +24,9 @@ const TRIGGER_CLASS =
         <hlm-select-value placeholder="--:--" />
       </hlm-select-trigger>
       <hlm-select-content *hlmSelectPortal class="max-h-72">
+        @if (emptyLabel(); as label) {
+        <hlm-select-item value="">{{ label }}</hlm-select-item>
+        }
         @for (slot of slots(); track slot) {
         <hlm-select-item [value]="slot" class="font-mono">{{ slot }}</hlm-select-item>
         }
@@ -35,6 +38,8 @@ export class TimeSelect {
   readonly control = input.required<FormControl<string>>();
   /** The button's id, for the label's "for". */
   readonly fieldId = input.required<string>();
+  /** A first option that leaves it empty, for a time that may not be known («Non lo so»). */
+  readonly emptyLabel = input<string>();
   protected readonly triggerClass = TRIGGER_CLASS;
 
   /** The quarters, plus the saved time when it's off them. */

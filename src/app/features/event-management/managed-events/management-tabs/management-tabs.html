@@ -17,7 +17,7 @@
 </div>
 } @else {
 <!-- SeratePubblicate.dc.html: "Serate". -->
-<div role="tablist" aria-label="Serate" class="grid grid-cols-3 gap-1 rounded-[0.875rem] bg-(--ev-raised) p-1">
+<div role="tablist" aria-label="Serate" class="grid auto-cols-fr grid-flow-col gap-1 rounded-[0.875rem] bg-(--ev-raised) p-1">
   @for (item of tabs(); track item.tab) {
   @let selected = tab() === item.tab;
   <button type="button" role="tab" [attr.aria-selected]="selected" (click)="tabChange.emit(item.tab)"

@@ -1,20 +1,26 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, catchError, finalize, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, finalize, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { EventDetailDto } from '../../../core/models/event.model';
+import { VenueDetailDto } from '../../../core/models/venue.model';
 import { OrganizerDetailDto } from '../../../core/models/organizer.model';
 import { CitiesService } from '../../../core/services/cities.service';
 import { DanceStylesService } from '../../../core/services/dance-styles.service';
-import { EventManagementService } from '../../../core/services/event-management.service';
+import { EventManagementService, PublisherScope } from '../../../core/services/event-management.service';
 import { OrganizersService } from '../../../core/services/organizers.service';
+import { VenuesService } from '../../../core/services/venues.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { AuthModal } from '../../../shared/auth-modal/auth-modal';
 import { FilePreview } from '../../../core/utils/file-preview';
 import { PendingAction } from '../../../core/utils/pending-action';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
+import { existingVenueId } from '../../../core/utils/api-errors';
 import { eventErrorMessage } from '../event-management-errors';
+import { lockedForSubmitter } from '../submitter-lock';
 import { FlyerPicker } from './flyer-picker/flyer-picker';
 import { BasicsSection } from './basics-section/basics-section';
 import { ContactsSection } from './contacts-section/contacts-section';
@@ -23,6 +29,7 @@ import { EventEditorFormStore } from './event-editor-form.store';
 import { OrganizerSection } from './organizer-section/organizer-section';
 import { PlaceSection } from './place-section/place-section';
 import { ScheduleSection } from './schedule-section/schedule-section';
+import { dropProposalDraft, keepProposalDraft, takeProposalDraft } from './proposal-draft';
 
 /** What the form starts from: the lists it looks names up in, and the night or the organizer. */
 interface EditorStart {
@@ -30,6 +37,8 @@ interface EditorStart {
   styles: DanceStyleDto[];
   event: EventDetailDto | null;
   organizer: OrganizerDetailDto | null;
+  /** ?venue= on a new proposed night («Segnala una serata qui», /luogo/:id): picked from the start. */
+  venue: VenueDetailDto | null;
 }
 
 /** How the flyer went after saving, told to the night's page through the navigation state. */
@@ -58,6 +67,7 @@ interface SavedNight {
     PlaceSection,
     EntrySection,
     ContactsSection,
+    AuthModal,
   ],
   providers: [EventEditorFormStore],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
@@ -70,17 +80,27 @@ export class EventEditor {
   private readonly cities = inject(CitiesService);
   private readonly styles = inject(DanceStylesService);
   private readonly organizers = inject(OrganizersService);
+  private readonly venues = inject(VenuesService);
+  private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
   /** The night being edited; null for a new one. */
-  protected readonly eventId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  private readonly route = inject(ActivatedRoute).snapshot;
+  protected readonly eventId = this.route.paramMap.get('id');
   protected readonly isAdmin = this.context.scope === 'admin';
+  /** A night someone proposes: fewer blocks (no organizer, no contacts: they're the venue's), sent for review. */
+  protected readonly proposing = this.context.scope === 'submitter';
+  /** A new night by an organizer: it's published as their page, which has to be loaded first. */
+  private readonly needsOwnPage = this.context.scope === 'organizer' && !this.eventId;
   protected readonly loaded = signal(false);
   protected readonly loadFailed = signal(false);
-  /** The night to edit doesn't exist, or isn't of the organizer's page: no form. */
+  /** The night to edit doesn't exist, or isn't of the organizer's page (or wasn't proposed by the
+   * submitter): no form. */
   protected readonly missing = signal(false);
-  /** An organizer without a page has nobody to publish as. */
-  protected readonly noOrganizer = computed(() => !this.isAdmin && !this.eventId && this.store.organizer() === null);
+  /** A night the user proposed that its organizer now manages (D6): no form, the backend would refuse it. */
+  protected readonly locked = signal(false);
+  /** An organizer without a page has nobody to publish as. Whoever proposes a night needs none. */
+  protected readonly noOrganizer = computed(() => this.needsOwnPage && this.store.organizer() === null);
   /** The back link goes to the night's page when editing one that opened, else to the list. */
   protected readonly backToNight = computed(() => this.eventId !== null && !this.missing());
 
@@ -103,6 +123,10 @@ export class EventEditor {
   protected readonly saving = new PendingAction();
   /** The form has something to fix: said by the button, the fields say what. */
   protected readonly invalidOnSave = signal(false);
+  /** Google's sign-in, asked for when a proposed night is sent signed out (D19). */
+  protected readonly signInOpen = signal(false);
+  protected readonly signInText =
+    'Accedi con Google per inviare la serata: la teniamo da parte e la inviamo appena entri. Niente password da ricordare.';
 
   constructor() {
     this.load();
@@ -136,8 +160,12 @@ export class EventEditor {
       return;
     }
     this.invalidOnSave.set(false);
-    const saved = this.eventId ? this.saveChanges(this.eventId) : this.service.create(this.context.scope, this.store.createBody());
-    this.saving.run(saved.pipe(switchMap((event) => this.applyFlyer(event))), {
+    // Signed out, a proposed night waits for the sign-in, kept (D19): asked for only now, at the end.
+    if (this.proposing && !this.auth.isAuthenticated()) {
+      this.askToSignIn();
+      return;
+    }
+    this.saving.run(this.saveNight().pipe(switchMap((event) => this.applyFlyer(event))), {
       // The night's page says so when the flyer didn't go up or didn't come off
       // (managed-event reads flyerFailed and flyerRemoveFailed).
       next: ({ event, flyer }) =>
@@ -148,13 +176,68 @@ export class EventEditor {
     });
   }
 
+  /** The night is kept first, its flyer written, then the dialog opens: Google's redirect leaves the
+   * page at once. */
+  private askToSignIn(): void {
+    void keepProposalDraft({ form: this.store.draft(), flyer: this.flyerFile() }).then(() => this.signInOpen.set(true));
+  }
+
+  /** Back to this form after signing in: its draft waits there. Read when asked, the navigation here done. */
+  protected signInReturnUrl(): string {
+    return this.router.url;
+  }
+
+  /** The dialog closed without leaving for Google: nothing to send on a later visit. */
+  protected signInOpenChanged(open: boolean): void {
+    this.signInOpen.set(open);
+    if (!open) dropProposalDraft();
+  }
+
+  /** Back from signing in: the night as it was left, flyer too, sent at once. If it's refused, it
+   * stays in the form with the reason. */
+  private resumeDraft(): void {
+    void takeProposalDraft().then((draft) => {
+      if (!draft) return;
+      this.store.restoreDraft(draft.form);
+      if (draft.flyer) this.pickFlyer(draft.flyer);
+      this.save();
+    });
+  }
+
+  /** A proposed night goes whole, new or edited (the backend replaces it); the admin's and the
+   * organizer's are created whole and then changed bit by bit. */
+  private saveNight(): Observable<EventDetailDto> {
+    const scope = this.context.scope;
+    if (scope === 'submitter') {
+      const body = this.store.submissionBody();
+      const sent = this.eventId ? this.service.updateSubmission(this.eventId, body) : this.service.submit(body);
+      return sent.pipe(catchError((error: unknown) => this.pickExistingVenue(error)));
+    }
+    return this.eventId ? this.saveChanges(scope, this.eventId) : this.service.create(scope, this.store.createBody());
+  }
+
+  /** The venue being added was already there (D14: a 409 with its id): it's picked in its place, and
+   * the error still goes up, so the form says so and the night is sent again by hand, the venue seen.
+   * Without its detail nothing was picked: a plain failure, «riprova». */
+  private pickExistingVenue(error: unknown): Observable<never> {
+    const id = existingVenueId(error);
+    if (!id) return throwError(() => error);
+    return this.venues.getVenueDetail(id).pipe(
+      catchError(() => of(null)),
+      switchMap((venue) => {
+        if (!venue) return throwError(() => new Error('The existing venue could not be loaded'));
+        this.store.pickVenueDetail(venue);
+        return throwError(() => error);
+      }),
+    );
+  }
+
   /** Only what changed. A night leaving its venue for an address has the venue taken off last: the
    * PATCH is what the backend may refuse (an address it can't place, a start already gone), and a
    * refused PATCH leaves the night as it was, venue included. */
-  private saveChanges(id: string): Observable<EventDetailDto> {
+  private saveChanges(scope: PublisherScope, id: string): Observable<EventDetailDto> {
     const body = this.store.updateBody();
-    const updated =
-      Object.keys(body).length > 0 ? this.service.update(this.context.scope, id, body) : of(this.store.event()!);
+    const updated = Object.keys(body).length > 0 ? this.service.update(scope, id, body) : of(this.store.event()!);
     return this.store.removesVenue() ? updated.pipe(switchMap(() => this.service.removeVenue(id))) : updated;
   }
 
@@ -177,20 +260,34 @@ export class EventEditor {
     return of<SavedNight>({ event, flyer: 'ok' });
   }
 
+  /** The venue a new proposed night starts at (?venue=, from its page). One that's gone or not public
+   * just isn't picked: the night is still sent from the search. */
+  private presetVenue(): Observable<VenueDetailDto | null> {
+    const id = this.proposing && !this.eventId ? this.route.queryParamMap.get('venue') : null;
+    return id ? this.venues.getVenueDetail(id).pipe(catchError(() => of(null))) : of(null);
+  }
+
   private load(): void {
     const start: Observable<EditorStart> = forkJoin({
-      cities: this.cities.getCities(),
+      // A night can be proposed in a city in arrivo too (D21).
+      cities: this.context.scope === 'submitter' ? this.cities.getProposable() : this.cities.getCities(),
       styles: this.styles.getDanceStyles(),
       // For the organizer, another page's night comes back null, like a missing one.
       event: this.eventId ? this.service.getManaged(this.context.scope, this.eventId) : of(null),
-      // Only a new night needs it: an edited one comes with its organizer.
-      organizer: this.isAdmin || this.eventId ? of(null) : this.organizers.ensureMine(),
+      // Only the organizer's new night needs it: an edited one comes with its organizer.
+      organizer: this.needsOwnPage ? this.organizers.ensureMine() : of(null),
+      venue: this.presetVenue(),
     });
     start.pipe(finalize(() => this.loaded.set(true))).subscribe({
-      next: ({ cities, styles, event, organizer }) => {
-        if (event) this.store.startEdit(this.context.scope, event, cities, styles);
+      next: ({ cities, styles, event, organizer, venue }) => {
+        if (event && this.proposing && lockedForSubmitter(event.status, !!event.organizer?.claimed)) this.locked.set(true);
+        else if (event) this.store.startEdit(this.context.scope, event, cities, styles);
         else if (this.eventId) this.missing.set(true);
-        else this.store.startCreate(this.context.scope, organizer, cities);
+        else {
+          this.store.startCreate(this.context.scope, organizer, cities);
+          if (venue) this.store.pickVenueDetail(venue);
+          if (this.proposing && this.auth.isAuthenticated()) this.resumeDraft();
+        }
       },
       error: () => this.loadFailed.set(true),
     });

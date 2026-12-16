@@ -9,17 +9,24 @@ import {
   EventDetailDto,
   EventManagementTab,
   EventStatus,
+  EventSubmissionDto,
   EventUpdateDto,
 } from '../models/event.model';
 import { SpringPage } from '../models/page.model';
 import { AdminService } from './admin.service';
+import { AuthService } from './auth.service';
 import { EventsService } from './events.service';
 import { OrganizersService } from './organizers.service';
 
-/** Who manages the nights: the admin, any night, or the organizer, the nights of their own page. */
-export type EventManagementScope = 'admin' | 'organizer';
+/** Who manages the nights: the admin, any night; the organizer, the nights of their own page; the
+ * submitter, the nights they proposed (communitySubmissions), which they edit, cancel and delete but
+ * never publish. */
+export type EventManagementScope = 'admin' | 'organizer' | 'submitter';
+/** The scopes that publish a night as an organizer, with EventCreateDto and EventUpdateDto. The
+ * submitter sends a whole EventSubmissionDto instead (submit, updateSubmission). */
+export type PublisherScope = Exclude<EventManagementScope, 'submitter'>;
 
-/** The admin's list filters. The organizer's list is always their own nights. */
+/** The admin's list filters. The organizer's and the submitter's lists are always their own nights. */
 export interface ManagedEventsFilters {
   organizerId?: string | null;
   /** Part of the title. */
@@ -29,31 +36,43 @@ export interface ManagedEventsFilters {
 /**
  * The nights' management (phase 5d): the lists by tab, and creating, editing, cancelling and
  * deleting a night. Every call takes the scope, which picks the endpoint: the admin's skip the
- * ownership check and D12, the organizer's have both. Creating and the flyer go through
- * AdminService for the admin, which already had them.
+ * ownership check and D12, the organizer's have both, the submitter's share the organizer's for the
+ * flyer, the status and deleting (the backend lets who proposed it in). Creating and the flyer go
+ * through AdminService for the admin, which already had them.
  */
 @Service()
 export class EventManagementService {
   private readonly http = inject(HttpClient);
   private readonly admin = inject(AdminService);
+  private readonly auth = inject(AuthService);
   private readonly events = inject(EventsService);
   private readonly organizers = inject(OrganizersService);
 
-  /** A night as its management pages open it: null when it doesn't exist and, for the organizer,
-   * when it isn't of their own page. The backend would refuse every change to another page's night;
-   * this keeps its page from opening at all, numbers and buttons included. The admin opens any. */
+  /** A night as its management pages open it, asked with the token: a PENDING one is a 404 without
+   * it (D8). Null when it doesn't exist and, for the organizer and the submitter, when it isn't of
+   * their own page or wasn't proposed by them. The backend would refuse every change to someone
+   * else's night; this keeps its page from opening at all, numbers and buttons included. The admin
+   * opens any. */
   getManaged(scope: EventManagementScope, id: string): Observable<EventDetailDto | null> {
     const event$ = this.events
-      .getEventDetail(id)
+      .getEventDetail(id, { withSession: true })
       .pipe(
         catchError((error: unknown) =>
           error instanceof HttpErrorResponse && error.status === 404 ? of(null) : throwError(() => error),
         ),
       );
-    if (scope === 'admin') return event$;
-    return forkJoin({ event: event$, mine: this.organizers.ensureMine() }).pipe(
-      map(({ event, mine }) => (event && mine && event.organizer?.id === mine.id ? event : null)),
-    );
+    switch (scope) {
+      case 'admin':
+        return event$;
+      case 'organizer':
+        return forkJoin({ event: event$, mine: this.organizers.ensureMine() }).pipe(
+          map(({ event, mine }) => (event && mine && event.organizer?.id === mine.id ? event : null)),
+        );
+      case 'submitter': {
+        const me = this.auth.currentUser()?.userId;
+        return event$.pipe(map((event) => (event && me && event.submittedBy?.userId === me ? event : null)));
+      }
+    }
   }
 
   /** One page of a tab. The backend sorts it: the closest first, the latest first for PAST. */
@@ -70,21 +89,32 @@ export class EventManagementService {
       const search = filters.search?.trim();
       if (search) params = params.set('q', search);
     }
-    const path = scope === 'admin' ? endpoints.admin.events : endpoints.organizers.myEvents;
-    return this.http.get<SpringPage<EventCardDto>>(this.url(path), { params });
+    return this.http.get<SpringPage<EventCardDto>>(this.url(this.listPath(scope)), { params });
   }
 
-  create(scope: EventManagementScope, body: EventCreateDto): Observable<EventDetailDto> {
+  create(scope: PublisherScope, body: EventCreateDto): Observable<EventDetailDto> {
     return scope === 'admin'
       ? this.admin.createEvent(body)
       : this.http.post<EventDetailDto>(this.url(endpoints.events.create), body);
   }
 
-  update(scope: EventManagementScope, id: string, body: EventUpdateDto): Observable<EventDetailDto> {
+  update(scope: PublisherScope, id: string, body: EventUpdateDto): Observable<EventDetailDto> {
     const path = scope === 'admin' ? endpoints.admin.updateEvent(id) : endpoints.events.update(id);
     return this.http.patch<EventDetailDto>(this.url(path), body);
   }
 
+  /** A proposed night: born PENDING, its organizer taken from the venue. A 409 with existingVenueId
+   * when its new venue already exists, a 429 past the pending limits. */
+  submit(body: EventSubmissionDto): Observable<EventDetailDto> {
+    return this.http.post<EventDetailDto>(this.url(endpoints.events.submit), body);
+  }
+
+  /** A proposed night, edited by who proposed it: the whole body, what's left null is cleared. */
+  updateSubmission(id: string, body: EventSubmissionDto): Observable<EventDetailDto> {
+    return this.http.patch<EventDetailDto>(this.url(endpoints.events.updateSubmission(id)), body);
+  }
+
+  /** The submitter may only cancel (CANCELLED): publishing is the admin's or the organizer's. */
   updateStatus(scope: EventManagementScope, id: string, status: EventStatus): Observable<EventDetailDto> {
     const path = scope === 'admin' ? endpoints.admin.updateEventStatus(id) : endpoints.events.updateStatus(id);
     return this.http.patch<EventDetailDto>(this.url(path), { status });
@@ -116,6 +146,17 @@ export class EventManagementService {
    * such endpoint), and refused for a CLUB or a VENUE, which publish in their venues only (D12). */
   removeVenue(id: string): Observable<EventDetailDto> {
     return this.http.delete<EventDetailDto>(this.url(endpoints.events.removeVenue(id)));
+  }
+
+  private listPath(scope: EventManagementScope): string {
+    switch (scope) {
+      case 'admin':
+        return endpoints.admin.events;
+      case 'organizer':
+        return endpoints.organizers.myEvents;
+      case 'submitter':
+        return endpoints.events.mySubmissions;
+    }
   }
 
   private url(path: string): string {

@@ -28,7 +28,7 @@ import { CitiesService } from '../../core/services/cities.service';
 import { CurrentCityService } from '../../core/services/current-city.service';
 import { CityEventsService } from '../../core/services/city-events.service';
 import { DAY_MS, capitalize, eventNight, nightOf, nightOn } from '../../core/utils/event-filters';
-import { addressPrimary, addressTown, formatClock, formatPrice } from '../../core/utils/event-format';
+import { addressPrimary, addressTown, formatClock, formatPrice, isOverAt } from '../../core/utils/event-format';
 import { SeasonService } from '../../core/services/season.service';
 import { NataleLights, NataleSnow } from '../../shared/season/natale';
 
@@ -316,7 +316,7 @@ export class Landing implements AfterViewInit, OnDestroy {
     if (!entry) return null;
     const now = this.now();
     return entry.events
-      .filter((event) => Date.parse(event.endAt) > now)
+      .filter((event) => !isOverAt(event, now))
       .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
   });
 

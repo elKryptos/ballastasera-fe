@@ -10,7 +10,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideImage } from '@ng-icons/lucide';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
 import { AdminService } from '../../../core/services/admin.service';
-import { VenuesService } from '../../../core/services/venues.service';
 import { VenueDetailDto, VenueType } from '../../../core/models/venue.model';
 import { instagramHandle } from '../../../core/utils/event-format';
 import { injectAddressSearch } from '../admin-pickers';
@@ -29,7 +28,6 @@ import { VenueLogoEditor } from '../venue-logo-editor/venue-logo-editor';
 export class UpdateVenue {
   private readonly fb = inject(FormBuilder);
   private readonly adminService = inject(AdminService);
-  private readonly venuesService = inject(VenuesService);
   private readonly router = inject(Router);
 
   private readonly venueId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
@@ -56,7 +54,8 @@ export class UpdateVenue {
   }
 
   constructor() {
-    this.venuesService.getVenueDetail(this.venueId).subscribe({
+    // The admin's GET: a proposed venue, still PENDING, is a 404 on the public one.
+    this.adminService.getVenue(this.venueId).subscribe({
       next: (venue) => {
         this.venue.set(venue);
         this.form.patchValue({
@@ -140,7 +139,12 @@ export class UpdateVenue {
     });
   }
 
+  /** Back where it was listed: a proposed venue in «Locali da rivedere», any other in its city's list. */
   protected backToList(): void {
+    if (this.venue()?.status === 'PENDING') {
+      this.router.navigateByUrl('/admin/locali-da-rivedere');
+      return;
+    }
     const cityId = this.venue()?.cityId;
     this.router.navigate(['/admin/venues-list'], { queryParams: cityId ? { city: cityId } : {} });
   }

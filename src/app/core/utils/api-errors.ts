@@ -26,3 +26,11 @@ export function apiErrorMessage(
   if (status !== null && messages[status]) return messages[status];
   return fallback;
 }
+
+/** The venue a proposed one duplicates, from the 409 the backend answers (D14): ACTIVE already. Null
+ * for any other failure. */
+export function existingVenueId(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 409) return null;
+  const id: unknown = error.error?.errors?.existingVenueId;
+  return typeof id === 'string' ? id : null;
+}

@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EVENT_TYPE_LABELS } from '../../core/config/map-pins';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
-import { EventType } from '../../core/models/event.model';
+import { EventSubmitterDto, EventType } from '../../core/models/event.model';
 import { DanceStylesService } from '../../core/services/dance-styles.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
 import { addressPrimary, addressTown, formatClock, isLiveAt, Pricing } from '../../core/utils/event-format';
@@ -27,8 +27,11 @@ import { ListSort, NightsList, NightsListItem, SORTS, provideNightsList } from '
 import { SortChoice } from '../../shared/nights-list/sort-choice';
 import { LiveBadge } from '../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../shared/special-night-pill/special-night-pill';
+import { CommunityMark } from '../../shared/community-mark/community-mark';
 import { SeasonService } from '../../core/services/season.service';
 import { NataleSnow } from '../../shared/season/natale';
+import { ContributeBar } from '../../shared/contribute-bar/contribute-bar';
+import { MissingNightCard } from '../../shared/missing-night-card/missing-night-card';
 
 /** One card, already formatted for the template. */
 interface ListRow {
@@ -59,6 +62,8 @@ interface ListRow {
   /** A special night (a congress): the card ringed in its pin's gradient, its kind and days in a
    * pill ("Congresso · 12–14 dic"), so it reads as the big one without the map beside it. */
   special: SpecialNightBadge | null;
+  /** Who proposed it (D17): «Segnalata da …» on the card. */
+  submittedBy: EventSubmitterDto | null;
 }
 
 /** How the list opens: the most popular first, each night, as the Serate tab. */
@@ -79,7 +84,7 @@ interface ListGroup {
  */
 @Component({
   selector: 'app-event-list',
-  imports: [RouterLink, ActiveFilterChips, AuthModal, CityChip, FiltersButton, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, NataleSnow, SortChoice, SpecialNightPill, ViewSwitch],
+  imports: [RouterLink, ActiveFilterChips, AuthModal, CityChip, FiltersButton, SidebarPushDirective, DateRangeChips, EventFiltersDialog, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, NataleSnow, SortChoice, SpecialNightPill, ViewSwitch, CommunityMark, ContributeBar, MissingNightCard],
   templateUrl: './event-list.html',
   providers: [provideNightsList({ mapFilters: true, sort: DEFAULT_SORT })],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
@@ -166,6 +171,7 @@ export class EventList {
       likes: event.likesCount,
       liked: this.list.isLiked(event.id),
       halloween: halloween && isHalloweenEvent(event),
+      submittedBy: event.submittedBy,
     };
   }
 }

@@ -50,6 +50,7 @@ import {
   addressSecondary,
   addressTown,
   eventBadge,
+  eventEndsAt,
   formatClock,
   formatPrice,
   googleMapsUrl,
@@ -58,6 +59,7 @@ import {
   styleFamilies,
   withoutCountry,
 } from '../../core/utils/event-format';
+import { SubmitterChip } from './submitter-chip/submitter-chip';
 import {
   CONTACT_ICONS,
   ContactLink,
@@ -100,6 +102,7 @@ const CROWD_FACES = 3;
     AttendeesSheet,
     NightSocial,
     ClaimPagePrompt,
+    SubmitterChip,
   ],
   host: {
     class: 'block min-h-dvh bg-ground text-(--ev-text)',
@@ -242,6 +245,12 @@ export class EventDetails {
     if (this.cancelled()) return { live: false, text: 'Annullata', tone: 'bg-(--ev-error) text-ground' };
     const badge = eventBadge(event, this.now());
     return badge && { ...badge, tone: badge.live ? 'bg-live text-white' : 'bg-(--ev-price) text-(--ev-on-price)' };
+  });
+
+  /** When the night is over, an end made up for one that says none (eventEndsAt): for the invites only. */
+  protected readonly endsAt = computed(() => {
+    const event = this.event();
+    return event ? eventEndsAt(event) : '';
   });
 
   /** "Stasera, gio 1 ott", "Domani, …" or "Sabato 3 ottobre". */

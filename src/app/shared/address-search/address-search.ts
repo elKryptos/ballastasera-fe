@@ -4,14 +4,15 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { BrnAutocompleteAnchor, BrnAutocompleteInput, BrnAutocompleteSearch } from '@spartan-ng/brain/autocomplete';
 import { HlmAutocompleteImports, HlmAutocompleteSearch } from '@spartan-ng/helm/autocomplete';
 import { map, merge, startWith } from 'rxjs';
-import { MapPreview } from '../../../../../shared/map-preview/map-preview';
-import { injectAddressSearch } from '../../../../admin/admin-pickers';
-import { EventEditorFormStore } from '../../event-editor-form.store';
-import { SpotField } from '../spot-field/spot-field';
+import { MapPreview } from '../map-preview/map-preview';
+import { injectAddressSearch } from '../../features/admin/admin-pickers';
+import { ADDRESS_FIELDS } from './address-fields';
+import { SpotField } from './spot-field';
 
-/** "Altro indirizzo" (SerataNuova.dc.html): an address of its own, searched with Photon like the
- * admin forms, and the spot on a small map once a suggestion is picked. An address typed by hand
- * drops the old spot: the backend finds it from the address. */
+/** An address searched with Photon like the admin forms, and its spot on a small map once a suggestion
+ * is picked (SerataNuova.dc.html, "Altro indirizzo"). An address typed by hand drops the old spot: the
+ * backend finds it from the address. Writes into the ADDRESS_FIELDS its page provides: a night's
+ * "Dove", a venue being proposed. */
 @Component({
   selector: 'app-address-search',
   imports: [ReactiveFormsModule, HlmAutocompleteImports, BrnAutocompleteInput, BrnAutocompleteAnchor, MapPreview, SpotField],
@@ -19,7 +20,7 @@ import { SpotField } from '../spot-field/spot-field';
   templateUrl: './address-search.html',
 })
 export class AddressSearch {
-  protected readonly controls = inject(EventEditorFormStore).form.controls;
+  protected readonly controls = inject(ADDRESS_FIELDS);
   protected readonly address = injectAddressSearch(this.controls);
   private readonly autocomplete = viewChild(HlmAutocompleteSearch, { read: BrnAutocompleteSearch });
 

@@ -229,7 +229,7 @@
 
       <!-- With friends (social): who of them goes, and once going "Cerco qualcuno" and "Invita a ballare". -->
       @if (socialEnabled && !cancelled()) {
-      <app-night-social [eventId]="event.id" [eventTitle]="event.title" [endAt]="event.endAt" [going]="going()"
+      <app-night-social [eventId]="event.id" [eventTitle]="event.title" [endAt]="endsAt()" [going]="going()"
         [now]="now()" />
       }
 
@@ -312,9 +312,9 @@
         doesn't have already): right after the description, which is theirs.
         The organizer is null once deleted; the card then only keeps the
         event's own links, as "Contatti". -->
-      @if (event.organizer || contacts().length) {
+      @if (event.organizer || event.submittedBy || contacts().length) {
       <section class="flex flex-col gap-3">
-        <h2 class="font-display text-[1.1875rem] font-extrabold">{{ event.organizer ? 'Chi organizza' : 'Contatti' }}</h2>
+        <h2 class="font-display text-[1.1875rem] font-extrabold">{{ event.organizer || event.submittedBy ? 'Chi organizza' : 'Contatti' }}</h2>
         <div class="flex flex-col gap-3 rounded-[1.125rem] border border-(--ev-edge) bg-(--ev-surface) p-3">
           @if (event.organizer; as organizer) {
           <div class="flex items-center gap-3">
@@ -344,6 +344,11 @@
           @if (organizer.claimable) {
           <app-claim-page-prompt [name]="organizer.name" [slug]="organizer.slug" class="border-t border-(--ev-edge) pt-3" />
           }
+          }
+
+          <!-- D17: who brought it here, under its organizer or in its place. Kept once the organizer claims it. -->
+          @if (event.submittedBy; as submitter) {
+          <app-submitter-chip [submitter]="submitter" [withOrganizer]="!!event.organizer" />
           }
 
           @if (contacts().length) {

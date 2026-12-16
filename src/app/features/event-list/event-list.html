@@ -39,6 +39,7 @@
   </header>
 
   <div class="mx-auto max-w-300 px-4 pt-3 pb-10 @5xl:px-8">
+    <app-contribute-bar class="mb-3" [cityId]="list.city()?.id ?? null" />
     <div class="text-[0.8125rem] text-(--ev-soft)">
       <span role="status" class="flex items-center gap-2">
         @if (list.locating()) {
@@ -138,6 +139,9 @@
               <span class="truncate">{{ row.meta }}</span>
               }
             </p>
+            @if (row.submittedBy; as submitter) {
+            <app-community-mark class="shrink" [submitter]="submitter" />
+            }
             @if (row.live) {
             <app-live-badge class="ml-auto" />
             }
@@ -221,6 +225,7 @@
       </button>
     </div>
     }
+    <app-missing-night-card class="mt-5" />
 
     @if (list.truncatedForRange()) {
     <p class="mt-5 text-center text-[0.8125rem] text-(--ev-soft)">

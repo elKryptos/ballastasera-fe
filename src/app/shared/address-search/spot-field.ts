@@ -1,9 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
-import { parseCoordinates } from '../../../../../core/utils/geo';
-import { EventEditorFormStore } from '../../event-editor-form.store';
+import { parseCoordinates } from '../../core/utils/geo';
+import { ADDRESS_FIELDS } from './address-fields';
 
 /** "Il punto non è giusto? Correggilo": the point pasted by hand, as Google Maps copies it, for an
- * address Photon places wrong or doesn't know yet. Under "Altro indirizzo". */
+ * address Photon places wrong or doesn't know yet. Under app-address-search, into its ADDRESS_FIELDS. */
 @Component({
   selector: 'app-spot-field',
   host: { class: 'flex flex-col gap-1.5' },
@@ -27,7 +27,7 @@ import { EventEditorFormStore } from '../../event-editor-form.store';
   `,
 })
 export class SpotField {
-  private readonly store = inject(EventEditorFormStore);
+  private readonly fields = inject(ADDRESS_FIELDS);
 
   protected readonly open = signal(false);
   protected readonly typed = signal('');
@@ -35,7 +35,7 @@ export class SpotField {
 
   /** Opens on the point there is, so it's corrected rather than typed again. */
   protected show(): void {
-    const { latitude, longitude } = this.store.form.controls;
+    const { latitude, longitude } = this.fields;
     if (latitude.value !== null && longitude.value !== null) this.typed.set(`${latitude.value}, ${longitude.value}`);
     this.open.set(true);
   }
@@ -44,6 +44,16 @@ export class SpotField {
     this.typed.set(text);
     const spot = parseCoordinates(text);
     this.invalid.set(text.trim() !== '' && spot === null);
-    if (spot) this.store.setSpot(spot);
+    if (spot) this.setSpot(spot);
+  }
+
+  /** The point as typed, marked changed: a night being edited sends it (updateBody). The backend keeps
+   * it as it is. */
+  private setSpot(spot: { lat: number; lng: number }): void {
+    const { latitude, longitude } = this.fields;
+    latitude.setValue(spot.lat);
+    longitude.setValue(spot.lng);
+    latitude.markAsDirty();
+    longitude.markAsDirty();
   }
 }

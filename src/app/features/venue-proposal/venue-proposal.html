@@ -1,0 +1,76 @@
+<!-- «Segnala un locale»: the nights' editor's look (cards, sticky button), two cards side by side from @3xl. -->
+<main appSidebarPush class="@container pt-(--header-h) md:pt-0">
+  <div class="mx-auto flex w-full max-w-300 flex-col px-4 pt-1 @5xl:px-8 @5xl:pt-6">
+    <a [routerLink]="context.back.url"
+      class="-ml-1 flex h-11 items-center gap-1 self-start text-sm font-semibold text-lead no-underline">
+      <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6" />
+      </svg>
+      {{ context.back.label }}
+    </a>
+
+    <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">Segnala un locale</h1>
+    <p class="mt-2 text-[0.9375rem] leading-[1.45] text-lead">
+      Una scuola o un locale dove si balla e che qui non c'è ancora. Lo controlliamo e lo mettiamo sulla mappa.
+    </p>
+
+    <form class="mt-3.5 flex flex-col" novalidate [formGroup]="form" (ngSubmit)="send()">
+      <div class="flex flex-col gap-3.5 @3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-4">
+        <section class="flex flex-col gap-3.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-4">
+          <app-proposed-venue-fields fieldId="proposal" [controls]="controls" />
+        </section>
+
+        <section class="flex flex-col gap-3.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-4">
+          @if (cities().length > 1) {
+          <div class="flex flex-col gap-1.5">
+            <label for="proposal-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
+            <select id="proposal-city" class="request-input" [formControl]="controls.cityId"
+              [attr.aria-invalid]="controls.cityId.invalid && controls.cityId.touched">
+              <option [ngValue]="''" disabled>Scegli la città</option>
+              @for (city of cities(); track city.id) {
+              <option [ngValue]="city.id">{{ cityLabel(city) }}</option>
+              }
+            </select>
+            @if (controls.cityId.invalid && controls.cityId.touched) {
+            <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli la città.</p>
+            }
+          </div>
+          }
+          @if (upcomingCity(); as city) {
+          <p class="text-[0.8125rem] leading-snug text-muted" role="status">
+            {{ city.name }} è in arrivo: il locale resta in attesa e compare sulla mappa quando apriamo la città.
+          </p>
+          }
+
+          <app-address-search />
+          @if (controls.address.invalid && controls.address.touched) {
+          <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Inserisci l'indirizzo.</p>
+          }
+        </section>
+      </div>
+
+      <!-- As in the nights' editor: the button always in reach, over a fade. -->
+      <div class="sticky bottom-(--bottom-inset) z-10 -mx-4 flex flex-col gap-2 bg-linear-to-t from-ground from-76% to-transparent px-4 pt-7 pb-6 @3xl:items-end @5xl:-mx-8 @5xl:px-8">
+        @if (sending.error(); as message) {
+        <p class="text-[0.8125rem] text-(--ev-error)" role="alert">
+          {{ message }}
+          @if (existing(); as id) {
+          <a [routerLink]="['/luogo', id]" class="font-bold text-(--ev-link)">Vedi il locale</a>
+          }
+        </p>
+        } @else if (invalidOnSend()) {
+        <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Manca qualcosa: controlla i campi in rosso.</p>
+        }
+        <button type="submit" [disabled]="sending.busy()"
+          class="h-13 cursor-pointer rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50 @3xl:w-80">
+          {{ sending.busy() ? 'Invio…' : 'Invia il locale' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- D19: Google is asked for only when the venue is sent. -->
+<app-auth-modal [open]="signInOpen()" (openChange)="signInOpenChanged($event)" [text]="signInText"
+  [returnUrl]="signInReturnUrl()" />

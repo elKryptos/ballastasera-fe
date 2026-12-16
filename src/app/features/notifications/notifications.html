@@ -13,6 +13,18 @@
         <ul class="person-list">
           @for (notice of list.items(); track notice.id) {
           <li [class.unread]="!notice.read">
+            @if (notice.type === 'EVENT_APPROVED') {
+            <!-- D7: from Ballastasera, not a person (no Segui): the logo, and the night to see. The
+                person-row's measures. -->
+            <a [routerLink]="['/evento', notice.eventId]"
+              class="flex min-h-16 items-center gap-3 px-3.5 py-2 text-inherit no-underline">
+              <img src="/icon-192.png" alt="" class="size-11 shrink-0 rounded-full" />
+              <span class="flex min-w-0 flex-col gap-0.5">
+                <span class="truncate text-[0.9375rem] font-extrabold">Ballastasera</span>
+                <span class="text-[0.8125rem] leading-[1.35] text-(--ev-soft)">{{ text(notice) }}</span>
+              </span>
+            </a>
+            } @else {
             <app-person-row [person]="notice.actor" [subtitle]="text(notice)">
               @if (notice.type === 'INVITE' && notice.eventId) {
               <a class="see" [routerLink]="['/evento', notice.eventId]">
@@ -22,6 +34,7 @@
               <app-follow-button [person]="notice.actor" (relationChange)="relationChanged(notice, $event)" />
               }
             </app-person-row>
+            }
             @if (!notice.read) {
             <span class="sr-only">Nuovo</span>
             }
@@ -42,7 +55,7 @@
         } @else if (list.isEmpty()) {
         <div class="empty">
           <p class="empty-title">Nessun avviso</p>
-          <p class="state-note">Qui trovi chi inizia a seguirti, i nuovi amici e gli inviti a ballare.</p>
+          <p class="state-note">Qui trovi chi inizia a seguirti, i nuovi amici, gli inviti a ballare e le serate che hai segnalato, appena escono.</p>
         </div>
         } @else {
         <p class="state-note" role="status">Caricamento degli avvisi…</p>

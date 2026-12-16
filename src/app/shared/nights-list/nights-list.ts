@@ -25,6 +25,7 @@ import {
   nightOf,
   rangeLastNight,
 } from '../../core/utils/event-filters';
+import { isOverAt } from '../../core/utils/event-format';
 import { distanceKm, startingCity } from '../../core/utils/geo';
 
 /** Keeps the LIVE badges current, and drops a night once it's over, with the page left open. */
@@ -123,7 +124,7 @@ export class NightsList {
     const now = this.now();
     return (
       (this.entry()?.events ?? [])
-        .filter((event) => this.engagement.isGoing(event.id) && Date.parse(event.endAt) > now)
+        .filter((event) => this.engagement.isGoing(event.id) && !isOverAt(event, now))
         .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0] ?? null
     );
   });

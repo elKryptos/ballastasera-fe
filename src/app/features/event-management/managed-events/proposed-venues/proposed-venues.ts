@@ -1,0 +1,60 @@
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { VENUE_TYPE_LABELS } from '../../../../core/config/map-pins';
+import { VenueDetailDto } from '../../../../core/models/venue.model';
+import { VenuesService } from '../../../../core/services/venues.service';
+import { apiErrorMessage } from '../../../../core/utils/api-errors';
+import { addressPrimary } from '../../../../core/utils/event-format';
+import { PendingAction } from '../../../../core/utils/pending-action';
+import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
+
+const WITHDRAW_ERRORS = {
+  403: 'Questo locale non si può più ritirare: è già stato controllato.',
+  409: 'Ha delle serate: eliminale o annullale prima di ritirarlo.',
+};
+
+/** «Le tue segnalazioni», Locali: the venues the user proposed, waiting («In attesa», which they can
+ * take back) or out («Pubblicato», with its page). No status of its own when the admin deletes one:
+ * it's just gone (D16). */
+@Component({
+  selector: 'app-proposed-venues',
+  imports: [RouterLink, ConfirmSheet],
+  host: { class: 'flex flex-col gap-2.5' },
+  templateUrl: './proposed-venues.html',
+})
+export class ProposedVenues {
+  private readonly venues = inject(VenuesService);
+
+  protected readonly proposals = signal<VenueDetailDto[] | null>(null);
+  protected readonly loadFailed = signal(false);
+  protected readonly typeLabels = VENUE_TYPE_LABELS;
+  protected readonly addressPrimary = addressPrimary;
+
+  /** «Ritira»: asked first in a bottom sheet. */
+  protected readonly withdrawing = signal<VenueDetailDto | null>(null);
+  protected readonly withdrawal = new PendingAction();
+
+  constructor() {
+    this.venues.getMyProposals().subscribe({
+      next: (venues) => this.proposals.set(venues),
+      error: () => this.loadFailed.set(true),
+    });
+  }
+
+  protected askToWithdraw(venue: VenueDetailDto): void {
+    this.withdrawal.error.set(null);
+    this.withdrawing.set(venue);
+  }
+
+  protected withdraw(): void {
+    const venue = this.withdrawing();
+    if (!venue) return;
+    this.withdrawal.run(this.venues.cancelProposal(venue.id), {
+      complete: () => {
+        this.proposals.update((venues) => venues?.filter((v) => v.id !== venue.id) ?? null);
+        this.withdrawing.set(null);
+      },
+      errorMessage: (error) => apiErrorMessage(error, WITHDRAW_ERRORS),
+    });
+  }
+}

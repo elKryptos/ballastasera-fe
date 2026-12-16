@@ -7,9 +7,13 @@ import { RequestField } from '../../../../shared/request-field/request-field';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
 import { EVENT_TYPE_CHOICES, REGULAR_EVENT_TYPES } from '../../../../core/config/event-types';
-import { EventEditorFormStore } from '../event-editor-form.store';
+import { EVENT_TYPE_LABELS } from '../../../../core/config/map-pins';
+import { EventType } from '../../../../core/models/event.model';
+import { DESCRIPTION_MAX_LENGTH, EventEditorFormStore } from '../event-editor-form.store';
 
-/** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description. */
+/** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description.
+ * Whoever proposes a night is asked less: «Serata», a congress or a concert, and a title they're
+ * encouraged to give but may leave to the venue's name. */
 @Component({
   selector: 'app-basics-section',
   host: { class: 'block' },
@@ -19,12 +23,23 @@ import { EventEditorFormStore } from '../event-editor-form.store';
 export class BasicsSection {
   protected readonly store = inject(EventEditorFormStore);
   protected readonly controls = this.store.form.controls;
+  protected readonly descriptionMaxLength = DESCRIPTION_MAX_LENGTH;
   /** The kinds the form allows (EventEditorFormStore.allowedKinds), as the form lists them. Locked in
-   * at a venue, every regular kind, greyed with the venue's picked. */
-  protected readonly typeChoices = computed(() => {
+   * at a venue, every regular kind, greyed with the venue's picked. A proposed night's first kind is
+   * just «Serata», whichever the venue makes it. */
+  protected readonly typeChoices = computed((): Choice<EventType>[] => {
     const allowed = this.store.allowedKinds();
+    if (this.store.proposing()) {
+      return allowed.map((value, index) => ({ value, label: index === 0 ? 'Serata' : EVENT_TYPE_LABELS[value] }));
+    }
     const shown = allowed.length === 1 ? REGULAR_EVENT_TYPES : allowed;
     return EVENT_TYPE_CHOICES.filter((choice) => shown.includes(choice.value));
+  });
+  /** Why a title helps, while it may be left empty: what the night is called without one. */
+  protected readonly titleHint = computed(() => {
+    if (!this.store.titleOptional()) return undefined;
+    const name = this.store.venue()?.name;
+    return `Con un titolo la serata si riconosce meglio. Se lo lasci vuoto useremo ${name ? `«${name}»` : 'il nome del locale'}.`;
   });
   protected readonly styleChoices = toSignal(
     inject(DanceStylesService)

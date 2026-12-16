@@ -25,6 +25,13 @@ export class AdminHome {
           routerLink: '/admin/organizer-requests',
         }]
       : []),
+    ...(inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions)
+      ? [{
+          title: 'Locali da rivedere',
+          description: 'I locali segnalati da chi balla: approva, correggi o elimina.',
+          routerLink: '/admin/locali-da-rivedere',
+        }]
+      : []),
     ...(inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social)
       ? [
           {

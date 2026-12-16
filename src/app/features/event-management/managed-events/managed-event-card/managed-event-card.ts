@@ -1,13 +1,16 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EventCardDto } from '../../../../core/models/event.model';
-import { addressPrimary, formatClock } from '../../../../core/utils/event-format';
+import { addressPrimary, formatClock, isOverAt, submitterLabel } from '../../../../core/utils/event-format';
 import { dateBadge } from '../../../../core/utils/event-schedule';
 import { EventStatusBadge } from '../../event-status-badge/event-status-badge';
+import { EventManagementScope } from '../../../../core/services/event-management.service';
+import { lockedForSubmitter } from '../../submitter-lock';
 
 /** One night of the management lists, as on the canvas: the date block, the title, the time and the
  * place. The admin's card (AdminSerate) says whose night it is and where it stands; the organizer's
- * (SeratePubblicate) marks the series and the cancelled ones, and counts the likes too. Opens the
+ * (SeratePubblicate) marks the series and the cancelled ones, and counts the likes too; the proposer's
+ * («Le tue segnalazioni») says where it stands, and who manages it once its organizer does. Opens the
  * night's page. Presentational: the list owns the nights. */
 @Component({
   selector: 'app-managed-event-card',
@@ -19,14 +22,23 @@ export class ManagedEventCard {
   readonly event = input.required<EventCardDto>();
   /** The night's page. */
   readonly link = input.required<string>();
-  readonly variant = input<'admin' | 'organizer'>('organizer');
+  readonly variant = input<EventManagementScope>('organizer');
   /** Clock tick from the list, to tell a night that's over. */
   readonly now = input.required<number>();
 
   protected readonly date = computed(() => dateBadge(this.event().startAt));
   protected readonly time = computed(() => formatClock(this.event().startAt));
   protected readonly place = computed(() => this.event().venueName ?? addressPrimary(this.event().address));
-  protected readonly ended = computed(() => new Date(this.event().endAt).getTime() <= this.now());
+  protected readonly ended = computed(() => isOverAt(this.event(), this.now()));
+  /** A night the user proposed, now its organizer's (D6): «La gestisce …», without actions. */
+  protected readonly managedByOwner = computed(() => lockedForSubmitter(this.event().status, this.event().organizerClaimed));
+  /** A proposed night waiting for the admin or its organizer («Da rivedere»): who sent it, if they're still
+   * around. */
+  protected readonly reviewing = computed(() => this.variant() !== 'submitter' && this.event().status === 'PENDING');
+  protected readonly submitter = computed(() => {
+    const submitter = this.event().submittedBy;
+    return submitter ? submitterLabel(submitter) : null;
+  });
   /** "Ogni venerdì": a series repeats on its night's weekday. */
   protected readonly series = computed(() => {
     const event = this.event();

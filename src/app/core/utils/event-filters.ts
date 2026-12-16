@@ -1,5 +1,6 @@
 import { spansDays } from '../config/event-types';
 import { EventCardDto, EventType } from '../models/event.model';
+import { eventEndsAt, isOverAt } from './event-format';
 
 /** Filters shared by /mappa and /lista. All of them run client-side over what
  * the backend already sent: GET /rest/events only takes a bounding box (and a
@@ -139,12 +140,12 @@ export function rangeLastNight(range: DateRange, now: number): number | null {
   return rangeNights(range, now)?.[1] ?? null;
 }
 
-type DatedEvent = { eventType: EventType; startAt: string; endAt: string };
+type DatedEvent = { eventType: EventType; startAt: string; endAt: string | null };
 
 /** The last night an event is on. A congress (spansDays) runs over days, to the night it ends on; any
  * other is its one night, a concert too, even an after-party ending past dawn. */
 function lastNightOf(event: DatedEvent, firstNight: number): number {
-  return spansDays(event.eventType) ? Math.max(firstNight, nightOf(Date.parse(event.endAt))) : firstNight;
+  return spansDays(event.eventType) ? Math.max(firstNight, nightOf(Date.parse(eventEndsAt(event)))) : firstNight;
 }
 
 /** The night a list shows an event under, or null when it's over or outside the range: its night
@@ -152,7 +153,7 @@ function lastNightOf(event: DatedEvent, firstNight: number): number {
  * on Domani, a congress on since yesterday is one of tomorrow's. */
 export function listedNight(event: DatedEvent, range: DateRange, now: number): number | null {
   // Over since it was fetched: the page may sit open for hours between searches.
-  if (Date.parse(event.endAt) < now) return null;
+  if (isOverAt(event, now)) return null;
   const first = eventNight(event, now);
   const nights = rangeNights(range, now);
   if (!nights) return first;
@@ -215,9 +216,9 @@ export function nightShortLabel(event: { startAt: string }, now: number): string
 
 /** The nights an event spans, short: "12 dic", "12–14 dic", "30 nov – 2 dic".
  * By night (nightOf), so a last night ending at 02:00 doesn't add a day. */
-export function nightSpanLabel(event: { startAt: string; endAt: string }): string {
+export function nightSpanLabel(event: { startAt: string; endAt: string | null }): string {
   const first = new Date(nightOf(Date.parse(event.startAt)) * DAY_MS);
-  const last = new Date(Math.max(first.getTime(), nightOf(Date.parse(event.endAt)) * DAY_MS));
+  const last = new Date(Math.max(first.getTime(), nightOf(Date.parse(eventEndsAt(event))) * DAY_MS));
   const month = (date: Date) => date.toLocaleDateString('it-IT', { month: 'short', timeZone: 'UTC' }).replace('.', '');
   const day = (date: Date) => `${date.getUTCDate()} ${month(date)}`;
   if (first.getTime() === last.getTime()) return day(first);

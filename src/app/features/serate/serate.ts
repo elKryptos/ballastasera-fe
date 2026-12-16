@@ -19,6 +19,8 @@ import { ListSort, NightsList, provideNightsList } from '../../shared/nights-lis
 import { SortChoice } from '../../shared/nights-list/sort-choice';
 import { SeasonService } from '../../core/services/season.service';
 import { NataleLights, NataleSnow } from '../../shared/season/natale';
+import { ContributeBar } from '../../shared/contribute-bar/contribute-bar';
+import { MissingNightCard } from '../../shared/missing-night-card/missing-night-card';
 import { NextNight } from './next-night/next-night';
 import { NightActions } from './night-actions/night-actions';
 import { PendingNight, pendingNightSignInText, rememberPendingNight, resumePendingNight } from './pending-night';
@@ -43,6 +45,8 @@ const TOAST_FRIENDS = 2;
   imports: [
     AttendeesSheet,
     AuthModal,
+    ContributeBar,
+    MissingNightCard,
     CityChip,
     SidebarPushDirective,
     DateRangeChips,

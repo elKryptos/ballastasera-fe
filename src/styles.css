@@ -1506,6 +1506,8 @@ app-organizer-profile,
 app-managed-events,
 app-managed-event,
 app-event-editor,
+app-venue-proposal,
+app-pending-venues,
 app-my-profile,
 app-person,
 app-friends,
@@ -1516,7 +1518,8 @@ app-you,
 app-serate,
 app-holidays,
 app-toast,
-app-city-picker {
+app-city-picker,
+app-contribute-sheet {
   /* The ink of these pages' cards, one step above the charcoal ground (25/11), like the light theme's
   own swap below; everything else on them is mixed from it. */
   --color-ink: #252122;
@@ -1591,13 +1594,16 @@ app-city-picker {
   --ev-going-mark on it. */
   --ev-going: var(--color-bone);
   --ev-going-bg: rgba(253, 242, 236, 0.1);
+  /* «Segnalata da»: what the community brought (D17), violet apart from the price's gold and the free green. */
+  --ev-community: #c4b5fd;
+  --ev-community-bg: rgba(196, 181, 253, 0.14);
   --ev-going-edge: rgba(253, 242, 236, 0.28);
   --ev-going-mark: #1b1819;
   /* Annulla on the inverted toast. */
   --ev-invert-link: #be123c;
 }
 
-:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast, app-city-picker) {
+:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-venue-proposal, app-pending-venues, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast, app-city-picker, app-contribute-sheet) {
   --color-ground: #fbf8f3;
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;
@@ -1639,6 +1645,8 @@ app-city-picker {
   --ev-glass-text: #1d2640;
   --ev-going: #1d2640;
   --ev-going-bg: rgba(29, 38, 64, 0.08);
+  --ev-community: #6d28d9;
+  --ev-community-bg: rgba(109, 40, 217, 0.1);
   --ev-going-edge: rgba(29, 38, 64, 0.22);
   --ev-going-mark: #ffffff;
   --ev-invert-link: #ff8fab;

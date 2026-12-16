@@ -71,17 +71,24 @@ export function endsNextDay(schedule: EventSchedule): boolean {
 /** The instants the backend wants, in ISO. Null while a part is missing (a day to end on is checked
  * by the form: only a special night needs one). */
 export function scheduleRange(schedule: EventSchedule): { startAt: string; endAt: string } | null {
-  if (!isScheduleComplete(schedule)) return null;
+  const startAt = scheduleStart(schedule);
+  if (!startAt || !isScheduleComplete(schedule)) return null;
   const end = schedule.endDate
     ? localDate(schedule.endDate, schedule.end)
     : localDate(schedule.date, schedule.end, endsNextDay(schedule) ? 1 : 0);
-  return { startAt: localDate(schedule.date, schedule.start).toISOString(), endAt: end.toISOString() };
+  return { startAt, endAt: end.toISOString() };
 }
 
-/** A saved night's time, back into the form's fields: its own day to end on when it runs over days. */
-export function scheduleOf(startAt: string, endAt: string, overDays = false): EventSchedule {
+/** The start alone, in ISO: a proposed night may not say when it ends. Null without its day or time. */
+export function scheduleStart(schedule: EventSchedule): string | null {
+  return schedule.date && schedule.start ? localDate(schedule.date, schedule.start).toISOString() : null;
+}
+
+/** A saved night's time, back into the form's fields: its own day to end on when it runs over days.
+ * A proposed night may have no end: its end stays empty. */
+export function scheduleOf(startAt: string, endAt: string | null, overDays = false): EventSchedule {
   const start = localParts(startAt);
-  const end = localParts(endAt);
+  const end = endAt ? localParts(endAt) : { date: '', time: '' };
   return { date: start.date, start: start.time, end: end.time, endDate: overDays ? end.date : '' };
 }
 
@@ -107,9 +114,11 @@ export function eventDayLabel(iso: string): string {
 }
 
 /** "Ven 14 nov, 21:30 – 02:00" for a night, its end's day too when it runs over days (a congress):
- * "Ven 13 nov, 18:00 – Dom 15 nov, 09:00". */
-export function eventTimeSpan(event: { startAt: string; endAt: string }): string {
+ * "Ven 13 nov, 18:00 – Dom 15 nov, 09:00". Only the start for a proposed night that doesn't say when
+ * it ends: "Ven 14 nov, 21:30", no made-up end. */
+export function eventTimeSpan(event: { startAt: string; endAt: string | null }): string {
   const start = `${eventDayLabel(event.startAt)}, ${formatClock(event.startAt)}`;
+  if (!event.endAt) return start;
   const overDays = nightOf(Date.parse(event.endAt)) > nightOf(Date.parse(event.startAt));
   return `${start} – ${overDays ? `${eventDayLabel(event.endAt)}, ` : ''}${formatClock(event.endAt)}`;
 }

@@ -1,0 +1,44 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { EventCardDto } from '../../../../core/models/event.model';
+import { EventManagementScope } from '../../../../core/services/event-management.service';
+import { ManagedEventCard } from './managed-event-card';
+
+const NIGHT = {
+  id: 'e1', title: 'Salsa al Tropical', startAt: '2026-12-18T21:00:00Z', endAt: null, venueName: 'Tropical',
+  address: 'Via Po 2', status: 'PENDING', organizerName: 'Tropical', organizerClaimed: true, goingCount: 0,
+  likesCount: 0, seriesId: null, venuePending: true,
+  submittedBy: { userId: 'u1', username: null, displayName: 'Lucia', avatarUrl: null, profilePublic: true },
+} as unknown as EventCardDto;
+
+describe('ManagedEventCard', () => {
+  let fixture: ComponentFixture<ManagedEventCard>;
+
+  const render = async (variant: EventManagementScope, event: EventCardDto = NIGHT) => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    fixture = TestBed.createComponent(ManagedEventCard);
+    fixture.componentRef.setInput('event', event);
+    fixture.componentRef.setInput('link', '/admin/serate/e1');
+    fixture.componentRef.setInput('variant', variant);
+    fixture.componentRef.setInput('now', Date.parse('2026-12-16T12:00:00Z'));
+    await fixture.whenStable();
+  };
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+
+  it.each(['admin', 'organizer'] as const)('tells the %s who sent a night to review, and its new venue', async (variant) => {
+    await render(variant);
+    expect(text()).toContain('Segnalata da Lucia');
+    expect(text()).toContain('Locale nuovo');
+  });
+
+  it('keeps that off a published night', async () => {
+    await render('admin', { ...NIGHT, status: 'PUBLISHED' });
+    expect(text()).not.toContain('Segnalata da');
+  });
+
+  it('shows whoever proposed it where it stands, not who sent it', async () => {
+    await render('submitter');
+    expect(text()).toContain('In revisione');
+    expect(text()).not.toContain('Segnalata da');
+  });
+});

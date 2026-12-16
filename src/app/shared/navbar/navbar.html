@@ -1,3 +1,12 @@
+<!-- The top bar's «+»: to publish a night, or to pick what to «segnalare». -->
+<ng-template #plusIcon>
+  <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="2"
+    stroke-linecap="round" aria-hidden="true">
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <path d="M12 8.5v7M8.5 12h7" />
+  </svg>
+</ng-template>
+
 <!-- The brand mark and wordmark, shared by the top bar and the desktop
     rail's header — only the mark's width (the template's one argument)
     differs between them. -->
@@ -37,8 +46,8 @@
       class="night text-rose">stasera</span></span>
 </ng-template>
 
-<!-- Phones (below md): the top bar, with the logo in the middle, the "+" to publish a night on the
-    left (organizers and admins only; for everyone else the place stays empty) and the bell on the right,
+<!-- Phones (below md): the top bar, with the logo in the middle, the "+" on the left (organizers and
+    admins publish a night; everyone else, with communitySubmissions, picks what to «segnalare») and the bell on the right,
     or the way in for someone signed out. The way around is the bottom bar below. -->
 <header class="mobile-bar md:hidden">
   @if (halloween()) {
@@ -50,12 +59,14 @@
   <div class="relative grid h-full grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center px-1.5">
     @if (publishUrl(); as url) {
     <a [routerLink]="url" aria-label="Pubblica una serata" class="bar-button">
-      <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" aria-hidden="true">
-        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-        <path d="M12 8.5v7M8.5 12h7" />
-      </svg>
+      <ng-container [ngTemplateOutlet]="plusIcon" />
     </a>
+    } @else if (contributeEnabled) {
+    <!-- Whoever doesn't publish: «Cosa vuoi segnalare?», a night or a venue (D18). -->
+    <button type="button" (click)="contributing.set(true)" aria-label="Segnala" aria-haspopup="dialog"
+      class="bar-button cursor-pointer">
+      <ng-container [ngTemplateOutlet]="plusIcon" />
+    </button>
     } @else {
     <span aria-hidden="true"></span>
     }
@@ -182,4 +193,8 @@
 <!-- "Dove balli?"'s sheet, one for the whole app (citta-plan.md): opened by the pages' city chip on phones, or by itself. -->
 @if (cityPickerOn) {
 <app-city-picker />
+}
+
+@if (contributeEnabled) {
+<app-contribute-sheet [(open)]="contributing" />
 }

@@ -20,6 +20,8 @@ import { HalloweenCard } from '../../season/halloween';
 import { injectMyOrganizerName } from '../my-organizer-name';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from '../nav-state';
 import { OrganizerMenuCard } from '../organizer-menu-card/organizer-menu-card';
+import { CONTRIBUTE_URLS } from '../../../core/config/contribute';
+import { PROPOSED_VENUES_VIEW } from '../../../core/config/venue-proposal';
 
 /**
  * The menu itself, one for both places it shows: the desktop rail (variant "rail", inside the
@@ -72,6 +74,11 @@ export class NavMenu {
   protected readonly profileUrl = this.socialEnabled ? '/il-tuo-profilo' : '/il-tuo-account';
   /** "Serate pubblicate" leads to the organizer's nights. */
   protected readonly eventManagementEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.eventManagementPage);
+  /** «Contribuisci» (communitySubmissions, D18): a night or a venue to «segnalare», and the ones sent. */
+  protected readonly contributeEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.communitySubmissions);
+  protected readonly contributeUrls = CONTRIBUTE_URLS;
+  /** Gestione's «Le tue segnalazioni» opens on the venues: organizers publish their nights, they only propose venues. */
+  protected readonly proposedVenuesView = PROPOSED_VENUES_VIEW;
   protected readonly publishUrl = injectPublishUrl();
   protected readonly managerRoles: UserRole[] = ['ORGANIZER', 'ADMIN'];
 

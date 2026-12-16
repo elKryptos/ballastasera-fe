@@ -55,14 +55,29 @@ const ITALIAN_REGIONS = new Set([
   'veneto',
 ]);
 
+/** How long a night without an end lasts: as EventTimingUtils.DEFAULT_DURATION in the backend, which
+ * puts it on the map and in the lists that long. */
+const DEFAULT_DURATION_MS = 4 * 60 * 60 * 1000;
+
+/** When a night is over, in ISO: its end, or, for a proposed one that doesn't say (endAt null), four
+ * hours after it starts. For telling it's live or over, never to show: the page shows only the start. */
+export function eventEndsAt(event: { startAt: string; endAt: string | null }): string {
+  return event.endAt ?? new Date(Date.parse(event.startAt) + DEFAULT_DURATION_MS).toISOString();
+}
+
+/** Whether a night is over by now (eventEndsAt): off the lists and the cards' upcoming. */
+export function isOverAt(event: { startAt: string; endAt: string | null }, now: number): boolean {
+  return Date.parse(eventEndsAt(event)) <= now;
+}
+
 /** Reads the clock rather than event.liveNow, which is a snapshot from the
  * last fetch and goes stale the moment an event starts.
  *
  * This is all an event's endAt is for: switching "live" off, and dropping the
  * night once it's over. It's never shown — where the real closing time isn't
  * known it's a guess (3 am), and a guess on screen is wrong information. */
-export function isLiveAt(event: { startAt: string; endAt: string }, now: number): boolean {
-  return now >= new Date(event.startAt).getTime() && now <= new Date(event.endAt).getTime();
+export function isLiveAt(event: { startAt: string; endAt: string | null }, now: number): boolean {
+  return now >= new Date(event.startAt).getTime() && now <= new Date(eventEndsAt(event)).getTime();
 }
 
 /** Minutes to start, only while inside STARTING_SOON_MS; null once the event
@@ -76,7 +91,7 @@ function minutesToStart(event: { startAt: string }, now: number): number | null 
 /** What a live event's badge says: "Live · dalle 22:30" — since when, never
  * until when (see isLiveAt). Null when it isn't live. Shared by the map's
  * cards and the event's page. */
-export function liveLabel(event: { startAt: string; endAt: string }, now: number): string | null {
+export function liveLabel(event: { startAt: string; endAt: string | null }, now: number): string | null {
   return isLiveAt(event, now) ? `Live · dalle ${formatClock(event.startAt)}` : null;
 }
 
@@ -84,7 +99,7 @@ export function liveLabel(event: { startAt: string; endAt: string }, now: number
  * start ("Inizia tra 12 min"); null otherwise. The map's card and the
  * event's page. */
 export function eventBadge(
-  event: { startAt: string; endAt: string },
+  event: { startAt: string; endAt: string | null },
   now: number,
 ): { live: boolean; text: string } | null {
   const live = liveLabel(event, now);
@@ -234,4 +249,9 @@ export function instagramUrl(handleOrUrl: string): string {
 export function waMeUrl(phone: string | null | undefined): string | null {
   const digits = phone?.replace(/\D/g, '');
   return digits ? `https://wa.me/${digits}` : null;
+}
+
+/** Who proposed a night, as «Segnalata da …» names them: @username, else their name until they pick one. */
+export function submitterLabel(submitter: { username: string | null; displayName: string }): string {
+  return submitter.username ? `@${submitter.username}` : submitter.displayName;
 }

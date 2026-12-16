@@ -18,6 +18,7 @@ import { NataleLights, NataleSnow, injectNataleLed } from '../season/natale';
 import { NavMenu } from './nav-menu/nav-menu';
 import { CityPicker } from '../city-picker/city-picker';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
+import { ContributeSheet } from './contribute-sheet/contribute-sheet';
 import { TabBarState } from './tab-bar-state';
 
 /**
@@ -30,6 +31,7 @@ import { TabBarState } from './tab-bar-state';
 @Component({
   selector: 'app-navbar',
   imports: [
+    ContributeSheet,
     HlmSidebarImports,
     NgTemplateOutlet,
     AuthModal,
@@ -68,6 +70,9 @@ export class Navbar {
   /** The app's city (citta-plan.md): "Dove balli?" lives here, once for every page. */
   protected readonly cityPickerOn = this.featureFlags.isEnabled(FEATURE_FLAGS.cityPicker);
   protected readonly publishUrl = injectPublishUrl();
+  /** The «+» for whoever doesn't publish (a user, someone signed out): «Cosa vuoi segnalare?» (D18). */
+  protected readonly contributeEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.communitySubmissions);
+  protected readonly contributing = signal(false);
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();
   /** The Tu tab's dot: the organizer request was turned down and that's still to be seen there. */

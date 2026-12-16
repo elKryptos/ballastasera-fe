@@ -4,14 +4,17 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { endpoints } from '../api/endpoints';
-import { EventCreateDto, EventDetailDto } from '../models/event.model';
+import { PUBLIC_API } from '../interceptors/auth.interceptor';
+import { EventCreateDto, EventDetailDto, EventSubmissionDto } from '../models/event.model';
 import { OrganizerDetailDto } from '../models/organizer.model';
-import { EventManagementService } from './event-management.service';
+import { AuthService } from './auth.service';
+import { EventManagementScope, EventManagementService } from './event-management.service';
 import { OrganizersService } from './organizers.service';
 
 const url = (path: string) => `${environment.apiUrl}${path}`;
 const BODY = { organizerId: 'o1', title: 'Social Salsa' } as EventCreateDto;
 const NIGHT = { id: 'e1', title: 'Social Salsa', organizer: { id: 'o1' } } as EventDetailDto;
+const PROPOSAL = { venueId: 'v1', title: null } as EventSubmissionDto;
 
 describe('EventManagementService', () => {
   let service: EventManagementService;
@@ -26,6 +29,7 @@ describe('EventManagementService', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: OrganizersService, useValue: { ensureMine: () => of(mine) } },
+        { provide: AuthService, useValue: { currentUser: () => ({ userId: 'u1' }) } },
       ],
     });
     service = TestBed.inject(EventManagementService);
@@ -35,10 +39,12 @@ describe('EventManagementService', () => {
   afterEach(() => http.verify());
 
   describe('opening a night', () => {
-    function open(scope: 'admin' | 'organizer', night: EventDetailDto | null): EventDetailDto | null | undefined {
+    function open(scope: EventManagementScope, night: EventDetailDto | null): EventDetailDto | null | undefined {
       let opened: EventDetailDto | null | undefined;
       service.getManaged(scope, 'e1').subscribe((value) => (opened = value));
       const request = http.expectOne(url(endpoints.events.detail('e1')));
+      // With the token: a PENDING night is a 404 without it (D8).
+      expect(request.request.context.get(PUBLIC_API)).toBe(false);
       if (night) request.flush(night);
       else request.flush(null, { status: 404, statusText: 'Not Found' });
       return opened;
@@ -66,6 +72,32 @@ describe('EventManagementService', () => {
       expect(open('admin', null)).toBeNull();
       expect(open('organizer', null)).toBeNull();
     });
+
+    it('opens for the submitter only a night they proposed', () => {
+      const proposed = { ...NIGHT, submittedBy: { userId: 'u1' } } as EventDetailDto;
+      expect(open('submitter', proposed)).toEqual(proposed);
+      expect(open('submitter', { ...NIGHT, submittedBy: { userId: 'u2' } } as EventDetailDto)).toBeNull();
+      expect(open('submitter', { ...NIGHT, submittedBy: null } as EventDetailDto)).toBeNull();
+    });
+  });
+
+  it('lists, sends and edits the submitter\'s proposed nights on their endpoints', () => {
+    service.list('submitter', 'CANCELLED', 0, 20, { search: 'salsa' }).subscribe();
+    const list = http.expectOne((r) => r.url === url(endpoints.events.mySubmissions));
+    expect(list.request.params.toString()).toBe('tab=CANCELLED&page=0&size=20');
+    list.flush({ content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } });
+
+    service.submit(PROPOSAL).subscribe();
+    const post = http.expectOne(url(endpoints.events.submit));
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual(PROPOSAL);
+    post.flush({});
+
+    service.updateSubmission('e1', PROPOSAL).subscribe();
+    const patch = http.expectOne(url(endpoints.events.updateSubmission('e1')));
+    expect(patch.request.method).toBe('PATCH');
+    expect(patch.request.body).toEqual(PROPOSAL);
+    patch.flush({});
   });
 
   it('lists the admin\'s tab with its filters, the search trimmed', () => {
@@ -122,6 +154,7 @@ describe('EventManagementService', () => {
   it.each([
     ['admin', endpoints.admin.updateEventFlyer('e1')],
     ['organizer', endpoints.events.updateFlyer('e1')],
+    ['submitter', endpoints.events.updateFlyer('e1')],
   ] as const)('sends the %s\'s flyer as the "file" part', (scope, path) => {
     const file = new File(['flyer'], 'flyer.jpg', { type: 'image/jpeg' });
     service.uploadFlyer(scope, 'e1', file).subscribe();

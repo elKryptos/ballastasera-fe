@@ -77,12 +77,14 @@ export interface SuggestionDto {
   lookingForPartner: boolean;
 }
 
-export type NotificationType = 'NEW_FOLLOWER' | 'NEW_FRIEND' | 'INVITE';
+/** EVENT_APPROVED (communitySubmissions, D7): a night the user proposed is out; the actor is whoever
+ * published it, shown as Ballastasera. */
+export type NotificationType = 'NEW_FOLLOWER' | 'NEW_FRIEND' | 'INVITE' | 'EVENT_APPROVED';
 
 /** The fixed phrases of an invite: no free text, so nothing to moderate. */
 export type InvitePhrase = 'CI_VIENI' | 'ANDIAMO_INSIEME' | 'MI_ACCOMPAGNI' | 'TI_VA_DI_BALLARE';
 
-/** One of the bell's notices. The event's fields and the phrase only with INVITE. actor.relation is
+/** One of the bell's notices. The event's fields with INVITE and EVENT_APPROVED, the phrase with INVITE. actor.relation is
  * today's: once followed back, no more "Ricambia". */
 export interface NotificationDto {
   id: string;

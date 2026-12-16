@@ -1,0 +1,184 @@
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, of, startWith, tap } from 'rxjs';
+import { PROPOSED_VENUE_CHOICES, PROPOSED_VENUES_VIEW } from '../../core/config/venue-proposal';
+import { CityDto } from '../../core/models/city.model';
+import { VenueProposalDto } from '../../core/models/venue.model';
+import { AuthService } from '../../core/services/auth.service';
+import { CitiesService } from '../../core/services/cities.service';
+import { VenuesService } from '../../core/services/venues.service';
+import { apiErrorMessage, existingVenueId } from '../../core/utils/api-errors';
+import { PendingAction } from '../../core/utils/pending-action';
+import { sessionDraft } from '../../core/utils/session-draft';
+import { cityChoiceLabel, upcomingCityOf } from '../../core/utils/upcoming-city';
+import { ADDRESS_FIELDS } from '../../shared/address-search/address-fields';
+import { AddressSearch } from '../../shared/address-search/address-search';
+import { AuthModal } from '../../shared/auth-modal/auth-modal';
+import { ProposedVenueFields, proposedVenueControls, proposedVenueIdentity } from '../../shared/proposed-venue-fields/proposed-venue-fields';
+import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
+import { EVENT_MANAGEMENT_CONTEXT } from '../event-management/event-management.context';
+
+/** The refusals the backend gives a proposed venue, in the user's words (the duplicate is said apart). */
+const PROPOSAL_ERRORS = {
+  400: 'Controlla i dati del locale e riprova.',
+  403: 'Il tuo account non può segnalare locali.',
+  PENDING_VENUES_LIMIT: 'Hai già tanti locali in attesa: potrai segnalarne un altro appena ne controlliamo uno.',
+};
+
+/** The autocomplete writes null into its control when its text is emptied. */
+function addressGiven(control: AbstractControl<string | null>): ValidationErrors | null {
+  return (control.value ?? '').trim() ? null : { required: true };
+}
+
+type ProposalForm = VenueProposal['form'];
+
+/**
+ * «Segnala un locale» (D13, D18): a school or a venue missing from Ballastasera, born PENDING and
+ * public once the admin approves it. Its kind and its city may come in the link (?type=, ?city=).
+ * Filled in signed out too: Google is asked for only when it's sent (D19), the form kept meanwhile.
+ */
+@Component({
+  selector: 'app-venue-proposal',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    SidebarPushDirective,
+    ProposedVenueFields,
+    AddressSearch,
+    AuthModal,
+  ],
+  providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(VenueProposal).form.controls }],
+  host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
+  templateUrl: './venue-proposal.html',
+})
+export class VenueProposal {
+  protected readonly context = inject(EVENT_MANAGEMENT_CONTEXT);
+  private readonly auth = inject(AuthService);
+  private readonly venues = inject(VenuesService);
+  private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** ?type= and ?city=: what the link already knows (a school, the city in arrivo). */
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly draft = sessionDraft<ReturnType<ProposalForm['getRawValue']>>(
+    'ballastasera.venue-proposal-draft',
+    30 * 60 * 1000,
+  );
+
+  private readonly fb = inject(NonNullableFormBuilder);
+  readonly form = this.fb.group({
+    ...proposedVenueControls(this.fb),
+    cityId: ['' as number | '', [Validators.required]],
+    address: ['', [addressGiven, Validators.maxLength(150)]],
+    latitude: [null as number | null],
+    longitude: [null as number | null],
+  });
+  protected readonly controls = this.form.controls;
+  /** Active and in arrivo (D21), as for a night. With one, it's chosen. */
+  protected readonly cities = toSignal(
+    inject(CitiesService)
+      .getProposable()
+      .pipe(
+        tap((cities) => this.presetCity(cities)),
+        catchError(() => of<CityDto[]>([])),
+      ),
+    { initialValue: [] as CityDto[] },
+  );
+  private readonly cityId = toSignal(
+    this.controls.cityId.valueChanges.pipe(startWith(this.controls.cityId.value)),
+    { initialValue: this.controls.cityId.value },
+  );
+  /** One in arrivo is labelled so, and picked, said to wait for it (D21). */
+  protected readonly upcomingCity = computed(() => upcomingCityOf(this.cities(), this.cityId()));
+  protected readonly cityLabel = cityChoiceLabel;
+
+  protected readonly sending = new PendingAction();
+  protected readonly invalidOnSend = signal(false);
+  /** The venue was already on Ballastasera (the 409): its page, instead of a second one. */
+  protected readonly existing = signal<string | null>(null);
+  protected readonly signInOpen = signal(false);
+  protected readonly signInText =
+    'Accedi con Google per inviare il locale: lo teniamo da parte e lo inviamo appena entri. Niente password da ricordare.';
+
+  constructor() {
+    const type = this.query.get('type')?.toUpperCase();
+    const preset = PROPOSED_VENUE_CHOICES.find((choice) => choice.value === type);
+    if (preset) this.controls.type.setValue(preset.value);
+
+    // Back from signing in: the venue as it was left, sent at once.
+    const kept = this.auth.isAuthenticated() ? this.draft.take() : null;
+    if (kept) {
+      this.form.setValue(kept);
+      this.send();
+    }
+  }
+
+  protected send(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.invalidOnSend.set(true);
+      this.focusFirstInvalid();
+      return;
+    }
+    this.invalidOnSend.set(false);
+    this.existing.set(null);
+    if (!this.auth.isAuthenticated()) {
+      this.draft.keep(this.form.getRawValue());
+      this.signInOpen.set(true);
+      return;
+    }
+    this.sending.run(this.venues.propose(this.body()), {
+      next: () =>
+        this.router.navigate([this.context.basePath], {
+          queryParams: PROPOSED_VENUES_VIEW,
+          replaceUrl: true,
+        }),
+      errorMessage: (error) => {
+        const id = existingVenueId(error);
+        this.existing.set(id);
+        return id ? 'Questo locale c\'è già su Ballastasera.' : apiErrorMessage(error, PROPOSAL_ERRORS);
+      },
+    });
+  }
+
+  /** The dialog closed without leaving for Google: nothing to send on a later visit. */
+  protected signInOpenChanged(open: boolean): void {
+    this.signInOpen.set(open);
+    if (!open) this.draft.drop();
+  }
+
+  /** Back to this form after signing in: its draft waits there. Read when asked. */
+  protected signInReturnUrl(): string {
+    return this.router.url;
+  }
+
+  private body(): VenueProposalDto {
+    const value = this.form.getRawValue();
+    return {
+      ...proposedVenueIdentity(value),
+      cityId: value.cityId as number,
+      address: value.address.trim(),
+      latitude: value.latitude,
+      longitude: value.longitude,
+    };
+  }
+
+  /** The form is novalidate, so the browser doesn't take the user to what's missing: this does, and its
+   * error is read out with it. */
+  private focusFirstInvalid(): void {
+    const invalid = this.host.nativeElement.querySelector<HTMLElement>('form .ng-invalid');
+    const field = invalid?.matches('input, select, textarea')
+      ? invalid
+      : invalid?.querySelector<HTMLElement>('input, select, textarea, button');
+    field?.focus();
+  }
+
+  /** The city in the link (?city=), else the only one; never over one already chosen. */
+  private presetCity(cities: CityDto[]): void {
+    if (this.controls.cityId.value) return;
+    const wanted = Number(this.query.get('city'));
+    const city = cities.find((c) => c.id === wanted) ?? (cities.length === 1 ? cities[0] : null);
+    if (city) this.controls.cityId.setValue(city.id);
+  }
+}

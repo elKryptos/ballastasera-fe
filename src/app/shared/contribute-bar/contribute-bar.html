@@ -1,0 +1,20 @@
+@if (enabled) {
+<!-- Canvas «Colores» C: each tinted in its colour (text and edge too), its «+» in a filled circle and a
+    line saying what it's for. The night rose, the venue mint (the badge's pair, readable by day). -->
+<nav aria-label="Segnala" class="grid grid-cols-2 gap-2 @3xl:flex">
+  @for (choice of choices(); track choice.label) {
+  <a [routerLink]="choice.url" [queryParams]="choice.query" [class]="choice.tone"
+    class="flex h-14 min-w-0 items-center gap-2.5 rounded-[0.875rem] border px-3 no-underline @3xl:pr-5">
+    <span class="flex size-7 shrink-0 items-center justify-center rounded-full" [class]="choice.dot" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </span>
+    <span class="flex min-w-0 flex-col">
+      <span class="truncate text-[0.8125rem] font-extrabold">{{ choice.label }}</span>
+      <span class="truncate text-[0.6875rem] font-semibold text-(--ev-soft)">{{ choice.hint }}</span>
+    </span>
+  </a>
+  }
+</nav>
+}

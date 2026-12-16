@@ -1,0 +1,42 @@
+@if (loadFailed()) {
+<p class="text-sm text-(--ev-error)" role="alert">Non siamo riusciti a caricare i locali. Riprova tra poco.</p>
+} @else if (proposals(); as venues) {
+<div class="grid gap-2.5 @3xl:grid-cols-2 @6xl:grid-cols-3">
+  @for (venue of venues; track venue.id) {
+  <!-- The nights' card (managed-event-card): raised, 18 px. -->
+  <article class="flex items-start gap-3 rounded-[1.125rem] border border-line bg-(--ev-raised) p-3">
+    <div class="flex min-w-0 grow flex-col gap-0.75">
+      <h3 class="text-[0.9375rem] leading-tight font-extrabold">{{ venue.name }}</h3>
+      <p class="text-[0.8125rem] text-lead">{{ typeLabels[venue.type] }} · {{ addressPrimary(venue.address) }}</p>
+      @if (venue.status === 'PENDING') {
+      <span class="mt-0.5 self-start rounded-lg bg-bone/12 px-2 py-0.5 text-[0.6875rem] font-extrabold text-lead">In attesa</span>
+      } @else {
+      <span class="mt-0.5 self-start rounded-lg bg-mint/16 px-2 py-0.5 text-[0.6875rem] font-extrabold text-mint">Pubblicato</span>
+      }
+    </div>
+    @if (venue.status === 'PENDING') {
+    <button type="button" (click)="askToWithdraw(venue)"
+      class="h-11 shrink-0 cursor-pointer rounded-[0.875rem] border border-rose-lit/50 px-3.5 text-[0.8125rem] font-extrabold text-(--ev-like)">
+      Ritira<span class="sr-only"> {{ venue.name }}</span>
+    </button>
+    } @else {
+    <a [routerLink]="['/luogo', venue.id]"
+      class="flex h-11 shrink-0 items-center px-1 text-[0.8125rem] font-extrabold text-(--ev-like) no-underline">
+      Vedi ↗<span class="sr-only"> {{ venue.name }}</span>
+    </a>
+    }
+  </article>
+  } @empty {
+  <p class="rounded-[1.125rem] border border-dashed border-bone/20 px-4 py-6 text-center text-sm leading-[1.45] text-lead @3xl:col-span-full">
+    Nessun locale segnalato. Se una scuola o un locale dove si balla non c'è ancora, segnalalo.
+  </p>
+  }
+</div>
+} @else {
+<p class="text-sm text-lead" role="status">Carico i locali…</p>
+}
+
+<app-confirm-sheet titleId="confirm-withdraw-title" title="Ritirare il locale?"
+  [text]="'«' + (withdrawing()?.name ?? '') + '» non verrà controllato né pubblicato.'"
+  confirmLabel="Ritira il locale" tone="rose" [busy]="withdrawal.busy()" [error]="withdrawal.error()"
+  [open]="withdrawing() !== null" (openChange)="$event || withdrawing.set(null)" (confirmed)="withdraw()" />

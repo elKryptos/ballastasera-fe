@@ -22,8 +22,6 @@ import { HalloweenPumpkin } from '../season/halloween';
       [class]="wrap() ? 'md:flex-wrap' : ''"
       role="group"
       aria-label="Quando">
-      <!-- What a page puts before the days, in the same row (the Serate tab's Filtri). -->
-      <ng-content />
       @for (option of options(); track option.value) {
         <button
           type="button"

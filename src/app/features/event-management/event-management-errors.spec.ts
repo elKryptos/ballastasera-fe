@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { existingVenueId } from '../../core/utils/api-errors';
 import { eventErrorMessage } from './event-management-errors';
 
 function httpError(status: number, error: unknown): HttpErrorResponse {
@@ -40,5 +41,22 @@ describe('eventErrorMessage', () => {
   it('keeps the other statuses as they were', () => {
     expect(eventErrorMessage(httpError(403, {}))).toContain('Non puoi modificare questa serata');
     expect(eventErrorMessage(httpError(404, {}))).toContain('non esiste più');
+  });
+});
+
+describe('a proposed night\'s refusals', () => {
+  const duplicate = httpError(409, { details: 'Venue already exists', errors: { existingVenueId: 'v9' } });
+
+  it('reads the venue a new one duplicates, and says it was picked', () => {
+    expect(existingVenueId(duplicate)).toBe('v9');
+    expect(existingVenueId(httpError(409, { errors: { code: 'CITY_NOT_ACTIVE' } }))).toBeNull();
+    expect(existingVenueId(httpError(400, { errors: { existingVenueId: 'v9' } }))).toBeNull();
+    expect(eventErrorMessage(duplicate)).toContain('l\'abbiamo selezionato');
+  });
+
+  it('tells the nights\' limit from the venues\'', () => {
+    const limit = (code: string) => httpError(429, { errors: { code, limit: '5' } });
+    expect(eventErrorMessage(limit('PENDING_EVENTS_LIMIT'))).toContain('serate in attesa');
+    expect(eventErrorMessage(limit('PENDING_VENUES_LIMIT'))).toContain('locali in attesa');
   });
 });

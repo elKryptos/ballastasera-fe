@@ -195,6 +195,30 @@
 <!-- Users only, where Gestione stands for organizers and admins: the way in to becoming an organizer,
     or how their request is going. -->
 <ng-container *appRole="'USER'">
+  <!-- «Contribuisci» (D18): what's missing, sent by whoever dances, and where it stands. -->
+  @if (contributeEnabled) {
+  <div class="flex flex-col gap-0.5">
+    <h2 class="drawer-label">Contribuisci</h2>
+    <a class="drawer-item" [routerLink]="contributeUrls.night" routerLinkActive ariaCurrentWhenActive="page"
+      appRailTooltip="Segnala una serata">
+      <app-nav-icon name="pubblica" class="text-(--drawer-mint)" />
+      <span class="grow">Segnala una serata</span>
+    </a>
+    <a class="drawer-item" [routerLink]="contributeUrls.venue" routerLinkActive ariaCurrentWhenActive="page"
+      appRailTooltip="Segnala un locale">
+      <app-nav-icon name="scuole" class="text-(--drawer-yellow)" />
+      <span class="grow">Segnala un locale</span>
+    </a>
+    <a class="drawer-item" [routerLink]="contributeUrls.mine" routerLinkActive [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page" appRailTooltip="Le tue segnalazioni">
+      <app-nav-icon name="pubblicate" class="text-(--drawer-violet)" />
+      <span class="grow">Le tue segnalazioni</span>
+    </a>
+  </div>
+
+  <hr class="mx-1.5 border-(--drawer-rule)" />
+  }
+
   <div class="flex flex-col gap-1.5">
     <h2 class="drawer-label pb-0">Organizza</h2>
     <app-organizer-menu-card />
@@ -239,6 +263,20 @@
       </div>
       }
     </ng-container>
+    <!-- A venue missing from Ballastasera: for an organizer with no venue of their own too (D18). -->
+    @if (contributeEnabled) {
+    <a class="drawer-item" [routerLink]="contributeUrls.venue" routerLinkActive ariaCurrentWhenActive="page"
+      appRailTooltip="Segnala un locale">
+      <app-nav-icon name="scuole" class="text-(--drawer-yellow)" />
+      <span class="grow">Segnala un locale</span>
+    </a>
+    <!-- Where the venues they proposed stand: «Le tue segnalazioni», on its Locali. -->
+    <a class="drawer-item" [routerLink]="contributeUrls.mine" [queryParams]="proposedVenuesView" routerLinkActive
+      [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" appRailTooltip="Le tue segnalazioni">
+      <app-nav-icon name="pubblicate" class="text-(--drawer-violet)" />
+      <span class="grow">Le tue segnalazioni</span>
+    </a>
+    }
     <a *appRole="'ADMIN'" class="drawer-item" routerLink="/admin" routerLinkActive ariaCurrentWhenActive="page"
       appRailTooltip="Pannello admin">
       <app-nav-icon name="admin" class="text-(--drawer-yellow)" />

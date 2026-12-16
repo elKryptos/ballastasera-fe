@@ -31,8 +31,15 @@
       <app-time-select fieldId="editor-start" [control]="controls.start" />
     </div>
     <div class="flex flex-col gap-1.5">
-      <label for="editor-end" class="text-[0.8125rem] font-bold text-lead">Finisce alle *</label>
-      <app-time-select fieldId="editor-end" [control]="controls.end" />
+      <!-- A proposed night may not say when it ends (D20): its page shows the start only. -->
+      <label for="editor-end" class="text-[0.8125rem] font-bold text-lead">
+        @if (store.proposing()) {
+        Finisce alle <span class="font-medium text-muted">· se lo sai</span>
+        } @else {
+        Finisce alle *
+        }
+      </label>
+      <app-time-select fieldId="editor-end" [control]="controls.end" [emptyLabel]="store.proposing() ? 'Non lo so' : undefined" />
     </div>
   </div>
   }

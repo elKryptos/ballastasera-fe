@@ -6,7 +6,7 @@ import { isVenueBound } from '../../../core/config/organizer-types';
 import { EventDetailDto } from '../../../core/models/event.model';
 import { EventManagementService } from '../../../core/services/event-management.service';
 import { EventsService } from '../../../core/services/events.service';
-import { formatClock } from '../../../core/utils/event-format';
+import { formatClock, isOverAt } from '../../../core/utils/event-format';
 import { eventDayLabel } from '../../../core/utils/event-schedule';
 import { FilePreview } from '../../../core/utils/file-preview';
 import { PendingAction } from '../../../core/utils/pending-action';
@@ -14,8 +14,10 @@ import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.di
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { eventErrorMessage } from '../event-management-errors';
 import { EventStatusBadge } from '../event-status-badge/event-status-badge';
+import { lockedForSubmitter } from '../submitter-lock';
 import { ConfirmSheet } from '../../../shared/confirm-sheet/confirm-sheet';
 import { EventDangerZone } from './event-danger-zone/event-danger-zone';
+import { EventReview } from './event-review/event-review';
 import { EventDetailsSummary } from './event-details-summary/event-details-summary';
 import { FlyerCover } from './flyer-cover/flyer-cover';
 
@@ -38,6 +40,7 @@ const FLYER_UPLOAD_FAILED = 'Il flyer non è stato caricato. Prova con un JPG o 
     EventStatusBadge,
     EventDetailsSummary,
     EventDangerZone,
+    EventReview,
     ConfirmSheet,
   ],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
@@ -58,11 +61,29 @@ export class ManagedEvent {
   private readonly now = Date.now();
   protected readonly ended = computed(() => {
     const event = this.event();
-    return event !== null && new Date(event.endAt).getTime() <= this.now;
+    return event !== null && isOverAt(event, this.now);
   });
   protected readonly when = computed(() => {
     const event = this.event();
     return event ? `${eventDayLabel(event.startAt)} · ${formatClock(event.startAt)}` : '';
+  });
+
+  /** A night the user proposed and its organizer's owner has published (D6): theirs to manage now,
+   * shown here without any action. */
+  protected readonly readOnly = computed(() => {
+    const event = this.event();
+    return (
+      this.context.scope === 'submitter' && event !== null && lockedForSubmitter(event.status, !!event.organizer?.claimed)
+    );
+  });
+  /** A proposed night the admin or its organizer is to publish (or delete): «Da rivedere». */
+  protected readonly toReview = computed(
+    () => this.context.scope !== 'submitter' && this.event()?.status === 'PENDING' && !this.ended(),
+  );
+  /** Its public page answers only once it's out, cancelled ones included (D8): a waiting night isn't there. */
+  protected readonly isPublic = computed(() => {
+    const status = this.event()?.status;
+    return status === 'PUBLISHED' || status === 'CANCELLED';
   });
 
   /** D12, for a CLUB or a VENUE managing its own night: the form only offers its venues. */
@@ -117,7 +138,10 @@ export class ManagedEvent {
           processing
             ? timer(FLYER_POLL_MS, FLYER_POLL_MS).pipe(
                 take(FLYER_POLL_TRIES),
-                exhaustMap(() => this.events.getEventDetail(this.id).pipe(catchError(() => EMPTY))),
+                // With the token, as getManaged: a PENDING night is a 404 without it (D8).
+                exhaustMap(() =>
+                  this.events.getEventDetail(this.id, { withSession: true }).pipe(catchError(() => EMPTY)),
+                ),
               )
             : EMPTY,
         ),
@@ -160,7 +184,8 @@ export class ManagedEvent {
     });
   }
 
-  protected onCancelled(event: EventDetailDto): void {
+  /** Cancelled or published: the night as it is now. */
+  protected onStatusChanged(event: EventDetailDto): void {
     this.event.set(event);
   }
 

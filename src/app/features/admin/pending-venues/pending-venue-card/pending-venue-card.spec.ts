@@ -1,0 +1,55 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { VenueAdminDto } from '../../../../core/models/venue.model';
+import { AdminService } from '../../../../core/services/admin.service';
+import { PendingVenueCard } from './pending-venue-card';
+
+const VENUE = {
+  id: 'v1', name: 'Salsa Academy', type: 'SCHOOL', cityName: 'Milano', address: 'Via Roma 1', instagram: 'salsa_academy',
+  status: 'PENDING', createdBy: { displayName: 'Lucia' },
+} as unknown as VenueAdminDto;
+
+describe('PendingVenueCard', () => {
+  let fixture: ComponentFixture<PendingVenueCard>;
+  let reviewed: number;
+  const admin = { approveVenue: vi.fn(), deleteVenue: vi.fn() };
+
+  beforeEach(async () => {
+    admin.approveVenue.mockReset();
+    admin.deleteVenue.mockReset();
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AdminService, useValue: admin }] });
+    fixture = TestBed.createComponent(PendingVenueCard);
+    fixture.componentRef.setInput('venue', VENUE);
+    reviewed = 0;
+    fixture.componentInstance.reviewed.subscribe(() => reviewed++);
+    await fixture.whenStable();
+  });
+
+  const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  const page = () => fixture.componentInstance as unknown as { approve(): void; delete(): void };
+
+  it('shows what it is, where, and who sent it', () => {
+    expect(text()).toContain('Scuola · Milano');
+    expect(text()).toContain('@salsa_academy');
+    expect(text()).toContain('Segnalato da Lucia');
+    expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/admin/update-venue/v1"]')).not.toBeNull();
+  });
+
+  it('approves it, and the list lets it go', async () => {
+    admin.approveVenue.mockReturnValue(of({ ...VENUE, status: 'ACTIVE' }));
+    page().approve();
+    await fixture.whenStable();
+    expect(admin.approveVenue).toHaveBeenCalledWith('v1');
+    expect(reviewed).toBe(1);
+  });
+
+  it('keeps one with nights and says what to do (409)', async () => {
+    admin.deleteVenue.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    page().delete();
+    await fixture.whenStable();
+    expect(reviewed).toBe(0);
+    expect((fixture.componentInstance as unknown as { deleting: { error(): string } }).deleting.error()).toContain('Ha delle serate');
+  });
+});

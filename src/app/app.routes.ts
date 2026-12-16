@@ -118,6 +118,15 @@ export const routes: Routes = [
       },
 
       {
+        // The nights the user proposed, with the same pages: signed out too for a new one, the
+        // session is asked for when it's sent (the guards are in SUBMITTER_EVENT_ROUTES).
+        path: 'le-tue-segnalazioni',
+        canMatch: [featureFlagGuard(FEATURE_FLAGS.communitySubmissions)],
+        loadChildren: () =>
+          import('./features/event-management/event-management.routes').then((m) => m.SUBMITTER_EVENT_ROUTES),
+      },
+
+      {
         // Every night, for the admin: the same pages as serate-pubblicate.
         path: 'admin/serate',
         canMatch: [featureFlagGuard(FEATURE_FLAGS.eventManagementPage), roleGuard('ADMIN')],
@@ -292,6 +301,12 @@ export const routes: Routes = [
         loadComponent: loadPerson,
       },
 
+      {
+        // The venues users proposed on their own (communitySubmissions): «Approva», «Modifica», «Elimina».
+        path: 'admin/locali-da-rivedere',
+        canMatch: [featureFlagGuard(FEATURE_FLAGS.communitySubmissions), roleGuard('ADMIN')],
+        loadComponent: () => import('./features/admin/pending-venues/pending-venues').then((m) => m.PendingVenues),
+      },
       {
         // The reported profiles' queue (social): "Ignora" or "Banna".
         path: 'admin/segnalazioni',

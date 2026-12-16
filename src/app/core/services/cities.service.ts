@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { CityDto } from '../models/city.model';
-import { Observable, RetryConfig, retry, shareReplay, throwError, timer } from 'rxjs';
+import { Observable, RetryConfig, combineLatest, map, retry, shareReplay, throwError, timer } from 'rxjs';
 import { endpoints } from '../api/endpoints';
 import { publicApi } from '../interceptors/auth.interceptor';
 
@@ -38,5 +38,12 @@ export class CitiesService {
 
   getUpcoming(): Observable<CityDto[]> {
     return this.upcoming$;
+  }
+
+  /** Where a night can be proposed (D21): the active cities first, then those in arrivo, each by name as the
+   * backend sends them. One in arrivo keeps its nights waiting until the admin opens it, and they tell it's
+   * time to. */
+  getProposable(): Observable<CityDto[]> {
+    return combineLatest([this.cities$, this.upcoming$]).pipe(map(([active, upcoming]) => [...active, ...upcoming]));
   }
 }

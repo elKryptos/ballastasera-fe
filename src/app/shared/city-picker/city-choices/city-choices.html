@@ -57,5 +57,13 @@
 <section class="flex flex-col gap-1.5 border-t border-(--ev-edge) pt-3">
   <h3 class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-(--ev-soft) uppercase">Presto anche a</h3>
   <p class="text-sm leading-snug">{{ names }}.</p>
+  @if (contributeEnabled) {
+  <p class="text-[0.8125rem] leading-snug text-(--ev-soft)">
+    Conosci un locale o una serata lì?
+    <a [routerLink]="contributeUrls.venue" [queryParams]="upcomingCityQuery()" (click)="leave()"
+      class="font-bold text-mint">Segnala un locale</a>
+    o <a [routerLink]="contributeUrls.night" (click)="leave()" class="font-bold text-(--ev-like)">una serata</a>.
+  </p>
+  }
 </section>
 }

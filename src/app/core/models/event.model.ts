@@ -1,15 +1,16 @@
 import { OrganizerDetailDto } from "./organizer.model";
 import { SocialRelation } from "./social.model";
-import { VenueDetailDto } from "./venue.model";
+import { VenueDetailDto, VenueProposalDto } from "./venue.model";
 
 /** Mirrors EventType in the backend. CONGRESS and CONCERT are the special kinds (SPECIAL_EVENT_TYPES). */
 export type EventType = 'EVENT' | 'SCHOOL' | 'CLUB' | 'BAR' | 'RESTAURANT' | 'CONGRESS' | 'CONCERT';
 export type FlyerStatus = 'NONE' | 'PROCESSING' | 'READY' | 'FAILED';
 /** Mirrors EventStatus in the backend. A night is born PUBLISHED; a CANCELLED one stays online, marked as such. */
 export type EventStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'CANCELLED';
-/** Mirrors EventManagementTab in the backend, the tabs of the nights' management lists: UPCOMING and
- * CANCELLED hold the nights not over yet (endAt still ahead), PAST the ones over, whatever their status. */
-export type EventManagementTab = 'UPCOMING' | 'CANCELLED' | 'PAST';
+/** Mirrors EventManagementTab in the backend, the tabs of the nights' management lists: TO_REVIEW (the
+ * PENDING ones, proposed and waiting to be approved), UPCOMING and CANCELLED hold the nights not over yet
+ * (their end, or start + 4h without one, still ahead), PAST the ones over, whatever their status. */
+export type EventManagementTab = 'TO_REVIEW' | 'UPCOMING' | 'CANCELLED' | 'PAST';
 /** Mirrors java.time.DayOfWeek, used by EventSeries recurrence. */
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 
@@ -28,7 +29,7 @@ export interface EventCardDto {
   flyerUrl: string | null;
   eventType: EventType;
   startAt: string;
-  endAt: string;
+  endAt: string | null;
   liveNow: boolean;
   free: boolean;
   price: number | null;
@@ -48,6 +49,49 @@ export interface EventCardDto {
   goingAvatars?: string[];
   likesCount: number;
   status: EventStatus;
+  /** Who proposed it (communitySubmissions): the card's «Segnalata da». Null when an organizer or the
+   * admin created it, or when its author deleted their account. */
+  submittedBy: EventSubmitterDto | null;
+  /** Its venue is a proposed one, still PENDING: the admin approves it together with the night. */
+  venuePending: boolean;
+  /** Its organizer has an owner: whoever proposed it no longer manages it once it's published. */
+  organizerClaimed: boolean;
+}
+
+/** Who proposed a night (EventSubmitterDto in the backend): «Segnalata da» on its card and page. The
+ * same for every viewer, since the detail is cached: no relation, no follow button. */
+export interface EventSubmitterDto {
+  userId: string;
+  /** Null until they pick one: then the display name shows, linked to /persona/:id. */
+  username: string | null;
+  displayName: string;
+  avatarUrl: string | null;
+  /** False: a private profile, shown without a link. */
+  profilePublic: boolean;
+}
+
+/** Body of POST /rest/events/submissions and of PATCH /rest/events/submissions/{id}, a whole
+ * replacement: what's left null is saved null. Exactly one place: venueId, newVenue, or an address
+ * with cityId and a title. No organizer: the backend takes it from the venue. */
+export interface EventSubmissionDto {
+  venueId: string | null;
+  newVenue: VenueProposalDto | null;
+  cityId: number | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  /** Optional with a venue (its name then), required without. */
+  title: string | null;
+  /** Null takes it from the venue (EVENT without one); CONGRESS and CONCERT go to the admin's review. */
+  eventType: EventType | null;
+  startAt: string;
+  /** Optional: many don't know when it ends. */
+  endAt: string | null;
+  danceStyleIds: number[];
+  free: boolean;
+  /** Null and not free: «Prezzo non indicato». */
+  price: number | null;
+  description: string | null;
 }
 
 export interface EventCreateDto {
@@ -83,7 +127,7 @@ export interface EventDetailDto {
   flyerUrl: string | null;
   flyerStatus: FlyerStatus | null;
   startAt: string;
-  endAt: string;
+  endAt: string | null;
   liveNow: boolean;
   free: boolean;
   price: number | null;
@@ -102,6 +146,9 @@ export interface EventDetailDto {
    * Nested here its cityId and cityName come back null — the event's own
    * cityName is the one to read. */
   venue: VenueDetailDto | null;
+  /** Who proposed it: the «Segnalata da» chip. Null when an organizer or the admin created it, or
+   * when its author deleted their account. */
+  submittedBy: EventSubmitterDto | null;
   danceStyles: string[];
   likesCount: number;
   goingCount: number;

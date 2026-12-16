@@ -1,13 +1,20 @@
 <app-editor-section title="La serata" sectionId="editor-basics" [step]="1">
-  <app-request-field label="Titolo *" fieldId="editor-title" [control]="controls.title"
-    error="Inserisci il titolo (massimo 150 caratteri).">
-    <input id="editor-title" type="text" [formControl]="controls.title" maxlength="150" class="request-input" />
+  <app-request-field [label]="store.titleOptional() ? 'Titolo' : 'Titolo *'" fieldId="editor-title" [control]="controls.title"
+    error="Inserisci il titolo (massimo 150 caratteri)." [hint]="titleHint()">
+    <input id="editor-title" type="text" [formControl]="controls.title" maxlength="150" class="request-input"
+      [placeholder]="store.proposing() ? 'Es. Salsa al Tropical' : ''"
+      [attr.aria-describedby]="titleHint() ? 'editor-title-hint' : null" />
   </app-request-field>
 
   <div class="flex flex-col gap-1.5">
-    <span class="text-[0.8125rem] font-bold text-lead">Che tipo di serata *</span>
-    <app-choice-group label="Che tipo di serata" appearance="grid" [choices]="typeChoices()" [formControl]="controls.eventType" />
-    @if (store.venueEventType()) {
+    <span class="text-[0.8125rem] font-bold text-lead">{{ store.proposing() ? 'Tipo' : 'Che tipo di serata *' }}</span>
+    <app-choice-group label="Che tipo di serata" [appearance]="store.proposing() ? 'segmented' : 'grid'"
+      [choices]="typeChoices()" [formControl]="controls.eventType" />
+    @if (store.proposing()) {
+    @if (store.overDays()) {
+    <p class="text-[0.8125rem] leading-[1.4] text-muted">Un congresso dura più giorni: in «Quando» indica anche la fine.</p>
+    }
+    } @else if (store.venueEventType()) {
     <p class="text-[0.8125rem] leading-[1.4] text-muted">Il tipo lo prende dal locale scelto in «Dove».</p>
     } @else if (store.schoolEventTypes()) {
     <p class="text-[0.8125rem] leading-[1.4] text-muted">In una scuola: lezione o serata, scegli tu.</p>
@@ -26,7 +33,8 @@
 
   <div class="flex flex-col gap-1.5">
     <label for="editor-description" class="text-[0.8125rem] font-bold text-lead">Descrizione</label>
-    <textarea id="editor-description" rows="3" [formControl]="controls.description" maxlength="2000"
-      placeholder="DJ, scaletta, dress code, lezione prima della social…" class="request-input h-24!"></textarea>
+    <textarea id="editor-description" rows="3" [formControl]="controls.description" [maxlength]="descriptionMaxLength"
+      [placeholder]="store.proposing() ? 'Puoi incollare il testo del post di Instagram' : 'DJ, scaletta, dress code, lezione prima della social…'"
+      class="request-input h-24!"></textarea>
   </div>
 </app-editor-section>

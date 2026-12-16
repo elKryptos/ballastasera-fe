@@ -60,6 +60,8 @@ export class Notifications {
         const phrase = notice.phrase ? `«${INVITE_PHRASE_LABELS[notice.phrase]}» ` : '';
         return `${phrase}ti invita a ${notice.eventTitle}${when}`;
       }
+      case 'EVENT_APPROVED':
+        return `«${notice.eventTitle}» è stata pubblicata: grazie per averla segnalata · ${ago}`;
     }
   }
 

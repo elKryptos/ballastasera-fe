@@ -17,6 +17,9 @@ export class FlyerPicker {
   readonly removalPending = input(false);
   /** The saved flyer is still being converted: said instead of «Rimuovi», with the box disabled. */
   readonly processing = input(false);
+  /** Asked for rather than offered (a proposed night): never «Facoltativo», since a night with its
+   * flyer is seen far more. */
+  readonly invite = input(false);
   readonly fileSelected = output<File>();
   readonly removed = output<void>();
   readonly restored = output<void>();

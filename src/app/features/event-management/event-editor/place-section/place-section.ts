@@ -2,16 +2,17 @@ import { Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
-import { CityDto } from '../../../../core/models/city.model';
 import { VenuesSummaryDto } from '../../../../core/models/venue.model';
-import { CitiesService } from '../../../../core/services/cities.service';
 import { OrganizersService } from '../../../../core/services/organizers.service';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore, PlaceMode } from '../event-editor-form.store';
-import { AddressSearch } from './address-search/address-search';
+import { AddressSearch } from '../../../../shared/address-search/address-search';
+import { ADDRESS_FIELDS } from '../../../../shared/address-search/address-fields';
+import { NewVenueForm } from './new-venue-form/new-venue-form';
 import { OwnVenues } from './own-venues/own-venues';
 import { VenueSearch } from './venue-search/venue-search';
+import { cityChoiceLabel, upcomingCityOf } from '../../../../core/utils/upcoming-city';
 
 const PLACE_CHOICES: Choice<PlaceMode>[] = [
   { value: 'venue', label: 'In un locale' },
@@ -27,7 +28,9 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 @Component({
   selector: 'app-place-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch],
+  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm],
+  // "Altro indirizzo" and a venue being added write their address into the night's own fields.
+  providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(EventEditorFormStore).form.controls }],
   templateUrl: './place-section.html',
 })
 export class PlaceSection {
@@ -35,20 +38,17 @@ export class PlaceSection {
   protected readonly controls = this.store.form.controls;
   protected readonly placeChoices = PLACE_CHOICES;
 
-  protected readonly cities = toSignal(
-    inject(CitiesService)
-      .getCities()
-      .pipe(catchError(() => of<CityDto[]>([]))),
-    { initialValue: [] as CityDto[] },
-  );
   /** With a single city there's nothing to choose: it's already set. */
-  protected readonly chooseCity = computed(() => !this.store.venueBound() && this.cities().length > 1);
+  protected readonly chooseCity = computed(() => !this.store.venueBound() && this.store.cities().length > 1);
   /** The admin has no way to take a venue off a night: there, the night moves to another venue. */
   protected readonly canLeaveVenue = computed(
     () => !this.store.venueBound() && !(this.store.scope() === 'admin' && this.store.event()?.venue),
   );
-  /** The organizer's page, or the one the admin picked. */
-  protected readonly ownVenuesOf = computed(() => this.store.organizer()?.id ?? null);
+  /** The organizer's page, or the one the admin picked. Whoever proposes a night picks from the search
+   * only: the organizer an edited one comes with is the venue's, not theirs. */
+  protected readonly ownVenuesOf = computed(() =>
+    this.store.proposing() ? null : (this.store.organizer()?.id ?? null),
+  );
   private readonly organizers = inject(OrganizersService);
   /** The venue autoPick() put there: the admin's next organizer may replace it. */
   private autoPickedVenueId: string | null = null;
@@ -75,6 +75,9 @@ export class PlaceSection {
     this.controls.cityId.valueChanges.pipe(startWith(this.controls.cityId.value), map((id) => id || null)),
     { initialValue: null },
   );
+  /** Only whoever proposes a night sees the cities in arrivo (D21): one picked is said to wait for it. */
+  protected readonly upcomingCity = computed(() => upcomingCityOf(this.store.cities(), this.cityId()));
+  protected readonly cityLabel = cityChoiceLabel;
 
   protected readonly showErrors = toSignal(
     this.store.form.events.pipe(

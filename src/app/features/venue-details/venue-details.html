@@ -134,6 +134,16 @@
       class="mx-4 mt-5 rounded-[1.25rem] border border-(--ev-edge) bg-(--ev-surface) p-4.5 @5xl:mx-6 @5xl:max-w-[33rem]" />
     }
 
+    <!-- A night here that Ballastasera is missing (D18): the editor opens with this venue picked. -->
+    @if (contributeEnabled) {
+    <p class="mt-4 px-4 @5xl:max-w-xl @5xl:px-6">
+      <a [routerLink]="nightUrl" [queryParams]="{ venue: venue.id }"
+        class="flex h-11 items-center justify-center rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) px-4 text-[0.8125rem] font-extrabold text-(--ev-like) no-underline @5xl:inline-flex">
+        + Segnala una serata qui
+      </a>
+    </p>
+    }
+
     <!-- Two columns only with a "Chi siamo" to fill the left one; Dove alone
       keeps to a card's width. -->
     <div class="mt-7 flex flex-col gap-4 px-4 @5xl:px-0"

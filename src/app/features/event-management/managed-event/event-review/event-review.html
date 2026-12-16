@@ -1,0 +1,22 @@
+<h2 class="text-[0.9375rem] font-extrabold">Da rivedere</h2>
+<p class="text-[0.8125rem] leading-[1.45] text-lead">
+  @if (submitter(); as submitter) {
+  Segnalata da <b class="text-(--ev-text)">{{ submitter }}</b>.
+  } @else {
+  Segnalata da un account che non c'è più.
+  }
+  Controlla data, luogo e locandina: se c'è qualcosa da sistemare, modificala prima di pubblicarla.
+</p>
+@if (newVenue(); as venue) {
+<p class="text-[0.8125rem] leading-[1.45] text-lead">
+  <b class="text-amber">Locale nuovo:</b> {{ venue.name }}, {{ venue.address }}. Pubblicando la serata lo approvi anche,
+  e appare sulla mappa.
+</p>
+}
+@if (publishing.error(); as message) {
+<p class="text-[0.8125rem] text-(--ev-error)" role="alert">{{ message }}</p>
+}
+<button type="button" (click)="publish()" [disabled]="publishing.busy()"
+  class="h-11 cursor-pointer self-start rounded-[0.875rem] bg-rose px-5 text-sm font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50">
+  {{ publishing.busy() ? 'Pubblicazione…' : 'Pubblica la serata' }}
+</button>

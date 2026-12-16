@@ -31,6 +31,7 @@ import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { GoingChips } from '../going-chips/going-chips';
 import { SpecialSign } from '../special-sign/special-sign';
+import { CommunityMark } from '../../../shared/community-mark/community-mark';
 
 /** How far the row follows the finger, at most. */
 const MAX_PX = 150;
@@ -68,7 +69,18 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
  */
 @Component({
   selector: 'app-swipe-row',
-  imports: [RouterLink, EventPinIcon, EventPrice, GoBurst, GoingChips, GoingFaces, LiveBadge, SpecialNightPill, SpecialSign],
+  imports: [
+    RouterLink,
+    EventPinIcon,
+    EventPrice,
+    GoBurst,
+    GoingChips,
+    GoingFaces,
+    LiveBadge,
+    SpecialNightPill,
+    SpecialSign,
+    CommunityMark,
+  ],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
   // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip. data-kind and its

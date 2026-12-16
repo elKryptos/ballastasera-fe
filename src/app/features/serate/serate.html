@@ -16,24 +16,29 @@
     <h1 class="font-display text-[1.625rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
       Dove si balla <span class="text-rose">stasera</span>?
     </h1>
+    <!-- Filtri held in place, the days scrolling sideways beside it, as on /lista. -->
+    <div class="-mx-4 flex items-center @5xl:mx-0">
+      <div class="flex pl-4 @5xl:pl-0">
+        <button type="button"
+          class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-bold"
+          [class.border-(--ev-text)]="filterCount() > 0" (click)="filtersOpen.set(true)" aria-haspopup="dialog"
+          [attr.aria-label]="filterCount() ? 'Filtri, ' + filterCount() + ' attivi' : 'Filtri'">
+          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          Filtri
+          @if (filterCount()) {
+          <span class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose px-1 text-[0.6875rem] font-extrabold text-(--ev-on-rose)"
+            aria-hidden="true">{{ filterCount() }}</span>
+          }
+        </button>
+      </div>
+      <app-date-range-chips class="min-w-0 flex-1 [--ev-row-pad:0.75rem]" />
+    </div>
 
-    <!-- Filtri, then the days, in one row that scrolls sideways. -->
-    <app-date-range-chips class="-mx-4 [--ev-row-pad:1rem] @5xl:-mx-8 @5xl:[--ev-row-pad:2rem]">
-      <button type="button"
-        class="pointer-events-auto flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-(--ev-edge) bg-(--ev-surface) px-3 text-sm font-bold"
-        [class.border-(--ev-text)]="filterCount() > 0" (click)="filtersOpen.set(true)" aria-haspopup="dialog"
-        [attr.aria-label]="filterCount() ? 'Filtri, ' + filterCount() + ' attivi' : 'Filtri'">
-        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round" aria-hidden="true">
-          <path d="M4 6h16M7 12h10M10 18h4" />
-        </svg>
-        Filtri
-        @if (filterCount()) {
-        <span class="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose px-1 text-[0.6875rem] font-extrabold text-(--ev-on-rose)"
-          aria-hidden="true">{{ filterCount() }}</span>
-        }
-      </button>
-    </app-date-range-chips>
+    <!-- What's missing from the list, under the filters: they come first (D18). -->
+    <app-contribute-bar [cityId]="list.city()?.id ?? null" />
 
     <p class="sr-only" role="status">{{ list.hasData() ? list.countLabel() : '' }}</p>
 
@@ -116,6 +121,7 @@
       </button>
     </div>
     }
+    <app-missing-night-card class="mt-3" />
 
     @if (list.truncatedForRange()) {
     <p class="mt-2 text-center text-[0.8125rem] text-(--ev-soft)">

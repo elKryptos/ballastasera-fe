@@ -4,11 +4,16 @@
     <label for="editor-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
     <select id="editor-city" class="request-input" [formControl]="controls.cityId">
       <option [ngValue]="''" disabled>Scegli la città</option>
-      @for (city of cities(); track city.id) {
-      <option [ngValue]="city.id">{{ city.name }}</option>
+      @for (city of store.cities(); track city.id) {
+      <option [ngValue]="city.id">{{ cityLabel(city) }}</option>
       }
     </select>
   </div>
+  }
+  @if (upcomingCity(); as city) {
+  <p class="text-[0.8125rem] leading-snug text-muted" role="status">
+    {{ city.name }} è in arrivo: la serata resta in attesa e la pubblichiamo quando apriamo la città.
+  </p>
   }
 
   @if (canLeaveVenue()) {
@@ -35,6 +40,18 @@
     }
   </div>
   <p class="text-[0.8125rem] leading-[1.4] text-muted">Indirizzo, città e punto sulla mappa li prendiamo dal locale.</p>
+  <!-- A proposed night takes the venue's organizer (D3): who it'll be, once the venue's detail is in. -->
+  @if (store.proposing() && store.venueOrganizer(); as organizer) {
+  <p class="text-[0.8125rem] leading-[1.4] text-lead" role="status">
+    @if (organizer.name) {
+    Organizza: <b class="font-bold text-(--ev-text)">{{ organizer.name }}</b>
+    } @else {
+    Nessun organizzatore: risulterai tu come autore.
+    }
+  </p>
+  }
+  } @else if (store.addingVenue()) {
+  <app-new-venue-form />
   } @else {
   @if (showOwnVenues()) {
   <app-own-venues [venues]="ownVenues()" [required]="store.venueBound()" />
@@ -42,6 +59,13 @@
   @if (!store.venueBound()) {
   @if (cityId()) {
   <app-venue-search />
+  <!-- Under the search, not in its dropdown (a portal): always in reach, results or not (D13). -->
+  @if (store.proposing()) {
+  <button type="button" (click)="store.startAddingVenue()"
+    class="cursor-pointer self-start text-[0.8125rem] font-bold text-(--ev-link)">
+    Non trovi il locale? Aggiungilo
+  </button>
+  }
   } @else {
   <p class="text-[0.8125rem] text-muted">Scegli la città per cercare il locale.</p>
   }

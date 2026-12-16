@@ -67,6 +67,11 @@ export const FEATURE_FLAGS = {
    * home. Off, every page picks its city as before. Needs the backend's /users/me/city and
    * /cities/upcoming. */
   cityPicker: 'cityPicker',
+  /** "Segnala una serata / un locale" (segnala-serata-mvp-plan.md in the backend repo): anyone proposes a
+   * night or a venue, which the admin (or the night's organizer) publishes. /le-tue-segnalazioni, the
+   * entries on /serate, /lista and the menu, "Segnalata da" on the cards and the night's page, and the
+   * admin's queues. Needs the backend's /rest/events/submissions and /rest/venues/proposals. */
+  communitySubmissions: 'communitySubmissions',
 } as const;
 
 export type FeatureFlag = keyof typeof FEATURE_FLAGS;

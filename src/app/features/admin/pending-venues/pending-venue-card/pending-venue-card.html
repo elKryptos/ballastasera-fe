@@ -1,0 +1,40 @@
+@let venue = this.venue();
+<!-- A content card: its actions are separate native controls, in its footer. -->
+<article class="flex flex-col gap-2.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-3.5">
+  <h2 class="text-[0.9375rem] leading-tight font-extrabold">{{ venue.name }}</h2>
+  <div class="flex flex-col gap-0.75">
+    <p class="text-[0.8125rem] text-lead">{{ typeLabels[venue.type] }} · {{ venue.cityName }}</p>
+    <p class="text-[0.8125rem] text-lead">{{ venue.address }}</p>
+    @if (venue.instagram) {
+    <a [href]="'https://instagram.com/' + venue.instagram" target="_blank" rel="noopener"
+      class="self-start text-[0.8125rem] font-bold text-(--ev-link)">&#64;{{ venue.instagram }}</a>
+    }
+    <p class="text-xs text-muted">
+      Segnalato da {{ venue.createdBy?.displayName ?? 'un account che non c\'è più' }}
+    </p>
+  </div>
+
+  @if (approving.error(); as message) {
+  <p class="text-[0.8125rem] text-(--ev-error)" role="alert">{{ message }}</p>
+  }
+
+  <footer class="flex flex-wrap gap-2">
+    <button type="button" (click)="approve()" [disabled]="approving.busy()"
+      class="h-11 cursor-pointer rounded-[0.875rem] bg-rose px-4 text-sm font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50">
+      {{ approving.busy() ? 'Approvo…' : 'Approva' }}<span class="sr-only"> {{ venue.name }}</span>
+    </button>
+    <a [routerLink]="['/admin/update-venue', venue.id]"
+      class="flex h-11 items-center rounded-[0.875rem] border border-line px-4 text-sm font-bold text-(--ev-text) no-underline">
+      Modifica<span class="sr-only"> {{ venue.name }}</span>
+    </a>
+    <button type="button" (click)="askingDelete.set(true)"
+      class="h-11 cursor-pointer rounded-[0.875rem] border border-rose-lit/50 px-4 text-sm font-extrabold text-(--ev-like)">
+      Elimina<span class="sr-only"> {{ venue.name }}</span>
+    </button>
+  </footer>
+</article>
+
+<app-confirm-sheet [titleId]="'confirm-delete-venue-' + venue.id" title="Eliminare il locale?"
+  [text]="'«' + venue.name + '» sparisce: chi l\'ha segnalato non lo vedrà più tra le sue segnalazioni.'"
+  confirmLabel="Elimina il locale" tone="rose" [busy]="deleting.busy()" [error]="deleting.error()"
+  [open]="askingDelete()" (openChange)="askingDelete.set($event)" (confirmed)="delete()" />

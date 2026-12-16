@@ -36,6 +36,7 @@ const featureFlags: Record<FeatureFlag, boolean> = {
   dancerProfile: true,
   social: true,
   cityPicker: true,
+  communitySubmissions: true,
 };
 
 export const environment = {

@@ -1,3 +1,5 @@
+import type { RequesterDto } from './organizer-request.model';
+
 /** Mirrors VenueType in the backend: the place's own type, independent of any organizer. */
 export type VenueType = 'SCHOOL' | 'CLUB' | 'BAR' | 'RESTAURANT' | 'OTHER';
 
@@ -29,6 +31,34 @@ export interface VenueDetailDto {
   logoUrl: string | null;
   createdAt: string;
   updatedAt: string;
+  /** PENDING: proposed by a user and not public yet. The public endpoints only return ACTIVE ones. */
+  status: VenueStatus;
+}
+
+/** Mirrors VenueStatus in the backend. */
+export type VenueStatus = 'PENDING' | 'ACTIVE';
+
+/** A venue as the admin sees it (GET /rest/admin/venues and /{id}): who created it, the user who
+ * proposed it or the admin who added it. Null when that account was deleted. */
+export interface VenueAdminDto extends VenueDetailDto {
+  createdBy: RequesterDto | null;
+}
+
+/** Body of POST /rest/venues/proposals, and the newVenue of a proposed night: born PENDING. One
+ * with the same name already PENDING in the city is reused (200); an ACTIVE one answers 409 with
+ * its existingVenueId. */
+export interface VenueProposalDto {
+  /** Upcoming cities too. */
+  cityId: number;
+  name: string;
+  /** SCHOOL, CLUB, BAR or RESTAURANT: OTHER isn't offered. */
+  type: Exclude<VenueType, 'OTHER'>;
+  address: string;
+  /** From address-search; missing, the backend geocodes the address. */
+  latitude: number | null;
+  longitude: number | null;
+  /** The handle only, no @ nor URL. */
+  instagram: string | null;
 }
 
 export interface VenueCreateDto {

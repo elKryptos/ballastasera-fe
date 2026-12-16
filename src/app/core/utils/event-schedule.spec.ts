@@ -10,6 +10,7 @@ import {
   scheduleEndNote,
   scheduleOf,
   scheduleRange,
+  scheduleStart,
   timeSlots,
 } from './event-schedule';
 
@@ -46,6 +47,7 @@ describe('event schedule', () => {
   it("names the end's day only when it runs over days", () => {
     expect(eventTimeSpan(scheduleRange(overnight)!)).toBe('Sab 14 nov, 21:30 – 02:00');
     expect(eventTimeSpan(scheduleRange(overDays)!)).toBe('Ven 13 nov, 18:00 – Dom 15 nov, 09:00');
+    expect(eventTimeSpan({ startAt: scheduleRange(overnight)!.startAt, endAt: null })).toBe('Sab 14 nov, 21:30');
   });
 
   it('has no range while a part is missing', () => {
@@ -56,6 +58,14 @@ describe('event schedule', () => {
   it('reads a saved night back into the same fields', () => {
     const range = scheduleRange(overnight)!;
     expect(scheduleOf(range.startAt, range.endAt)).toEqual(overnight);
+  });
+
+  it('has a start without an end, for a proposed night that doesn\'t say when it ends', () => {
+    const noEnd = { ...evening, end: '' };
+    expect(scheduleRange(noEnd)).toBeNull();
+    expect(scheduleStart(noEnd)).toBe(scheduleRange(evening)!.startAt);
+    expect(scheduleStart({ ...noEnd, start: '' })).toBeNull();
+    expect(scheduleOf(scheduleStart(noEnd)!, null)).toEqual(noEnd);
   });
 
   it('says when an overnight night ends, and nothing for one that ends the same day', () => {

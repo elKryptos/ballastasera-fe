@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { Subject, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Subject, catchError, filter, forkJoin, map, of, switchMap, take } from 'rxjs';
 import { CityDto } from '../../../core/models/city.model';
 import { EventCardDto, EventManagementTab } from '../../../core/models/event.model';
 import { OrganizerAdminDto } from '../../../core/models/organizer.model';
@@ -12,28 +12,40 @@ import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.di
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { EventSearch } from './event-search/event-search';
 import { ManagedEventCard } from './managed-event-card/managed-event-card';
-import { ManagementTabs } from './management-tabs/management-tabs';
+import { MANAGEMENT_TABS, ManagementTabs } from './management-tabs/management-tabs';
 import { OrganizerFilter } from './organizer-filter/organizer-filter';
+import { ProposedVenues } from './proposed-venues/proposed-venues';
+import { PROPOSED_VENUES_VIEW } from '../../../core/config/venue-proposal';
 
 const PAGE_SIZE = 20;
-const TABS: EventManagementTab[] = ['UPCOMING', 'CANCELLED', 'PAST'];
 
-/** What an empty tab says. */
+/** What an empty tab says. TO_REVIEW: as the reviewers see it (whoever proposed them: EMPTY_WAITING). */
 const EMPTY_TAB: Record<EventManagementTab, string> = {
+  TO_REVIEW: 'Niente da rivedere: qui arrivano le serate segnalate da chi balla, da pubblicare o eliminare.',
   UPCOMING: 'Nessuna serata in programma.',
   CANCELLED: 'Nessuna serata annullata. Se una salta, annullala dalla sua pagina: chi aveva detto «ci vado» lo vede subito.',
   PAST: 'Nessuna serata passata.',
 };
+const EMPTY_WAITING = 'Nessuna serata in attesa. Quelle che segnali restano qui finché non le controlliamo.';
 
 /**
  * The nights' list, as on the canvas: "Serate" for the admin (AdminSerate: every night, a search,
  * the organizer filter and "Nuova serata" at the bottom) and "Serate pubblicate" for the organizer
- * (SeratePubblicate: their own, "Pubblica una serata" on top). Three tabs with their counts, and
- * "Carica altre" for the next page. Each card opens the night's page.
+ * (SeratePubblicate: their own, "Pubblica una serata" on top), and «Le tue segnalazioni» for whoever
+ * proposes them, with the venues they proposed beside. Its tabs with their counts, and "Carica altre"
+ * for the next page. Each card opens the night's page.
  */
 @Component({
   selector: 'app-managed-events',
-  imports: [RouterLink, SidebarPushDirective, EventSearch, OrganizerFilter, ManagedEventCard, ManagementTabs],
+  imports: [
+    RouterLink,
+    SidebarPushDirective,
+    EventSearch,
+    OrganizerFilter,
+    ManagedEventCard,
+    ManagementTabs,
+    ProposedVenues,
+  ],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },
   templateUrl: './managed-events.html',
 })
@@ -43,15 +55,30 @@ export class ManagedEvents {
   private readonly organizers = inject(OrganizersService);
 
   protected readonly isAdmin = this.context.scope === 'admin';
+  /** «Le tue segnalazioni»: the nights the user proposed, not a page of theirs. */
+  protected readonly proposing = this.context.scope === 'submitter';
+  /** Its nights or the venues it proposed (?vista=locali): in the link, so «Segnala un locale» lands on them. */
+  protected readonly showingVenues = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((query) => this.proposing && query.get('vista') === PROPOSED_VENUES_VIEW.vista)),
+    { initialValue: false },
+  );
+  protected readonly views = computed(() => [
+    { label: 'Serate', query: {}, current: !this.showingVenues() },
+    { label: 'Locali', query: PROPOSED_VENUES_VIEW, current: this.showingVenues() },
+  ]);
   /** The organizer's page, named over the heading. */
   protected readonly organizer = this.organizers.myOrganizer;
-  protected readonly tab = signal<EventManagementTab>('UPCOMING');
+  /** This list's tabs (MANAGEMENT_TABS), the first one open. */
+  protected readonly tabs = MANAGEMENT_TABS[this.context.scope];
+  protected readonly tab = signal<EventManagementTab>(this.tabs[0].tab);
   protected readonly events = signal<EventCardDto[]>([]);
   protected readonly counts = signal<Partial<Record<EventManagementTab, number>>>({});
   protected readonly loading = signal(true);
   protected readonly loadFailed = signal(false);
   protected readonly hasMore = signal(false);
-  protected readonly emptyText = EMPTY_TAB;
+  protected readonly emptyText = computed(() =>
+    this.proposing && this.tab() === 'TO_REVIEW' ? EMPTY_WAITING : EMPTY_TAB[this.tab()],
+  );
   /** When the list was loaded: tells the nights that are over. */
   protected readonly now = Date.now();
 
@@ -95,7 +122,7 @@ export class ManagedEvents {
       .pipe(
         switchMap(() =>
           forkJoin(
-            TABS.map((tab) =>
+            this.tabs.map(({ tab }) =>
               this.service.list(this.context.scope, tab, 0, 1, this.filters()).pipe(
                 map((result) => result.page.totalElements),
                 catchError(() => of(undefined)),
@@ -105,11 +132,16 @@ export class ManagedEvents {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((totals) => this.counts.set(Object.fromEntries(TABS.map((tab, i) => [tab, totals[i]]))));
+      .subscribe((totals) => this.counts.set(Object.fromEntries(this.tabs.map(({ tab }, i) => [tab, totals[i]]))));
 
-    if (!this.isAdmin) this.organizers.ensureMine().pipe(catchError(() => of(null))).subscribe();
-    this.load();
-    this.recount$.next();
+    if (this.context.scope === 'organizer') this.organizers.ensureMine().pipe(catchError(() => of(null))).subscribe();
+    // The nights load the first time they show: «Locali» opened first asks only for its venues.
+    toObservable(this.showingVenues)
+      .pipe(
+        filter((venues) => !venues),
+        take(1),
+      )
+      .subscribe(() => this.refilter());
   }
 
   protected selectTab(tab: EventManagementTab): void {

@@ -389,7 +389,12 @@ describe('EventEditorFormStore', () => {
     });
 
     it('sends the place with a point typed by hand', () => {
-      store.setSpot({ lat: 45.5, lng: 9.2 });
+      // As app-spot-field writes it: changed by hand.
+      const { latitude, longitude } = store.form.controls;
+      latitude.setValue(45.5);
+      longitude.setValue(9.2);
+      latitude.markAsDirty();
+      longitude.markAsDirty();
       expect(store.updateBody()).toEqual(expect.objectContaining({ latitude: 45.5, longitude: 9.2, address: VENUE.address }));
     });
 
@@ -399,6 +404,177 @@ describe('EventEditorFormStore', () => {
       store.form.controls.placeMode.markAsDirty();
       expect(store.removesVenue()).toBe(true);
       expect(store.updateBody().venueId).toBeUndefined();
+    });
+  });
+
+  describe('a proposed night (submitter)', () => {
+    /** What whoever proposes a night fills in at a venue: no title, no end. */
+    const fillProposal = () => {
+      store.form.patchValue({ danceStyleIds: [1], schedule: { date: FUTURE_DAY, start: '21:30' } });
+      store.form.controls.schedule.controls.date.markAsDirty();
+      store.pickVenue(VENUE);
+      TestBed.tick();
+    };
+
+    beforeEach(() => store.startCreate('submitter', null, [MILANO]));
+
+    it('needs no organizer, and takes none of the venue\'s contacts', () => {
+      fillProposal();
+      expect(store.form.controls.organizerId.disabled).toBe(true);
+      expect(store.form.controls.whatsapp.value).toBe('');
+      expect(store.form.valid).toBe(true);
+    });
+
+    it('is sent whole at a venue, without a title nor an end', () => {
+      fillProposal();
+      const body = store.submissionBody();
+      expect(body).toEqual(expect.objectContaining({
+        venueId: 'v1',
+        newVenue: null,
+        cityId: null,
+        address: null,
+        title: null,
+        eventType: null,
+        endAt: null,
+        free: true,
+        price: null,
+        description: null,
+        danceStyleIds: [1],
+      }));
+      expect(new Date(body.startAt).getHours()).toBe(21);
+    });
+
+    it('needs a title at an address of its own, with its city and its point', () => {
+      fillProposal();
+      store.form.patchValue({ placeMode: 'address', address: ' Piazza Duomo ', latitude: 45.46, longitude: 9.19 });
+      TestBed.tick();
+      expect(store.form.controls.title.hasError('required')).toBe(true);
+      store.form.controls.title.setValue('Salsa in piazza');
+      expect(store.form.valid).toBe(true);
+      expect(store.submissionBody()).toEqual(expect.objectContaining({
+        venueId: null,
+        cityId: 1,
+        address: 'Piazza Duomo',
+        latitude: 45.46,
+        title: 'Salsa in piazza',
+      }));
+    });
+
+    it('may be a congress, which needs its end', () => {
+      fillProposal();
+      store.form.controls.eventType.setValue('CONGRESS');
+      TestBed.tick();
+      expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS', 'CONCERT']);
+      expect(store.form.controls.schedule.controls.end.hasError('required')).toBe(true);
+    });
+
+    it('is a «Serata» of the venue\'s kind, a social anywhere else, at a school too', () => {
+      fillProposal();
+      expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS', 'CONCERT']);
+      store.pickVenue({ ...VENUE, id: 'v2', type: 'SCHOOL' });
+      TestBed.tick();
+      expect(store.allowedKinds()[0]).toBe('EVENT');
+      expect(store.form.controls.eventType.value).toBe('EVENT');
+      store.form.controls.eventType.setValue('CONCERT');
+      store.form.controls.placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.form.controls.eventType.value).toBe('CONCERT');
+    });
+
+    it('says who organizes at the venue, and leaves the title to it only there', () => {
+      expect(store.cities()).toEqual([MILANO]);
+      fillProposal();
+      expect(store.titleOptional()).toBe(true);
+      expect(store.venueOrganizer()).not.toBeNull();
+      expect(store.venueOrganizer()?.name).toBeFalsy();
+      store.clearVenue();
+      expect(store.venueOrganizer()).toBeNull();
+      store.form.controls.placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.titleOptional()).toBe(false);
+    });
+
+    it('sends a venue missing from the search as newVenue, with the city and the address', () => {
+      fillProposal();
+      store.startAddingVenue();
+      expect(store.venue()).toBeNull();
+      expect(store.form.controls.address.value).toBe('');
+      expect(store.form.hasError('addressRequired')).toBe(true);
+      store.form.controls.newVenue.setValue({ type: 'BAR', name: ' Bar Sport ', instagram: '@bar.sport' });
+      store.form.patchValue({ address: 'Via Roma 1, Milano', latitude: 45.47, longitude: 9.18 });
+      expect(store.form.valid).toBe(true);
+      expect(store.submissionBody()).toEqual(expect.objectContaining({
+        venueId: null,
+        cityId: null,
+        address: null,
+        eventType: null,
+        newVenue: {
+          cityId: 1,
+          name: 'Bar Sport',
+          type: 'BAR',
+          address: 'Via Roma 1, Milano',
+          latitude: 45.47,
+          longitude: 9.18,
+          instagram: 'bar.sport',
+        },
+      }));
+    });
+
+    it('stops adding a venue on «Annulla», on "Altro indirizzo" and when the one already there is picked', () => {
+      fillProposal();
+      store.startAddingVenue();
+      store.stopAddingVenue();
+      expect(store.form.controls.newVenue.disabled).toBe(true);
+      expect(store.form.hasError('venueRequired')).toBe(true);
+
+      store.startAddingVenue();
+      store.form.controls.placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.addingVenue()).toBe(false);
+
+      store.form.controls.placeMode.setValue('venue');
+      store.startAddingVenue();
+      store.pickVenue(VENUE);
+      expect(store.addingVenue()).toBe(false);
+      expect(store.submissionBody()).toEqual(expect.objectContaining({ venueId: 'v1', newVenue: null }));
+    });
+
+    it('comes back whole from a draft kept for the sign-in, a venue being added too', () => {
+      fillProposal();
+      store.form.controls.title.setValue('Salsa al Tropical');
+      const atVenue = JSON.parse(JSON.stringify(store.draft()));
+      const sentAtVenue = store.submissionBody();
+      store.startAddingVenue();
+      store.form.controls.newVenue.setValue({ type: 'BAR', name: 'Bar Sport', instagram: '' });
+      store.form.patchValue({ address: 'Via Roma 1, Milano' });
+      const adding = JSON.parse(JSON.stringify(store.draft()));
+
+      const fresh = TestBed.runInInjectionContext(() => new EventEditorFormStore());
+      fresh.startCreate('submitter', null, [MILANO]);
+      fresh.restoreDraft(atVenue);
+      TestBed.tick();
+      expect(fresh.submissionBody()).toEqual(sentAtVenue);
+      expect(fresh.venue()?.id).toBe('v1');
+      expect(fresh.form.valid).toBe(true);
+
+      const again = TestBed.runInInjectionContext(() => new EventEditorFormStore());
+      again.startCreate('submitter', null, [MILANO]);
+      again.restoreDraft(adding);
+      expect(again.addingVenue()).toBe(true);
+      expect(again.submissionBody().newVenue).toEqual(expect.objectContaining({ name: 'Bar Sport', type: 'BAR' }));
+    });
+
+    it('keeps «Non lo so» as paid with no price', () => {
+      fillProposal();
+      store.form.controls.entry.setValue('unknown');
+      expect(store.submissionBody()).toEqual(expect.objectContaining({ free: false, price: null }));
+    });
+
+    it('opens without an end when it was saved without one', () => {
+      store.startEdit('submitter', { ...EVENT, endAt: null } as unknown as EventDetailDto, [MILANO], STYLES);
+      TestBed.tick();
+      expect(store.form.controls.schedule.controls.end.value).toBe('');
+      expect(store.submissionBody().endAt).toBeNull();
     });
   });
 });

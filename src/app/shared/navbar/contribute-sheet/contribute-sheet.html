@@ -1,0 +1,20 @@
+<app-sheet [(open)]="open" title="Cosa vuoi segnalare?">
+  <ul class="flex flex-col gap-2.5">
+    @for (choice of choices; track choice.url) {
+    <li>
+      <!-- An 18 px card, raised: the whole of it is the link. -->
+      <a [routerLink]="choice.url" (click)="open.set(false)"
+        class="flex items-center gap-3 rounded-[1.125rem] border border-(--ev-edge) bg-(--ev-raised) px-4 py-3.5 text-(--ev-text) no-underline">
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="text-[0.9375rem] font-extrabold" [class]="choice.tone">{{ choice.title }}</span>
+          <span class="text-[0.8125rem] leading-snug text-(--ev-soft)">{{ choice.text }}</span>
+        </span>
+        <svg viewBox="0 0 24 24" class="size-4.5 shrink-0 text-(--ev-soft)" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </a>
+    </li>
+    }
+  </ul>
+</app-sheet>

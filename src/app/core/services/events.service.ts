@@ -33,8 +33,13 @@ export class EventsService {
     return this.http.get<MapEventsDto>(this.baseUrl, { params, context: publicApi() });
   }
 
-  getEventDetail(id: string): Observable<EventDetailDto> {
-    return this.http.get<EventDetailDto>(`${environment.apiUrl}${endpoints.events.detail(id)}`, { context: publicApi() });
+  /** Public, without the token (no CORS preflight, no user lookup), as the night's page asks for it.
+   * withSession sends it: a PENDING or DRAFT night only opens for who proposed it, its organizer's
+   * owner and the admin, so the management pages ask that way (D8). */
+  getEventDetail(id: string, { withSession = false } = {}): Observable<EventDetailDto> {
+    return this.http.get<EventDetailDto>(`${environment.apiUrl}${endpoints.events.detail(id)}`, {
+      context: withSession ? undefined : publicApi(),
+    });
   }
 
   /** Who's going, public profiles only, `size` at a time (`page` counts from 0): the first

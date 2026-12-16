@@ -7,7 +7,7 @@ import { SpringPage } from '../models/page.model';
 import { environment } from '../../../environments/environment';
 import { endpoints } from '../api/endpoints';
 import { EventCardDto, EventCreateDto, EventDetailDto, EventSeriesCreateDto, EventSeriesDetailDto, EventSeriesGenerateOccurrencesDto } from '../models/event.model';
-import { VenueCreateDto, VenueDetailDto, VenueUpdateDto } from '../models/venue.model';
+import { VenueAdminDto, VenueCreateDto, VenueDetailDto, VenueStatus, VenueUpdateDto } from '../models/venue.model';
 
 @Service()
 export class AdminService {
@@ -91,6 +91,23 @@ export class AdminService {
 
   deleteVenueLogo(id: string): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}${endpoints.admin.deleteVenueLogo(id)}`);
+  }
+
+  /** «Locali da rivedere» with PENDING: the proposed venues, oldest first. Not paged: 3 at most per user. */
+  getVenuesByStatus(status: VenueStatus): Observable<VenueAdminDto[]> {
+    const params = new HttpParams().set('status', status);
+    return this.http.get<VenueAdminDto[]>(`${environment.apiUrl}${endpoints.admin.venues}`, { params });
+  }
+
+  /** A venue in any status: the public detail answers 404 to a proposed one. */
+  getVenue(id: string): Observable<VenueAdminDto> {
+    return this.http.get<VenueAdminDto>(`${environment.apiUrl}${endpoints.admin.venue(id)}`);
+  }
+
+  /** A proposed venue out: PENDING to ACTIVE, on the search, the map and /scuole (D16). Refusing it is
+   * deleteVenue. */
+  approveVenue(id: string): Observable<VenueAdminDto> {
+    return this.http.patch<VenueAdminDto>(`${environment.apiUrl}${endpoints.admin.approveVenue(id)}`, null);
   }
 
   /** Oldest first while pending, latest reviewed first otherwise: the backend sorts them. */

@@ -11,7 +11,7 @@ import { EventType } from '../models/event.model';
 import { nightSpanLabel } from './event-filters';
 import { formatClock } from './event-format';
 
-type SpecialNight = { eventType: EventType; startAt: string; endAt: string };
+type SpecialNight = { eventType: EventType; startAt: string; endAt: string | null };
 
 /** Each special kind's look in a list, worked out once: what its card (or its Serate row) sets as its
  * style — its pin's gradient (--special-from, --special-to: its glow, its row's colours), its ring

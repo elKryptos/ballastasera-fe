@@ -13,7 +13,7 @@
     </a>
 
     <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
-      {{ eventId ? 'Modifica serata' : 'Nuova serata' }}
+      {{ eventId ? 'Modifica serata' : proposing ? 'Segnala una serata' : 'Nuova serata' }}
     </h1>
 
     @if (!loaded()) {
@@ -22,10 +22,14 @@
     <p class="mt-6 text-sm text-(--ev-error)" role="alert">Non siamo riusciti a caricare la serata. Riprova tra poco.</p>
     } @else if (missing()) {
     <p class="mt-6 text-sm text-(--ev-error)" role="alert">Questa serata non esiste più.</p>
+    } @else if (locked()) {
+    <p class="mt-6 text-[0.9375rem] leading-[1.45] text-lead" role="status">Questa serata ora la gestisce il suo organizzatore: non puoi più modificarla.</p>
     } @else if (noOrganizer()) {
     <p class="mt-4 text-[0.9375rem] text-lead">Per pubblicare una serata ti serve una pagina da organizzatore.</p>
     } @else {
-    <p class="mt-2 text-[0.9375rem] leading-[1.45] text-lead">Cinque blocchi brevi. I campi con * sono obbligatori.</p>
+    <p class="mt-2 text-[0.9375rem] leading-[1.45] text-lead">
+      {{ proposing ? 'Pochi dati: il resto lo prende dal locale.' : 'Cinque blocchi brevi.' }} I campi con * sono obbligatori.
+    </p>
 
     <form class="mt-3.5 flex flex-col" novalidate [formGroup]="store.form" (ngSubmit)="save()">
       <div class="flex flex-col gap-3.5 @3xl:block @3xl:columns-2 @3xl:gap-4 @3xl:*:mb-4 @3xl:*:break-inside-avoid">
@@ -35,12 +39,14 @@
         <app-flyer-picker [previewUrl]="flyerShown()" [disabled]="saving.busy() || flyerProcessing()"
           [processing]="flyerProcessing()" [removable]="flyerRemovable()" [removalPending]="flyerRemoval()"
           (fileSelected)="pickFlyer($event)" (removed)="removeFlyer()"
-          (restored)="restoreFlyer()" />
+          (restored)="restoreFlyer()" [invite]="proposing" />
         <app-basics-section />
         <app-schedule-section />
         <app-place-section />
         <app-entry-section />
+        @if (!proposing) {
         <app-contacts-section />
+        }
       </div>
 
       <!-- The canvas's bottom bar, over a fade: the button always in reach. -->
@@ -52,10 +58,16 @@
         }
         <button type="submit" [disabled]="saving.busy()"
           class="h-13 cursor-pointer rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50 @3xl:w-80">
-          {{ saving.busy() ? 'Salvataggio…' : eventId ? 'Salva le modifiche' : 'Pubblica serata' }}
+          {{ saving.busy() ? 'Salvataggio…' : eventId ? 'Salva le modifiche' : proposing ? 'Invia la serata' : 'Pubblica serata' }}
         </button>
       </div>
     </form>
     }
   </div>
 </main>
+
+@if (proposing) {
+<!-- D19: Google is asked for only when the night is sent. -->
+<app-auth-modal [open]="signInOpen()" (openChange)="signInOpenChanged($event)" [text]="signInText"
+  [returnUrl]="signInReturnUrl()" />
+}

@@ -1,0 +1,19 @@
+@let controls = this.controls();
+<div class="flex flex-col gap-1.5">
+  <span class="text-[0.8125rem] font-bold text-lead">Che cos'è *</span>
+  <app-choice-group label="Che cos'è" appearance="grid" [choices]="typeChoices" [formControl]="controls.type" />
+  @if (controls.type.invalid && controls.type.touched) {
+  <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli che cos'è.</p>
+  }
+</div>
+
+<app-request-field label="Nome *" [fieldId]="fieldId() + '-name'" [control]="controls.name"
+  error="Inserisci il nome (massimo 100 caratteri).">
+  <input [id]="fieldId() + '-name'" type="text" [formControl]="controls.name" maxlength="100" class="request-input"
+    autocomplete="off" [attr.aria-invalid]="controls.name.invalid && controls.name.touched" />
+</app-request-field>
+
+<app-request-field label="Instagram" [fieldId]="fieldId() + '-instagram'" [control]="controls.instagram" [optional]="true"
+  error="Inserisci il nome del profilo Instagram, senza spazi.">
+  <app-instagram-input [fieldId]="fieldId() + '-instagram'" [control]="controls.instagram" />
+</app-request-field>

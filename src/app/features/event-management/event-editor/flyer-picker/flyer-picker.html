@@ -17,7 +17,7 @@
 </label>
 
 <div class="flex min-w-0 flex-col gap-1">
-  <h2 class="text-[0.9375rem] font-extrabold">Flyer</h2>
+  <h2 class="text-[0.9375rem] font-extrabold">{{ invite() && !previewUrl() ? 'Aggiungi la locandina' : 'Flyer' }}</h2>
   <p class="text-[0.8125rem] leading-snug text-lead">
     Verticale, JPG o PNG. Si carica insieme alla serata: non serve salvare prima.
   </p>
@@ -35,6 +35,6 @@
     Rimuovi
   </button>
   } @else if (!previewUrl()) {
-  <p class="text-xs text-muted">Facoltativo · senza flyer usiamo il logo</p>
+  <p class="text-xs text-muted">{{ invite() ? 'Con la locandina la serata si nota di più.' : 'Facoltativo · senza flyer usiamo il logo' }}</p>
   }
 </div>

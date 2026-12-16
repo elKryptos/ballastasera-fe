@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeft,
@@ -26,6 +26,9 @@ import { addressPrimary, addressSecondary, addressTown, googleMapsUrl, withoutCo
 import { injectPageShare } from '../../core/utils/page-share';
 import { lockBodyScrollWhile } from '../../core/utils/scroll-lock';
 import { CONTACT_ICONS, venueContacts } from '../../core/utils/contact-links';
+import { CONTRIBUTE_URLS } from '../../core/config/contribute';
+import { FEATURE_FLAGS } from '../../core/config/feature-flags';
+import { FeatureFlagService } from '../../core/services/feature-flag.service';
 
 /** Same street-level zoom as the event page's "Dove" mini-map. */
 const MINI_MAP_ZOOM = 16;
@@ -50,7 +53,7 @@ const ACTION_COLUMNS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-c
 @Component({
   selector: 'app-venue-details',
   templateUrl: './venue-details.html',
-  imports: [SidebarPushDirective, NgIcon, NgTemplateOutlet, MapPreview, VenuePinIcon, LinkedText, ClaimPagePrompt],
+  imports: [RouterLink, SidebarPushDirective, NgIcon, NgTemplateOutlet, MapPreview, VenuePinIcon, LinkedText, ClaimPagePrompt],
   host: {
     class: 'block min-h-dvh bg-ground text-(--ev-text)',
     // On the document, not the lightbox <div>: that div never holds focus, so a
@@ -114,6 +117,9 @@ export class VenueDetails {
   /** The type's glyph, drawn large and faint on the cover without a logo. */
   protected readonly pinGlyphs = VENUE_PIN_GLYPHS;
   protected readonly miniMapZoom = MINI_MAP_ZOOM;
+  /** «Segnala una serata qui» (communitySubmissions, D18). */
+  protected readonly contributeEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions);
+  protected readonly nightUrl = CONTRIBUTE_URLS.night;
 
   /** Null when the venue has no coordinates: the "Dove" card then shows text only. */
   protected readonly mapCenter = computed(() => {

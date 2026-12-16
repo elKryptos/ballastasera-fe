@@ -7,7 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { InvitesService } from '../../../core/services/invites.service';
 import { UserActivityService } from '../../../core/services/user-activity.service';
 import { nightShortLabel } from '../../../core/utils/event-filters';
-import { addressPrimary, formatClock } from '../../../core/utils/event-format';
+import { addressPrimary, formatClock, isOverAt } from '../../../core/utils/event-format';
 import { inviteErrorMessage } from '../../../core/utils/invite-errors';
 import { PendingAction } from '../../../core/utils/pending-action';
 import { Choice, ChoiceGroup } from '../../../shared/choice-group/choice-group';
@@ -49,7 +49,7 @@ export class InviteToNightSheet {
   protected readonly hiddenNightsText = INVITE_HIDDEN_NIGHTS_TEXT;
   protected readonly nightsHidden = computed(() => this.auth.currentUser()?.attendanceVisibility === 'NOBODY');
   protected readonly upcoming = computed(() =>
-    (this.nights() ?? []).filter((night) => Date.parse(night.endAt) > this.now()),
+    (this.nights() ?? []).filter((night) => !isOverAt(night, this.now())),
   );
 
   constructor() {

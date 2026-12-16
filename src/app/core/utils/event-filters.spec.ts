@@ -58,6 +58,12 @@ describe('listedNight', () => {
     expect(inDateRange(concert, 'tonight', monday)).toBe(true);
     expect(inDateRange(concert, 'tomorrow', monday)).toBe(false);
   });
+
+  it('keeps a night that doesn\'t say when it ends for four hours, then drops it', () => {
+    const proposed = { eventType: 'CLUB' as const, startAt: at(10, 30, 22), endAt: null };
+    expect(inDateRange(proposed, 'tonight', new Date(2026, 11, 1, 1, 30).getTime())).toBe(true);
+    expect(inDateRange(proposed, 'all', new Date(2026, 11, 1, 2, 30).getTime())).toBe(false);
+  });
 });
 
 describe('nightSpanLabel', () => {

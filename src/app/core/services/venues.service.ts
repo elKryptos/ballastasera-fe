@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { endpoints } from '../api/endpoints';
 import { publicApi } from '../interceptors/auth.interceptor';
-import { VenueDetailDto, VenueMapPinDto, VenuesSummaryDto } from '../models/venue.model';
+import { VenueDetailDto, VenueMapPinDto, VenueProposalDto, VenuesSummaryDto } from '../models/venue.model';
 
 @Service()
 export class VenuesService {
@@ -27,5 +27,22 @@ export class VenuesService {
   /** Everything about one venue, for its page (/luogo/:id). */
   getVenueDetail(id: string): Observable<VenueDetailDto> {
     return this.http.get<VenueDetailDto>(`${environment.apiUrl}${endpoints.venues.detail(id)}`, { context: publicApi() });
+  }
+
+  /** «Segnala un locale» (D13): born PENDING, not public until the admin approves it. One with the
+   * same name already waiting in the city comes back instead (D14); an ACTIVE one is a 409 with its
+   * existingVenueId. */
+  propose(body: VenueProposalDto): Observable<VenueDetailDto> {
+    return this.http.post<VenueDetailDto>(`${environment.apiUrl}${endpoints.venues.propose}`, body);
+  }
+
+  /** The venues the user proposed, with where each stands («Le tue segnalazioni», Locali). */
+  getMyProposals(): Observable<VenueDetailDto[]> {
+    return this.http.get<VenueDetailDto[]>(`${environment.apiUrl}${endpoints.venues.myProposals}`);
+  }
+
+  /** Takes back a proposed venue still waiting, without nights of its own (else 409). */
+  cancelProposal(id: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}${endpoints.venues.cancelProposal(id)}`);
   }
 }

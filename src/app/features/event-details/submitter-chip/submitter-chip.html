@@ -1,0 +1,19 @@
+<ng-template #content>
+  <app-person-avatar class="size-7 shrink-0" [userId]="submitter().userId" [name]="submitter().displayName"
+    [url]="submitter().avatarUrl" />
+  <span class="min-w-0 truncate">{{ verb() }} <b class="font-extrabold">{{ label() }}</b></span>
+  @if (!link()) {
+  <span class="shrink-0 text-xs font-semibold opacity-80">· Profilo privato</span>
+  }
+</ng-template>
+
+@let chip = 'inline-flex max-w-full items-center gap-2 rounded-xl bg-(--ev-community-bg) py-1 pr-3 pl-1 text-[0.8125rem] font-semibold text-(--ev-community) no-underline';
+@if (link(); as link) {
+<a [routerLink]="link" [class]="chip">
+  <ng-container [ngTemplateOutlet]="content" />
+</a>
+} @else {
+<span [class]="chip">
+  <ng-container [ngTemplateOutlet]="content" />
+</span>
+}

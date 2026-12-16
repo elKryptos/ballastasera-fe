@@ -99,6 +99,9 @@
           @if (live()) {
           <app-live-badge />
           }
+          @if (night.submittedBy; as submitter) {
+          <app-community-mark [submitter]="submitter" />
+          }
         </span>
         <!-- The whole row opens the night: the title's link covers it (after:absolute). -->
         <a [routerLink]="['/evento', night.id]" draggable="false"

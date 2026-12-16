@@ -68,6 +68,10 @@ describe('eventStructuredData', () => {
     expect(data['organizer']).toBeUndefined();
     expect(data['location']).toMatchObject({ name: 'Pioltello' });
   });
+
+  it('gives no end to a night that doesn\'t say when it ends, rather than a made-up one', () => {
+    expect(eventStructuredData(night({ endAt: null }))).not.toHaveProperty('endDate');
+  });
 });
 
 const row = (overrides: Partial<EventCardDto> = {}): EventCardDto =>

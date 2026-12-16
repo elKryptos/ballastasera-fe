@@ -20,7 +20,7 @@ import { map, startWith, switchMap } from 'rxjs';
     @if (state().showError) {
     <p class="text-[0.8125rem] leading-snug text-(--ev-error)" role="alert">{{ error() }}</p>
     } @else if (hint(); as hint) {
-    <p class="text-[0.8125rem] leading-snug text-muted">{{ hint }}</p>
+    <p [id]="fieldId() + '-hint'" class="text-[0.8125rem] leading-snug text-muted">{{ hint }}</p>
     }
     @if (maxLength(); as max) {
     <p class="self-end font-mono text-xs text-muted">{{ state().length }}/{{ max }}</p>

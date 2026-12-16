@@ -18,17 +18,37 @@
       <app-event-status-badge [status]="event().status" [ended]="ended()" />
       <span class="text-xs text-muted">{{ event().goingCount }} ci vado</span>
     </span>
+    } @else if (variant() === 'submitter') {
+    <!-- A night the user proposed: where it stands, waiting first («In revisione»). -->
+    <span class="mt-0.5 flex flex-wrap items-center gap-2">
+      <app-event-status-badge [status]="event().status" [ended]="ended()" />
+      @if (event().status === 'PUBLISHED') {
+      <span class="text-xs text-muted">{{ event().goingCount }} ci vado</span>
+      }
+    </span>
+    @if (managedByOwner()) {
+    <span class="text-xs text-muted">La gestisce {{ event().organizerName }}</span>
+    }
     } @else {
     @if (series(); as series) {
     <span class="self-start rounded-lg bg-(--ev-going-bg) px-2 py-0.5 text-[0.6875rem] font-extrabold text-(--ev-going)">{{ series }}</span>
     }
-    @if (event().status === 'CANCELLED') {
+    @if (event().status === 'CANCELLED' || reviewing()) {
     <app-event-status-badge class="self-start" [status]="event().status" />
     }
     <span class="flex gap-3 text-xs text-muted">
       <span>{{ event().goingCount }} ci vado</span>
       <span>{{ event().likesCount }} like</span>
     </span>
+    }
+    @if (reviewing()) {
+    <!-- «Da rivedere»: who sent it, and the venue that goes out with it (D15). -->
+    @if (submitter(); as submitter) {
+    <span class="text-xs text-muted">Segnalata da {{ submitter }}</span>
+    }
+    @if (event().venuePending) {
+    <span class="text-xs font-bold text-amber">Locale nuovo: si approva insieme alla serata</span>
+    }
     }
   </span>
 

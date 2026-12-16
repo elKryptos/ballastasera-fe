@@ -1,0 +1,29 @@
+<!-- As Segnalazioni: one column on a phone; from @5xl as wide as the admin's nights, the cards two,
+  then three, to a row. -->
+<main appSidebarPush class="@container pt-(--header-h) md:pt-0">
+  <div class="mx-auto flex w-full max-w-300 flex-col px-4 pt-1 pb-8 @5xl:px-8 @5xl:pt-6">
+    <a routerLink="/admin" class="-ml-1 flex h-11 items-center gap-1 self-start text-sm font-semibold text-(--ev-soft)">
+      <ng-icon name="lucideChevronLeft" size="1.125rem" aria-hidden="true" />
+      Pannello admin
+    </a>
+    <h1 class="mt-1 font-display text-[1.75rem] leading-[1.1] font-extrabold tracking-[-0.02em]">Locali da rivedere</h1>
+    <p class="mt-2 text-sm leading-[1.45] text-(--ev-soft)">
+      Segnalati da chi balla. Approvati, compaiono nella ricerca, sulla mappa e in Scuole. Quelli arrivati con una serata
+      si approvano pubblicandola, da «Da rivedere» in Serate.
+    </p>
+
+    @if (loadFailed()) {
+    <p class="mt-6 text-sm text-(--ev-error)" role="alert">Non siamo riusciti a caricare i locali. Ricarica la pagina.</p>
+    } @else if (venues(); as venues) {
+    <div class="mt-4 grid items-start gap-3.5 @3xl:grid-cols-2 @6xl:grid-cols-3">
+      @for (venue of venues; track venue.id) {
+      <app-pending-venue-card [venue]="venue" (reviewed)="onReviewed(venue.id)" />
+      } @empty {
+      <p class="text-(--ev-soft)" role="status">Nessun locale da rivedere.</p>
+      }
+    </div>
+    } @else {
+    <p class="mt-6 text-(--ev-soft)" role="status">Caricamento…</p>
+    }
+  </div>
+</main>

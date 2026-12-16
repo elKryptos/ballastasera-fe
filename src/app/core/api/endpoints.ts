@@ -29,6 +29,10 @@ export const endpoints = {
     deleteVenue: (id: string) => `/rest/admin/venues/${id}`,//Used
     updateVenueLogo: (id: string) => `/rest/admin/venues/${id}/logo`,//Used
     deleteVenueLogo: (id: string) => `/rest/admin/venues/${id}/logo`,//Used
+    // Proposed venues (communitySubmissions): ?status=PENDING is "Locali da rivedere"; venue opens any status.
+    venues: '/rest/admin/venues',
+    venue: (id: string) => `/rest/admin/venues/${id}`,
+    approveVenue: (id: string) => `/rest/admin/venues/${id}/approve`,
     organizerRequests: '/rest/admin/organizer-requests',
     approveOrganizerRequest: (id: string) => `/rest/admin/organizer-requests/${id}/approve`,
     rejectOrganizerRequest: (id: string) => `/rest/admin/organizer-requests/${id}/reject`,
@@ -82,17 +86,25 @@ export const endpoints = {
     details: (id: number) => `/rest/dance-styles/${id}`,
   },
 
-  // Read-only: venues are created and edited by the admin (see admin.createVenue/updateVenue).
+  // The catalogue is created and edited by the admin (see admin.createVenue/updateVenue); users only
+  // propose one (communitySubmissions), born PENDING.
   venues: {
     list: '/rest/venues',
     map: '/rest/venues/map',
     detail: (id: string) => `/rest/venues/${id}`,
+    propose: '/rest/venues/proposals',
+    myProposals: '/rest/venues/proposals/mine',
+    cancelProposal: (id: string) => `/rest/venues/proposals/${id}`,
   },
 
   events: {
     mapEvents: '/rest/events',
     detail: (id: string) => `/rest/events/${id}`,
     create: '/rest/events',
+    // A proposed night (communitySubmissions): its flyer, status and delete use the endpoints below.
+    submit: '/rest/events/submissions',
+    updateSubmission: (id: string) => `/rest/events/submissions/${id}`,
+    mySubmissions: '/rest/events/submissions/mine',
     update: (id: string) => `/rest/events/${id}`,
     updateStatus: (id: string) => `/rest/events/${id}/status`,
     delete: (id: string) => `/rest/events/${id}`,

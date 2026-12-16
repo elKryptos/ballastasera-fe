@@ -73,7 +73,7 @@ function danceEvent(event: Night, { town, venue, organizer, description }: Night
     name: event.title,
     ...(description && { description: clip(description, 500) }),
     startDate: event.startAt,
-    endDate: event.endAt,
+    ...(event.endAt && { endDate: event.endAt }),
     eventStatus: `https://schema.org/${event.status === 'CANCELLED' ? 'EventCancelled' : 'EventScheduled'}`,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     inLanguage: 'it-IT',

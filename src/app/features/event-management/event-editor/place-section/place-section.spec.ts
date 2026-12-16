@@ -3,7 +3,6 @@ import { delay, of } from 'rxjs';
 import { CityDto } from '../../../../core/models/city.model';
 import { OrganizerDetailDto } from '../../../../core/models/organizer.model';
 import { VenueDetailDto, VenuesSummaryDto } from '../../../../core/models/venue.model';
-import { CitiesService } from '../../../../core/services/cities.service';
 import { GeocodingService } from '../../../../core/services/geocoding.service';
 import { OrganizersService } from '../../../../core/services/organizers.service';
 import { VenuesService } from '../../../../core/services/venues.service';
@@ -37,7 +36,6 @@ describe('PlaceSection', () => {
     TestBed.configureTestingModule({
       providers: [
         EventEditorFormStore,
-        { provide: CitiesService, useValue: { getCities: () => of(CITIES) } },
         { provide: GeocodingService, useValue: { searchAddress: () => of([]) } },
         { provide: OrganizersService, useValue: { getVenues: (id: string) => of(VENUES[id] ?? []) } },
         {

@@ -2,8 +2,10 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { catchError, map, of } from 'rxjs';
+import { danceStyleColor, inDanceStyleOrder } from '../../../../core/config/dance-styles';
 import { DanceStylesService } from '../../../../core/services/dance-styles.service';
 import { RequestField } from '../../../../shared/request-field/request-field';
+import { FormTip } from '../../../../shared/form-tip/form-tip';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
 import { EVENT_TYPE_CHOICES, REGULAR_EVENT_TYPES } from '../../../../core/config/event-types';
@@ -14,10 +16,16 @@ import { DESCRIPTION_MAX_LENGTH, EventEditorFormStore } from '../event-editor-fo
 /** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description.
  * Whoever proposes a night is asked less: «Serata», a congress or a concert, and a title they're
  * encouraged to give but may leave to the venue's name. */
+/** A proposed night's kinds, each in its colour (--ev-kind-* in styles.css); the first, «Serata», mint. */
+const KIND_COLORS: Partial<Record<EventType, string>> = {
+  CONGRESS: 'var(--ev-kind-congress)',
+  CONCERT: 'var(--ev-kind-concert)',
+};
+
 @Component({
   selector: 'app-basics-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, RequestField, ChoiceGroup],
+  imports: [ReactiveFormsModule, EditorSection, RequestField, ChoiceGroup, FormTip],
   templateUrl: './basics-section.html',
 })
 export class BasicsSection {
@@ -30,7 +38,11 @@ export class BasicsSection {
   protected readonly typeChoices = computed((): Choice<EventType>[] => {
     const allowed = this.store.allowedKinds();
     if (this.store.proposing()) {
-      return allowed.map((value, index) => ({ value, label: index === 0 ? 'Serata' : EVENT_TYPE_LABELS[value] }));
+      return allowed.map((value, index) => ({
+        value,
+        label: index === 0 ? 'Serata' : EVENT_TYPE_LABELS[value],
+        color: KIND_COLORS[value] ?? 'var(--ev-kind-event)',
+      }));
     }
     const shown = allowed.length === 1 ? REGULAR_EVENT_TYPES : allowed;
     return EVENT_TYPE_CHOICES.filter((choice) => shown.includes(choice.value));
@@ -45,7 +57,13 @@ export class BasicsSection {
     inject(DanceStylesService)
       .getDanceStyles()
       .pipe(
-        map((styles): Choice<number>[] => styles.map((style) => ({ value: style.id, label: style.name }))),
+        map((styles): Choice<number>[] =>
+          inDanceStyleOrder(styles).map((style) => ({
+            value: style.id,
+            label: style.name,
+            color: danceStyleColor(style),
+          })),
+        ),
         catchError(() => of<Choice<number>[]>([])),
       ),
     { initialValue: [] as Choice<number>[] },

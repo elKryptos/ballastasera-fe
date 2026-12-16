@@ -3,13 +3,13 @@
   <!-- On phones the canvas's column; from @5xl up as wide as a venue's page (max-w-300, px-8, pt-6), the
       blocks in two columns, in the canvas's order down the left one and then the right. -->
   <div class="mx-auto flex w-full max-w-300 flex-col px-4 pt-1 @5xl:px-8 @5xl:pt-6">
-    <a [routerLink]="backToNight() ? [context.basePath, eventId] : context.basePath"
+    <a [routerLink]="back().url"
       class="-ml-1 flex h-11 items-center gap-1 self-start text-sm font-semibold text-lead no-underline">
       <svg viewBox="0 0 24 24" class="size-4.5" fill="none" stroke="currentColor" stroke-width="2.2"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 6l-6 6 6 6" />
       </svg>
-      {{ backToNight() ? 'La serata' : context.listLabel }}
+      {{ back().label }}
     </a>
 
     <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">

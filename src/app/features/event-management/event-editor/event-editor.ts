@@ -101,8 +101,14 @@ export class EventEditor {
   protected readonly locked = signal(false);
   /** An organizer without a page has nobody to publish as. Whoever proposes a night needs none. */
   protected readonly noOrganizer = computed(() => this.needsOwnPage && this.store.organizer() === null);
-  /** The back link goes to the night's page when editing one that opened, else to the list. */
-  protected readonly backToNight = computed(() => this.eventId !== null && !this.missing());
+  /** The back link: the night's page when editing one that opened; for a new proposed night, where it
+   * came from, as «Segnala un locale» (the list needs a session, and this form opens without one, D19);
+   * else the list. */
+  protected readonly back = computed((): { url: string | string[]; label: string } => {
+    if (this.eventId !== null && !this.missing()) return { url: [this.context.basePath, this.eventId], label: 'La serata' };
+    if (this.proposing && this.eventId === null) return this.context.back;
+    return { url: this.context.basePath, label: this.context.listLabel };
+  });
 
   private readonly flyerFile = signal<File | null>(null);
   private readonly flyerPreview = new FilePreview();

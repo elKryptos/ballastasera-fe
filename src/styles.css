@@ -1549,6 +1549,23 @@ app-contribute-sheet {
   --ev-day-5: #ffd166;
   --ev-day-6: #ff9a5c;
   --ev-day-0: #f0a6ff;
+  /* A night's styles, one colour each in the form's «Stili» (core/config/dance-styles.ts): salsa rose,
+  bachata lilla, kizomba oro, reggaeton arancio, rueda verde, merengue ciano, cha cha cha blu.
+  Unpicked as ink on its tint, picked filled with --ev-on-pick on it. */
+  --ev-style-salsa: #ff8fab;
+  --ev-style-bachata: #c4a7ff;
+  --ev-style-kizomba: #ffd166;
+  --ev-style-reggaeton: #ff9a5c;
+  --ev-style-rueda-de-casino: #86efac;
+  --ev-style-merengue: #67e8f9;
+  --ev-style-cha-cha-cha: #8ab4ff;
+  /* A proposed night's kind and its entry in the form (choice-group, segmented): Serata menta, Congresso
+  orchidea, Concerto indaco (its pin's violet end), apart from the styles just under them; Gratis is --ev-free, A pagamento --ev-price. */
+  --ev-kind-event: #5eead4;
+  --ev-kind-congress: #f0a6ff;
+  --ev-kind-concert: #a5b4fc;
+  /* The bulb before a form's tip (app-form-tip): gold, the text itself left in --color-lead. */
+  --ev-tip: #ffd166;
   /* Pressed toggles, picked filters and Parteciperò, and the buttons that were violet: the
   inverted pair (cream on charcoal by night, ink on paper by day), with --ev-on-primary on it.
   Rose stays the one loud colour. */
@@ -1670,6 +1687,18 @@ app-contribute-sheet {
   --ev-day-5: #a16207;
   --ev-day-6: #c2410c;
   --ev-day-0: #a21caf;
+  /* The styles by day: the same hues, deep enough for their names (>= 4.5:1), white on them filled. */
+  --ev-style-salsa: #be123c;
+  --ev-style-bachata: #6d28d9;
+  --ev-style-kizomba: #a16207;
+  --ev-style-reggaeton: #c2410c;
+  --ev-style-rueda-de-casino: #15803d;
+  --ev-style-merengue: #0e7490;
+  --ev-style-cha-cha-cha: #2f5bd3;
+  --ev-kind-event: #0f766e;
+  --ev-kind-congress: #a21caf;
+  --ev-kind-concert: #4338ca;
+  --ev-tip: #a16207;
   /* The levels, deep enough to read on white, white on them. */
   --ev-level-1: #15803d;
   --ev-level-2: #4d7c0f;

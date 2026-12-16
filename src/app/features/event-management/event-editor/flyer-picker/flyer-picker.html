@@ -35,6 +35,10 @@
     Rimuovi
   </button>
   } @else if (!previewUrl()) {
-  <p class="text-xs text-muted">{{ invite() ? 'Con la locandina la serata si nota di più.' : 'Facoltativo · senza flyer usiamo il logo' }}</p>
+  @if (invite()) {
+  <app-form-tip>Con la locandina la serata si nota di più.</app-form-tip>
+  } @else {
+  <p class="text-xs text-muted">Facoltativo · senza flyer usiamo il logo</p>
+  }
   }
 </div>

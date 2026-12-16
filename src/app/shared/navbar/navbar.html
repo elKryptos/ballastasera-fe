@@ -63,9 +63,20 @@
     </a>
     } @else if (contributeEnabled) {
     <!-- Whoever doesn't publish: «Cosa vuoi segnalare?», a night or a venue (D18). -->
+    <!-- Once the page's «Segnala» bar has scrolled away, the «+» says it (canvas «Scroll», D; «Pill», B):
+        the «+» in a rose circle, as on that bar's «Segnala serata». -->
     <button type="button" (click)="contributing.set(true)" aria-label="Segnala" aria-haspopup="dialog"
-      class="bar-button cursor-pointer">
+      class="bar-button cursor-pointer" [class.contribute-pill]="contributeBarPassed()">
+      @if (contributeBarPassed()) {
+      <span class="contribute-dot" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </span>
+      <span aria-hidden="true">Segnala</span>
+      } @else {
       <ng-container [ngTemplateOutlet]="plusIcon" />
+      }
     </button>
     } @else {
     <span aria-hidden="true"></span>
@@ -84,11 +95,9 @@
     </a>
     }
     } @else {
-    <button type="button" (click)="openAuth()" aria-label="Accedi" class="bar-button cursor-pointer">
-      <span class="flex size-8 items-center justify-center rounded-full border-[1.5px] border-line">
-        <app-nav-icon name="account" class="size-5" />
-      </span>
-    </button>
+    <!-- The word, not a lone person icon a newcomer can't read (canvas «Accedi», B): outlined, below the
+        cream «+ Segnala». -->
+    <button type="button" (click)="openAuth()" class="bar-accedi cursor-pointer">Accedi</button>
     }
   </div>
 </header>

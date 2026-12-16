@@ -1,10 +1,12 @@
 import { Component, input, output } from '@angular/core';
+import { FormTip } from '../../../../shared/form-tip/form-tip';
 
 /** The form's "Flyer" block (SerataNuova.dc.html): the dashed "Carica" box, the flyer in it once
  * picked, what it should be and «Rimuovi». Uploads and deletes nothing: the form does both after
  * saving the night. A saved flyer marked to come off shows «Ripristina» until then. */
 @Component({
   selector: 'app-flyer-picker',
+  imports: [FormTip],
   host: { class: 'flex items-center gap-3.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-4' },
   templateUrl: './flyer-picker.html',
 })

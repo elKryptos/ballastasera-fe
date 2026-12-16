@@ -20,6 +20,7 @@ import { CityPicker } from '../city-picker/city-picker';
 import { ANY_TAB, injectBellLabel, injectPublishUrl } from './nav-state';
 import { ContributeSheet } from './contribute-sheet/contribute-sheet';
 import { TabBarState } from './tab-bar-state';
+import { ContributeBarState } from '../contribute-bar/contribute-bar-state';
 
 /**
  * Site navigation. On phones: a top bar (the logo, the "+" to publish for organizers and admins, the
@@ -73,6 +74,7 @@ export class Navbar {
   /** The «+» for whoever doesn't publish (a user, someone signed out): «Cosa vuoi segnalare?» (D18). */
   protected readonly contributeEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.communitySubmissions);
   protected readonly contributing = signal(false);
+  protected readonly contributeBarPassed = inject(ContributeBarState).passed.asReadonly();
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();
   /** The Tu tab's dot: the organizer request was turned down and that's still to be seen there. */

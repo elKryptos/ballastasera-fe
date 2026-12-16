@@ -1,6 +1,6 @@
 @if (enabled) {
-<!-- Canvas «Colores» C: each tinted in its colour (text and edge too), its «+» in a filled circle and a
-    line saying what it's for. The night rose, the venue mint (the badge's pair, readable by day). -->
+<!-- Canvas «Colores» C (CONTRIBUTE_TONES): each tinted in its colour, its «+» in a filled circle, and a line
+    saying what it's for. -->
 <nav aria-label="Segnala" class="grid grid-cols-2 gap-2 @3xl:flex">
   @for (choice of choices(); track choice.label) {
   <a [routerLink]="choice.url" [queryParams]="choice.query" [class]="choice.tone"

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, viewChild } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
@@ -6,38 +6,40 @@ import { EntryMode } from '../../../../core/models/event.model';
 import { EventEditorFormStore } from '../event-editor-form.store';
 
 const ENTRY_CHOICES: Choice<EntryMode>[] = [
-  { value: 'free', label: 'Gratis' },
-  { value: 'paid', label: 'A pagamento' },
+  { value: 'free', label: 'Gratis', color: 'var(--ev-free)' },
+  { value: 'paid', label: 'A pagamento', color: 'var(--ev-price)' },
   { value: 'unknown', label: 'Non lo so' },
 ];
 
-/** "4 · Ingresso": free, its price in euro, or not known yet. */
+/** "4 · Ingresso": free, its price in euro, or not known yet. Gratis green and A pagamento amber, as on the
+ * cards; «Non lo so» in the form's sky blue. */
 @Component({
   selector: 'app-entry-section',
   host: { class: 'block' },
   imports: [ReactiveFormsModule, EditorSection, ChoiceGroup],
-  template: `
-    <app-editor-section title="Ingresso" sectionId="editor-entry" [step]="4">
-      <app-choice-group label="Ingresso" appearance="segmented" [choices]="entryChoices" [formControl]="controls.entry" />
-      @if (store.entry() === 'paid') {
-      <div class="flex flex-col gap-1.5">
-        <label for="editor-price" class="text-[0.8125rem] font-bold text-lead">Prezzo *</label>
-        <div class="request-input request-input-group">
-          <input id="editor-price" type="number" inputmode="decimal" min="0" step="0.5" [formControl]="controls.price" />
-          <span class="text-muted" aria-hidden="true">€</span>
-        </div>
-        @if (store.form.hasError('priceRequired') && controls.price.touched) {
-        <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Inserisci il prezzo.</p>
-        } @else if (controls.price.invalid && controls.price.touched) {
-        <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Il prezzo non può essere negativo.</p>
-        }
-      </div>
-      }
-    </app-editor-section>
-  `,
+  templateUrl: './entry-section.html',
 })
 export class EntrySection {
   protected readonly store = inject(EventEditorFormStore);
   protected readonly controls = this.store.form.controls;
   protected readonly entryChoices = ENTRY_CHOICES;
+  private readonly injector = inject(Injector);
+  private readonly price = viewChild<ElementRef<HTMLInputElement>>('price');
+
+  /** «A pagamento» picked: the price, just shown under it, comes into view (mid-screen, clear of the sticky
+   * button) and takes the focus, so it's typed straight away, the keyboard up on a phone. Focused first,
+   * without a scroll of its own: the one scroll is ours, smooth unless motion is reduced. */
+  protected revealPrice(): void {
+    if (this.store.entry() !== 'paid') return;
+    afterNextRender(
+      () => {
+        const input = this.price()?.nativeElement;
+        if (!input) return;
+        input.focus({ preventScroll: true });
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        input.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      },
+      { injector: this.injector },
+    );
+  }
 }

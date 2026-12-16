@@ -148,6 +148,63 @@ centred in its column. */
   outline-offset: -2px;
 }
 
+/* «Accedi», signed out: the word in an outlined button, its colours the bar's own (they flip with the
+theme). Wider than its column, it overflows to the left, short of the centred logo. */
+.bar-accedi {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  height: 2.125rem;
+  margin-right: 0.25rem;
+  padding: 0 0.75rem;
+  border: 1.5px solid color-mix(in srgb, var(--color-bone) 30%, transparent);
+  border-radius: 0.75rem;
+  color: var(--color-bone);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+  outline-offset: 2px;
+}
+
+/* The «+» once the page's «Segnala» bar has scrolled away (ContributeBarState): «Segnala» on the bar's
+inverted colours, cream by night and ink blue by day (--color-bone and --color-ink flip with the theme),
+its «+» in a rose circle like that bar's «Segnala serata». Wider than its column, it overflows to the
+right, short of the centred logo; its colours ease in. */
+.bar-button.contribute-pill {
+  justify-self: start;
+  gap: 0.375rem;
+  width: auto;
+  height: 2.25rem;
+  margin-left: 0.25rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--color-bone);
+  color: var(--color-ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+:host-context([data-theme='light']) .bar-button.contribute-pill {
+  box-shadow: 0 4px 12px rgba(29, 38, 64, 0.18);
+}
+
+/* Night ink on rose, >= 5.6:1 (--ev-on-rose), in both themes. */
+.contribute-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: var(--color-rose);
+  color: #1b1819;
+}
+
 /* Phones' bottom bar (below md): the five tabs, over the page like the top
 bar, its own height (--tabbar-h in styles.css, which the pages leave free)
 plus the home indicator's. Each icon in its colour on the desktop rail

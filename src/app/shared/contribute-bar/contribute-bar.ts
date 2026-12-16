@@ -1,11 +1,13 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CONTRIBUTE_URLS } from '../../core/config/contribute';
+import { CONTRIBUTE_TONES, CONTRIBUTE_URLS } from '../../core/config/contribute';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
+import { ContributeBarState } from './contribute-bar-state';
 
 /** «Segnala serata» and «Segnala locale», side by side under the filters of /serate and /lista (D18): what's
- * missing from the list, sent by whoever dances. Signed out too (D19). Nothing with communitySubmissions off. */
+ * missing from the list, sent by whoever dances. Signed out too (D19). Nothing with communitySubmissions off.
+ * It scrolls away with the list; once it's gone under the top bar, that bar's «+» says «Segnala». */
 @Component({
   selector: 'app-contribute-bar',
   imports: [RouterLink],
@@ -25,17 +27,34 @@ export class ContributeBar {
         hint: 'Ne manca una?',
         url: CONTRIBUTE_URLS.night,
         query: {},
-        tone: 'border-(--ev-like)/35 bg-(--ev-like-bg) text-(--ev-like)',
-        dot: 'bg-rose text-(--ev-on-rose)',
+        ...CONTRIBUTE_TONES.night,
       },
       {
         label: 'Segnala locale',
         hint: 'Scuola o club nuovo',
         url: CONTRIBUTE_URLS.venue,
         query: city ? { city } : {},
-        tone: 'border-(--ev-zone-on-text)/35 bg-(--ev-zone-on-bg) text-(--ev-zone-on-text)',
-        dot: 'bg-(--ev-badge-bg) text-(--ev-badge-text)',
+        ...CONTRIBUTE_TONES.venue,
       },
     ];
   });
+
+  constructor() {
+    if (!this.enabled) return;
+    const state = inject(ContributeBarState);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    // Browser only. Gone means above the viewport less the top bar's 3rem, not just off its bottom edge.
+    afterNextRender(() => {
+      const observer = new IntersectionObserver(
+        ([entry]) => state.passed.set(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+        { rootMargin: '-48px 0px 0px 0px' },
+      );
+      observer.observe(host);
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        state.passed.set(false);
+      });
+    });
+  }
 }

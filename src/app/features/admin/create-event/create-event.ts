@@ -25,7 +25,7 @@ import { EVENT_TYPE_CHOICES } from '../../../core/config/event-types';
 import { instagramUrl as toInstagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
-import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
+import { dropStaleSpot, injectAddressSearch } from '../../../shared/address-search/inject-address-search';
 import { injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
 
 /** The event's links, as the form takes them; null where the source has none. */
@@ -149,6 +149,8 @@ export class CreateEvent {
   }
 
   constructor() {
+    dropStaleSpot(this.form.controls, this.address.suggestions);
+
     // The event's links: field by field, the venue's when it has one, the organizer's otherwise.
     // switchMap drops a stale lookup when the organizer or the venue changes again.
     const organizerContacts$ = toObservable(this.organizer.selected).pipe(

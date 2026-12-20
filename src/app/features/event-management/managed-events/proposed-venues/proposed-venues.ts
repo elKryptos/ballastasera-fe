@@ -8,9 +8,10 @@ import { addressPrimary } from '../../../../core/utils/event-format';
 import { PendingAction } from '../../../../core/utils/pending-action';
 import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
 
+/** The 409's night may be someone else's: the same venue proposed twice is one (D14). */
 const WITHDRAW_ERRORS = {
   403: 'Questo locale non si può più ritirare: è già stato controllato.',
-  409: 'Ha delle serate: eliminale o annullale prima di ritirarlo.',
+  409: 'C\'è una serata in programma in questo locale: finché c\'è, non puoi ritirarlo.',
 };
 
 /** «Le tue segnalazioni», Locali: the venues the user proposed, waiting («In attesa», which they can

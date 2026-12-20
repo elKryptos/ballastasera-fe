@@ -32,6 +32,8 @@ describe('Oauth2Callback', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(Oauth2Callback);
     await fixture.whenStable();
+    // Out of the history: Back mustn't come through the callback again.
+    expect(navigate.mock.calls[0][1]).toEqual({ replaceUrl: true });
     return navigate.mock.calls[0][0] as string;
   };
 

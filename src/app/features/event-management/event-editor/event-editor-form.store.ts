@@ -46,6 +46,9 @@ export interface PickedVenue {
   type: VenueType;
 }
 
+/** A venue as a list or its detail has it. */
+type VenueToPick = PickedVenue & { latitude: number | null; longitude: number | null; cityName?: string };
+
 /** A proposed night's form as it was left for Google's sign-in (EventEditorFormStore.draft): plain
  * data, so it goes through JSON. */
 export interface EditorDraft {
@@ -406,7 +409,7 @@ export class EventEditorFormStore {
    * on the map and its kind, then its city and contacts once its detail is in. It's held at a venue
    * from now on: a CLUB or a VENUE editing a night the admin left at an address picks one with
    * "Dove" still on the address, and without this the venue would never be sent. */
-  pickVenue(venue: PickedVenue & { latitude: number | null; longitude: number | null }): void {
+  pickVenue(venue: VenueToPick): void {
     this.placeAt(venue);
     // The last venue's detail goes, or it would say who organizes there until this one's is in.
     this.venueDetail.set(null);
@@ -419,8 +422,12 @@ export class EventEditorFormStore {
     this.keepVenueDetail(venue);
   }
 
-  private placeAt(venue: PickedVenue & { latitude: number | null; longitude: number | null }): void {
+  private placeAt(venue: VenueToPick): void {
     const controls = this.form.controls;
+    // Its city by name, should its detail (which has the id) not come in. Before the venue: the search
+    // on screen drops the venue when the city changes.
+    const city = this.cities().find(({ name }) => name === venue.cityName);
+    if (city && city.id !== controls.cityId.value) controls.cityId.setValue(city.id);
     controls.placeMode.setValue('venue');
     controls.venueId.setValue(venue.id);
     controls.venueId.markAsDirty();

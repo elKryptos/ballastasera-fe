@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { EventDetailDto } from '../../../core/models/event.model';
@@ -92,6 +92,14 @@ describe('EventEditorFormStore', () => {
       store.startCreate('admin', null, [MILANO, { id: 2, name: 'Roma' } as CityDto]);
       expect(store.form.controls.organizerId.enabled).toBe(true);
       expect(store.form.controls.cityId.value).toBe('');
+    });
+
+    it('knows the venue\'s city by name when its detail doesn\'t come in', () => {
+      vi.spyOn(TestBed.inject(VenuesService), 'getVenueDetail').mockReturnValue(throwError(() => new Error('no')));
+      store.startCreate('organizer', ORGANIZER, [MILANO, { id: 2, name: 'Roma' } as CityDto]);
+      store.pickVenue({ ...VENUE, cityName: 'Roma' });
+      expect(store.form.controls.cityId.value).toBe(2);
+      expect(store.form.controls.venueId.value).toBe('v1');
     });
 
     it('takes the venue\'s address, city and contacts, but keeps a contact typed by hand', () => {

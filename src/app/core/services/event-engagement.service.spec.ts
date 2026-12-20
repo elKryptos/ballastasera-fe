@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { signal } from '@angular/core';
+import { Subject, of } from 'rxjs';
 import { AuthService } from './auth.service';
 import { CityEventsService } from './city-events.service';
 import { EventEngagementService } from './event-engagement.service';
@@ -10,15 +11,22 @@ describe('EventEngagementService', () => {
   let service: EventEngagementService;
   let request: Subject<void>;
   let signedIn: boolean;
+  const user = signal<{ userId: string } | null>(null);
+  let likes: Subject<string[]>;
   let cityCounts: string[];
 
   beforeEach(() => {
     signedIn = true;
+    user.set(null);
+    likes = new Subject();
     cityCounts = [];
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { isAuthenticated: () => signedIn, currentUser: () => null } },
-        { provide: UserActivityService, useValue: {} },
+        { provide: AuthService, useValue: { isAuthenticated: () => signedIn, currentUser: user } },
+        {
+          provide: UserActivityService,
+          useValue: { getMyFavoritesIds: () => likes, getMyUpcomingGoingIds: () => of(['e1']) },
+        },
         {
           provide: CityEventsService,
           useValue: { adjustCount: (id: string, field: string, delta: number) => cityCounts.push(`${id} ${field} ${delta}`) },
@@ -57,6 +65,27 @@ describe('EventEngagementService', () => {
     expect(counts).toEqual([1, -1]);
     expect(cityCounts).toEqual(['e1 goingCount 1', 'e1 goingCount -1']);
     expect(saved).toBe(0);
+  });
+
+  it("forgets a user's hearts and nights once they sign out, and loads them again next time", () => {
+    user.set({ userId: 'u1' });
+    service.syncAllGoing();
+    expect(service.isGoing('e1')).toBe(true);
+
+    user.set(null);
+    expect(service.isGoing('e1')).toBe(false);
+
+    user.set({ userId: 'u1' });
+    service.syncAllGoing();
+    expect(service.isGoing('e1')).toBe(true);
+  });
+
+  it('drops an answer that comes in after they signed out', () => {
+    user.set({ userId: 'u1' });
+    service.syncAllLikes();
+    user.set(null);
+    likes.next(['e2']);
+    expect(service.isLiked('e2')).toBe(false);
   });
 
   it('does nothing signed out: the caller asks to sign in', () => {

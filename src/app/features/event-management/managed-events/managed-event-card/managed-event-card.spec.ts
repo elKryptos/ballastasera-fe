@@ -36,6 +36,18 @@ describe('ManagedEventCard', () => {
     expect(text()).not.toContain('Segnalata da');
   });
 
+  it("says who proposed a night that never had an organizer, not that it was deleted", async () => {
+    await render('admin', { ...NIGHT, status: 'PUBLISHED', organizerName: null });
+    expect(text()).toContain('Segnalata da Lucia');
+    expect(text()).not.toContain('eliminato');
+  });
+
+  it('names the proposer once on a night to review without an organizer', async () => {
+    await render('admin', { ...NIGHT, organizerName: null });
+    expect(text()).toContain('Senza organizzatore');
+    expect(text().match(/Segnalata da/g)).toHaveLength(1);
+  });
+
   it('shows whoever proposed it where it stands, not who sent it', async () => {
     await render('submitter');
     expect(text()).toContain('In revisione');

@@ -13,7 +13,7 @@
     <span class="text-[0.9375rem] leading-tight font-extrabold">{{ event().title }}</span>
     <span class="text-[0.8125rem] text-lead">{{ time() }} · {{ place() }}</span>
     @if (variant() === 'admin') {
-    <span class="text-xs text-muted">di {{ event().organizerName ?? 'organizzatore eliminato' }}</span>
+    <span class="text-xs text-muted">{{ owner() }}</span>
     <span class="mt-0.5 flex items-center gap-2">
       <app-event-status-badge [status]="event().status" [ended]="ended()" />
       <span class="text-xs text-muted">{{ event().goingCount }} ci vado</span>

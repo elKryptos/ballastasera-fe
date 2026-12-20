@@ -22,7 +22,7 @@ import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { instagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
-import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
+import { dropStaleSpot, injectAddressSearch } from '../../../shared/address-search/inject-address-search';
 import { injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
 
 registerLocaleData(localeIt);
@@ -146,6 +146,8 @@ export class CreateEventSeries {
   }
 
   constructor() {
+    dropStaleSpot(this.form.controls, this.address.suggestions);
+
     // The organizer's socials prefill the series' links; switchMap drops a stale phone lookup on re-selection.
     toObservable(this.organizer.selected)
       .pipe(

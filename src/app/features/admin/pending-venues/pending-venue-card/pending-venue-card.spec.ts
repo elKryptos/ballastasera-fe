@@ -50,6 +50,6 @@ describe('PendingVenueCard', () => {
     page().delete();
     await fixture.whenStable();
     expect(reviewed).toBe(0);
-    expect((fixture.componentInstance as unknown as { deleting: { error(): string } }).deleting.error()).toContain('Ha delle serate');
+    expect((fixture.componentInstance as unknown as { deleting: { error(): string } }).deleting.error()).toContain('«Da rivedere»');
   });
 });

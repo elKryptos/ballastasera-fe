@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NEVER, Observable, of } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { EventManagementTab } from '../../../core/models/event.model';
 import { CitiesService } from '../../../core/services/cities.service';
 import { EventManagementService } from '../../../core/services/event-management.service';
@@ -10,7 +10,7 @@ import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { ManagedEvents } from './managed-events';
 
 /** Its protected side, as the template reaches it. */
-type Page = { counts(): Partial<Record<EventManagementTab, number>>; selectTab(tab: EventManagementTab): void };
+type Page = { counts(): Partial<Record<EventManagementTab, number>>; selectTab(tab: EventManagementTab): void; loadMore(): void; hasMore(): boolean; loadFailed(): boolean };
 
 const TOTALS: Record<EventManagementTab, number> = { UPCOMING: 5, TO_REVIEW: 2, PAST: 9, CANCELLED: 1 };
 
@@ -53,6 +53,28 @@ describe('ManagedEvents', () => {
   it('never asks for TO_REVIEW with communitySubmissions off', async () => {
     await open(false);
     expect(asked()).not.toContain('TO_REVIEW');
+  });
+
+  it('asks for the same page again after «Carica altre» failed', async () => {
+    let fails = false;
+    list.mockImplementation((_scope, tab: EventManagementTab, page: number, size: number) =>
+      size === 1
+        ? answer(tab)
+        : fails
+          ? throwError(() => new Error('no'))
+          : of({ content: [], page: { number: page, totalPages: 3, totalElements: 50 } }),
+    );
+    const page = await open(true);
+    fails = true;
+    page.loadMore();
+    expect(page.loadFailed()).toBe(true);
+    expect(page.hasMore()).toBe(true);
+    expect(page.counts().UPCOMING).toBe(50);
+
+    fails = false;
+    page.loadMore();
+    expect(list.mock.lastCall?.[2]).toBe(1);
+    expect(page.loadFailed()).toBe(false);
   });
 
   it('still counts a tab left before its list was in', async () => {

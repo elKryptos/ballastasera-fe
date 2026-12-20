@@ -64,6 +64,31 @@ describe('CreateEvent', () => {
     expect(element.querySelector<HTMLInputElement>('#address')?.value).toBe('Via Roma 1');
   });
 
+  it('drops the filled-in coordinates when another address is typed', async () => {
+    form().controls.organizerId.setValue('o1');
+    await wait();
+    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#address')!;
+    input.value = 'Via Torino 5';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait();
+
+    const value = form().getRawValue();
+    expect(value.address).toBe('Via Torino 5');
+    expect(value.latitude).toBeNull();
+    expect(value.longitude).toBeNull();
+  });
+
+  it('keeps coordinates typed by hand', async () => {
+    const { address, latitude, longitude } = form().controls;
+    latitude.setValue(45.1);
+    latitude.markAsDirty();
+    longitude.setValue(9.1);
+    longitude.markAsDirty();
+    address.setValue('Via Torino 5');
+    await wait();
+    expect(form().getRawValue()).toMatchObject({ latitude: 45.1, longitude: 9.1 });
+  });
+
   it('leaves the place alone for an organizer with no venue', async () => {
     form().controls.organizerId.setValue('o2');
     await wait();

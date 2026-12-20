@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, map } from 'rxjs';
+import { Observable, Subscription, map } from 'rxjs';
 import { INVITE_PRIVATE_TEXT } from '../../core/config/social';
 import { SocialRelation } from '../../core/models/social.model';
 import { UserProfileDto } from '../../core/models/user.model';
@@ -117,6 +117,8 @@ export class PersonPage {
   protected readonly muted = linkedSignal(() => this.profile()?.muted ?? false);
   /** A mute or unmute on its way: another tap waits for it, or two PATCHes could land out of order. */
   private muting = false;
+  /** The profile on its way. */
+  private loading: Subscription | null = null;
 
   protected readonly authOpen = signal(false);
   protected readonly menuOpen = signal(false);
@@ -304,6 +306,8 @@ export class PersonPage {
   }
 
   private load(key: ProfileKey): void {
+    // Another profile asked for meanwhile: a slow answer mustn't land over it.
+    this.loading?.unsubscribe();
     const request: Observable<UserProfileDto> | null = key.username
       ? this.users.getProfileByUsername(key.username)
       : key.id
@@ -314,7 +318,7 @@ export class PersonPage {
       return;
     }
     this.state.set('loading');
-    request.subscribe({
+    this.loading = request.subscribe({
       next: (profile) => {
         if (profile.userId === this.auth.currentUser()?.userId) {
           void this.router.navigate(['/il-tuo-profilo'], { replaceUrl: true });

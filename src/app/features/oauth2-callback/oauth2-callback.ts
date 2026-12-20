@@ -10,6 +10,7 @@ import { HOME_URL } from '../../core/routing/home-url';
  * OAuth2LoginSuccessHandler, which appends `?token=<jwt>`). Stores the token,
  * refreshes the session, then sends first time visitors to the welcome page
  * and everyone else straight to the Serate tab (HOME_URL).
+ * It leaves no trace in the history (replaceUrl): Back would come through here again, token and all.
  */
 @Component({
   selector: 'app-oauth2-callback',
@@ -26,13 +27,13 @@ export class Oauth2Callback implements OnInit {
     const token = this.route.snapshot.queryParamMap.get('token');
 
     if (!token) {
-      this.router.navigateByUrl('/');
+      this.router.navigateByUrl('/', { replaceUrl: true });
       return;
     }
 
     this.auth.setToken(token);
     this.auth.restoreSession().subscribe({
-      complete: () => this.router.navigateByUrl(this.postLoginUrl()),
+      complete: () => this.router.navigateByUrl(this.postLoginUrl(), { replaceUrl: true }),
     });
   }
 

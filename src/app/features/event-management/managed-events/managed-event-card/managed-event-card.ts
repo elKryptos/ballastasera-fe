@@ -39,6 +39,14 @@ export class ManagedEventCard {
     const submitter = this.event().submittedBy;
     return submitter ? submitterLabel(submitter) : null;
   });
+  /** Whose night it is, for the admin. One without an organizer may never have had one (proposed at an
+   * address, or at a venue nobody organizes at): who proposed it then, unless «Da rivedere» already says so. */
+  protected readonly owner = computed(() => {
+    const organizer = this.event().organizerName;
+    if (organizer) return `di ${organizer}`;
+    const submitter = this.submitter();
+    return submitter && !this.reviewing() ? `Segnalata da ${submitter}` : 'Senza organizzatore';
+  });
   /** "Ogni venerdì": a series repeats on its night's weekday. */
   protected readonly series = computed(() => {
     const event = this.event();

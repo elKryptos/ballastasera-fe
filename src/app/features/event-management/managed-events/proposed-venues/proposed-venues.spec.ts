@@ -68,7 +68,7 @@ describe('ProposedVenues', () => {
     withdrawButton()!.click();
     await confirm();
     expect(text()).toContain('Salsa Academy');
-    expect(text()).toContain('Ha delle serate');
+    expect(text()).toContain('una serata in programma');
   });
 
   it('says so when there are none yet', async () => {

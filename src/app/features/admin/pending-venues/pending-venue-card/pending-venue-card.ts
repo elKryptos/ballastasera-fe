@@ -9,7 +9,7 @@ import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
 
 const REVIEW_ERRORS = {
   404: 'Questo locale non c\'è più.',
-  409: 'Ha delle serate: pubblicale (il locale si approva con loro) o eliminale prima.',
+  409: 'Ha delle serate in programma: le trovi in «Da rivedere». Pubblicale o eliminale prima.',
 };
 
 /** One proposed venue: what it is, where, who sent it, and «Approva», «Modifica» (the admin's venue

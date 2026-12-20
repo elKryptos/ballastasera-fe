@@ -118,6 +118,11 @@ export class ManagedEvents {
       .subscribe((result) => {
         this.loading.set(false);
         this.loadFailed.set(result === null);
+        if (!result && this.page() > 0) {
+          // «Carica altre» failed: what's shown stays, and the next tap asks for the same page.
+          this.page.update((page) => page - 1);
+          return;
+        }
         this.setCounts({ [this.tab()]: result?.page.totalElements });
         if (!result) return;
         this.events.update((shown) => (result.page.number === 0 ? result.content : [...shown, ...result.content]));
@@ -177,6 +182,7 @@ export class ManagedEvents {
 
   protected loadMore(): void {
     this.page.update((page) => page + 1);
+    this.loadFailed.set(false);
     this.loading.set(true);
     this.reload$.next();
   }
@@ -199,6 +205,7 @@ export class ManagedEvents {
     this.page.set(0);
     this.events.set([]);
     this.hasMore.set(false);
+    this.loadFailed.set(false);
     this.loading.set(true);
     this.reload$.next();
   }

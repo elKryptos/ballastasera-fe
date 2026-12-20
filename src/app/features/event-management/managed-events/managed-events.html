@@ -89,7 +89,8 @@
       <p class="rounded-[1.125rem] border border-dashed border-bone/20 px-4 py-6 text-center text-sm leading-[1.45] text-lead">
         {{ emptyText() }}
       </p>
-      } @else if (hasMore()) {
+      }
+      @if (hasMore() && !loading()) {
       <button type="button" class="h-11 cursor-pointer self-center px-4 text-sm font-bold text-(--ev-link)"
         (click)="loadMore()">
         Carica altre

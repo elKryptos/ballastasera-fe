@@ -1,4 +1,4 @@
-import { Service, WritableSignal, inject, signal } from '@angular/core';
+import { Service, WritableSignal, computed, inject, linkedSignal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { CityEventsService } from './city-events.service';
@@ -21,18 +21,21 @@ export class EventEngagementService {
   private readonly authService = inject(AuthService);
   private readonly cityEvents = inject(CityEventsService);
 
-  private readonly goingEventIds = signal<ReadonlySet<string>>(new Set());
-  private readonly likedEventIds = signal<ReadonlySet<string>>(new Set());
+  private readonly userId = computed(() => this.authService.currentUser()?.userId ?? null);
+  /** Both belong to whoever is signed in: empty again as soon as they sign out, or the lists would go on
+   * showing their hearts and ✓ (logout doesn't reload the page). */
+  private readonly goingEventIds = this.perUser<ReadonlySet<string>>(() => new Set());
+  private readonly likedEventIds = this.perUser<ReadonlySet<string>>(() => new Set());
 
   /** Ids with a request still in flight, per state signal — a second tap on
    * the same button is ignored until it settles, or add/remove could reach
    * the server out of order and leave the button out of sync with the backend. */
   private readonly pendingToggles = new Map<WritableSignal<ReadonlySet<string>>, Set<string>>();
 
-  /** Whose likes syncAllLikes() already loaded. */
-  private likesSyncedFor: string | null = null;
-  /** Whose nights syncAllGoing() already loaded. */
-  private goingSyncedFor: string | null = null;
+  /** Whether syncAllLikes() already loaded this user's likes. */
+  private readonly likesSynced = this.perUser(() => false);
+  /** Whether syncAllGoing() already loaded this user's nights. */
+  private readonly goingSynced = this.perUser(() => false);
 
   isGoing(eventId: string): boolean {
     return this.goingEventIds().has(eventId);
@@ -55,14 +58,16 @@ export class EventEngagementService {
    * hearts at once (/lista), where sync() per card would be a request each.
    * Once per user per visit: from then on the toggles keep it current. */
   syncAllLikes(): void {
-    const userId = this.authService.currentUser()?.userId;
-    if (!userId || this.likesSyncedFor === userId) return;
-    this.likesSyncedFor = userId;
+    if (!this.userId() || this.likesSynced()) return;
+    this.likesSynced.set(true);
+    const stillTheirs = this.sameUser();
 
     this.userActivityService.getMyFavoritesIds().subscribe({
-      next: (eventsIds) => this.likedEventIds.update((ids) => new Set([...ids, ...eventsIds])),
+      next: (eventsIds) => {
+        if (stillTheirs()) this.likedEventIds.update((ids) => new Set([...ids, ...eventsIds]));
+      },
       error: (err) => {
-        this.likesSyncedFor = null;
+        if (stillTheirs()) this.likesSynced.set(false);
         console.error('Failed to load liked events', err);
       },
     });
@@ -71,14 +76,16 @@ export class EventEngagementService {
   /** Every upcoming night the signed-in user goes to, for the list's ✓ buttons: as syncAllLikes,
    * once per user per visit. */
   syncAllGoing(): void {
-    const userId = this.authService.currentUser()?.userId;
-    if (!userId || this.goingSyncedFor === userId) return;
-    this.goingSyncedFor = userId;
+    if (!this.userId() || this.goingSynced()) return;
+    this.goingSynced.set(true);
+    const stillTheirs = this.sameUser();
 
     this.userActivityService.getMyUpcomingGoingIds().subscribe({
-      next: (eventIds) => this.goingEventIds.update((ids) => new Set([...ids, ...eventIds])),
+      next: (eventIds) => {
+        if (stillTheirs()) this.goingEventIds.update((ids) => new Set([...ids, ...eventIds]));
+      },
       error: (err) => {
-        this.goingSyncedFor = null;
+        if (stillTheirs()) this.goingSynced.set(false);
         console.error('Failed to load the nights one goes to', err);
       },
     });
@@ -127,8 +134,11 @@ export class EventEngagementService {
       return;
     }
 
+    const stillTheirs = this.sameUser();
     fetchActive(eventId).subscribe({
-      next: (active) => this.setMembership(idsSignal, eventId, active),
+      next: (active) => {
+        if (stillTheirs()) this.setMembership(idsSignal, eventId, active);
+      },
       error: (err) => console.error('Failed to sync toggle state for event', eventId, err),
     });
   }
@@ -159,6 +169,7 @@ export class EventEngagementService {
     count(wasActive ? -1 : 1);
     pending.add(id);
 
+    const stillTheirs = this.sameUser();
     const request = wasActive ? remove(id) : add(id);
     request.subscribe({
       complete: () => {
@@ -168,11 +179,22 @@ export class EventEngagementService {
       error: () => {
         pending.delete(id);
         // Restore the exact previous state rather than flipping again.
-        this.setMembership(idsSignal, id, wasActive);
+        if (stillTheirs()) this.setMembership(idsSignal, id, wasActive);
         count(wasActive ? 1 : -1);
       },
     });
     return true;
+  }
+
+  /** State that starts over with each user. */
+  private perUser<T>(initial: () => T): WritableSignal<T> {
+    return linkedSignal({ source: () => this.userId(), computation: initial });
+  }
+
+  /** Asked when an answer comes in: whether whoever was signed in now still is. */
+  private sameUser(): () => boolean {
+    const userId = this.userId();
+    return () => this.userId() === userId;
   }
 
   private setMembership(idsSignal: WritableSignal<ReadonlySet<string>>, id: string, active: boolean): void {

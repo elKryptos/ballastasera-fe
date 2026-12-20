@@ -5,8 +5,8 @@ import { BrnAutocompleteAnchor, BrnAutocompleteInput, BrnAutocompleteSearch } fr
 import { HlmAutocompleteImports, HlmAutocompleteSearch } from '@spartan-ng/helm/autocomplete';
 import { map, merge, startWith } from 'rxjs';
 import { MapPreview } from '../map-preview/map-preview';
-import { injectAddressSearch } from '../../features/admin/admin-pickers';
 import { ADDRESS_FIELDS } from './address-fields';
+import { injectAddressSearch } from './inject-address-search';
 import { SpotField } from './spot-field';
 
 /** An address searched with Photon like the admin forms, and its spot on a small map once a suggestion

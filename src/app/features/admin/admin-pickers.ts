@@ -3,24 +3,20 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormControl } from '@angular/forms';
 import { catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { AdminService } from '../../core/services/admin.service';
-import { GeocodingService } from '../../core/services/geocoding.service';
 import { VenuesService } from '../../core/services/venues.service';
-import { AddressSuggestion } from '../../core/models/geocoding.model';
 import { OrganizerAdminDto } from '../../core/models/organizer.model';
 import { VenuesSummaryDto } from '../../core/models/venue.model';
-import { SEARCH_DEBOUNCE_MS, injectRemoteSearch } from '../../core/utils/remote-search';
+import { SEARCH_DEBOUNCE_MS } from '../../core/utils/remote-search';
 
 /*
- * The admin forms' shared pickers — organizer, address, venue: the signals an
+ * The admin forms' shared pickers — organizer, venue (the address one is
+ * shared/address-search/inject-address-search.ts): the signals an
  * hlm-autocomplete binds to, plus what picking fills in. Call them from an
  * injection context (a field initializer), after the form they write to:
  * `protected readonly organizer = injectOrganizerPicker(this.form.controls.organizerId);`
  * The viewChild that opens each dropdown stays in the component: queries
  * can't move out of it.
  */
-
-/** Photon needs at least this many characters before a search is worth firing. */
-const ADDRESS_SEARCH_MIN_LENGTH = 3;
 
 /** The verified organizers (first 100), filtered client-side by what's typed. */
 export function injectOrganizerPicker(organizerId: FormControl<string>) {
@@ -46,38 +42,6 @@ export function injectOrganizerPicker(organizerId: FormControl<string>) {
       equal: (a, b) => a?.id === b?.id,
     }),
     itemToString: (id: string): string => list().find((o) => o.id === id)?.name ?? '',
-  };
-}
-
-/** Photon address search. Picking a suggestion fills in lat/lng; free typing
- * never clears them. */
-export function injectAddressSearch(
-  coords: { latitude: FormControl<number | null>; longitude: FormControl<number | null> },
-  debounceMs = SEARCH_DEBOUNCE_MS,
-) {
-  const geocoding = inject(GeocodingService);
-  const { search, searching, results: suggestions } = injectRemoteSearch(
-    (term) => geocoding.searchAddress(term),
-    ADDRESS_SEARCH_MIN_LENGTH,
-    debounceMs,
-  );
-
-  effect(() => {
-    if (searching()) {
-      return;
-    }
-    const suggestion = suggestions().find((s) => s.label === search());
-    if (suggestion) {
-      coords.latitude.setValue(suggestion.latitude);
-      coords.longitude.setValue(suggestion.longitude);
-    }
-  });
-
-  return {
-    search,
-    searching,
-    suggestions,
-    itemToString: (suggestion: AddressSuggestion): string => suggestion.label,
   };
 }
 

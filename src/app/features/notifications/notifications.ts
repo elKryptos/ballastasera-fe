@@ -4,6 +4,8 @@ import { RouterLink } from '@angular/router';
 import { EMPTY, catchError } from 'rxjs';
 import { INVITE_PHRASE_LABELS } from '../../core/config/social';
 import { NotificationDto, SocialRelation } from '../../core/models/social.model';
+import { FEATURE_FLAGS } from '../../core/config/feature-flags';
+import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { NotificationsService } from '../../core/services/notifications.service';
 import { CursorList } from '../../core/utils/cursor-list';
 import { nightShortLabel } from '../../core/utils/event-filters';
@@ -32,6 +34,10 @@ export class Notifications {
   private readonly notifications = inject(NotificationsService);
 
   protected readonly list = new CursorList<NotificationDto>((cursor) => this.notifications.list(cursor));
+  /** What the bell holds, while it's empty: the proposed nights too with communitySubmissions. */
+  protected readonly emptyText = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions)
+    ? 'Qui trovi chi inizia a seguirti, i nuovi amici, gli inviti a ballare e le serate che hai segnalato, appena escono.'
+    : 'Qui trovi chi inizia a seguirti, i nuovi amici e gli inviti a ballare.';
   /** The page's clock, for "2 h". */
   protected readonly now = signal(Date.now());
 

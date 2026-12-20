@@ -127,7 +127,7 @@ export class EventEditorFormStore {
   /** The night being edited, as it was loaded. */
   readonly event = signal<EventDetailDto | null>(null);
   /** The cities the night can be in, as the editor loaded them: the active ones, and those in arrivo
-   * too for a proposed night (D21). */
+   * too for a proposed night (D21), or the one of them the edited night is in. */
   readonly cities = signal<CityDto[]>([]);
   /** Who organizes it: the admin's pick, or the organizer's own page. */
   readonly organizer = signal<OrganizerDetailDto | null>(null);
@@ -144,10 +144,16 @@ export class EventEditorFormStore {
    * name. Read through the control's parent: the form doesn't exist yet when it's first checked. */
   private readonly titleRule = (control: AbstractControl<string>): ValidationErrors | null =>
     this.proposing() && control.parent?.get('placeMode')?.value === 'venue' ? null : notBlank(control);
-  /** Whoever proposes a night may not know when it ends, unless it's a congress (it runs over days). */
+  /** A proposed night says at least one style: the backend refuses it without. */
+  private readonly stylesRule = (control: AbstractControl<number[]>): ValidationErrors | null =>
+    this.proposing() && control.value.length === 0 ? { required: true } : null;
+  /** The end may be left empty: by whoever proposes a night, and by whoever edits one that was sent
+   * without it, so nobody has to make one up (D20). */
+  readonly endOptional = computed(() => this.proposing() || this.event()?.endAt === null);
+  /** The end is needed unless it's optional (endOptional); a congress always needs it (it runs over days). */
   private readonly endRule = (control: AbstractControl<string>): ValidationErrors | null => {
     const kind = control.parent?.parent?.get('eventType')?.value as EventType | '' | undefined;
-    const optional = this.proposing() && !(kind && spansDays(kind));
+    const optional = this.endOptional() && !(kind && spansDays(kind));
     return optional ? null : Validators.required(control);
   };
 
@@ -156,7 +162,7 @@ export class EventEditorFormStore {
       organizerId: ['', [Validators.required]],
       title: ['', [this.titleRule, Validators.maxLength(150)]],
       eventType: ['' as EventType | '', [Validators.required]],
-      danceStyleIds: [[] as number[]],
+      danceStyleIds: [[] as number[], [this.stylesRule]],
       description: ['', [Validators.maxLength(DESCRIPTION_MAX_LENGTH)]],
       schedule: this.fb.group(
         {
@@ -299,13 +305,14 @@ export class EventEditorFormStore {
       if (!locked && eventType.disabled) eventType.enable();
     });
 
-    // titleRule and endRule read the scope, "Dove" and the kind: checked again when one changes.
+    // titleRule, stylesRule and endRule read the scope, "Dove" and the kind: checked again when one changes.
     effect(() => {
       this.scope();
       this.placeMode();
       this.overDays();
       untracked(() => {
         this.form.controls.title.updateValueAndValidity();
+        this.form.controls.danceStyleIds.updateValueAndValidity();
         this.form.controls.schedule.controls.end.updateValueAndValidity();
       });
     });
@@ -344,7 +351,9 @@ export class EventEditorFormStore {
     this.venue.set(venue ? { id: venue.id, name: venue.name, address: venue.address, type: venue.type } : null);
     this.form.reset({
       organizerId: event.organizer?.id ?? '',
-      title: event.title,
+      // Named after its venue: left empty for whoever proposed it, so it takes the new one's name if the
+      // venue changes (the backend gives it).
+      title: scope === 'submitter' && event.title === venue?.name ? '' : event.title,
       eventType: event.eventType,
       danceStyleIds: styles.filter((style) => event.danceStyles.includes(style.name)).map((style) => style.id),
       description: event.description ?? '',
@@ -361,7 +370,8 @@ export class EventEditorFormStore {
       whatsapp: phoneOf(event.whatsappUrl),
     });
     this.form.controls.organizerId.disable();
-    if (scope === 'submitter' && venue) this.venuePicked$.next(venue.id);
+    // Not for a venue still PENDING: nobody organizes there yet, and the public detail is a 404.
+    if (scope === 'submitter' && venue && venue.status !== 'PENDING') this.venuePicked$.next(venue.id);
   }
 
   /** What a proposed night's form holds, to keep across the trip to Google's sign-in (D19). */
@@ -378,6 +388,9 @@ export class EventEditorFormStore {
     }
     this.form.patchValue(draft.value);
     this.venue.set(draft.venue);
+    // Already in when the link brought it (?venue=): not asked for twice.
+    if (draft.venue && this.venueDetail()?.id === draft.venue.id) return;
+    this.venueDetail.set(null);
     if (draft.venue) this.venuePicked$.next(draft.venue.id);
   }
 
@@ -487,11 +500,13 @@ export class EventEditorFormStore {
     if (controls.eventType.dirty) body.eventType = value.eventType as EventType;
     if (controls.danceStyleIds.dirty) body.danceStyleIds = value.danceStyleIds;
     if (controls.description.dirty) body.description = value.description.trim();
-    const range = controls.schedule.dirty ? scheduleRange(value.schedule) : null;
-    if (range) {
+    if (controls.schedule.dirty) {
       const { date, start } = controls.schedule.controls;
-      if (date.dirty || start.dirty) body.startAt = range.startAt;
-      body.endAt = range.endAt;
+      const startAt = scheduleStart(value.schedule);
+      if (startAt && (date.dirty || start.dirty)) body.startAt = startAt;
+      // No range without an end: a night sent without one keeps none.
+      const range = scheduleRange(value.schedule);
+      if (range) body.endAt = range.endAt;
     }
     const place = [controls.placeMode, controls.cityId, controls.venueId, controls.address, controls.latitude, controls.longitude];
     if (place.some((control) => control.dirty)) {

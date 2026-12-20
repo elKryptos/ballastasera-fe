@@ -101,6 +101,17 @@ describe('PlaceSection', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('app-own-venues')?.textContent).toContain('Zoo');
   });
 
+  it('drops the venue when another city is picked by hand', async () => {
+    await pickOrganizer(ZOO);
+    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('#editor-city')!;
+    select.selectedIndex = 2;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(store.form.controls.cityId.value).toBe(2);
+    expect(store.venue()).toBeNull();
+    expect(store.form.controls.venueId.value).toBe('');
+  });
+
   it('leaves "Altro indirizzo" alone', async () => {
     store.form.controls.placeMode.setValue('address');
     await pickOrganizer(ZOO);

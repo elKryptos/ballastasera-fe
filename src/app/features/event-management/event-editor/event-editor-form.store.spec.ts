@@ -341,6 +341,22 @@ describe('EventEditorFormStore', () => {
       expect(store.form.controls.entry.value).toBe('unknown');
     });
 
+    it('asks no end of a proposed night sent without one, and moves its start alone', () => {
+      store.startEdit('admin', { ...EVENT, endAt: null } as unknown as EventDetailDto, [MILANO], STYLES);
+      TestBed.tick();
+      expect(store.form.valid).toBe(true);
+      const start = store.form.controls.schedule.controls.start;
+      start.setValue('22:00');
+      start.markAsDirty();
+      const { startAt } = scheduleRange({ date: FUTURE_DAY, start: '22:00', end: '02:00', endDate: '' })!;
+      expect(store.updateBody()).toEqual({ startAt });
+    });
+
+    it('still asks the end of a night that had one', () => {
+      store.form.controls.schedule.controls.end.setValue('');
+      expect(store.form.controls.schedule.controls.end.invalid).toBe(true);
+    });
+
     it('clears an emptied contact with ""', () => {
       store.form.controls.instagram.setValue('');
       store.form.controls.instagram.markAsDirty();
@@ -460,6 +476,29 @@ describe('EventEditorFormStore', () => {
       }));
     });
 
+    it('needs at least one style, unlike an organizer\'s', () => {
+      fillProposal();
+      store.form.controls.danceStyleIds.setValue([]);
+      expect(store.form.controls.danceStyleIds.invalid).toBe(true);
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
+      TestBed.tick();
+      expect(store.form.controls.danceStyleIds.valid).toBe(true);
+    });
+
+    it('leaves empty a title that is just its venue\'s name, so it follows the venue', () => {
+      store.startEdit('submitter', { ...EVENT, title: 'Sala Isola' } as EventDetailDto, [MILANO], STYLES);
+      expect(store.submissionBody().title).toBeNull();
+      store.startEdit('submitter', EVENT, [MILANO], STYLES);
+      expect(store.submissionBody().title).toBe('Social Salsa');
+    });
+
+    it('does not ask the public detail of a venue still waiting', () => {
+      const asked = vi.spyOn(TestBed.inject(VenuesService), 'getVenueDetail');
+      const venue = { ...EVENT.venue, status: 'PENDING' };
+      store.startEdit('submitter', { ...EVENT, venue } as EventDetailDto, [MILANO], STYLES);
+      expect(asked).not.toHaveBeenCalled();
+    });
+
     it('may be a congress, which needs its end', () => {
       fillProposal();
       store.form.controls.eventType.setValue('CONGRESS');
@@ -562,6 +601,14 @@ describe('EventEditorFormStore', () => {
       again.restoreDraft(adding);
       expect(again.addingVenue()).toBe(true);
       expect(again.submissionBody().newVenue).toEqual(expect.objectContaining({ name: 'Bar Sport', type: 'BAR' }));
+    });
+
+    it('does not ask again for the venue the link already brought, back from the sign-in', () => {
+      const asked = vi.spyOn(TestBed.inject(VenuesService), 'getVenueDetail');
+      store.pickVenueDetail(VENUE_DETAIL);
+      store.restoreDraft(store.draft());
+      expect(asked).not.toHaveBeenCalled();
+      expect(store.venueOrganizer()).not.toBeNull();
     });
 
     it('keeps «Non lo so» as paid with no price', () => {

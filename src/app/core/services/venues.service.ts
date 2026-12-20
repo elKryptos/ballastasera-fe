@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { endpoints } from '../api/endpoints';
 import { publicApi } from '../interceptors/auth.interceptor';
@@ -30,10 +30,12 @@ export class VenuesService {
   }
 
   /** «Segnala un locale» (D13): born PENDING, not public until the admin approves it. One with the
-   * same name already waiting in the city comes back instead (D14); an ACTIVE one is a 409 with its
+   * same name already waiting in the city comes back instead, created false (D14); an ACTIVE one is a 409 with its
    * existingVenueId. */
-  propose(body: VenueProposalDto): Observable<VenueDetailDto> {
-    return this.http.post<VenueDetailDto>(`${environment.apiUrl}${endpoints.venues.propose}`, body);
+  propose(body: VenueProposalDto): Observable<{ venue: VenueDetailDto; created: boolean }> {
+    return this.http
+      .post<VenueDetailDto>(`${environment.apiUrl}${endpoints.venues.propose}`, body, { observe: 'response' })
+      .pipe(map((response) => ({ venue: response.body!, created: response.status === 201 })));
   }
 
   /** The venues the user proposed, with where each stands («Le tue segnalazioni», Locali). */

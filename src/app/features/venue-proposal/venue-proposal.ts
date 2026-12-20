@@ -8,6 +8,7 @@ import { CityDto } from '../../core/models/city.model';
 import { VenueProposalDto } from '../../core/models/venue.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CitiesService } from '../../core/services/cities.service';
+import { ToastService } from '../../core/services/toast.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { apiErrorMessage, existingVenueId } from '../../core/utils/api-errors';
 import { PendingAction } from '../../core/utils/pending-action';
@@ -57,6 +58,7 @@ export class VenueProposal {
   protected readonly context = inject(EVENT_MANAGEMENT_CONTEXT);
   private readonly auth = inject(AuthService);
   private readonly venues = inject(VenuesService);
+  private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** ?type= and ?city=: what the link already knows (a school, the city in arrivo). */
@@ -75,13 +77,18 @@ export class VenueProposal {
     longitude: [null as number | null],
   });
   protected readonly controls = this.form.controls;
+  /** No cities, no form to send: said in place of the select. */
+  protected readonly citiesFailed = signal(false);
   /** Active and in arrivo (D21), as for a night. With one, it's chosen. */
   protected readonly cities = toSignal(
     inject(CitiesService)
       .getProposable()
       .pipe(
         tap((cities) => this.presetCity(cities)),
-        catchError(() => of<CityDto[]>([])),
+        catchError(() => {
+          this.citiesFailed.set(true);
+          return of<CityDto[]>([]);
+        }),
       ),
     { initialValue: [] as CityDto[] },
   );
@@ -129,11 +136,14 @@ export class VenueProposal {
       return;
     }
     this.sending.run(this.venues.propose(this.body()), {
-      next: () =>
-        this.router.navigate([this.context.basePath], {
+      next: ({ venue, created }) => {
+        // Proposed before, maybe by someone else: then it isn't in the list this lands on.
+        if (!created) this.toasts.show(`«${venue.name}» era già stato segnalato: lo stiamo controllando.`);
+        void this.router.navigate([this.context.basePath], {
           queryParams: PROPOSED_VENUES_VIEW,
           replaceUrl: true,
-        }),
+        });
+      },
       errorMessage: (error) => {
         const id = existingVenueId(error);
         this.existing.set(id);

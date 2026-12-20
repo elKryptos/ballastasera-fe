@@ -13,15 +13,15 @@ import { EVENT_TYPE_LABELS } from '../../../../core/config/map-pins';
 import { EventType } from '../../../../core/models/event.model';
 import { DESCRIPTION_MAX_LENGTH, EventEditorFormStore } from '../event-editor-form.store';
 
-/** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description.
- * Whoever proposes a night is asked less: «Serata», a congress or a concert, and a title they're
- * encouraged to give but may leave to the venue's name. */
 /** A proposed night's kinds, each in its colour (--ev-kind-* in styles.css); the first, «Serata», mint. */
 const KIND_COLORS: Partial<Record<EventType, string>> = {
   CONGRESS: 'var(--ev-kind-congress)',
   CONCERT: 'var(--ev-kind-concert)',
 };
 
+/** "1 · La serata": the title, its kind (the venue's, at a venue), the styles danced and a description.
+ * Whoever proposes a night is asked less: «Serata», a congress or a concert, and a title they're
+ * encouraged to give but may leave to the venue's name. */
 @Component({
   selector: 'app-basics-section',
   host: { class: 'block' },

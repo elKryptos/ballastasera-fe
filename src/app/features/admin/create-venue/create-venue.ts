@@ -16,7 +16,8 @@ import { CitiesService } from '../../../core/services/cities.service';
 import { VenueCreateDto, VenueDetailDto, VenueType } from '../../../core/models/venue.model';
 import { CityDto } from '../../../core/models/city.model';
 import { instagramHandle } from '../../../core/utils/event-format';
-import { injectAddressSearch, injectOrganizerPicker } from '../admin-pickers';
+import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
+import { injectOrganizerPicker } from '../admin-pickers';
 import { ADDRESS_SEARCH_DEBOUNCE_MS, CONTACT_FIELDS, optional, stripPhone, VENUE_TYPES, venueControls } from '../venue-form';
 import { VenueLogoEditor } from '../venue-logo-editor/venue-logo-editor';
 

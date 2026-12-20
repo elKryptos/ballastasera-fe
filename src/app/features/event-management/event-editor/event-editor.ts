@@ -273,17 +273,32 @@ export class EventEditor {
     return id ? this.venues.getVenueDetail(id).pipe(catchError(() => of(null))) : of(null);
   }
 
+  /** The cities the night can be in. Those in arrivo too for a proposed one (D21); the admin and the
+   * organizer get the active ones, plus the edited night's own when it's in arrivo: without it the
+   * form would have no city and could never be saved. Asked for only then. */
+  private citiesFor(event: EventDetailDto | null): Observable<CityDto[]> {
+    if (this.proposing) return this.cities.getProposable();
+    return this.cities.getCities().pipe(
+      switchMap((active) =>
+        !event || active.some((city) => city.name === event.cityName)
+          ? of(active)
+          : this.cities
+              .getProposable()
+              .pipe(map((all) => all.filter((city) => city.isActive || city.name === event.cityName))),
+      ),
+    );
+  }
+
   private load(): void {
+    // For the organizer, another page's night comes back null, like a missing one.
+    const event$ = this.eventId ? this.service.getManaged(this.context.scope, this.eventId) : of(null);
     const start: Observable<EditorStart> = forkJoin({
-      // A night can be proposed in a city in arrivo too (D21).
-      cities: this.context.scope === 'submitter' ? this.cities.getProposable() : this.cities.getCities(),
+      night: event$.pipe(switchMap((event) => this.citiesFor(event).pipe(map((cities) => ({ event, cities }))))),
       styles: this.styles.getDanceStyles(),
-      // For the organizer, another page's night comes back null, like a missing one.
-      event: this.eventId ? this.service.getManaged(this.context.scope, this.eventId) : of(null),
       // Only the organizer's new night needs it: an edited one comes with its organizer.
       organizer: this.needsOwnPage ? this.organizers.ensureMine() : of(null),
       venue: this.presetVenue(),
-    });
+    }).pipe(map(({ night, ...rest }) => ({ ...night, ...rest })));
     start.pipe(finalize(() => this.loaded.set(true))).subscribe({
       next: ({ cities, styles, event, organizer, venue }) => {
         if (event && this.proposing && lockedForSubmitter(event.status, !!event.organizer?.claimed)) this.locked.set(true);

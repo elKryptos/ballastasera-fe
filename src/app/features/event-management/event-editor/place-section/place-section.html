@@ -2,7 +2,7 @@
   @if (chooseCity()) {
   <div class="flex flex-col gap-1.5">
     <label for="editor-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
-    <select id="editor-city" class="request-input" [formControl]="controls.cityId">
+    <select id="editor-city" class="request-input" [formControl]="controls.cityId" (change)="onCityPicked()">
       <option [ngValue]="''" disabled>Scegli la città</option>
       @for (city of store.cities(); track city.id) {
       <option [ngValue]="city.id">{{ cityLabel(city) }}</option>

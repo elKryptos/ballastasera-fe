@@ -9,6 +9,8 @@ import { CitiesService } from '../../../core/services/cities.service';
 import { EventManagementService, ManagedEventsFilters } from '../../../core/services/event-management.service';
 import { OrganizersService } from '../../../core/services/organizers.service';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
+import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
+import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { EventSearch } from './event-search/event-search';
 import { ManagedEventCard } from './managed-event-card/managed-event-card';
@@ -68,8 +70,12 @@ export class ManagedEvents {
   ]);
   /** The organizer's page, named over the heading. */
   protected readonly organizer = this.organizers.myOrganizer;
-  /** This list's tabs (MANAGEMENT_TABS), the first one open. */
-  protected readonly tabs = MANAGEMENT_TABS[this.context.scope];
+  private readonly contributeEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions);
+  /** This list's tabs (MANAGEMENT_TABS), the first one open. «Da rivedere» only with communitySubmissions:
+   * the backend doesn't know TO_REVIEW without it. */
+  protected readonly tabs = MANAGEMENT_TABS[this.context.scope].filter(
+    ({ tab }) => tab !== 'TO_REVIEW' || this.contributeEnabled,
+  );
   protected readonly tab = signal<EventManagementTab>(this.tabs[0].tab);
   protected readonly events = signal<EventCardDto[]>([]);
   protected readonly counts = signal<Partial<Record<EventManagementTab, number>>>({});
@@ -112,27 +118,33 @@ export class ManagedEvents {
       .subscribe((result) => {
         this.loading.set(false);
         this.loadFailed.set(result === null);
+        this.setCounts({ [this.tab()]: result?.page.totalElements });
         if (!result) return;
         this.events.update((shown) => (result.page.number === 0 ? result.content : [...shown, ...result.content]));
         this.hasMore.set(result.page.number + 1 < result.page.totalPages);
       });
 
-    // One night per tab is enough to know how many it holds.
+    // One night per tab is enough to know how many it holds. Not the open one: its list says it.
     this.recount$
       .pipe(
         switchMap(() =>
           forkJoin(
-            this.tabs.map(({ tab }) =>
-              this.service.list(this.context.scope, tab, 0, 1, this.filters()).pipe(
-                map((result) => result.page.totalElements),
-                catchError(() => of(undefined)),
-              ),
+            Object.fromEntries(
+              this.tabs
+                .filter(({ tab }) => tab !== this.tab())
+                .map(({ tab }) => [
+                  tab,
+                  this.service.list(this.context.scope, tab, 0, 1, this.filters()).pipe(
+                    map((result) => result.page.totalElements),
+                    catchError(() => of(undefined)),
+                  ),
+                ]),
             ),
           ),
         ),
         takeUntilDestroyed(),
       )
-      .subscribe((totals) => this.counts.set(Object.fromEntries(this.tabs.map(({ tab }, i) => [tab, totals[i]]))));
+      .subscribe((totals) => this.setCounts(totals));
 
     if (this.context.scope === 'organizer') this.organizers.ensureMine().pipe(catchError(() => of(null))).subscribe();
     // The nights load the first time they show: «Locali» opened first asks only for its venues.
@@ -146,8 +158,11 @@ export class ManagedEvents {
 
   protected selectTab(tab: EventManagementTab): void {
     if (tab === this.tab()) return;
+    // Left before its list was in, which is dropped (switchMap): its count is asked for with the others.
+    const unfinished = this.loading();
     this.tab.set(tab);
     this.load();
+    if (unfinished) this.recount$.next();
   }
 
   protected onSearch(search: string): void {
@@ -164,6 +179,10 @@ export class ManagedEvents {
     this.page.update((page) => page + 1);
     this.loading.set(true);
     this.reload$.next();
+  }
+
+  private setCounts(counts: Partial<Record<EventManagementTab, number>>): void {
+    this.counts.update((known) => ({ ...known, ...counts }));
   }
 
   private filters(): ManagedEventsFilters {

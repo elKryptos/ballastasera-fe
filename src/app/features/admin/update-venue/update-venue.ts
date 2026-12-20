@@ -2,6 +2,7 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable } from 'rxjs';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { BrnSelectTrigger, BrnSelectValue } from '@spartan-ng/brain/select';
 import { HlmAutocompleteImports, HlmAutocompleteSearch } from '@spartan-ng/helm/autocomplete';
@@ -10,9 +11,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideImage } from '@ng-icons/lucide';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
 import { AdminService } from '../../../core/services/admin.service';
+import { VenuesService } from '../../../core/services/venues.service';
+import { FeatureFlagService } from '../../../core/services/feature-flag.service';
+import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { VenueDetailDto, VenueType } from '../../../core/models/venue.model';
 import { instagramHandle } from '../../../core/utils/event-format';
-import { injectAddressSearch } from '../admin-pickers';
+import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
 import { ADDRESS_SEARCH_DEBOUNCE_MS, CONTACT_FIELDS, stripPhone, VENUE_TYPES, venueControls } from '../venue-form';
 import { VenueLogoEditor } from '../venue-logo-editor/venue-logo-editor';
 
@@ -28,6 +32,7 @@ import { VenueLogoEditor } from '../venue-logo-editor/venue-logo-editor';
 export class UpdateVenue {
   private readonly fb = inject(FormBuilder);
   private readonly adminService = inject(AdminService);
+  private readonly venuesService = inject(VenuesService);
   private readonly router = inject(Router);
 
   private readonly venueId = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
@@ -54,8 +59,12 @@ export class UpdateVenue {
   }
 
   constructor() {
-    // The admin's GET: a proposed venue, still PENDING, is a 404 on the public one.
-    this.adminService.getVenue(this.venueId).subscribe({
+    // The admin's GET: a proposed venue, still PENDING, is a 404 on the public one. It comes with
+    // communitySubmissions in the backend; without it every venue is public.
+    const venue$: Observable<VenueDetailDto> = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions)
+      ? this.adminService.getVenue(this.venueId)
+      : this.venuesService.getVenueDetail(this.venueId);
+    venue$.subscribe({
       next: (venue) => {
         this.venue.set(venue);
         this.form.patchValue({

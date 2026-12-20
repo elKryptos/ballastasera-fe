@@ -35,6 +35,7 @@ describe('eventCacheInterceptor', () => {
     ['POST', '/rest/events'],
     ['POST', '/rest/admin/events'],
     ['PATCH', '/rest/events/42'],
+    ['PATCH', '/rest/events/submissions/42'],
     ['PATCH', '/rest/admin/events/42/status'],
     ['PATCH', '/rest/events/42/flyer'],
     ['DELETE', '/rest/events/42/venue'],

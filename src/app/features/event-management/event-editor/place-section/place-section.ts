@@ -75,7 +75,7 @@ export class PlaceSection {
     this.controls.cityId.valueChanges.pipe(startWith(this.controls.cityId.value), map((id) => id || null)),
     { initialValue: null },
   );
-  /** Only whoever proposes a night sees the cities in arrivo (D21): one picked is said to wait for it. */
+  /** A city in arrivo (D21), picked by whoever proposes a night or the edited one's: said to wait for it. */
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.store.cities(), this.cityId()));
   protected readonly cityLabel = cityChoiceLabel;
 
@@ -86,6 +86,11 @@ export class PlaceSection {
     ),
     { initialValue: false },
   );
+
+  /** Another city picked by hand: the venue belongs to the last one, so it goes and is searched again. */
+  protected onCityPicked(): void {
+    if (this.store.venue()) this.store.clearVenue();
+  }
 
   /** A new night at the organizer's one venue: a CLUB or a VENUE publishing for itself has no other
    * choice (D12), and the admin picking an organizer means the venue linked to their page. Once per

@@ -22,7 +22,8 @@ import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { instagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
-import { injectAddressSearch, injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
+import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
+import { injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
 
 registerLocaleData(localeIt);
 

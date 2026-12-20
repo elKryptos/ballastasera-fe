@@ -7,6 +7,7 @@ import { CityDto } from '../../core/models/city.model';
 import { VenueDetailDto } from '../../core/models/venue.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CitiesService } from '../../core/services/cities.service';
+import { ToastService } from '../../core/services/toast.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management/event-management.context';
 import { VenueProposal } from './venue-proposal';
@@ -89,7 +90,7 @@ describe('VenueProposal', () => {
     TestBed.resetTestingModule();
 
     signedIn.set(true);
-    propose.mockReturnValue(of({ id: 'v9', name: 'Salsa Academy' } as VenueDetailDto));
+    propose.mockReturnValue(of({ venue: { id: 'v9', name: 'Salsa Academy' } as VenueDetailDto, created: true }));
     open();
     expect(propose).toHaveBeenCalledWith({
       cityId: 1,
@@ -102,6 +103,15 @@ describe('VenueProposal', () => {
     });
     expect(navigate).toHaveBeenCalledWith(['/le-tue-segnalazioni'], { queryParams: { vista: 'locali' }, replaceUrl: true });
     expect(sessionStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it('says when the venue was already proposed, since the list may not show it', () => {
+    signedIn.set(true);
+    propose.mockReturnValue(of({ venue: { id: 'v9', name: 'Salsa Academy' } as VenueDetailDto, created: false }));
+    const page = open();
+    fill(page);
+    page.send();
+    expect(TestBed.inject(ToastService).current()?.message).toContain('era già stato segnalato');
   });
 
   it('points at the venue already there instead of a second one (409)', () => {

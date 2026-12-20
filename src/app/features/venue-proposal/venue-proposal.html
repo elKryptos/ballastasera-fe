@@ -22,7 +22,9 @@
         </section>
 
         <section class="flex flex-col gap-3.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-4">
-          @if (cities().length > 1) {
+          @if (citiesFailed()) {
+          <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Non siamo riusciti a caricare le città. Ricarica la pagina tra poco.</p>
+          } @else if (cities().length > 1) {
           <div class="flex flex-col gap-1.5">
             <label for="proposal-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
             <select id="proposal-city" class="request-input" [formControl]="controls.cityId"
@@ -45,7 +47,9 @@
 
           <app-address-search />
           @if (controls.address.invalid && controls.address.touched) {
-          <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Inserisci l'indirizzo.</p>
+          <p class="text-[0.8125rem] text-(--ev-error)" role="alert">
+            {{ controls.address.hasError('maxlength') ? 'L\'indirizzo è troppo lungo: massimo 150 caratteri.' : 'Inserisci l\'indirizzo.' }}
+          </p>
           }
         </section>
       </div>

@@ -25,7 +25,8 @@ import { EVENT_TYPE_CHOICES } from '../../../core/config/event-types';
 import { instagramUrl as toInstagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { toggled } from '../../../core/utils/sets';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
-import { injectAddressSearch, injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
+import { injectAddressSearch } from '../../../shared/address-search/inject-address-search';
+import { injectOrganizerPicker, injectVenuePicker } from '../admin-pickers';
 
 /** The event's links, as the form takes them; null where the source has none. */
 interface Contacts {

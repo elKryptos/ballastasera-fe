@@ -66,10 +66,8 @@ function textOf(value: string | null): string {
   return (value ?? '').trim();
 }
 
-/** The start has to lie ahead once its day or its time is touched. Only the end touched (a night
- * that ends later, even one already under way) leaves the start as it was. */
+/** The start lies ahead. */
 function startsAhead(group: AbstractControl<EventSchedule>): ValidationErrors | null {
-  if (!group.get('date')?.dirty && !group.get('start')?.dirty) return null;
   const startAt = scheduleStart(group.getRawValue());
   return startAt && new Date(startAt).getTime() <= Date.now() ? { startsInPast: true } : null;
 }
@@ -144,6 +142,11 @@ export class EventEditorFormStore {
    * name. Read through the control's parent: the form doesn't exist yet when it's first checked. */
   private readonly titleRule = (control: AbstractControl<string>): ValidationErrors | null =>
     this.proposing() && control.parent?.get('placeMode')?.value === 'venue' ? null : notBlank(control);
+  /** The start has to lie ahead once its day or its time is touched. Only the end touched (a night that
+   * ends later, even one already under way) leaves the start as it was. A proposed night is always sent
+   * whole, its start too: checked untouched as well (one under way, or a draft kept for the sign-in). */
+  private readonly startRule = (group: AbstractControl<EventSchedule>): ValidationErrors | null =>
+    this.proposing() || group.get('date')?.dirty || group.get('start')?.dirty ? startsAhead(group) : null;
   /** A proposed night says at least one style: the backend refuses it without. */
   private readonly stylesRule = (control: AbstractControl<number[]>): ValidationErrors | null =>
     this.proposing() && control.value.length === 0 ? { required: true } : null;
@@ -171,7 +174,7 @@ export class EventEditorFormStore {
           end: ['', [this.endRule]],
           endDate: [''],
         },
-        { validators: [startsAhead, endsAfterStart] },
+        { validators: [this.startRule, endsAfterStart] },
       ),
       placeMode: ['venue' as PlaceMode],
       // «Non trovi il locale? Aggiungilo» (D13): enabled only while one is being added. Its address and
@@ -305,7 +308,7 @@ export class EventEditorFormStore {
       if (!locked && eventType.disabled) eventType.enable();
     });
 
-    // titleRule, stylesRule and endRule read the scope, "Dove" and the kind: checked again when one changes.
+    // titleRule, stylesRule, startRule and endRule read the scope, "Dove" and the kind: checked again when one changes.
     effect(() => {
       this.scope();
       this.placeMode();

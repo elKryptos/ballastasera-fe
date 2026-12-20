@@ -476,6 +476,16 @@ describe('EventEditorFormStore', () => {
       }));
     });
 
+    it('refuses a start already gone even untouched, since it is always sent', () => {
+      const started = { ...EVENT, startAt: '2020-01-10T20:00:00Z', endAt: null } as EventDetailDto;
+      store.startEdit('submitter', started, [MILANO], STYLES);
+      TestBed.tick();
+      expect(store.form.controls.schedule.hasError('startsInPast')).toBe(true);
+      store.startEdit('admin', started, [MILANO], STYLES);
+      TestBed.tick();
+      expect(store.form.controls.schedule.hasError('startsInPast')).toBe(false);
+    });
+
     it('needs at least one style, unlike an organizer\'s', () => {
       fillProposal();
       store.form.controls.danceStyleIds.setValue([]);

@@ -324,15 +324,32 @@ export class NightsList {
     return ok;
   }
 
+  /** Each night's counts as it first came in on this visit (rankOf). */
+  private readonly ranks = new Map<string, { going: number; likes: number }>();
+
+  /** What the popular order goes by: a night's counts as it first came in on this visit, not the live ones
+   * the cards show. A «Ci vado» or a ♥ given here moved the night at once — to its day's top, out of sight,
+   * with nothing to say where it went. It stays where it was; the next visit (a new list) has it in place. */
+  private rankOf(event: EventCardDto): { going: number; likes: number } {
+    let rank = this.ranks.get(event.id);
+    if (!rank) {
+      rank = { going: event.goingCount, likes: event.likesCount };
+      this.ranks.set(event.id, rank);
+    }
+    return rank;
+  }
+
   private comparator(now: number): (a: NightsListItem, b: NightsListItem) => number {
     switch (this.sort()) {
       case 'distance':
         return (a, b) => (a.km ?? Infinity) - (b.km ?? Infinity) || compareByLiveThenStart(a.event, b.event, now);
       case 'popular':
-        return (a, b) =>
-          b.event.goingCount - a.event.goingCount ||
-          b.event.likesCount - a.event.likesCount ||
-          compareByLiveThenStart(a.event, b.event, now);
+        return (a, b) => {
+          const [rankA, rankB] = [this.rankOf(a.event), this.rankOf(b.event)];
+          return (
+            rankB.going - rankA.going || rankB.likes - rankA.likes || compareByLiveThenStart(a.event, b.event, now)
+          );
+        };
       default:
         return (a, b) => compareByLiveThenStart(a.event, b.event, now);
     }

@@ -54,9 +54,9 @@ probarlo con alguien). Se hizo en esta rama, no en `feature/serate-v2` (fase 0).
   La cabecera ya no es un botón entero: el toque que cierra va debajo (`absolute inset-0`) y el de las caras encima.
   Texto corto (`whoShort`: «Ancora nessuno: inizia tu!», «Per ora ci vai tu»). En el panel sigue la línea completa.
   Probado: abre la hoja «Chi ci va».
-- [ ] **Filtri sin la ciudad**: quitada la sección «Dove» de `serate.html`, **pero el diálogo aún muestra «Dove Milano e
-  dintorni»**: lo pinta el propio `EventFiltersDialog` (`shared/event-filters/`), no `serate`. Falta mirar ese
-  componente y darle una entrada para ocultar la ciudad (solo en `/serate`; `/lista` y el mapa la conservan).
+- [x] **Filtri sin la ciudad**: quitada la sección «Dove» de `serate.html`. El diálogo no pinta ninguna ciudad por sí
+  mismo: solo lo que cada página le pasa (`filtersLead`); `/lista` le pasa su «Città». Comprobado el 21/12 en el
+  navegador: en `/serate`, Filtri tiene solo «Ordina». La ciudad sigue arriba (`app-city-chip`).
 - [~] **Al entrar, todas las filas cerradas** (decidido por el usuario el 20/12; antes se abría la primera de esta
   noche, como en el canvas). Quitado el `effect` de `openedFirst` en `serate.ts`.
 - [~] **Color de cada día, el mismo de la tira** (pedido por el usuario: al 22 % mezclado con el fondo «parecía
@@ -95,7 +95,7 @@ probarlo con alguien). Se hizo en esta rama, no en `feature/serate-v2` (fase 0).
 
 **Para seguir mañana, en orden** (último cambio del 20/12, noche: color de los días al 65 %; todo sin commit, el usuario lo pidió así):
 1. `pnpm test` y `pnpm build` (tampoco se pasaron tras «filas cerradas» y «color más fuerte») (sin avisos; mirar el presupuesto de CSS por componente: `swipe-row.css` creció).
-2. Quitar «Dove» del diálogo Filtri en `/serate` (ver arriba). Ver en el navegador las filas cerradas al entrar, el color de los días al 65 % y las filas sin líneas entre ellas (oscuro y claro, móvil y desktop).
+2. ~~Quitar «Dove» del diálogo Filtri en `/serate`~~ (hecho, ver arriba). Ver en el navegador las filas cerradas al entrar, el color de los días al 65 % y las filas sin líneas entre ellas (oscuro y claro, móvil y desktop).
 3. Lo de «Sin probar todavía» (sesión: recompensa desde el botón y «Ci vai» flotante; teléfono real; pantallas con
    `--bottom-inset`; Capodanno prerenderizado igual que en `main`).
 4. Enseñar el resultado al usuario y, solo con su visto bueno, commit en `feature/community-submissions` (sin

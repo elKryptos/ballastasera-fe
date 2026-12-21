@@ -73,16 +73,18 @@ export class Navbar {
   protected readonly publishUrl = injectPublishUrl();
   /** The «+» for whoever doesn't publish (a user, someone signed out): «Cosa vuoi segnalare?» (D18). */
   protected readonly contributeEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.communitySubmissions);
-  protected readonly contributing = signal(false);
-  protected readonly contributeBarPassed = inject(ContributeBarState).passed.asReadonly();
+  /** «Cosa manca?», opened here or by a page (an empty day of Serate). */
+  protected readonly contribute = inject(ContributeBarState);
+  protected readonly contributeBarPassed = this.contribute.passed.asReadonly();
   protected readonly unread = inject(NotificationsService).unread;
   protected readonly bellLabel = injectBellLabel();
   /** The Tu tab's dot: the organizer request was turned down and that's still to be seen there. */
   protected readonly requestNews = computed(() => this.requests.unseenRefusal() !== null);
   /** Phones: the rail isn't made (see navbar.html). */
   protected readonly isMobile = this.sidebarService.isMobile;
-  /** The map's open card has the bottom bar step aside (TabBarState). */
+  /** The map's open card has the bottom bar step aside (TabBarState); Serate's scroll, out of the way. */
   protected readonly tabBarHidden = inject(TabBarState).hidden;
+  protected readonly tabBarAway = inject(TabBarState).away;
   /** "Le tue serate" and "Amici" stay marked on any of their tabs (?tab=…). */
   protected readonly anyTab = ANY_TAB;
 

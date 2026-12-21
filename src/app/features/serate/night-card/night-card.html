@@ -1,0 +1,222 @@
+@let night = event();
+<!-- The flyer and what's done on its corners: the ✓ at the bottom (it leaps only when said here), the ♥ at
+    the top. -->
+<ng-template #flyer>
+  @if (night.flyerUrl; as url) {
+  <img [src]="url" [alt]="'Locandina: ' + night.title" draggable="false" decoding="async"
+    class="block size-full rounded-[0.875rem] object-cover object-top" [class.flyer-panel]="mode() === 'panel'" />
+  } @else {
+  <span class="flex size-full items-center justify-center rounded-[0.875rem] bg-(--ev-raised)" [class.min-h-60]="mode() === 'panel'">
+    <app-event-pin-icon [type]="night.eventType" [size]="40" />
+  </span>
+  }
+  @if (going()) {
+  <span class="mark-go" [class.mark-go-panel]="mode() === 'panel'" [class.leap]="celebrate()" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 12.5l4 4L18 8" />
+    </svg>
+  </span>
+  }
+  @if (liked()) {
+  <span class="mark-like" [class.leap]="likePop()" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+  </span>
+  }
+</ng-template>
+
+<!-- Its time: a special night's pill stands for it, LIVE beside it once it's on. -->
+<ng-template #when let-big>
+  <span class="flex min-w-0 items-center gap-2">
+    @if (special(); as badge) {
+    <app-special-night-pill [badge]="badge" />
+    } @else {
+    <span class="font-display font-extrabold tabular-nums" [class]="big">{{ time() }}</span>
+    }
+    @if (live()) {
+    <app-live-badge />
+    }
+  </span>
+</ng-template>
+
+<!-- The night's styles: a capsule each, in its own colour (tint and ink, as the form's «Stili»). -->
+<ng-template #styleTags let-align>
+  @if (styles().length) {
+  <span class="flex flex-wrap gap-1" [class]="align">
+    @for (style of styles(); track style.name) {
+    <span class="inline-flex h-5.5 items-center rounded-full px-2.25 text-xs font-bold whitespace-nowrap"
+      [style.color]="style.color" [style.background-color]="style.tint">{{ style.name }}</span>
+    }
+  </span>
+  }
+</ng-template>
+
+<div class="flex flex-col gap-2.5" [class.min-h-0]="mode() === 'panel'" [class.gap-3]="mode() === 'panel'">
+  @if (mode() === 'row') {
+  <!-- The head closes the night again (the row's own tap, under it all): flyer, time, title, where, price,
+      and who's going, in the room beside the flyer (its own tap: «Chi ci va»). -->
+  <div class="relative flex gap-3.5">
+    <button type="button" class="absolute inset-0 cursor-pointer rounded-[0.875rem]" aria-expanded="true"
+      [attr.aria-label]="night.title + ', ' + time() + ': chiudi'" (click)="collapsed.emit()"></button>
+    <span class="pointer-events-none relative h-43 w-33 shrink-0"><ng-container [ngTemplateOutlet]="flyer" /></span>
+    <span class="pointer-events-none relative flex min-h-43 min-w-0 flex-1 flex-col">
+      <span class="flex items-center justify-between gap-2">
+        <ng-container *ngTemplateOutlet="when; context: { $implicit: 'text-[1.875rem] leading-8' }" />
+        <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-(--ev-soft)" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+      </span>
+      <span class="mt-0.75 font-display text-[1.1875rem] leading-5.5 font-extrabold text-pretty">{{ night.title }}</span>
+      @if (night.venueName) {
+      <span class="mt-1.25 text-sm leading-4.5 font-bold text-(--ev-place)">{{ night.venueName }}</span>
+      }
+      <span class="text-[0.8125rem] leading-4.25 text-(--ev-soft)">{{ address() }}</span>
+      <span class="mt-auto flex flex-col gap-1.25 pt-1.5">
+        <strong class="text-[0.9375rem] leading-4.5" [class]="priceKnown() ? 'font-bold' : 'font-semibold'" [style.color]="priceInk()">{{ price() }}</strong>
+        <ng-container *ngTemplateOutlet="styleTags; context: { $implicit: 'justify-start' }" />
+      </span>
+      @if (peopleOpens()) {
+      <button type="button" class="pointer-events-auto -mx-1 -mb-1.5 mt-0.5 flex min-h-9 max-w-full cursor-pointer items-center gap-2 self-start rounded-lg px-1 text-left text-[0.84375rem] leading-4.5 text-(--ev-soft)"
+        aria-haspopup="dialog" [attr.aria-label]="'Chi ci va: ' + who()" (click)="peopleRequested.emit()">
+        @if (faces().length) {
+        <app-going-faces beside class="shrink-0" [avatars]="faces()" [count]="count()" />
+        }
+        <span class="min-w-0">{{ whoShort() }}</span>
+        <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      } @else {
+      <span class="mt-2 text-[0.84375rem] leading-4.5 text-(--ev-soft)">{{ whoShort() }}</span>
+      }
+    </span>
+  </div>
+  } @else {
+  <!-- The panel: the flyer as big as it is, or as the height left allows; then what and where, when and how
+      much, right under it. -->
+  <div class="flex min-h-0 justify-center">
+    <span class="relative flex min-h-0 max-w-full items-start" [class.w-full]="!night.flyerUrl"><ng-container [ngTemplateOutlet]="flyer" /></span>
+  </div>
+  <div class="flex shrink-0 items-start gap-3.5">
+    <div class="min-w-0 flex-1">
+      <h2 class="font-display text-[1.5625rem] leading-7.25 font-extrabold text-pretty">{{ night.title }}</h2>
+      @if (night.venueName) {
+      <p class="mt-1.25 text-[0.9375rem] leading-5 font-bold text-(--ev-place)">{{ night.venueName }}</p>
+      }
+      <p class="text-sm leading-4.75 text-(--ev-soft)">{{ address() }}</p>
+    </div>
+    <div class="flex shrink-0 flex-col items-end text-right">
+      <ng-container *ngTemplateOutlet="when; context: { $implicit: 'text-[1.8125rem] leading-7.5' }" />
+      <p class="mt-1 mb-1.5 text-[0.9375rem] leading-5" [class]="priceKnown() ? 'font-bold' : 'font-semibold'" [style.color]="priceInk()">{{ price() }}</p>
+      <ng-container *ngTemplateOutlet="styleTags; context: { $implicit: 'justify-end' }" />
+    </div>
+  </div>
+  }
+
+  @if (night.submittedBy; as submitter) {
+  <app-community-mark class="shrink-0" [submitter]="submitter" />
+  }
+
+  <!-- The panel's who's going: their faces and how many; a tap, «Chi ci va» (the row has it beside the flyer). -->
+  @if (mode() === 'panel') {
+  @if (peopleOpens()) {
+  <button type="button" class="flex min-h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 text-left text-sm"
+    aria-haspopup="dialog" (click)="peopleRequested.emit()">
+    @if (faces().length) {
+    <app-going-faces beside class="shrink-0" [avatars]="faces()" [count]="count()" />
+    }
+    <span class="min-w-0 flex-1 leading-4.75 text-(--ev-soft)">{{ who() }}</span>
+    <svg viewBox="0 0 24 24" class="size-4.5 shrink-0 text-(--ev-soft)" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+  </button>
+  } @else {
+  <p class="flex min-h-11 shrink-0 items-center text-sm leading-4.75 text-(--ev-soft)">{{ who() }}</p>
+  }
+  }
+
+  <div class="flex shrink-0 gap-2">
+    <button type="button" class="go-cta" [class.go-on]="going()" [attr.aria-pressed]="going()"
+      (click)="goingToggled.emit($any($event.currentTarget))">
+      <svg viewBox="0 0 24 24" class="size-5.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 12.5l2.5 2.5L16 9.5" />
+      </svg>
+      {{ going() ? 'Ci vai' : 'Ci vado' }}
+    </button>
+    <button type="button" class="square text-(--ev-like)" [attr.aria-pressed]="liked()"
+      [attr.aria-label]="liked() ? 'Non mi piace più' : 'Mi piace'" (click)="likeToggled.emit()">
+      <svg viewBox="0 0 24 24" class="size-5.5" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor"
+        stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      </svg>
+    </button>
+    <button type="button" class="square" [attr.aria-label]="pageShare.copied() ? 'Link copiato' : 'Condividi'" (click)="share()">
+      <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12" />
+        <path d="M7 8l5-5 5 5" />
+        <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Once gone to: what follows, two by two (social first), the rides dashed until they exist. -->
+  @if (going()) {
+  <div class="flex shrink-0 flex-col gap-3" [class.after-in]="celebrate()">
+    @if (socialEnabled) {
+    <div class="flex gap-2">
+      <button type="button" class="after after-partner" [attr.aria-pressed]="partner().on()" [disabled]="partner().saving()"
+        (click)="togglePartner()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+          <circle cx="17" cy="9" r="2.5" />
+          <path d="M16 14.2c2.8.3 5 2.6 5 5.8" />
+        </svg>
+        {{ partner().on() ? 'Cerchi qualcuno' : 'Cerco qualcuno' }}
+      </button>
+      <button type="button" class="after after-invite" aria-haspopup="dialog" (click)="inviteRequested.emit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <path d="M21 3L10 14" />
+          <path d="M21 3l-7 18-4-7-7-4z" />
+        </svg>
+        Invita amici
+      </button>
+    </div>
+    }
+    <div class="flex gap-2">
+      @for (ride of rides; track ride) {
+      <button type="button" class="after after-soon" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
+          aria-hidden="true">
+          <path d="M4.5 16V12.8l1.8-4.4a1.6 1.6 0 0 1 1.5-1h8.4a1.6 1.6 0 0 1 1.5 1l1.8 4.4V16z" />
+          <path d="M4.5 12.8h15" />
+          <path d="M7.5 16v2M16.5 16v2" />
+        </svg>
+        {{ ride }}<span class="soon">Presto</span>
+      </button>
+      }
+    </div>
+  </div>
+  }
+
+  <!-- The way there (Google Maps, by the address alone) and the night's own page. -->
+  <div class="-mb-2.5 flex shrink-0 border-t border-(--ev-edge)">
+    <a class="foot text-(--ev-place)" [href]="mapsUrl()" target="_blank" rel="noopener noreferrer" draggable="false"
+      [attr.aria-label]="'Portami lì con Google Maps: ' + night.title">
+      <svg viewBox="0 0 24 24" class="size-4.25 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" /></svg>
+      Portami lì
+    </a>
+    <a class="foot" [routerLink]="['/evento', night.id]" draggable="false">
+      Apri la serata
+      <svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+    </a>
+  </div>
+</div>
+
+<!-- Made the first time it's wanted, then kept (its closing slide needs it there). -->
+@if (confirmMade()) {
+<app-partner-confirm [(open)]="confirmOpen" [event]="night" (confirmed)="turnPartnerOn()" />
+}

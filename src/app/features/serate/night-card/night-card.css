@@ -1,0 +1,205 @@
+/* The panel's flyer keeps its own shape, never cropped: as big as it is in the panel's width, smaller when
+the screen's height is short. */
+.flyer-panel {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* What's done, on the flyer's corners: the ✓ in the gold into rose of a row gone to (--go-badge, a
+special night's own), the ♥ in the like's rose. */
+.mark-go,
+.mark-like {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: 50%;
+}
+
+.mark-go {
+  right: -0.5rem;
+  bottom: -0.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 4px solid var(--ev-going-mark, #1b1819);
+  background: var(--go-badge);
+  color: var(--go-badge-ink);
+  box-shadow: 0 0 12px var(--go-glow);
+}
+
+.mark-go-panel {
+  right: -0.625rem;
+  bottom: -0.625rem;
+  width: 2.875rem;
+  height: 2.875rem;
+}
+
+.mark-go > svg {
+  width: 45%;
+  height: 45%;
+}
+
+.mark-like {
+  top: -0.3125rem;
+  right: -0.3125rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 2px solid var(--ev-surface);
+  background: var(--ev-like-on);
+  color: #ffffff;
+}
+
+.mark-like > svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* «Ci vado», big: neutral until gone to, then gold with night ink (--ev-go, chosen on 20/12). */
+.go-cta {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5625rem;
+  height: 3.25rem;
+  border: 1px solid var(--ev-edge);
+  border-radius: 1rem;
+  background: var(--ev-raised);
+  color: var(--ev-text);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.go-cta.go-on {
+  border-color: transparent;
+  background: var(--ev-go);
+  color: var(--ev-on-go);
+}
+
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+  border: 1px solid var(--ev-edge);
+  border-radius: 1rem;
+  background: var(--ev-raised);
+  cursor: pointer;
+}
+
+/* After Ci vado: two by two, 44px, each in its colour; the rides dashed, «Presto» on their corner. */
+.after {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.after > svg {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  flex-shrink: 0;
+}
+
+.after-partner {
+  background: var(--ev-partner);
+  color: var(--ev-on-partner);
+}
+
+/* On: ringed in its own colour. */
+.after-partner[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--ev-surface),
+    0 0 0 3.5px var(--ev-partner);
+}
+
+.after-invite {
+  background: var(--ev-day-2);
+  color: var(--ev-on-day);
+}
+
+.after-soon {
+  border: 1px dashed var(--ev-edge);
+  background: none;
+  color: var(--ev-soft);
+  cursor: not-allowed;
+}
+
+.soon {
+  position: absolute;
+  top: -0.5625rem;
+  right: 0.625rem;
+  padding: 1px 0.4375rem;
+  border: 1px solid var(--ev-edge);
+  border-radius: 0.4375rem;
+  background: var(--ev-raised);
+  color: var(--ev-text);
+  font-size: 0.6875rem;
+  line-height: 0.9375rem;
+}
+
+.foot {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3125rem;
+  height: 2.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ev-text);
+  text-decoration: none;
+}
+
+/* Only when said here, never on opening: the ✓ or ♥ leaps, what follows Ci vado comes in. Top-level, out
+of @media (the built CSS has dropped them there); "Riduci movimento" only turns them off. */
+.leap {
+  animation: card-leap 0.45s 0.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.after-in {
+  animation: card-in 0.3s 0.35s ease-out both;
+}
+
+@keyframes card-leap {
+  0% {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leap,
+  .after-in {
+    animation: none;
+  }
+}

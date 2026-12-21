@@ -62,21 +62,20 @@
       <ng-container [ngTemplateOutlet]="plusIcon" />
     </a>
     } @else if (contributeEnabled) {
-    <!-- Whoever doesn't publish: «Cosa vuoi segnalare?», a night or a venue (D18). -->
-    <!-- Once the page's «Segnala» bar has scrolled away, the «+» says it (canvas «Scroll», D; «Pill», B):
-        the «+» in a rose circle, as on that bar's «Segnala serata». -->
-    <button type="button" (click)="contributing.set(true)" aria-label="Segnala" aria-haspopup="dialog"
-      class="bar-button cursor-pointer" [class.contribute-pill]="contributeBarPassed()">
-      @if (contributeBarPassed()) {
-      <span class="contribute-dot" aria-hidden="true">
-        <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14" />
+    <!-- Whoever doesn't publish: «Cosa manca?», a night or a venue (D18). Once the page's «Segnala» bar (or
+        Serate's Milano and Filtri) has scrolled away, the «+» says it: one piece, always there, that turns
+        into «Segnala» rather than being swapped for it (Serate v2, phase 6). Its «+» stays where it is and
+        turns, its frame giving way to a rose circle; the pill unfolds from it, the word coming in after. -->
+    <button type="button" (click)="contribute.openSheet()" aria-label="Segnala" aria-haspopup="dialog"
+      class="segnala" [class.segnala-on]="contributeBarPassed()">
+      <span class="segnala-pill" aria-hidden="true"><span class="segnala-word">Segnala</span></span>
+      <span class="segnala-icon" aria-hidden="true">
+        <span class="segnala-box"></span>
+        <span class="segnala-dot"></span>
+        <svg viewBox="0 0 24 24" class="segnala-plus" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 7.5v9M7.5 12h9" />
         </svg>
       </span>
-      <span aria-hidden="true">Segnala</span>
-      } @else {
-      <ng-container [ngTemplateOutlet]="plusIcon" />
-      }
     </button>
     } @else {
     <span aria-hidden="true"></span>
@@ -105,10 +104,15 @@
 <!-- The phones' way around (canvas "Menu rivisto", proposta B): Serate, Mappa, Amici, Le tue serate and
     Tu, where the rest of the menu is. The same bar signed out: Amici and Le tue serate ask to sign in
     first, and come back there after. -->
-<nav aria-label="Navigazione" class="tab-bar flex md:hidden" [class.tab-bar-hidden]="tabBarHidden()" [attr.inert]="tabBarHidden() ? '' : null">
+<!-- A pill floating over the page (Serate v2, phase 5): only the current tab says its name, the others their
+    icon (and their name to a screen reader). Scrolling down a page that asks for it (Serate), it steps
+    down out of the way and comes back on the way up; a keyboard reaching it brings it back too, so it's
+    never inert for that, as it is when the map hides it for its open card. -->
+<nav aria-label="Navigazione" class="tab-bar flex md:hidden" [class.tab-bar-hidden]="tabBarHidden()"
+  [class.tab-bar-away]="tabBarAway() && !tabBarHidden()" [attr.inert]="tabBarHidden() ? '' : null">
   <ng-template #tab let-icon="icon" let-label="label">
     <span class="tab-icon"><app-nav-icon [name]="icon" class="size-5.5" /></span>
-    {{ label }}
+    <span class="tab-label">{{ label }}</span>
   </ng-template>
 
   @if (listEnabled) {
@@ -157,7 +161,7 @@
       <span class="tab-dot" aria-hidden="true"></span>
       }
     </span>
-    Tu
+    <span class="tab-label">Tu</span>
     @if (requestNews()) {
     <span class="sr-only">, novità sulla tua richiesta</span>
     }
@@ -205,5 +209,5 @@
 }
 
 @if (contributeEnabled) {
-<app-contribute-sheet [(open)]="contributing" />
+<app-contribute-sheet [(open)]="contribute.sheetOpen" />
 }

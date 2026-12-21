@@ -186,3 +186,91 @@ describe('SwipeRow', () => {
     expect(opened).toBe(0);
   });
 });
+
+describe('SwipeRow, Serate v2 (expandable)', () => {
+  let fixture: ComponentFixture<SwipeRow>;
+  let navigations: MockInstance<Router['navigateByUrl']>;
+  let opened: number;
+  let going: number;
+
+  const host = () => fixture.nativeElement as HTMLElement;
+  const rowLink = () => host().querySelector('a[aria-label]') as HTMLAnchorElement;
+  const click = (target: Element, init: MouseEventInit = {}) => {
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, ...init });
+    target.dispatchEvent(event);
+    return event;
+  };
+  const setGoing = (value: boolean) => {
+    fixture.componentRef.setInput('going', value);
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'evento/:id', children: [] }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: FeatureFlagService, useValue: { isEnabled: (flag: string) => flag === 'dancerProfile' } },
+      ],
+    });
+    fixture = TestBed.createComponent(SwipeRow);
+    navigations = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    fixture.componentRef.setInput('event', { ...NIGHT, price: 12, priceType: 'PAID', danceStyles: ['Salsa'] });
+    fixture.componentRef.setInput('now', Date.parse('2026-11-28T12:00:00Z'));
+    fixture.componentRef.setInput('expandable', true);
+    opened = 0;
+    going = 0;
+    fixture.componentInstance.opened.subscribe(() => opened++);
+    fixture.componentInstance.goingToggled.subscribe(() => going++);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('opens in place on a tap, and lets a Ctrl or ⌘ click open the night in another tab', () => {
+    expect(click(rowLink()).defaultPrevented).toBe(true);
+    expect(opened).toBe(1);
+    expect(navigations).not.toHaveBeenCalled();
+    expect(rowLink().getAttribute('href')).toBe('/evento/e1');
+
+    expect(click(rowLink(), { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(click(rowLink(), { metaKey: true }).defaultPrevented).toBe(false);
+    expect(opened).toBe(1);
+  });
+
+  it('has its own «Ci vado», ♥ and price closed, and its card open, with no duplicate keyboard actions', () => {
+    const goButton = host().querySelector('.go-button') as HTMLButtonElement;
+    expect(goButton.textContent).toContain('Ci vado');
+    goButton.click();
+    expect(going).toBe(1);
+    expect(host().querySelector('.love-button')).not.toBeNull();
+    expect(host().textContent).toContain('12');
+    expect(host().querySelectorAll('.row-action')).toHaveLength(1);
+    expect(host().querySelector('app-night-card')).toBeNull();
+
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    expect(host().querySelector('app-night-card')).not.toBeNull();
+    expect(host().querySelector('.go-button')).toBeNull();
+  });
+
+  it('plays the reward once, from the button, and ends it when the row opens or closes meanwhile', () => {
+    (host().querySelector('.go-button') as HTMLButtonElement).click();
+    setGoing(true);
+    expect(host().querySelector('app-go-burst')).not.toBeNull();
+    expect(host().querySelector('.go-button')?.textContent).toContain('Ci vai');
+
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    expect(host().querySelector('app-go-burst')).toBeNull();
+
+    // Open and closed again, already going: nothing plays again.
+    fixture.componentRef.setInput('expanded', false);
+    fixture.detectChanges();
+    vi.runAllTimers();
+    fixture.detectChanges();
+    expect(host().querySelector('app-go-burst')).toBeNull();
+  });
+});

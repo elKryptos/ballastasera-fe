@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -13,13 +14,14 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { PARTY_GOLD } from '../../../core/config/map-pins';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
-import { formatClock, isLiveAt, nightPlace } from '../../../core/utils/event-format';
+import { addressTown, formatClock, isLiveAt, isPriceKnown, nightPlace } from '../../../core/utils/event-format';
 import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { specialNightBadge } from '../../../core/utils/special-night';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
@@ -30,6 +32,7 @@ import { EventPrice } from '../../../shared/event-price/event-price';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { GoingChips } from '../going-chips/going-chips';
+import { NightCard } from '../night-card/night-card';
 import { SpecialSign } from '../special-sign/special-sign';
 import { CommunityMark } from '../../../shared/community-mark/community-mark';
 
@@ -44,6 +47,8 @@ const HOLD_MS = 500;
 /** Each reward's run (swipe-row.css), then it goes: Mi piace's burst, Ci vado's sblocco. */
 const LIKE_BURST_MS = 900;
 const GO_BURST_MS = 1800;
+/** v2: how long a row takes to open or close. */
+const RESIZE_MS = 320;
 
 /** Mi piace: the heart's eight sparks all round it, gold and pink in turn. */
 const SPARKS = Array.from({ length: 8 }, (_, i) => {
@@ -70,6 +75,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
 @Component({
   selector: 'app-swipe-row',
   imports: [
+    NgTemplateOutlet,
     RouterLink,
     EventPinIcon,
     EventPrice,
@@ -80,6 +86,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
     SpecialNightPill,
     SpecialSign,
     CommunityMark,
+    NightCard,
   ],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
@@ -92,6 +99,10 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
     '[class.z-6]': 'goBurst()',
     '[attr.data-kind]': 'special()?.type',
     '[style]': 'special()?.style',
+    // Serate v2: its own radius, and where the reward comes out of (the button pressed, or the ✓).
+    '[style.--card-r]': "expandable() ? (expanded() ? '1.25rem' : '1.125rem') : null",
+    '[style.--burst-x]': 'burstAt()?.x',
+    '[style.--burst-y]': 'burstAt()?.y',
   },
 })
 export class SwipeRow {
@@ -104,6 +115,15 @@ export class SwipeRow {
   readonly peek = input(0);
   /** Among the Halloween nights, one named for it: in pumpkin (season-halloween.css). */
   readonly seasonThemed = input(false);
+  /** Serate v2 (docs/serate-v2.md): the row with its own «Ci vado» and ♥, that opens where it is instead
+   * of leading to the night's page. Off: the list's row as it was (Capodanno). */
+  readonly expandable = input(false, { transform: booleanAttribute });
+  /** v2, on a phone: open, the night's card in its place (NightCard). */
+  readonly expanded = input(false, { transform: booleanAttribute });
+  /** v2, beside the desktop panel: the row whose night the panel shows, raised off its day's veil. */
+  readonly picked = input(false, { transform: booleanAttribute });
+  /** v2 on a desktop: a wider row, the price over the faces and «Ci vado» on one line. */
+  readonly wide = input(false, { transform: booleanAttribute });
 
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
@@ -112,6 +132,8 @@ export class SwipeRow {
   readonly inviteRequested = output<void>();
   /** Its faces were tapped: the page opens «Chi ci va». */
   readonly peopleRequested = output<void>();
+  /** v2: tapped, to open it (or close it, or show it in the panel). */
+  readonly opened = output<void>();
 
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
@@ -126,6 +148,20 @@ export class SwipeRow {
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   protected readonly place = computed(() => nightPlace(this.event()));
+  /** v2's first line: the time, then the town. */
+  protected readonly town = computed(() => addressTown(this.event().address));
+  /** v2: a price, or nothing in the row (the card says «Prezzo non indicato»). */
+  protected readonly hasPrice = computed(() => isPriceKnown(this.event()));
+  /** v2, for a screen reader: what the row's tap opens. */
+  protected readonly rowLabel = computed(() => {
+    const night = this.event();
+    return [night.title, this.when(), night.venueName].filter(Boolean).join(', ');
+  });
+  /** v2's count beside the faces. */
+  protected readonly shortGoing = computed(() => {
+    const count = this.event().goingCount;
+    return count === 1 && this.going() ? 'Ci vai tu' : `${count} ${goingWords(count)}`;
+  });
   /** A congress or a concert: in its pin's colours, its pill for its time ("Congresso · 29 nov – 3
    * dic", "Concerto · 21:30") as in /lista, its sign by it and its own Ci vado reward. */
   protected readonly special = computed(() => specialNightBadge(this.event()));
@@ -141,6 +177,10 @@ export class SwipeRow {
   protected readonly offset = computed(() => this.drag() ?? this.peek());
   protected readonly goReveal = computed(() => Math.min(1, Math.max(0, this.offset()) / 50));
   protected readonly likeReveal = computed(() => Math.min(1, Math.max(0, -this.offset()) / 50));
+  /** What's under the row cut to the gap the card leaves, and its corner's curve: never under the card
+   * itself, whose edges (on a layer of its own while it moves) let a line of its colour through on a phone. */
+  protected readonly goClip = computed(() => `inset(0 ${underCut(this.offset())} 0 0)`);
+  protected readonly likeClip = computed(() => `inset(0 0 0 ${underCut(-this.offset())})`);
   /** Past COMMIT_PX with the finger down: letting go would say it. Only the finger's: the sbirciata slides
    * further than that, to show the whole label, and says nothing. */
   private readonly commitGo = computed(() => (this.drag() ?? 0) >= COMMIT_PX);
@@ -164,9 +204,15 @@ export class SwipeRow {
   protected readonly sparks = SPARKS;
   protected readonly goBurst = signal(false);
   protected readonly likeBurst = signal(false);
+  /** v2: the reward's centre in the card, where it was asked for; null, the ✓'s (GoBurst's own). */
+  protected readonly burstAt = signal<{ x: string; y: string } | null>(null);
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
+  /** The row's clip: what grows or shrinks as it opens or closes (v2). */
+  private readonly clip = viewChild<ElementRef<HTMLElement>>('clip');
+  /** Its opening or closing under way, stopped where it stands if tapped again. */
+  private resizing: Animation | null = null;
   private start: { x: number; buzzed: boolean } | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
   /** One timer a burst: a new one restarts it. */
@@ -188,7 +234,7 @@ export class SwipeRow {
         if (going && this.wantGoBurst) {
           this.burst(this.goBurst, GO_BURST_MS);
           buzz([12, 50, 24]);
-          this.revealChips();
+          this.reveal();
         } else if (!going) {
           this.endBurst(this.goBurst);
         }
@@ -201,6 +247,19 @@ export class SwipeRow {
         if (liked && this.wantLikeBurst) this.burst(this.likeBurst, LIKE_BURST_MS);
         else if (!liked) this.endBurst(this.likeBurst);
         this.wantLikeBurst = false;
+      });
+    });
+    // v2: opened or closed (or another one opened, above it), the reward is over: it never runs on, nor
+    // starts again, in the card or the row taking its place. Opened, the whole card is brought into view.
+    let wasExpanded = false;
+    effect(() => {
+      const expanded = this.expanded();
+      untracked(() => {
+        if (expanded === wasExpanded) return;
+        wasExpanded = expanded;
+        this.endBurst(this.goBurst);
+        this.endBurst(this.likeBurst);
+        this.resize(expanded);
       });
     });
     // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
@@ -291,14 +350,36 @@ export class SwipeRow {
     this.peopleRequested.emit();
   }
 
-  protected toggleGoing(): void {
+  protected toggleGoing(from: Element | null = null): void {
     this.wantGoBurst = !this.going();
+    if (this.expandable()) this.aim(from);
     this.goingToggled.emit();
   }
 
   protected toggleLike(): void {
     this.wantLikeBurst = !this.liked();
     this.likeToggled.emit();
+  }
+
+  /** v2: the row's tap (on the night's link, which a Ctrl/⌘ click or a middle one still opens in another
+   * tab). A click ending a slide or a hold never gets here (see the constructor). */
+  protected openTap(event: MouseEvent): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    this.opened.emit();
+  }
+
+  /** v2: the reward out of what was pressed, its centre; from a slide, out of the ✓ on the flyer. */
+  private aim(from: Element | null): void {
+    const card = this.host.querySelector('article');
+    const target = from ?? this.host.querySelector('[data-flyer]');
+    if (!card || !target) return this.burstAt.set(null);
+    const box = card.getBoundingClientRect();
+    const at = target.getBoundingClientRect();
+    const scale = box.width / card.offsetWidth || 1;
+    const x = from ? at.left + at.width / 2 : at.right - 6;
+    const y = from ? at.top + at.height / 2 : at.bottom - 6;
+    this.burstAt.set({ x: `${Math.round((x - box.left) / scale)}px`, y: `${Math.round((y - box.top) / scale)}px` });
   }
 
   private burst(on: WritableSignal<boolean>, ms: number): void {
@@ -312,18 +393,71 @@ export class SwipeRow {
     on.set(false);
   }
 
-  /** Once its chips are in (the next render), the whole row in view: the last one above the phones'
-   * bottom bar would open them under it. Nothing moves when it's in view already ('nearest'); its
-   * scroll margins (swipe-row.css) keep it clear of the header and the bar. */
-  private revealChips(): void {
+  /** Once its chips are in (the next render), or it's open, the whole row in view: the last one above
+   * the phones' bottom bar would open them under it. Nothing moves when it's in view already ('nearest');
+   * its scroll margins (swipe-row.css) keep it clear of what's stuck at the top and floats at the bottom.
+   * Taller than the room between them (an open card on a small phone), its top comes first. Measured by
+   * its layout, not its box: the reward's slam shrinks it for a moment. */
+  private reveal(): void {
+    afterNextRender(() => this.revealNow(), { injector: this.injector });
+  }
+
+  private revealNow(): void {
+    let block: ScrollLogicalPosition = 'nearest';
+    if (this.expandable() && typeof getComputedStyle === 'function') {
+      const margins = getComputedStyle(this.host);
+      const room = window.innerHeight - parseFloat(margins.scrollMarginTop) - parseFloat(margins.scrollMarginBottom);
+      if (this.host.offsetHeight > room) block = 'start';
+    }
+    this.host.scrollIntoView?.({ block, behavior: still() ? 'auto' : 'smooth' });
+  }
+
+  /** v2, opened or closed: from the height it had to the one it has now, its new content fading in and the
+   * rows under it following; opened, brought into view once there. Measured here, before the view changes
+   * (an effect runs before its component's template is refreshed), from where it stood if it was still on
+   * its way. "Riduci movimento", or nothing laid out yet: at once. */
+  private resize(expanded: boolean): void {
+    const clip = this.clip()?.nativeElement;
+    const from = clip && !still() && typeof clip.animate === 'function' ? clip.getBoundingClientRect().height : 0;
+    this.resizing?.cancel();
+    this.resizing = null;
     afterNextRender(
       () => {
-        const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        this.host.scrollIntoView?.({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+        const to = clip?.getBoundingClientRect().height ?? 0;
+        if (!clip || !from || !to || Math.abs(to - from) < 2) {
+          if (expanded) this.revealNow();
+          return;
+        }
+        const anim = clip.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+          duration: RESIZE_MS,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        });
+        this.resizing = anim;
+        clip
+          .querySelector(':scope > article > app-night-card, :scope > article > div')
+          ?.animate([{ opacity: 0, transform: `translateY(${expanded ? -6 : 4}px)` }, { opacity: 1, transform: 'none' }], {
+            duration: RESIZE_MS - 60,
+            delay: 60,
+            easing: 'ease-out',
+            fill: 'backwards',
+          });
+        anim.finished.then(
+          () => {
+            if (this.resizing === anim) this.resizing = null;
+            if (expanded) this.revealNow();
+          },
+          () => undefined,
+        );
       },
       { injector: this.injector },
     );
   }
+}
+
+/** How much of what's under the row is cut off, from the side the card is on: all but the gap it has slid
+ * off by and its corner's curve. */
+function underCut(gap: number): string {
+  return `calc(100% - ${Math.max(0, gap)}px - var(--card-r) - 1px)`;
 }
 
 /** The icon under the row: growing with the slide, and bigger still once letting go would say it. */
@@ -335,4 +469,9 @@ function revealScale(px: number, commit: boolean): number {
  * three beats. */
 function buzz(pattern: number | number[]): void {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern);
+}
+
+/** "Riduci movimento": things go where they end up, at once. */
+function still(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

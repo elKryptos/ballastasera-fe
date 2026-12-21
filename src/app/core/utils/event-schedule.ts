@@ -92,6 +92,17 @@ export function scheduleOf(startAt: string, endAt: string | null, overDays = fal
   return { date: start.date, start: start.time, end: end.time, endDate: overDays ? end.date : '' };
 }
 
+/** A day handed to a new night's form (?giorno=2026-12-21, from an empty day of Serate): only a real
+ * date, and not one gone by. */
+export function upcomingDateParam(value: string | null, now: Date): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return date < today ? null : value;
+}
+
 /** "Finisce sabato 15 alle 02:00", under the times, only when a night ends on the next day. */
 export function scheduleEndNote(schedule: EventSchedule): string | null {
   const range = scheduleRange(schedule);

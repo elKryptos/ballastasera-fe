@@ -1,11 +1,14 @@
 @let night = event();
 <!-- The clip for the card as it slides, 1px outside it all round (-m-px p-px, its radius 1px more): on the
     card's own curve it would shave its border at the corners, the rose one of Ci vado most of all. -->
-<div class="relative -m-px overflow-hidden rounded-[calc(var(--card-r)+1px)] p-px" (contextmenu)="$event.preventDefault()">
+<div #clip class="relative -m-px overflow-hidden rounded-[calc(var(--card-r)+1px)] p-px" (contextmenu)="$event.preventDefault()">
   <!-- What's under the row: Ci vado on the left, revealed sliding right; Mi piace on the right. Let go (or
-      the sbirciata) they fade with the card as it eases back (.under-ease), not at once with the card still out. -->
-  <div class="absolute inset-px flex items-center gap-2 rounded-(--card-r) bg-(--ev-primary) pl-5 text-sm font-extrabold text-(--ev-on-primary)"
-    [class.under-ease]="motion() === 'release'" [style.opacity]="goReveal()" aria-hidden="true">
+      the sbirciata) they fade with the card as it eases back (.under-ease), not at once with the card still out.
+      v2's Ci vado in its button's gold once gone to (--ev-go), v1's in the primary. -->
+  <div class="absolute inset-px flex items-center gap-2 rounded-(--card-r) pl-5 text-sm font-extrabold"
+    [class]="expandable() ? 'bg-(--ev-go) text-(--ev-on-go)' : 'bg-(--ev-primary) text-(--ev-on-primary)'"
+    [class.under-ease]="motion() === 'release'" [style.opacity]="goReveal()" [style.clip-path]="goClip()"
+    aria-hidden="true">
     <span class="under-icon" [style.transform]="'scale(' + goScale() + ')'">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round">
@@ -16,7 +19,8 @@
     {{ goLabel() }}
   </div>
   <div class="absolute inset-px flex items-center justify-end gap-2 rounded-(--card-r) bg-(--ev-like-on) pr-5 text-sm font-extrabold text-white"
-    [class.under-ease]="motion() === 'release'" [style.opacity]="likeReveal()" aria-hidden="true">
+    [class.under-ease]="motion() === 'release'" [style.opacity]="likeReveal()" [style.clip-path]="likeClip()"
+    aria-hidden="true">
     {{ likeLabel() }}
     <span class="under-icon" [style.transform]="'scale(' + likeScale() + ')'">
       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -28,7 +32,8 @@
   <!-- Gone to: its warm wash and glow (.going) and its ring over the border, which turns clear for it;
       a special night's own ring (.special-night) only at rest, so never two. Saying it: the row beats,
       a concert's to the beat. -->
-  <article class="card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
+  @if (!expandable()) {
+  <article class="swipe card" [class]="going() ? 'border-transparent' : 'border-(--ev-edge)'" [attr.data-motion]="motion()"
     [class.card-pressing]="pressing()" [class.going]="going()"
     [class.fx-go]="goBurst()"
     [class.season-themed]="seasonThemed()" [class.special-night]="special() && !going()"
@@ -177,7 +182,162 @@
     <app-go-burst part="front" [kind]="burstKind()" />
     }
   </article>
+  } @else {
+  <!-- Serate v2 (docs/serate-v2.md): the row in its day's veil (--row-wash, opaque), warm once gone to; open,
+      the night's card on the surface, ringed. Beside the desktop panel, the row it shows raised off the
+      day's veil (.row-picked), easing there. -->
+  <article class="swipe row-v2 rounded-(--card-r)" [attr.data-motion]="motion()" [class.fx-go]="goBurst()"
+    [class.season-themed]="seasonThemed()" [class.border]="expanded()" [class.p-3]="expanded()"
+    [class]="expanded() ? (going() ? 'border-(--ev-go-edge) shadow-(--ev-shadow)' : 'border-(--ev-edge) shadow-(--ev-shadow)') : (wide() ? 'py-2 pr-3.5 pl-2' : 'p-2')"
+    [class.row-picked]="picked()"
+    [style.background]="going() ? 'var(--go-wash) border-box' : expanded() ? 'var(--ev-surface)' : picked() ? 'var(--ev-row-picked)' : special() ? 'var(--rest-wash)' : 'var(--row-wash, var(--rest-wash))'"
+    [style.transform]="'translateX(' + offset() + 'px) scale(' + (pressing() ? 0.98 : 1) + ')'"
+    (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="cancel()">
+    @if (goBurst()) {
+    <app-go-burst part="back" [kind]="burstKind()" />
+    }
+    @if (expanded()) {
+    <app-night-card class="relative" mode="row" [event]="night" [now]="now()" [going]="going()" [liked]="liked()"
+      [partner]="partner" [celebrate]="goBurst()" [likePop]="likeBurst()" (goingToggled)="toggleGoing($event)"
+      (likeToggled)="toggleLike()" (peopleRequested)="openPeople()" (inviteRequested)="inviteRequested.emit()"
+      (collapsed)="opened.emit()" />
+    } @else {
+    <div class="relative flex items-center" [class]="wide() ? 'gap-3.5' : 'gap-2.5'">
+      <!-- The row's tap: the night's link, under everything (its content takes no taps but its buttons), so
+          a Ctrl/⌘ click still opens the page in another tab. -->
+      <a [href]="'/evento/' + night.id" draggable="false" class="absolute inset-0 rounded-(--card-r)"
+        [attr.aria-label]="rowLabel()" [attr.aria-expanded]="wide() ? null : false" [attr.aria-current]="picked() ? 'true' : null"
+        (click)="openTap($event)"></a>
+      <div class="pointer-events-none relative flex min-w-0 flex-1 items-center" [class]="wide() ? 'gap-3.5' : 'gap-3'">
+        <span class="relative shrink-0" [class]="wide() ? 'h-18 w-14.5' : 'h-22 w-16.5'" data-flyer>
+          <span class="absolute inset-0 flex items-center justify-center overflow-hidden rounded-xl bg-(--ev-raised)">
+            @if (night.flyerUrl; as flyer) {
+            <img class="absolute inset-0 size-full object-cover object-top" [src]="flyer" alt="" loading="lazy" decoding="async" draggable="false" />
+            } @else {
+            <app-event-pin-icon [type]="night.eventType" [size]="28" />
+            }
+          </span>
+          @if (liked()) {
+          <span class="mark mark-like" [class.pop]="likeBurst()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+          </span>
+          }
+          @if (likeBurst()) {
+          <span class="burst">
+            <span class="ring"></span>
+            @for (spark of sparks; track $index) {
+            <span class="spark" [style.--dx]="spark.dx" [style.--dy]="spark.dy" [style.background]="spark.color"></span>
+            }
+          </span>
+          }
+          @if (partner.on()) {
+          <span class="mark mark-partner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+              <circle cx="17" cy="9" r="2.5" />
+            </svg>
+          </span>
+          }
+          @if (going()) {
+          <span class="mark mark-going mark-v2" [class.fx-mark-pop]="goBurst()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M6 12.5l4 4L18 8" />
+            </svg>
+          </span>
+          }
+        </span>
+
+        <span class="flex min-w-0 flex-1 flex-col" [class]="wide() ? 'gap-0.5' : 'gap-px'">
+          <span class="flex min-w-0 items-center gap-1.5 text-[0.8125rem] leading-4.25 font-semibold whitespace-nowrap text-(--ev-soft)">
+            @if (special(); as special) {
+            <app-special-night-pill [badge]="special" />
+            <app-special-sign [kind]="special.type" [hype]="goBurst()" />
+            } @else {
+            <span class="truncate"><strong class="font-bold text-(--ev-text) tabular-nums">{{ when() }}</strong>@if (town(); as town) { · {{ town }} }</span>
+            }
+            @if (live()) {
+            <app-live-badge />
+            }
+            @if (night.submittedBy; as submitter) {
+            <app-community-mark [submitter]="submitter" />
+            }
+          </span>
+          <span class="truncate font-bold" [class]="wide() ? 'text-[1.0625rem] leading-5.5' : 'text-base leading-5.25'">{{ night.title }}</span>
+          @if (night.venueName) {
+          <span class="truncate text-[0.84375rem] leading-4.5 font-semibold text-(--ev-place)">{{ night.venueName }}</span>
+          }
+          @if (!wide()) {
+          <span class="mt-1 flex h-5 min-w-0 items-center gap-2.25 leading-5">
+            @if (hasPrice()) {
+            <app-event-price class="text-[0.84375rem] font-bold" [event]="night" />
+            }
+            <ng-container [ngTemplateOutlet]="people" />
+          </span>
+          }
+        </span>
+        @if (wide()) {
+        <span class="flex w-40 shrink-0 flex-col justify-center gap-1.25">
+          @if (hasPrice()) {
+          <app-event-price class="text-[0.9375rem] font-bold" [event]="night" />
+          }
+          <ng-container [ngTemplateOutlet]="people" />
+        </span>
+        }
+      </div>
+
+      <!-- Its own two actions, over the link: «Ci vado» (gold once gone to) and ♥ with its count. -->
+      <span class="relative flex shrink-0" [class]="wide() ? 'items-center gap-0' : 'flex-col self-stretch justify-between'">
+        <button type="button" class="go-button" [class.go-wide]="wide()" [class.go-on]="going()" [attr.aria-pressed]="going()"
+          (click)="toggleGoing($any($event.currentTarget))">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.5 2.5L16 9.5" />
+          </svg>
+          {{ going() ? 'Ci vai' : 'Ci vado' }}<span class="sr-only">: {{ night.title }}</span>
+        </button>
+        <button type="button" class="love-button" [class.love-wide]="wide()" [attr.aria-pressed]="liked()"
+          [class]="liked() ? 'text-(--ev-like)' : 'text-(--ev-soft)'" (click)="toggleLike()">
+          <svg viewBox="0 0 24 24" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2.2"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+          </svg>
+          @if (night.likesCount > 0) {
+          <span [class.tick]="likeBurst()">{{ night.likesCount }}</span>
+          }
+          <span class="sr-only">{{ liked() ? 'Non mi piace più' : 'Mi piace' }}: {{ night.title }}</span>
+        </button>
+      </span>
+    </div>
+    }
+    @if (goBurst()) {
+    <app-go-burst part="front" [kind]="burstKind()" />
+    }
+  </article>
+  }
 </div>
+
+<!-- v2: who's going, faces and how many: a tap, «Chi ci va». Nobody, nothing. -->
+<ng-template #people>
+  @let night = event();
+  @if (night.goingCount > 0) {
+  @if (showsPeople) {
+  <button type="button" class="people-button" [class.people-wide]="wide()" aria-haspopup="dialog"
+    [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')" (click)="openPeople()">
+    @if (faces().length) {
+    <app-going-faces beside class="shrink-0" [avatars]="faces()" [count]="night.goingCount" />
+    }
+    <span class="truncate">{{ shortGoing() }}</span>
+  </button>
+  } @else {
+  <span class="truncate text-[0.78125rem] text-(--ev-soft)">{{ shortGoing() }}</span>
+  }
+  }
+</ng-template>
 
 <!-- What flies out of the row (out of its clip, so from the host): sparks or fireworks or notes,
     «CI VAI!» and «+1». -->
@@ -185,14 +345,17 @@
 <app-go-burst part="out" [kind]="burstKind()" />
 }
 
-<!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). -->
+<!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). v2 has
+    its own «Ci vado» and ♥ to press: only the hold's «Altro» then. -->
 <div class="flex flex-wrap gap-2">
+  @if (!expandable()) {
   <button type="button" class="row-action" [attr.aria-pressed]="going()" (click)="toggleGoing()">
     Ci vado<span class="sr-only">: {{ night.title }}</span>
   </button>
   <button type="button" class="row-action" [attr.aria-pressed]="liked()" (click)="toggleLike()">
     Mi piace<span class="sr-only">: {{ night.title }}</span>
   </button>
+  }
   <button type="button" class="row-action" aria-haspopup="dialog" (click)="actionsOpened.emit()">
     Altro<span class="sr-only">: {{ night.title }}</span>
   </button>

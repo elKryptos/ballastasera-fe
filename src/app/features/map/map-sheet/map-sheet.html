@@ -1,14 +1,17 @@
 <!-- Colours: the --ev-* tokens in styles.css. A bottom sheet on phones; from
-    md up the lower card of the left-hand panel, always open. -->
+    md up the lower card of the left-hand panel, always open. On phones it runs
+    on under the floating bottom bar to the screen's foot, its content clear of
+    the bar (pb, and as much more height). -->
 <section
-  class="flex max-h-[min(62dvh,28rem)] flex-col rounded-t-[1.75rem] border-t border-(--ev-edge) bg-(--ev-surface) text-(--ev-text) shadow-[0_-8px_28px_rgba(0,0,0,0.28)] select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] md:max-h-none md:min-h-0 md:rounded-[1.25rem] md:border md:shadow-(--ev-shadow)"
+  class="flex max-h-[calc(min(62dvh,28rem)+var(--bottom-inset))] flex-col pb-(--bottom-inset) md:pb-0 rounded-t-[1.75rem] border-t border-(--ev-edge) bg-(--ev-surface) text-(--ev-text) shadow-[0_-8px_28px_rgba(0,0,0,0.28)] select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] md:max-h-none md:min-h-0 md:rounded-[1.25rem] md:border md:shadow-(--ev-shadow)"
   aria-label="Serate in questa zona">
   <!-- Header, and on phones the handle to pull it up or down: a swipe
       anywhere on it, or a tap on the handle itself. With nothing to pull up
       (see hasBody) the handle steps aside, keeping its room. -->
-  <div class="shrink-0 touch-none px-4 pt-1.5 pb-3 md:touch-auto md:pt-4" (pointerdown)="startDrag($event)"
+  <div class="shrink-0 touch-none px-4 pb-2.5 md:touch-auto md:pt-4" (pointerdown)="startDrag($event)"
     (pointerup)="endDrag($event)" (pointercancel)="cancelDrag()">
-    <button type="button" class="mx-auto flex h-6 w-20 cursor-pointer items-center justify-center md:hidden"
+    <!-- The line 6px off the sheet's edge, as on every sheet; the button below it, taller, for the finger. -->
+    <button type="button" class="mx-auto flex h-5.5 w-20 cursor-pointer items-start justify-center pt-1.5 md:hidden"
       [class.invisible]="!hasBody()" (click)="toggleExpanded()" [attr.aria-expanded]="showBody()"
       [attr.aria-label]="handleLabel()">
       <span class="h-1.25 w-10 rounded-full bg-(--ev-edge)" aria-hidden="true"></span>
@@ -36,7 +39,7 @@
     </div>
   </div>
 
-  <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4"
+  <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 md:pb-4"
     [class]="showBody() ? '' : 'max-md:hidden'">
     @if (selected(); as event) {
     <div class="px-4 pt-1">
@@ -86,11 +89,12 @@
     <!-- A sideways row on phones (snapping card by card), a list from md up: compact cards
         (NightSummary), each with its day, since the row mixes days. -->
     <ul
-      class="ev-scroll-row flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pt-0.5 pb-1 md:snap-none md:flex-col md:overflow-x-visible">
+      class="ev-scroll-row flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pt-0.5 md:snap-none md:pb-1 md:flex-col md:overflow-x-visible">
       @for (event of events(); track event.id) {
-      <li class="w-59 shrink-0 snap-start md:w-auto">
+      <li class="flex w-62 shrink-0 snap-start md:w-auto">
+        <!-- As tall as the row's tallest card (its lines vary), with room above and below. -->
         <button type="button"
-          class="flex h-16 w-full cursor-pointer items-center rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) py-1.5 pr-2.5 pl-1.5 text-(--ev-text) transition-colors hover:border-(--ev-primary)"
+          class="flex min-h-20 w-full cursor-pointer items-center rounded-[0.875rem] border border-(--ev-edge) bg-(--ev-raised) py-2 pr-3 pl-2 text-(--ev-text) transition-colors hover:border-(--ev-primary)"
           (click)="eventSelected.emit(event)">
           <app-night-summary [event]="event" [now]="now()" />
         </button>

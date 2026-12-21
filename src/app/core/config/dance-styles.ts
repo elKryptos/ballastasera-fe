@@ -26,3 +26,16 @@ export function inDanceStyleOrder(styles: DanceStyleDto[]): DanceStyleDto[] {
 export function danceStyleColor(style: DanceStyleDto): string | undefined {
   return DANCE_STYLE_ORDER.includes(style.slug) ? `var(--ev-style-${style.slug})` : undefined;
 }
+
+/** The same colour from a style's name, as a night's card lists them ("Rueda de casino"); one without its
+ * own in the form's sky blue (--ev-pick). */
+export function danceStyleNameColor(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return DANCE_STYLE_ORDER.includes(slug) ? `var(--ev-style-${slug})` : 'var(--ev-pick)';
+}

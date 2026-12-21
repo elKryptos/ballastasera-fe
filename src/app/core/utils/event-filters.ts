@@ -133,6 +133,17 @@ function rangeNights(range: DateRange, now: number): [number, number] | null {
   }
 }
 
+/** First night a range covers, or null when it has no start ('all'): where Serate jumps to for a
+ * ?quando= link, since it filters nothing. */
+export function rangeFirstNight(range: DateRange, now: number): number | null {
+  return rangeNights(range, now)?.[0] ?? null;
+}
+
+/** A night as the date a form's date field takes: "2026-12-21". */
+export function nightIsoDate(night: number): string {
+  return new Date(night * DAY_MS).toISOString().slice(0, 10);
+}
+
 /** Last night a range covers, or null when it has no end — see
  * MapPage.truncatedForRange, which uses it to tell whether the backend's cap
  * on results actually cut anything the range would show. */

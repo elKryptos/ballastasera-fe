@@ -1,25 +1,39 @@
-<app-sheet [(open)]="open" title="Cosa vuoi segnalare?">
-  <ul class="flex flex-col gap-2.5">
-    @for (choice of choices; track choice.url) {
-    <li>
-      <!-- As the bar under the filters (CONTRIBUTE_TONES), roomier: the whole card is the link. -->
-      <a [routerLink]="choice.url" (click)="open.set(false)" [class]="choice.tone"
-        class="flex items-center gap-3 rounded-[1.125rem] border px-4 py-3.5 no-underline">
-        <span class="flex size-9 shrink-0 items-center justify-center rounded-full" [class]="choice.dot" aria-hidden="true">
-          <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-        </span>
-        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span class="text-[0.9375rem] font-extrabold">{{ choice.title }}</span>
-          <span class="text-[0.8125rem] leading-snug text-(--ev-soft)">{{ choice.text }}</span>
-        </span>
-        <svg viewBox="0 0 24 24" class="size-4.5 shrink-0" fill="none" stroke="currentColor"
-          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 6l6 6-6 6" />
+<app-sheet [(open)]="open" [title]="title()" [subtitle]="text()">
+  <div class="flex flex-col gap-5">
+    <!-- The gap a flyer would fill, in front of two of the city's, fanned out as it opens. -->
+    <div class="fan" aria-hidden="true">
+      @for (url of flyers(); track url; let second = $index) {
+      <img [src]="url" alt="" draggable="false" decoding="async" class="fan-flyer" [class.fan-right]="second" />
+      }
+      <span class="fan-gap">
+        @if (day(); as day) {
+        <span class="text-sm leading-4 font-bold">{{ day.short }}</span>
+        <span class="font-display text-[2.375rem] leading-10 font-extrabold text-(--ev-text)">{{ day.num }}</span>
+        } @else {
+        <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
         </svg>
+        }
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-2.5">
+      <a [routerLink]="nightUrl" [queryParams]="nightQuery()" (click)="open.set(false)"
+        class="flex h-13 items-center justify-center gap-2.25 rounded-2xl bg-rose text-[1.0625rem] font-bold text-(--ev-on-rose) no-underline">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Segnala serata
       </a>
-    </li>
-    }
-  </ul>
+      <a [routerLink]="venueUrl" [queryParams]="venueQuery()" (click)="open.set(false)"
+        class="flex h-13 items-center justify-center gap-2.25 rounded-2xl border border-(--ev-edge) bg-(--ev-raised) text-base font-bold text-(--ev-text) no-underline">
+        <svg viewBox="0 0 24 24" class="size-5 text-(--ev-place)" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
+          <circle cx="12" cy="10" r="2.3" />
+        </svg>
+        Segnala locale o scuola
+      </a>
+    </div>
+  </div>
 </app-sheet>

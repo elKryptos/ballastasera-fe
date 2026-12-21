@@ -15,6 +15,7 @@ import { EventFiltersService } from '../../core/services/event-filters.service';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
 import { UserLocationService } from '../../core/services/user-location.service';
 import {
+  DateRange,
   compareByLiveThenStart,
   dateRangeFromSlug,
   eventNight,
@@ -56,6 +57,10 @@ export interface NightsListOptions {
   /** The map's own filters too (styles, type of night, price: EventFiltersService), or only its days. */
   mapFilters: boolean;
   sort: ListSort;
+  /** Every day the backend gave, whatever the days picked on the map or in /lista (EventFiltersService.range):
+   * the Serate tab, whose day strip jumps to a day instead of filtering. A ?quando= link then says which
+   * day to show first (`wantedRange`), and leaves the shared range alone. */
+  allDays?: boolean;
 }
 
 const NIGHTS_LIST_OPTIONS = new InjectionToken<NightsListOptions>('NightsListOptions');
@@ -96,6 +101,10 @@ export class NightsList {
   /** Why a distance couldn't be used (position refused or failed). */
   readonly locateMessage = signal<string | null>(null);
   readonly now = signal(Date.now());
+  /** With allDays: the days a ?quando= link asked for, to jump to their first night; null once used. */
+  readonly wantedRange = signal<DateRange | null>(null);
+  /** The days this list shows: the shared range, or all of them (allDays). */
+  private readonly range = computed<DateRange>(() => (this.options.allDays ? 'all' : this.filters.range()));
 
   private readonly entry = computed(() => {
     const id = this.cityId();
@@ -104,7 +113,7 @@ export class NightsList {
   readonly hasData = computed(() => this.entry() !== undefined);
 
   private readonly items = computed<NightsListItem[]>(() => {
-    const state = this.filters.state();
+    const state = { ...this.filters.state(), range: this.range() };
     const filters = this.options.mapFilters
       ? state
       : { ...state, styles: new Set<string>(), types: new Set<EventCardDto['eventType']>(), freeOnly: false };
@@ -129,8 +138,12 @@ export class NightsList {
     );
   });
 
-  /** On Halloween's days (the 'halloween' range), its own nights first. */
-  readonly halloween = computed(() => this.filters.range() === 'halloween');
+  /** On Halloween's days (the 'halloween' range, or a ?quando=halloween link with allDays), its own nights first. */
+  readonly halloween = computed(() =>
+    this.options.allDays ? this.halloweenAsked() : this.filters.range() === 'halloween',
+  );
+  /** allDays: Halloween's link keeps its nights first for the visit, after the jump. */
+  private readonly halloweenAsked = signal(false);
 
   readonly groups = computed<NightsListGroup[]>(() => {
     const now = this.now();
@@ -139,7 +152,7 @@ export class NightsList {
       ? (a: NightsListItem, b: NightsListItem) =>
           Number(isHalloweenEvent(b.event)) - Number(isHalloweenEvent(a.event)) || sorted(a, b)
       : sorted;
-    const range = this.filters.range();
+    const range = this.range();
     const byNight = new Map<number, NightsListItem[]>();
     for (const item of this.items()) {
       // Under the first of its nights the days picked take in: a congress on since yesterday is under Domani's.
@@ -165,12 +178,19 @@ export class NightsList {
     return `${count} ${count === 1 ? 'serata' : 'serate'} ${where}`;
   });
 
+  /** The last night there's something on in what the backend gave: the day strip ends there, since past it
+   * nobody knows whether there are nights. Null before the list is in. */
+  readonly lastNight = computed(() => {
+    const groups = this.groups();
+    return groups.length ? groups[groups.length - 1].night : null;
+  });
+
   /** The backend caps the city's events (earliest first): only worth saying when the picked days
    * reach past the last night it returned. */
   readonly truncatedForRange = computed(() => {
     const entry = this.entry();
     if (!entry?.truncated) return false;
-    const lastNight = rangeLastNight(this.filters.range(), this.now());
+    const lastNight = rangeLastNight(this.range(), this.now());
     if (lastNight === null) return true;
     const latestStart = Math.max(...entry.events.map((event) => Date.parse(event.startAt)));
     return lastNight >= nightOf(latestStart);
@@ -185,8 +205,14 @@ export class NightsList {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const range = dateRangeFromSlug(params.get('quando'));
       if (!range) return;
-      this.filters.range.set(range);
-      this.filters.types.set(new Set());
+      if (this.options.allDays) {
+        // Nothing filtered: the page jumps to the first of those nights (Serate), Halloween's first among them.
+        this.wantedRange.set(range);
+        this.halloweenAsked.set(range === 'halloween');
+      } else {
+        this.filters.range.set(range);
+        this.filters.types.set(new Set());
+      }
       if (this.isBrowser) {
         const clean = this.router.createUrlTree([], {
           relativeTo: this.route,
@@ -262,7 +288,7 @@ export class NightsList {
 
   /** "Tutta Milano, tutte le date": the widest search there is. */
   showEverything(): void {
-    this.filters.range.set('all');
+    if (!this.options.allDays) this.filters.range.set('all');
     if (this.options.mapFilters) this.filters.clear();
   }
 

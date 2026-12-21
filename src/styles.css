@@ -72,9 +72,10 @@ here so the bar's own height and the page's compensating top padding
 can't drift apart from each other. */
   --header-h: 3rem;
 
-  /* Height of the phones' bottom bar (navbar.css, .tab-bar), the home
-  indicator's strip aside. None from md up, where the rail is. */
-  --tabbar-h: 3.75rem;
+  /* Room for the phones' bottom bar (navbar.css, .tab-bar), the home
+  indicator's strip aside: the floating pill's 64px and the 14px under it.
+  None from md up, where the rail is. */
+  --tabbar-h: 4.875rem;
   /* What a page leaves free at its bottom: the bottom bar and, under it, the
   home indicator. Read by the pages' last padding, their sticky and fixed
   bars and the map's floating pieces. */
@@ -1321,7 +1322,9 @@ gradient, --special-from and --special-to; its ring, --special-ring; the ink on 
 --special-ink; its reward's lights, --special-lit-from and --special-lit-to), and washed with them at rest too (--rest-wash), a little less: mixed over the card's
 own --ev-surface, so they hold by day and by night, and a new special kind needs nothing here. Global,
 not in swipe-row.css: GoBurst and SpecialSign, inside the row, read them too. */
-app-swipe-row {
+app-swipe-row,
+app-night-panel,
+app-next-night {
   --rest-wash: var(--ev-surface);
   --go-wash: linear-gradient(115deg, #44272c 0%, #2c2326 55%, #322b24 100%);
   --go-wash-press: linear-gradient(115deg, #4c2b31 0%, #33282b 55%, #3a3229 100%);
@@ -1334,7 +1337,9 @@ app-swipe-row {
   --go-to: var(--color-rose);
 }
 
-:root[data-theme='light'] app-swipe-row:not([data-kind]) {
+:root[data-theme='light'] app-swipe-row:not([data-kind]),
+:root[data-theme='light'] app-night-panel:not([data-kind]),
+:root[data-theme='light'] app-next-night {
   --go-wash: linear-gradient(115deg, #ffe6eb 0%, #fff7f5 55%, #fff3d9 100%);
   --go-wash-press: linear-gradient(115deg, #ffdbe2 0%, #fdf0ee 55%, #ffecc8 100%);
   --go-ring: #e11d48, #f97316, #f59e0b, #e11d48;
@@ -1344,7 +1349,8 @@ app-swipe-row {
 
 /* A special night's, from its own colours. Its count while it ticks up and the +1 (--go-gold): its
 colour towards the text, which reads on either theme. */
-app-swipe-row[data-kind] {
+app-swipe-row[data-kind],
+app-night-panel[data-kind] {
   --rest-wash: linear-gradient(
     115deg,
     color-mix(in srgb, var(--special-from) 8%, var(--ev-surface)) 0%,
@@ -1549,6 +1555,17 @@ app-contribute-sheet {
   --ev-day-5: #ffd166;
   --ev-day-6: #ff9a5c;
   --ev-day-0: #f0a6ff;
+  /* On a day filled with its colour (Serate's day strip, the day picked): night ink by night, white by day. */
+  --ev-on-day: #1b1819;
+  /* «Ci vai», the button once gone to (Serate v2, chosen on 20/12): gold with night ink, the same in both
+  themes, as the ✓'s gold on the flyer. Its edge, and the warm edge of a row or card gone to. */
+  --ev-go: #ffd166;
+  --ev-on-go: #1b1819;
+  --ev-go-edge: rgba(255, 77, 109, 0.55);
+  /* Serate's night picked beside the panel (desktop): raised off its day's veil, a step lighter than the
+  surface by night (the veil of a warm day is as light as the surface), with a hairline. */
+  --ev-row-picked: color-mix(in srgb, var(--color-bone) 12%, var(--color-ink));
+  --ev-row-picked-edge: rgba(253, 242, 236, 0.1);
   /* A night's styles, one colour each in the form's «Stili» (core/config/dance-styles.ts): salsa rose,
   bachata lilla, kizomba oro, reggaeton arancio, rueda verde, merengue ciano, cha cha cha blu.
   Unpicked as ink on its tint, picked filled with --ev-on-pick on it. */
@@ -1684,9 +1701,13 @@ app-contribute-sheet {
   --ev-day-2: #6d28d9;
   --ev-day-3: #15803d;
   --ev-day-4: #0e7490;
-  --ev-day-5: #a16207;
-  --ev-day-6: #c2410c;
+  --ev-day-5: #8a5206;
+  --ev-day-6: #b53a0a;
   --ev-day-0: #a21caf;
+  --ev-on-day: #ffffff;
+  --ev-go-edge: rgba(225, 29, 72, 0.45);
+  --ev-row-picked: #ffffff;
+  --ev-row-picked-edge: transparent;
   /* The styles by day: the same hues, deep enough for their names (>= 4.5:1), white on them filled. */
   --ev-style-salsa: #be123c;
   --ev-style-bachata: #6d28d9;
@@ -1932,36 +1953,18 @@ across several components. 16px text, or iPhones zoom in on focus. */
     background: var(--ev-edge);
   }
 
-  /* Serate's days (canvas «Menu rivisto», «Serate · i giorni a colori»): each day a block in its
-  weekday's colour (--day, one of --ev-day-0…6), its nights in it. Opaque, so Natale's snow stays behind
-  it as behind the cards. Its outline is inset, painted under its content: the title, stuck at the top,
-  covers it, and no straight line shows beside the title's curve. */
+  /* Serate's days (Serate v2; canvas «Serate v2 — colore dei giorni e selezione», option B, chosen on
+  21/12): each day's nights under a veil of its weekday's colour (--day, one of --ev-day-0…6), 10% over the
+  ground, no border: where the day changes shows even scrolling fast, without a frame (65% made a 6px frame
+  heavier than the nights). Its rows wear it too (--row-wash); the open one on the surface, the one picked
+  beside the panel raised off it (--ev-row-picked). Opaque, so Natale's snow stays behind it as behind the cards. */
   .ev-day-block {
-    --day-wash: color-mix(in srgb, var(--day) 8%, var(--color-ground));
-    --day-ring: color-mix(in srgb, var(--day) 32%, transparent);
-    /* Its title's height, set: a row brought into view clears it (swipe-row.css), and Natale's lights. */
-    --day-title-h: 2.25rem;
-    --row-clear-top: calc(var(--lights-h, 0px) + var(--day-title-h));
+    /* The rows wear the veil itself, not a see-through: what a swipe shows under a row (SwipeRow) would
+    show through all of it, not just where the row has slid off. */
+    --day-veil: color-mix(in srgb, var(--day) 10%, var(--color-ground));
+    --row-wash: var(--day-veil);
     border-radius: 1.375rem;
-    background: var(--day-wash);
-    box-shadow: inset 0 0 0 1px var(--day-ring);
-  }
-
-  /* Its title keeps the block's curve when stuck: it's on the page's ground (its sticky box, 1px past
-  the block on each side), so what scrolls under it never shows in its corners. */
-  .ev-day-title {
-    border-radius: 1.375rem 1.375rem 0 0;
-    background: var(--day-wash);
-    box-shadow:
-      inset 0 1px 0 var(--day-ring),
-      inset 1px 0 0 var(--day-ring),
-      inset -1px 0 0 var(--day-ring),
-      0 1px 0 var(--day-ring);
-  }
-
-  .ev-day-dot {
-    background: var(--day);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--day) 22%, transparent);
+    background: var(--day-veil);
   }
 }
 
@@ -2644,6 +2647,24 @@ padding is just its own. Unlayered, over any utility on the page's host. The
 map lays out its own (map.html). */
 app-nav-layout > router-outlet ~ :not(app-map) {
   padding-bottom: var(--bottom-inset);
+}
+
+/* A page with a dock (.ev-dock, its buttons' sticky bar) leaves that room to it instead: the dock runs on
+to the screen's foot, as the map's sheet does. */
+app-nav-layout > router-outlet ~ :has(.ev-dock) {
+  padding-bottom: 0;
+}
+
+/* A page's dock: its buttons' bar, sticky at the screen's foot. On phones it runs on under the floating
+bottom bar, its own padding (--dock-pb, and the bar's room) keeping the buttons clear of it, rather than
+ending above the bar with the page showing round the pill. In components: a page's utilities (a static
+dock on desktop, no padding) win over it. */
+@layer components {
+  .ev-dock {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: calc(var(--dock-pb, 1.5rem) + var(--bottom-inset));
+  }
 }
 
 @layer base {

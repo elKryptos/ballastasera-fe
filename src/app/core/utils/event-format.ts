@@ -118,6 +118,11 @@ export function formatClock(iso: string): string {
 /** What an event's entry costs: EventCardDto and EventDetailDto both have it. */
 export type Pricing = { free: boolean; price: number | null; currency: string | null };
 
+/** Whether anyone said what entry costs: free, or a price. Else formatPrice's «Prezzo non indicato». */
+export function isPriceKnown(event: Pick<Pricing, 'free' | 'price'>): boolean {
+  return event.free || event.price != null;
+}
+
 export function formatPrice(event: Pricing): string {
   if (event.free) return 'Gratis';
   if (event.price == null) return 'Prezzo non indicato';

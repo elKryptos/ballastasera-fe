@@ -225,7 +225,7 @@
       </button>
     </div>
     }
-    <app-missing-night-card class="mt-5" />
+    <app-missing-night-card class="mt-5" [cityId]="list.city()?.id ?? null" />
 
     @if (list.truncatedForRange()) {
     <p class="mt-5 text-center text-[0.8125rem] text-(--ev-soft)">

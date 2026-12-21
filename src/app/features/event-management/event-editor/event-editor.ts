@@ -15,6 +15,7 @@ import { VenuesService } from '../../../core/services/venues.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthModal } from '../../../shared/auth-modal/auth-modal';
 import { FilePreview } from '../../../core/utils/file-preview';
+import { upcomingDateParam } from '../../../core/utils/event-schedule';
 import { PendingAction } from '../../../core/utils/pending-action';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
@@ -307,6 +308,9 @@ export class EventEditor {
         else {
           this.store.startCreate(this.context.scope, organizer, cities);
           if (venue) this.store.pickVenueDetail(venue);
+          // The day an empty day of Serate offered (?giorno=): a draft back from the sign-in has the last word.
+          const day = this.proposing ? upcomingDateParam(this.route.queryParamMap.get('giorno'), new Date()) : null;
+          if (day) this.store.form.controls.schedule.controls.date.setValue(day);
           if (this.proposing && this.auth.isAuthenticated()) this.resumeDraft();
         }
       },

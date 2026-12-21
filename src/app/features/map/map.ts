@@ -514,6 +514,16 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   constructor() {
     // The open card has the screen's bottom to itself.
     effect(() => this.tabBar.hidden.set(this.cardOpen()));
+    // What the floating UI covers, watched on its elements as they are now: once at ngAfterViewInit it
+    // sometimes never took on a page loaded straight on /mappa (insets left at 0, "Intorno a me" and the
+    // attribution under the sheet), the elements it watched made anew by then. Again if they change.
+    effect((onCleanup) => {
+      const elements = [this.mapArea(), this.panel(), this.toolbar(), this.sheet()].map(
+        (ref) => ref?.nativeElement as HTMLElement | undefined,
+      );
+      if (!this.isBrowser || elements.some((element) => !element)) return;
+      onCleanup(this.observeInsets(elements as HTMLElement[]));
+    });
 
     // The app's city changed ("Dove balli?", from this page's chip or another's): the map goes there.
     if (this.cityPickerOn) {
@@ -574,7 +584,6 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
   async ngAfterViewInit(): Promise<void> {
     if (!this.isBrowser) return;
-    this.observeInsets();
 
     // Dynamic import: leaflet touches `window` at module load time, which
     // doesn't exist during SSR. Leaflet is CJS/UMD, not real ESM: esbuild's
@@ -799,14 +808,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
    * up — into `insets`. They become the --map-inset-* variables on the host,
    * which keep "Intorno a me", "Cerca in questa zona" and Leaflet's
    * attribution clear of them, and they keep a centred pin in the part of
-   * the map that's actually visible (centerOn, fitBounds). */
-  private observeInsets(): void {
-    const area = this.mapArea()?.nativeElement;
-    const panel = this.panel()?.nativeElement;
-    const toolbar = this.toolbar()?.nativeElement as HTMLElement | undefined;
-    const sheet = this.sheet()?.nativeElement as HTMLElement | undefined;
-    if (!area || !panel || !toolbar || !sheet) return;
-
+   * the map that's actually visible (centerOn, fitBounds). Returns how to stop. */
+  private observeInsets([area, panel, toolbar, sheet]: HTMLElement[]): () => void {
     const measure = () => {
       const box = area.getBoundingClientRect();
       if (this.isDesktop()) {
@@ -820,7 +823,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     };
     const observer = new ResizeObserver(measure);
     for (const element of [area, panel, toolbar, sheet]) observer.observe(element);
-    this.destroyRef.onDestroy(() => observer.disconnect());
+    return () => observer.disconnect();
   }
 
   /** Puts the basemap for `theme` on the map: one MapLibre layer, created on

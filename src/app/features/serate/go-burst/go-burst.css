@@ -1,9 +1,10 @@
 /* Where each part sits in a Serate row (SwipeRow). Their centre is the ✓ on the flyer (--cx, --cy):
 55×73 px into the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of
-its corner), a pixel more each way from the row. Decorative: taps go through. */
+its corner), a pixel more each way from the row. Or where its caller says (--burst-x, --burst-y): the
+button pressed, in Serate v2. Decorative: taps go through. */
 :host {
-  --cx: 55px;
-  --cy: 73px;
+  --cx: var(--burst-x, 55px);
+  --cy: var(--burst-y, 73px);
   position: absolute;
   pointer-events: none;
 }

@@ -1,0 +1,42 @@
+<div class="flex gap-2">
+  @if (paged()) {
+  <button type="button" class="arrow" aria-label="Settimana prima" [disabled]="atStart()" (click)="turn(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+  </button>
+  }
+  <div #row role="group" [attr.aria-label]="label()" class="days" [class.days-paged]="paged()" [class.days-dragging]="dragging()"
+    [class.days-pill]="pill()" (pointerdown)="grab($event)" (pointermove)="pull($event)" (pointerup)="drop()"
+    (pointercancel)="drop()" (scroll)="turned()">
+    @for (day of days(); track day.night) {
+    @let on = day.night === active();
+    <button type="button" class="day" [class.day-on]="on" [class.day-empty]="!day.count" [attr.aria-pressed]="on"
+      [attr.aria-label]="day.label" [attr.aria-disabled]="!day.count && !canAdd() ? 'true' : null"
+      [style.--day]="'var(--ev-day-' + day.weekday + ')'" (click)="tap(day)">
+      <span class="text-xs leading-3.5 font-bold">{{ day.name }}</span>
+      <span class="font-display text-xl leading-5.5 font-extrabold">{{ day.num }}</span>
+      <span class="flex h-1.25 gap-0.75" aria-hidden="true">
+        @for (dot of dots(day.count); track $index) {
+        <span class="dot"></span>
+        }
+        @if (!day.count && canAdd()) {
+        <svg viewBox="0 0 24 24" class="-mt-0.75 size-3" fill="none" stroke="currentColor" stroke-width="2.6"
+          stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        }
+      </span>
+    </button>
+    }
+    <!-- The day being looked at, filled with its colour: under the days, sliding to the next one. After them,
+        so a week is still every seventh child. -->
+    @if (pill(); as pill) {
+    <span class="pill" [class.pill-ready]="pillReady()" [style.width.px]="pill.w"
+      [style.transform]="'translateX(' + pill.x + 'px)'" [style.--day]="'var(--ev-day-' + pill.weekday + ')'" aria-hidden="true"></span>
+    }
+  </div>
+  @if (paged()) {
+  <button type="button" class="arrow" aria-label="Settimana dopo" [disabled]="atEnd()" (click)="turn(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+  </button>
+  }
+</div>

@@ -21,7 +21,7 @@ import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.di
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { existingVenueId } from '../../../core/utils/api-errors';
 import { eventErrorMessage } from '../event-management-errors';
-import { lockedForSubmitter } from '../submitter-lock';
+import { editableBySubmitter } from '../submitter-lock';
 import { FlyerPicker } from './flyer-picker/flyer-picker';
 import { BasicsSection } from './basics-section/basics-section';
 import { ContactsSection } from './contacts-section/contacts-section';
@@ -98,8 +98,9 @@ export class EventEditor {
   /** The night to edit doesn't exist, or isn't of the organizer's page (or wasn't proposed by the
    * submitter): no form. */
   protected readonly missing = signal(false);
-  /** A night the user proposed that its organizer now manages (D6): no form, the backend would refuse it. */
-  protected readonly locked = signal(false);
+  /** A night the user proposed that its organizer now manages (D6), or that was cancelled: no form, the
+   * backend would refuse it. Says why; null when it can be edited. */
+  protected readonly locked = signal<string | null>(null);
   /** An organizer without a page has nobody to publish as. Whoever proposes a night needs none. */
   protected readonly noOrganizer = computed(() => this.needsOwnPage && this.store.organizer() === null);
   /** The back link: the night's page when editing one that opened; for a new proposed night, where it
@@ -302,8 +303,13 @@ export class EventEditor {
     }).pipe(map(({ night, ...rest }) => ({ ...night, ...rest })));
     start.pipe(finalize(() => this.loaded.set(true))).subscribe({
       next: ({ cities, styles, event, organizer, venue }) => {
-        if (event && this.proposing && lockedForSubmitter(event.status, !!event.organizer?.claimed)) this.locked.set(true);
-        else if (event) this.store.startEdit(this.context.scope, event, cities, styles);
+        if (event && this.proposing && !editableBySubmitter(event.status, !!event.organizer?.claimed)) {
+          this.locked.set(
+            event.organizer?.claimed
+              ? 'Questa serata ora la gestisce il suo organizzatore: non puoi più modificarla.'
+              : 'Questa serata è annullata: non puoi più modificarla.',
+          );
+        } else if (event) this.store.startEdit(this.context.scope, event, cities, styles);
         else if (this.eventId) this.missing.set(true);
         else {
           this.store.startCreate(this.context.scope, organizer, cities);

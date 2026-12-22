@@ -93,7 +93,7 @@
           (as «Elimina la serata»), with the pencil. -->
         <div class="mt-3 flex h-11 items-center justify-between gap-3 px-0.5">
           <h2 class="text-[0.6875rem] font-extrabold tracking-[0.11em] text-muted uppercase">Dettagli</h2>
-          @if (!readOnly()) {
+          @if (canEdit()) {
           <a [routerLink]="editUrl"
             class="flex h-11 items-center gap-1.5 rounded-[0.875rem] border border-rose-lit/50 px-4 text-sm font-extrabold text-(--ev-like) no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber">
             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2"

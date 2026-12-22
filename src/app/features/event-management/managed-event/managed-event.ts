@@ -14,7 +14,7 @@ import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.di
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { eventErrorMessage } from '../event-management-errors';
 import { EventStatusBadge } from '../event-status-badge/event-status-badge';
-import { lockedForSubmitter } from '../submitter-lock';
+import { editableBySubmitter, lockedForSubmitter } from '../submitter-lock';
 import { ConfirmSheet } from '../../../shared/confirm-sheet/confirm-sheet';
 import { EventDangerZone } from './event-danger-zone/event-danger-zone';
 import { EventReview } from './event-review/event-review';
@@ -74,6 +74,14 @@ export class ManagedEvent {
     const event = this.event();
     return (
       this.context.scope === 'submitter' && event !== null && lockedForSubmitter(event.status, !!event.organizer?.claimed)
+    );
+  });
+  /** «Modifica»: always for the admin and the organizer; for whoever proposed it, not once cancelled either. */
+  protected readonly canEdit = computed(() => {
+    const event = this.event();
+    return (
+      this.context.scope !== 'submitter' ||
+      (event !== null && editableBySubmitter(event.status, !!event.organizer?.claimed))
     );
   });
   /** A proposed night the admin or its organizer is to publish (or delete): «Da rivedere». */

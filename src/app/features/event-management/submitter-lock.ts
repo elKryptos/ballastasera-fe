@@ -6,3 +6,9 @@ import { EventStatus } from '../../core/models/event.model';
 export function lockedForSubmitter(status: EventStatus, organizerClaimed: boolean): boolean {
   return organizerClaimed && status !== 'PENDING';
 }
+
+/** Whoever proposed it may open its form: not once it's their organizer's, nor once cancelled (its page is
+ * public and nobody reviews it again, so the backend answers 403). Deleting it stays possible. */
+export function editableBySubmitter(status: EventStatus, organizerClaimed: boolean): boolean {
+  return status !== 'CANCELLED' && !lockedForSubmitter(status, organizerClaimed);
+}

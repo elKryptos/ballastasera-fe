@@ -27,7 +27,7 @@ const DETAIL_ERRORS: Record<string, string> = {
 const FIELD_ERRORS: Record<string, string> = {
   startAt: 'La serata deve iniziare più avanti di adesso.',
   endAt: 'La serata deve finire dopo l\'inizio.',
-  price: 'Il prezzo non può essere negativo.',
+  price: 'Il prezzo non è valido: controllalo.',
   danceStyleIds: 'Scegli almeno uno stile.',
   address: 'L\'indirizzo è troppo lungo: massimo 150 caratteri.',
   'newVenue.address': 'L\'indirizzo è troppo lungo: massimo 150 caratteri.',

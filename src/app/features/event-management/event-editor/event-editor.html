@@ -22,8 +22,8 @@
     <p class="mt-6 text-sm text-(--ev-error)" role="alert">Non siamo riusciti a caricare la serata. Riprova tra poco.</p>
     } @else if (missing()) {
     <p class="mt-6 text-sm text-(--ev-error)" role="alert">Questa serata non esiste più.</p>
-    } @else if (locked()) {
-    <p class="mt-6 text-[0.9375rem] leading-[1.45] text-lead" role="status">Questa serata ora la gestisce il suo organizzatore: non puoi più modificarla.</p>
+    } @else if (locked(); as reason) {
+    <p class="mt-6 text-[0.9375rem] leading-[1.45] text-lead" role="status">{{ reason }}</p>
     } @else if (noOrganizer()) {
     <p class="mt-4 text-[0.9375rem] text-lead">Per pubblicare una serata ti serve una pagina da organizzatore.</p>
     } @else {

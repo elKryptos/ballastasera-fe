@@ -3,7 +3,7 @@ import { Observable, finalize, map, of, shareReplay, tap } from 'rxjs';
 import { CityDto } from '../models/city.model';
 import { EventCardDto } from '../models/event.model';
 import { cityBounds } from '../utils/geo';
-import { withCountChange } from '../utils/going-faces';
+import { injectOwnFace, withCountChange } from '../utils/going-faces';
 import { EventsService } from './events.service';
 
 /** Coming back to a list within this window reuses what's here instead of asking again — the day and
@@ -30,6 +30,7 @@ export interface CityEvents {
 @Service()
 export class CityEventsService {
   private readonly eventsService = inject(EventsService);
+  private readonly ownFace = injectOwnFace();
 
   private readonly store = signal<ReadonlyMap<number, CityEvents>>(new Map());
   readonly entries = this.store.asReadonly();
@@ -73,8 +74,9 @@ export class CityEventsService {
     this.pending.clear();
   }
 
-  /** Optimistic +1/-1 on a cached event's count, wherever it's cached. */
+  /** Optimistic +1/-1 on a cached event's count, the visitor's face with it, wherever it's cached. */
   adjustCount(eventId: string, field: 'likesCount' | 'goingCount', delta: number): void {
+    const ownFace = this.ownFace();
     this.store.update((store) => {
       const next = new Map(store);
       for (const [cityId, entry] of store) {
@@ -82,7 +84,7 @@ export class CityEventsService {
         next.set(cityId, {
           ...entry,
           events: entry.events.map((event) =>
-            event.id === eventId ? withCountChange(event, field, delta) : event,
+            event.id === eventId ? withCountChange(event, field, delta, ownFace) : event,
           ),
         });
       }

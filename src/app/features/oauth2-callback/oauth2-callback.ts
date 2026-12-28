@@ -4,6 +4,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { HOME_URL } from '../../core/routing/home-url';
+import { SIGNED_IN_LANDING } from '../../core/routing/signed-in-landing';
+import { pendingNight } from '../serate/pending-night';
 
 /**
  * Landing spot for the backend's post Google redirect (see
@@ -27,13 +29,15 @@ export class Oauth2Callback implements OnInit {
     const token = this.route.snapshot.queryParamMap.get('token');
 
     if (!token) {
+      // Google cancelled or refused: the Ci vado it was for is given up too.
+      pendingNight.drop();
       this.router.navigateByUrl('/', { replaceUrl: true });
       return;
     }
 
     this.auth.setToken(token);
     this.auth.restoreSession().subscribe({
-      complete: () => this.router.navigateByUrl(this.postLoginUrl(), { replaceUrl: true }),
+      complete: () => this.router.navigateByUrl(this.postLoginUrl(), { replaceUrl: true, info: SIGNED_IN_LANDING }),
     });
   }
 

@@ -7,6 +7,7 @@ import { apiErrorMessage } from '../../../../core/utils/api-errors';
 import { addressPrimary } from '../../../../core/utils/event-format';
 import { PendingAction } from '../../../../core/utils/pending-action';
 import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
+import { EVENT_MANAGEMENT_CONTEXT } from '../../event-management.context';
 
 /** The 409's night may be someone else's: the same venue proposed twice is one (D14). */
 const WITHDRAW_ERRORS = {
@@ -15,7 +16,7 @@ const WITHDRAW_ERRORS = {
 };
 
 /** «Le tue segnalazioni», Locali: the venues the user proposed, waiting («In attesa», which they can
- * take back) or out («Pubblicato», with its page). No status of its own when the admin deletes one:
+ * correct or take back) or out («Pubblicato», with its page). No status of its own when the admin deletes one:
  * it's just gone (D16). */
 @Component({
   selector: 'app-proposed-venues',
@@ -25,6 +26,7 @@ const WITHDRAW_ERRORS = {
 })
 export class ProposedVenues {
   private readonly venues = inject(VenuesService);
+  protected readonly basePath = inject(EVENT_MANAGEMENT_CONTEXT).basePath;
 
   protected readonly proposals = signal<VenueDetailDto[] | null>(null);
   protected readonly loadFailed = signal(false);

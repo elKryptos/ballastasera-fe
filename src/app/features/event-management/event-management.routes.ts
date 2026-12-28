@@ -72,5 +72,11 @@ export const SUBMITTER_EVENT_ROUTES = eventManagementRoutes(
       path: 'locale/nuovo',
       loadComponent: () => import('../venue-proposal/venue-proposal').then((m) => m.VenueProposal),
     },
+    {
+      // The same form on a venue the user proposed, still waiting: to correct it.
+      path: 'locale/:venueId/modifica',
+      canMatch: [roleGuard('USER', 'ORGANIZER', 'ADMIN')],
+      loadComponent: () => import('../venue-proposal/venue-proposal').then((m) => m.VenueProposal),
+    },
   ],
 );

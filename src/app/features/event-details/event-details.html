@@ -151,6 +151,11 @@
           }
         </ul>
         }
+        <!-- D17: the community's thanks to who brought it here, up here to be seen; apart from who
+          organizes it. Kept once an organizer claims the night. -->
+        @if (event.submittedBy; as submitter) {
+        <app-submitter-credit class="-mb-2" [submitter]="submitter" />
+        }
       </div>
 
       <!-- The venue's card and the when-and-how-much one: stacked, side by
@@ -312,9 +317,9 @@
         doesn't have already): right after the description, which is theirs.
         The organizer is null once deleted; the card then only keeps the
         event's own links, as "Contatti". -->
-      @if (event.organizer || event.submittedBy || contacts().length) {
+      @if (event.organizer || contacts().length) {
       <section class="flex flex-col gap-3">
-        <h2 class="font-display text-[1.1875rem] font-extrabold">{{ event.organizer || event.submittedBy ? 'Chi organizza' : 'Contatti' }}</h2>
+        <h2 class="font-display text-[1.1875rem] font-extrabold">{{ event.organizer ? 'Chi organizza' : 'Contatti' }}</h2>
         <div class="flex flex-col gap-3 rounded-[1.125rem] border border-(--ev-edge) bg-(--ev-surface) p-3">
           @if (event.organizer; as organizer) {
           <div class="flex items-center gap-3">
@@ -344,11 +349,6 @@
           @if (organizer.claimable) {
           <app-claim-page-prompt [name]="organizer.name" [slug]="organizer.slug" class="border-t border-(--ev-edge) pt-3" />
           }
-          }
-
-          <!-- D17: who brought it here, under its organizer or in its place. Kept once the organizer claims it. -->
-          @if (event.submittedBy; as submitter) {
-          <app-submitter-chip [submitter]="submitter" [withOrganizer]="!!event.organizer" />
           }
 
           @if (contacts().length) {

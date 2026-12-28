@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, catchError, finalize, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, finalize, forkJoin, map, of, switchMap, tap, throwError } from 'rxjs';
 import { CityDto } from '../../../core/models/city.model';
 import { DanceStyleDto } from '../../../core/models/dance-style.model';
 import { EventDetailDto } from '../../../core/models/event.model';
@@ -12,12 +12,15 @@ import { DanceStylesService } from '../../../core/services/dance-styles.service'
 import { EventManagementService, PublisherScope } from '../../../core/services/event-management.service';
 import { OrganizersService } from '../../../core/services/organizers.service';
 import { VenuesService } from '../../../core/services/venues.service';
+import { landedFromSignIn } from '../../../core/routing/signed-in-landing';
 import { AuthService } from '../../../core/services/auth.service';
+import { ToastService } from '../../../core/services/toast.service';
 import { AuthModal } from '../../../shared/auth-modal/auth-modal';
 import { FilePreview } from '../../../core/utils/file-preview';
 import { upcomingDateParam } from '../../../core/utils/event-schedule';
 import { PendingAction } from '../../../core/utils/pending-action';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
+import { FormDock } from '../../../shared/form-dock/form-dock';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
 import { existingVenueId } from '../../../core/utils/api-errors';
 import { eventErrorMessage } from '../event-management-errors';
@@ -30,6 +33,7 @@ import { EventEditorFormStore } from './event-editor-form.store';
 import { OrganizerSection } from './organizer-section/organizer-section';
 import { PlaceSection } from './place-section/place-section';
 import { ScheduleSection } from './schedule-section/schedule-section';
+import { reusedVenueNotice } from './reused-venue';
 import { dropProposalDraft, keepProposalDraft, takeProposalDraft } from './proposal-draft';
 
 /** What the form starts from: the lists it looks names up in, and the night or the organizer. */
@@ -68,6 +72,7 @@ interface SavedNight {
     PlaceSection,
     EntrySection,
     ContactsSection,
+    FormDock,
     AuthModal,
   ],
   providers: [EventEditorFormStore],
@@ -83,6 +88,7 @@ export class EventEditor {
   private readonly organizers = inject(OrganizersService);
   private readonly venues = inject(VenuesService);
   private readonly auth = inject(AuthService);
+  private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
 
   /** The night being edited; null for a new one. */
@@ -128,9 +134,15 @@ export class EventEditor {
     if (this.flyerFile()) return true;
     return !!this.store.event()?.flyerUrl && !this.flyerProcessing();
   });
+  /** Editing, something to save: the form's, or a flyer picked or marked to come off. */
+  protected readonly changed = computed(
+    () => this.eventId !== null && (this.store.changed() || this.flyerFile() !== null || this.flyerRemoval()),
+  );
   protected readonly saving = new PendingAction();
   /** The form has something to fix: said by the button, the fields say what. */
   protected readonly invalidOnSave = signal(false);
+  /** Read now: the draft waits for the lists, and the navigation is over by then. */
+  private readonly fromSignIn = landedFromSignIn();
   /** Google's sign-in, asked for when a proposed night is sent signed out (D19). */
   protected readonly signInOpen = signal(false);
   protected readonly signInText =
@@ -158,6 +170,17 @@ export class EventEditor {
 
   protected restoreFlyer(): void {
     this.flyerRemoval.set(false);
+  }
+
+  /** «Annulla»: the night as it's saved, its flyer too. */
+  protected discard(): void {
+    this.store.discard();
+    this.flyerFile.set(null);
+    this.flyerPreview.clear();
+    this.flyerRemoval.set(false);
+    // What was wrong was with changes that are gone now.
+    this.invalidOnSave.set(false);
+    this.saving.error.set(null);
   }
 
   protected save(): void {
@@ -195,20 +218,21 @@ export class EventEditor {
     return this.router.url;
   }
 
-  /** The dialog closed without leaving for Google: nothing to send on a later visit. */
+  /** The dialog closed without leaving for Google: nothing to give back on a later visit. */
   protected signInOpenChanged(open: boolean): void {
     this.signInOpen.set(open);
     if (!open) dropProposalDraft();
   }
 
-  /** Back from signing in: the night as it was left, flyer too, sent at once. If it's refused, it
-   * stays in the form with the reason. */
+  /** The night as it was left, flyer too: sent at once back from signing in (if it's refused, it stays
+   * in the form with the reason), else (given up then) only filled in. */
   private resumeDraft(): void {
     void takeProposalDraft().then((draft) => {
       if (!draft) return;
       this.store.restoreDraft(draft.form);
       if (draft.flyer) this.pickFlyer(draft.flyer);
-      this.save();
+      if (this.fromSignIn) this.save();
+      else this.toasts.show('Abbiamo ripreso la serata che stavi segnalando: controllala e inviala.');
     });
   }
 
@@ -219,7 +243,13 @@ export class EventEditor {
     if (scope === 'submitter') {
       const body = this.store.submissionBody();
       const sent = this.eventId ? this.service.updateSubmission(this.eventId, body) : this.service.submit(body);
-      return sent.pipe(catchError((error: unknown) => this.pickExistingVenue(error)));
+      return sent.pipe(
+        tap((event) => {
+          const notice = reusedVenueNotice(body.newVenue, event);
+          if (notice) this.toasts.show(notice);
+        }),
+        catchError((error: unknown) => this.pickExistingVenue(error)),
+      );
     }
     return this.eventId ? this.saveChanges(scope, this.eventId) : this.service.create(scope, this.store.createBody());
   }
@@ -245,7 +275,11 @@ export class EventEditor {
    * refused PATCH leaves the night as it was, venue included. */
   private saveChanges(scope: PublisherScope, id: string): Observable<EventDetailDto> {
     const body = this.store.updateBody();
-    const updated = Object.keys(body).length > 0 ? this.service.update(scope, id, body) : of(this.store.event()!);
+    const updated =
+      Object.keys(body).length > 0
+        ? // Saved from here on, even if taking the venue off fails: what «Annulla» goes back to.
+          this.service.update(scope, id, body).pipe(tap((event) => this.store.event.set(event)))
+        : of(this.store.event()!);
     return this.store.removesVenue() ? updated.pipe(switchMap(() => this.service.removeVenue(id))) : updated;
   }
 
@@ -314,10 +348,10 @@ export class EventEditor {
         else {
           this.store.startCreate(this.context.scope, organizer, cities);
           if (venue) this.store.pickVenueDetail(venue);
-          // The day an empty day of Serate offered (?giorno=): a draft back from the sign-in has the last word.
+          // The day an empty day of Serate offered (?giorno=): a kept draft has the last word.
           const day = this.proposing ? upcomingDateParam(this.route.queryParamMap.get('giorno'), new Date()) : null;
           if (day) this.store.form.controls.schedule.controls.date.setValue(day);
-          if (this.proposing && this.auth.isAuthenticated()) this.resumeDraft();
+          if (this.proposing) this.resumeDraft();
         }
       },
       error: () => this.loadFailed.set(true),

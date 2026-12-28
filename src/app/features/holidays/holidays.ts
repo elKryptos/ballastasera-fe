@@ -21,7 +21,7 @@ import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
 import { NightActions } from '../serate/night-actions/night-actions';
-import { PendingNight, pendingNightSignInText, rememberPendingNight, resumePendingNight } from '../serate/pending-night';
+import { NightSignIn, resumePendingNight } from '../serate/pending-night';
 import { SwipeCoach } from '../serate/swipe-coach';
 import { SwipeRow } from '../serate/swipe-row/swipe-row';
 
@@ -123,8 +123,7 @@ export class Holidays {
    * can't, so it shows from here on rather than disagree with the server's markup. */
   protected readonly inBrowser = signal(false);
 
-  protected readonly authOpen = signal(false);
-  protected readonly authText = signal<string | null>(null);
+  protected readonly signIn = new NightSignIn();
   protected readonly actionsEvent = signal<EventCardDto | null>(null);
   protected readonly actionsOpen = signal(false);
   protected readonly inviteEvent = signal<EventCardDto | null>(null);
@@ -206,7 +205,7 @@ export class Holidays {
   protected toggleGoing(event: EventCardDto): void {
     this.coach.done();
     if (!this.engagement.toggleGoing(event.id)) {
-      this.askSignIn({ kind: 'going', eventId: event.id, title: event.title });
+      this.signIn.askFor({ kind: 'going', eventId: event.id, title: event.title });
       return;
     }
     if (!this.socialEnabled || !this.engagement.isGoing(event.id)) return;
@@ -220,19 +219,7 @@ export class Holidays {
 
   protected toggleLike(event: EventCardDto): void {
     this.coach.done();
-    if (!this.engagement.toggleLike(event.id)) this.askSignIn({ kind: 'like', eventId: event.id, title: event.title });
-  }
-
-  /** Signed out: the sign-in says what it's for, and the night is kept for after it. */
-  private askSignIn(night: PendingNight): void {
-    this.authText.set(pendingNightSignInText(night));
-    rememberPendingNight(night);
-    this.authOpen.set(true);
-  }
-
-  protected signInFromPeople(): void {
-    this.authText.set(null);
-    this.authOpen.set(true);
+    if (!this.engagement.toggleLike(event.id)) this.signIn.askFor({ kind: 'like', eventId: event.id, title: event.title });
   }
 
   protected openActions(event: EventCardDto): void {

@@ -34,7 +34,6 @@ import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { GoingChips } from '../going-chips/going-chips';
 import { NightCard } from '../night-card/night-card';
 import { SpecialSign } from '../special-sign/special-sign';
-import { CommunityMark } from '../../../shared/community-mark/community-mark';
 
 /** How far the row follows the finger, at most. */
 const MAX_PX = 150;
@@ -85,7 +84,6 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
     LiveBadge,
     SpecialNightPill,
     SpecialSign,
-    CommunityMark,
     NightCard,
   ],
   templateUrl: './swipe-row.html',

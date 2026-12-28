@@ -3,7 +3,7 @@ import { signal } from '@angular/core';
 import { Subject, of } from 'rxjs';
 import { AuthService } from './auth.service';
 import { CityEventsService } from './city-events.service';
-import { EventEngagementService } from './event-engagement.service';
+import { EngagementChange, EventEngagementService } from './event-engagement.service';
 import { EventsService } from './events.service';
 import { UserActivityService } from './user-activity.service';
 
@@ -65,6 +65,17 @@ describe('EventEngagementService', () => {
     expect(counts).toEqual([1, -1]);
     expect(cityCounts).toEqual(['e1 goingCount 1', 'e1 goingCount -1']);
     expect(saved).toBe(0);
+  });
+
+  it('tells every change, and its undoing, to a page with its own copy of the nights (the map)', () => {
+    const changes: EngagementChange[] = [];
+    service.changes.subscribe((change) => changes.push(change));
+    service.toggleGoing('e1');
+    request.error(new Error('no'));
+    expect(changes).toEqual([
+      { eventId: 'e1', field: 'goingCount', delta: 1 },
+      { eventId: 'e1', field: 'goingCount', delta: -1 },
+    ]);
   });
 
   it("forgets a user's hearts and nights once they sign out, and loads them again next time", () => {

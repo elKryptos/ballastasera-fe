@@ -51,7 +51,7 @@ export class UpdateVenue {
   // City and organizer aren't here: the backend doesn't let an update change them.
   protected readonly form = this.fb.nonNullable.group(venueControls());
 
-  protected readonly address = injectAddressSearch(this.form.controls, ADDRESS_SEARCH_DEBOUNCE_MS);
+  protected readonly address = injectAddressSearch(this.form.controls, ADDRESS_SEARCH_DEBOUNCE_MS, this.venue);
   private readonly addressAutocomplete = viewChild(HlmAutocompleteSearch, { read: BrnAutocompleteSearch });
 
   protected openAddressDropdown(): void {

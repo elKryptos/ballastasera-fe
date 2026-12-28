@@ -1640,9 +1640,8 @@ app-contribute-sheet {
   --ev-going-mark on it. */
   --ev-going: var(--color-bone);
   --ev-going-bg: rgba(253, 242, 236, 0.1);
-  /* «Segnalata da»: what the community brought (D17), violet apart from the price's gold and the free green. */
+  /* «Grazie a … per la segnalazione»: the name of who brought a night (D17), violet apart from the price's gold and the free green. */
   --ev-community: #c4b5fd;
-  --ev-community-bg: rgba(196, 181, 253, 0.14);
   --ev-going-edge: rgba(253, 242, 236, 0.28);
   --ev-going-mark: #1b1819;
   /* Annulla on the inverted toast. */
@@ -1693,7 +1692,6 @@ app-contribute-sheet {
   --ev-going: #1d2640;
   --ev-going-bg: rgba(29, 38, 64, 0.08);
   --ev-community: #6d28d9;
-  --ev-community-bg: rgba(109, 40, 217, 0.1);
   --ev-going-edge: rgba(29, 38, 64, 0.22);
   --ev-going-mark: #ffffff;
   --ev-invert-link: #ff8fab;

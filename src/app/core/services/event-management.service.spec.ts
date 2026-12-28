@@ -147,6 +147,15 @@ describe('EventManagementService', () => {
     expect(cancel.request.body).toEqual({ status: 'CANCELLED' });
     cancel.flush({});
 
+    service.updateStatus(scope, 'e1', 'PUBLISHED', { updatedAt: '2026-12-28T09:00:00Z', venueUpdatedAt: '2026-12-28T10:00:00Z' }).subscribe();
+    const publish = http.expectOne(url(status));
+    expect(publish.request.body).toEqual({
+      status: 'PUBLISHED',
+      updatedAt: '2026-12-28T09:00:00Z',
+      venueUpdatedAt: '2026-12-28T10:00:00Z',
+    });
+    publish.flush({});
+
     service.delete(scope, 'e1').subscribe();
     expect(http.expectOne(url(remove)).request.method).toBe('DELETE');
   });

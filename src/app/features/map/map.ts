@@ -21,7 +21,7 @@ import { EventsService, MapBounds } from '../../core/services/events.service';
 import { VenuesService } from '../../core/services/venues.service';
 import { CitiesService } from '../../core/services/cities.service';
 import { DanceStylesService } from '../../core/services/dance-styles.service';
-import { EventEngagementService } from '../../core/services/event-engagement.service';
+import { EngagementChange, EventEngagementService } from '../../core/services/event-engagement.service';
 import { EventFiltersService } from '../../core/services/event-filters.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
@@ -35,7 +35,7 @@ import { CityDto } from '../../core/models/city.model';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
 import { isSpecialEventType } from '../../core/config/event-types';
 import { isLiveAt } from '../../core/utils/event-format';
-import { withCountChange } from '../../core/utils/going-faces';
+import { injectOwnFace, withCountChange } from '../../core/utils/going-faces';
 import { specialPinLabel } from '../../core/utils/special-night';
 import { compareByLiveThenStart, matchesEventFilters, nightOf, rangeLastNight } from '../../core/utils/event-filters';
 import {
@@ -262,6 +262,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   protected readonly filters = inject(EventFiltersService);
   /** Parteciperò/Mi piace state for the open card — see EventEngagementService. */
   protected readonly engagement = inject(EventEngagementService);
+  private readonly ownFace = injectOwnFace();
 
   protected readonly listEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.eventListPage);
   /** While only places show (Scuole, Locali e scuole), Lista goes to
@@ -334,7 +335,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
   protected readonly venuesError = signal(false);
   /** Venues are fixed places, so each city is fetched once per page lifetime
-   * and kept here — panning or switching layers again never refetches. */
+   * and kept here — panning or switching layers again never refetches. Only
+   * this visitor writing a night or a venue lets them go (dropStale). */
   private readonly venuesByCity = signal<ReadonlyMap<number, VenueMapPinDto[]>>(new Map());
   /** Cities whose venues are in flight, so a quick switch doesn't double-fetch. */
   private readonly venueRequests = signal<ReadonlySet<number>>(new Set());
@@ -512,6 +514,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   private onScreen = true;
 
   constructor() {
+    this.engagement.changes.pipe(takeUntilDestroyed()).subscribe((change) => this.adjustCount(change));
     // The open card has the screen's bottom to itself.
     effect(() => this.tabBar.hidden.set(this.cardOpen()));
     // What the floating UI covers, watched on its elements as they are now: once at ngAfterViewInit it
@@ -650,7 +653,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
    * rewrites in mapViewState. Plain returns ask the backend nothing: what's
    * on the map is still the last search. Only a view moved somewhere the
    * last search didn't cover is searched, or the pin sent here couldn't show
-   * up. The theme needs nothing here: its effect runs as soon as the view is
+   * up, and any view after this visitor wrote a night or a venue (dropStale).
+   * The theme needs nothing here: its effect runs as soon as the view is
    * checked again. */
   onRouteAttached(): void {
     this.tabBar.hidden.set(this.cardOpen());
@@ -684,8 +688,9 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
       this.selectedEvent.set(null);
       this.restoreSelectedEvent(this.events());
     }
+    const stale = this.dropStale();
     this.takePageRequests();
-    if (moved && this.areaStale()) this.searchArea();
+    if (stale || (moved && this.areaStale())) this.searchArea();
 
     // The app's city changed meanwhile (followCity): the map goes there now, unless the page the visitor
     // came from sent it somewhere on purpose (an event's or a place's page).
@@ -695,6 +700,20 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
     // Sent elsewhere instead: that city change is spent all the same, or picking the city shown before
     // would look like no change (followCity) and leave the map where the other page sent it.
     else if (pending) this.shownCityId = pending.id;
+  }
+
+  /** Whether a night or a venue was written since the last search (MapViewStateService.stale). The
+   * venues go, as they're otherwise fetched once, and their badges with them: one still on the map would
+   * stay where it was (drawVenueMarkers). */
+  private dropStale(): boolean {
+    const stale = this.mapViewState.stale;
+    this.mapViewState.stale = false;
+    if (stale) {
+      this.venuesByCity.set(new Map());
+      this.venueMarkers.forEach((marker) => marker.remove());
+      this.venueMarkers = new Map();
+    }
+    return stale;
   }
 
   /** What the page the visitor came from asked of the map, each read once
@@ -796,6 +815,7 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
 
     // The one search nobody asks for: the first view — on schools alone, or
     // on a venue's layer, when the page the visitor came from asked for it.
+    this.dropStale();
     this.takePageRequests();
     this.searchArea();
     // The layer may have been switched on while Leaflet was still loading.
@@ -1116,6 +1136,8 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
             done();
             this.venuesError.set(false);
             this.venuesByCity.update((byCity) => new Map(byCity).set(cityId, venues));
+            // The open card follows its venue, corrected meanwhile (dropStale).
+            this.selectedVenue.update((open) => venues.find((venue) => venue.id === open?.id) ?? open);
           },
           error: () => {
             done();
@@ -1419,27 +1441,21 @@ export class MapPage implements AfterViewInit, OnDestroy, KeepAliveHooks {
   /** Signed out, the engagement service refuses the toggle and the login
   dialog opens instead. */
   protected toggleGoing(event: EventCardDto): void {
-    const handled = this.engagement.toggleGoing(event.id, (delta) =>
-      this.adjustCount(event.id, 'goingCount', delta),
-    );
-    if (!handled) this.authOpen.set(true);
+    if (!this.engagement.toggleGoing(event.id)) this.authOpen.set(true);
   }
 
   protected toggleLike(event: EventCardDto): void {
-    const handled = this.engagement.toggleLike(event.id, (delta) =>
-      this.adjustCount(event.id, 'likesCount', delta),
-    );
-    if (!handled) this.authOpen.set(true);
+    if (!this.engagement.toggleLike(event.id)) this.authOpen.set(true);
   }
 
   /** Optimistic +1/-1 on a displayed count field (likes or going), applied to
   both the events list and the open card so the UI updates instantly without
-  a refetch (the lists' cached copy is EventEngagementService's to move). The card
+  a refetch. Said here or on any other page while the map was off screen, and
+  undone if the backend refuses it (EventEngagementService.changes). The card
   is updated on its own, not from the list: after a search its event may no
-  longer be among the fetched ones. Reversed by EventEngagementService's
-  rollback on request failure. */
-  private adjustCount(eventId: string, field: 'likesCount' | 'goingCount', delta: number): void {
-    const bump = (event: EventCardDto): EventCardDto => withCountChange(event, field, delta);
+  longer be among the fetched ones. */
+  private adjustCount({ eventId, field, delta }: EngagementChange): void {
+    const bump = (event: EventCardDto): EventCardDto => withCountChange(event, field, delta, this.ownFace());
 
     this.events.update((events) =>
       events.map((event) => (event.id === eventId ? bump(event) : event)),

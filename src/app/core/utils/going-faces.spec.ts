@@ -25,11 +25,27 @@ describe('publicAvatar', () => {
 });
 
 describe('withCountChange', () => {
-  it('moves the count, never below 0, and leaves the faces as they are', () => {
-    const going = withCountChange(NIGHT, 'goingCount', 1);
+  it('moves the count, never below 0, and only Ci vado moves a face', () => {
+    const liked = withCountChange(NIGHT, 'likesCount', -1, 'me.jpg');
+    expect(liked.likesCount).toBe(0);
+    expect(liked.goingAvatars).toEqual(['sara.jpg']);
+  });
+
+  it('puts the visitor last among the faces, and takes them out again', () => {
+    const going = withCountChange(NIGHT, 'goingCount', 1, 'me.jpg');
+    expect(going.goingCount).toBe(2);
+    expect(going.goingAvatars).toEqual(['sara.jpg', 'me.jpg']);
+
+    const left = withCountChange(going, 'goingCount', -1, 'me.jpg');
+    expect(left.goingCount).toBe(1);
+    // Signed out right after, nobody's face is left out: it must be gone from the card itself.
+    expect(facesSeenBy(left.goingAvatars, null, false)).toEqual(['sara.jpg']);
+  });
+
+  it('moves the count alone for someone whose face nobody sees', () => {
+    const going = withCountChange(NIGHT, 'goingCount', 1, null);
     expect(going.goingCount).toBe(2);
     expect(going.goingAvatars).toEqual(['sara.jpg']);
-    expect(withCountChange(NIGHT, 'likesCount', -1).likesCount).toBe(0);
   });
 });
 

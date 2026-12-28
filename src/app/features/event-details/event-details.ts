@@ -28,6 +28,7 @@ import { LinkedText } from '../../shared/linked-text/linked-text';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { MapPreview } from '../../shared/map-preview/map-preview';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
+import { SubmitterCredit } from '../../shared/submitter-credit/submitter-credit';
 import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
 import { NightSocial } from './night-social/night-social';
 import { injectSwipeTip } from '../../core/utils/swipe-hints';
@@ -59,7 +60,6 @@ import {
   styleFamilies,
   withoutCountry,
 } from '../../core/utils/event-format';
-import { SubmitterChip } from './submitter-chip/submitter-chip';
 import {
   CONTACT_ICONS,
   ContactLink,
@@ -102,7 +102,7 @@ const CROWD_FACES = 3;
     AttendeesSheet,
     NightSocial,
     ClaimPagePrompt,
-    SubmitterChip,
+    SubmitterCredit,
   ],
   host: {
     class: 'block min-h-dvh bg-ground text-(--ev-text)',

@@ -1,5 +1,5 @@
 import { Service, WritableSignal, computed, inject, linkedSignal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { AuthService } from './auth.service';
 import { CityEventsService } from './city-events.service';
 import { EventsService } from './events.service';
@@ -8,6 +8,13 @@ import { MyNightsKind, UserActivityService } from './user-activity.service';
 /** +1/-1 on a count the caller keeps itself (a page's own copy of the night). The city's cached
  * nights, which every list reads, this service moves itself. */
 export type CountChange = (delta: 1 | -1) => void;
+
+/** A Ci vado or Mi piace said, taken back, or undone because the backend refused it. */
+export interface EngagementChange {
+  eventId: string;
+  field: 'goingCount' | 'likesCount';
+  delta: 1 | -1;
+}
 
 /**
  * Parteciperò / Mi piace state, keyed by event id. Toggles are optimistic:
@@ -31,6 +38,11 @@ export class EventEngagementService {
    * the same button is ignored until it settles, or add/remove could reach
    * the server out of order and leave the button out of sync with the backend. */
   private readonly pendingToggles = new Map<WritableSignal<ReadonlySet<string>>, Set<string>>();
+
+  private readonly changesSubject = new Subject<EngagementChange>();
+  /** Every change, whatever page it's made on: for a page that lives on off screen with its own copy of
+   * the nights (the map). */
+  readonly changes = this.changesSubject.asObservable();
 
   /** Whether syncAllLikes() already loaded this user's likes. */
   private readonly likesSynced = this.perUser(() => false);
@@ -145,7 +157,7 @@ export class EventEngagementService {
 
   private toggleOptimistic(
     idsSignal: WritableSignal<ReadonlySet<string>>,
-    field: 'goingCount' | 'likesCount',
+    field: EngagementChange['field'],
     id: string,
     add: (id: string) => Observable<void>,
     remove: (id: string) => Observable<void>,
@@ -160,9 +172,10 @@ export class EventEngagementService {
     this.pendingToggles.set(idsSignal, pending);
 
     const wasActive = idsSignal().has(id);
-    // The count moves with the state, in the city's cached nights (every list) and the caller's own.
+    // The count moves with the state, in the city's cached nights (every list), the map's and the caller's own.
     const count = (delta: 1 | -1) => {
       this.cityEvents.adjustCount(id, field, delta);
+      this.changesSubject.next({ eventId: id, field, delta });
       onCountChange?.(delta);
     };
     this.setMembership(idsSignal, id, !wasActive);

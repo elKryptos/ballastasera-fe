@@ -18,7 +18,7 @@ import { EventPlace } from '../../../shared/event-place/event-place';
 import { EventPrice } from '../../../shared/event-price/event-price';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
-import { CommunityMark } from '../../../shared/community-mark/community-mark';
+import { SubmitterCredit } from '../../../shared/submitter-credit/submitter-credit';
 
 /** The tapped pin's event, in the map's bottom sheet (MapSheet).
  * Presentational only: MapPage owns the selection and the Parteciperò/Mi
@@ -26,7 +26,7 @@ import { CommunityMark } from '../../../shared/community-mark/community-mark';
  * event's page; "Portami lì" opens Google Maps directions. */
 @Component({
   selector: 'app-event-map-card',
-  imports: [RouterLink, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, CommunityMark],
+  imports: [RouterLink, EventPinIcon, EventPlace, EventPrice, GoingFaces, LiveBadge, SubmitterCredit],
   templateUrl: './event-map-card.html',
 })
 export class EventMapCard {

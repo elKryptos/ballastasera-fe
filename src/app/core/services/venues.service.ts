@@ -43,6 +43,11 @@ export class VenuesService {
     return this.http.get<VenueDetailDto[]>(`${environment.apiUrl}${endpoints.venues.myProposals}`);
   }
 
+  /** Corrects a proposed venue still waiting, whole: its nights follow it. Its city stays. */
+  updateProposal(id: string, body: VenueProposalDto): Observable<VenueDetailDto> {
+    return this.http.patch<VenueDetailDto>(`${environment.apiUrl}${endpoints.venues.updateProposal(id)}`, body);
+  }
+
   /** Takes back a proposed venue still waiting, without nights of its own (else 409). */
   cancelProposal(id: string): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}${endpoints.venues.cancelProposal(id)}`);

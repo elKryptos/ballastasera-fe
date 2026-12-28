@@ -110,10 +110,6 @@
   </div>
   }
 
-  @if (night.submittedBy; as submitter) {
-  <app-community-mark class="shrink-0" [submitter]="submitter" />
-  }
-
   <!-- The panel's who's going: their faces and how many; a tap, «Chi ci va» (the row has it beside the flyer). -->
   @if (mode() === 'panel') {
   @if (peopleOpens()) {
@@ -198,6 +194,11 @@
       }
     </div>
   </div>
+  }
+
+  <!-- D17: who brought it here, under what's pressed. -->
+  @if (night.submittedBy; as submitter) {
+  <app-submitter-credit class="-my-1.5 shrink-0" [submitter]="submitter" />
   }
 
   <!-- The way there (Google Maps, by the address alone) and the night's own page: links in a colour of

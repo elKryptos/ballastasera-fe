@@ -47,9 +47,6 @@
           class="line-clamp-2 font-display text-lg leading-tight font-extrabold text-(--ev-text) hover:underline">
           {{ event().title }}
         </a>
-        @if (event().submittedBy; as submitter) {
-        <app-community-mark class="self-start" [submitter]="submitter" />
-        }
       </div>
       <app-event-place [venue]="event().venueName" [address]="placeLine()" [town]="town()" [trailing]="distance()" />
 
@@ -132,4 +129,9 @@
       </svg>
     </a>
   </div>
+
+  <!-- D17: who brought it here. -->
+  @if (event().submittedBy; as submitter) {
+  <app-submitter-credit class="-my-1.5" [submitter]="submitter" />
+  }
 </article>

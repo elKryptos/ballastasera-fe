@@ -46,15 +46,20 @@ export function injectFacesSeenBy(
   return computed(() => facesSeenBy(night()?.goingAvatars, ownFace(), going()));
 }
 
-/** An event card after the visitor's own +1/-1 on likes or going. Their face
- * isn't moved here: facesSeenBy puts it in, or leaves it out, wherever the
- * faces are shown. */
+/** An event card after the visitor's own +1/-1 on likes or going. Going, their
+ * face (publicAvatar) joins the others or leaves them, last as the backend
+ * would list it: signed out, the card is shown as it is, with nobody's face
+ * to leave out (facesSeenBy). */
 export function withCountChange(
   event: EventCardDto,
   field: 'likesCount' | 'goingCount',
   delta: number,
+  ownFace: string | null,
 ): EventCardDto {
-  return { ...event, [field]: Math.max(0, event[field] + delta) };
+  const changed = { ...event, [field]: Math.max(0, event[field] + delta) };
+  if (field !== 'goingCount' || !ownFace) return changed;
+  const others = facesSeenBy(event.goingAvatars, ownFace, false);
+  return { ...changed, goingAvatars: delta > 0 ? [...others, ownFace].slice(0, GOING_FACES) : others };
 }
 
 /** What follows how many go: "1 ci va", "48 ci vanno". */

@@ -44,7 +44,7 @@ import { DayStrip, StripDay } from './day-strip/day-strip';
 import { NextNight } from './next-night/next-night';
 import { NightActions } from './night-actions/night-actions';
 import { NightPanel } from './night-panel/night-panel';
-import { PendingNight, pendingNightSignInText, rememberPendingNight, resumePendingNight } from './pending-night';
+import { NightSignIn, resumePendingNight } from './pending-night';
 import { SwipeCoach } from './swipe-coach';
 import { SwipeRow } from './swipe-row/swipe-row';
 
@@ -118,9 +118,7 @@ export class Serate {
   protected readonly contributeEnabled = this.flags.isEnabled(FEATURE_FLAGS.communitySubmissions);
 
   protected readonly filtersOpen = signal(false);
-  protected readonly authOpen = signal(false);
-  /** The sign-in's words: which night it's for, once a row asked for it. */
-  protected readonly authText = signal<string | null>(null);
+  protected readonly signIn = new NightSignIn();
   /** The night whose quick actions are open (held down), and the one being invited to. */
   protected readonly actionsEvent = signal<EventCardDto | null>(null);
   protected readonly actionsOpen = signal(false);
@@ -370,7 +368,7 @@ export class Serate {
     this.coach.done();
     this.ownScroll();
     if (!this.list.toggleGoing(event.id)) {
-      this.askSignIn({ kind: 'going', eventId: event.id, title: event.title });
+      this.signIn.askFor({ kind: 'going', eventId: event.id, title: event.title });
       return;
     }
     if (!this.socialEnabled || !this.list.isGoing(event.id)) return;
@@ -385,14 +383,7 @@ export class Serate {
 
   protected toggleLike(event: EventCardDto): void {
     this.coach.done();
-    if (!this.list.toggleLike(event.id)) this.askSignIn({ kind: 'like', eventId: event.id, title: event.title });
-  }
-
-  /** Signed out: the sign-in says what it's for, and the night is kept for after it (resumePendingNight). */
-  private askSignIn(night: PendingNight): void {
-    this.authText.set(pendingNightSignInText(night));
-    rememberPendingNight(night);
-    this.authOpen.set(true);
+    if (!this.list.toggleLike(event.id)) this.signIn.askFor({ kind: 'like', eventId: event.id, title: event.title });
   }
 
   protected openActions(event: EventCardDto): void {

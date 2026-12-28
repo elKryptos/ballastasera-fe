@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Subject, of } from 'rxjs';
 import { CityDto } from '../models/city.model';
 import { EventCardDto, MapEventsDto } from '../models/event.model';
+import { AuthService } from './auth.service';
 import { CityEventsService } from './city-events.service';
 import { EventsService } from './events.service';
 
@@ -18,7 +19,12 @@ describe('CityEventsService', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     getMapEvents = vi.fn(() => of(answer('a')));
-    TestBed.configureTestingModule({ providers: [{ provide: EventsService, useValue: { getMapEvents } }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: EventsService, useValue: { getMapEvents } },
+        { provide: AuthService, useValue: { currentUser: () => null } },
+      ],
+    });
     service = TestBed.inject(CityEventsService);
   });
 

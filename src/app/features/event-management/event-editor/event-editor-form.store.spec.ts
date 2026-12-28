@@ -431,6 +431,104 @@ describe('EventEditorFormStore', () => {
     });
   });
 
+  describe('what changed, and «Annulla»', () => {
+    const edit = (scope: 'submitter' | 'admin' | 'organizer', event: object = EVENT) => {
+      store.startEdit(scope, event as EventDetailDto, [MILANO, { id: 2, name: 'Roma' } as CityDto], STYLES);
+      TestBed.tick();
+    };
+
+    it('has nothing to save on a new night, nor on one just opened', () => {
+      store.startCreate('submitter', null, [MILANO]);
+      fillNewNight();
+      TestBed.tick();
+      expect(store.changed()).toBe(false);
+      for (const scope of ['submitter', 'admin', 'organizer'] as const) {
+        edit(scope);
+        expect(store.changed()).toBe(false);
+      }
+    });
+
+    it('does not take the kind the form corrects by itself for a change of the user\'s', () => {
+      edit('admin', { ...EVENT, venue: { ...EVENT.venue, type: 'BAR' }, eventType: 'CLUB' });
+      expect(store.form.controls.eventType.value).toBe('BAR');
+      expect(store.changed()).toBe(false);
+      store.form.controls.title.setValue('Altro');
+      store.discard();
+      TestBed.tick();
+      expect(store.changed()).toBe(false);
+    });
+
+    it('takes a field changed and put back for no change', () => {
+      edit('submitter');
+      store.form.controls.title.setValue('Altro titolo');
+      expect(store.changed()).toBe(true);
+      store.form.controls.title.setValue(EVENT.title);
+      expect(store.changed()).toBe(false);
+      store.form.controls.danceStyleIds.setValue([3, 1]);
+      expect(store.changed()).toBe(false);
+    });
+
+    it('puts the night back as it was: fields, venue and the marks of what to send', () => {
+      edit('organizer');
+      const before = store.form.getRawValue();
+      store.form.controls.title.setValue('');
+      store.form.controls.title.markAsDirty();
+      store.form.controls.price.setValue(99);
+      store.pickVenue({ ...VENUE, id: 'v2', name: 'Altro locale', address: 'Via Roma 1', type: 'SCHOOL' });
+      TestBed.tick();
+      expect(store.changed()).toBe(true);
+
+      store.discard();
+      TestBed.tick();
+      expect(store.changed()).toBe(false);
+      expect(store.form.getRawValue()).toEqual(before);
+      expect(store.venue()?.id).toBe('v1');
+      expect(store.form.valid).toBe(true);
+      expect(store.updateBody()).toEqual({});
+    });
+
+    it('drops a venue being added, back to the night\'s own', () => {
+      edit('submitter');
+      store.startAddingVenue();
+      store.form.patchValue({ newVenue: { name: 'Bar Sport', type: 'BAR' }, address: 'Via Roma 1' });
+      TestBed.tick();
+      expect(store.changed()).toBe(true);
+
+      store.discard();
+      TestBed.tick();
+      expect(store.addingVenue()).toBe(false);
+      expect(store.changed()).toBe(false);
+      expect(store.submissionBody()).toEqual(expect.objectContaining({ venueId: 'v1', newVenue: null }));
+      expect(store.form.valid).toBe(true);
+    });
+
+    it('asks for the venue again only when «Annulla» brings back another one', () => {
+      const asked = vi.spyOn(TestBed.inject(VenuesService), 'getVenueDetail');
+      edit('submitter');
+      expect(asked).toHaveBeenCalledTimes(1);
+      store.form.controls.title.setValue('Altro');
+      store.discard();
+      expect(asked).toHaveBeenCalledTimes(1);
+      expect(store.venueOrganizer()).not.toBeNull();
+
+      store.clearVenue();
+      store.discard();
+      expect(asked).toHaveBeenCalledTimes(2);
+      expect(store.venueOrganizer()).not.toBeNull();
+    });
+
+    it('goes back from an address to the venue, valid with the title left to it', () => {
+      edit('submitter', { ...EVENT, title: 'Sala Isola' });
+      store.form.controls.placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.changed()).toBe(true);
+      store.discard();
+      TestBed.tick();
+      expect(store.changed()).toBe(false);
+      expect(store.form.valid).toBe(true);
+    });
+  });
+
   describe('a proposed night (submitter)', () => {
     /** What whoever proposes a night fills in at a venue: no title, no end. */
     const fillProposal = () => {

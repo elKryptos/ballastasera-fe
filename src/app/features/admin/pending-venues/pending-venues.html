@@ -17,7 +17,7 @@
     } @else if (venues(); as venues) {
     <div class="mt-4 grid items-start gap-3.5 @3xl:grid-cols-2 @6xl:grid-cols-3">
       @for (venue of venues; track venue.id) {
-      <app-pending-venue-card [venue]="venue" (reviewed)="onReviewed(venue.id)" />
+      <app-pending-venue-card [venue]="venue" (reviewed)="onReviewed(venue.id)" (changed)="onChanged($event)" />
       } @empty {
       <p class="text-(--ev-soft)" role="status">Nessun locale da rivedere.</p>
       }

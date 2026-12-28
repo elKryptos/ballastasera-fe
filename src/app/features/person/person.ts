@@ -26,7 +26,7 @@ import { apiErrorStatus } from '../../core/utils/api-errors';
 import { waMeUrl } from '../../core/utils/event-format';
 import { firstNameOf } from '../../core/utils/initials';
 import { injectPageShare } from '../../core/utils/page-share';
-import { personPath, profileShareUrl } from '../../core/utils/person-links';
+import { profilePath, profileShareUrl } from '../../core/utils/person-links';
 import { inCommon, sharedStyleIds } from '../../core/utils/profile-view';
 import { followsMe, iFollow, isFriend } from '../../core/utils/relation';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
@@ -328,7 +328,7 @@ export class PersonPage {
         this.state.set('ready');
         this.seo.set(
           { title: profile.displayName, description: `Il profilo di ${profile.displayName} su ballastasera.` },
-          key.username ? `/@${key.username}` : personPath(profile.userId),
+          profilePath(profile.userId, key.username),
         );
       },
       error: (error: unknown) => this.state.set(apiErrorStatus(error) === 404 ? 'gone' : 'error'),

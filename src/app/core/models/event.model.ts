@@ -46,10 +46,10 @@ export interface EventCardDto {
   /** Photos of the first few going (GOING_FACES), of those who show their
    * profile and have one: goingCount counts everyone. Filled by the map's
    * endpoint only — empty, or missing, from the others. */
-  goingAvatars?: string[];
+  goingAvatars?: readonly string[];
   likesCount: number;
   status: EventStatus;
-  /** Who proposed it (communitySubmissions): the card's «Segnalata da». Null when an organizer or the
+  /** Who proposed it (communitySubmissions): «Grazie a …» on the open card. Null when an organizer or the
    * admin created it, or when its author deleted their account. */
   submittedBy: EventSubmitterDto | null;
   /** Its venue is a proposed one, still PENDING: the admin approves it together with the night. */
@@ -58,7 +58,7 @@ export interface EventCardDto {
   organizerClaimed: boolean;
 }
 
-/** Who proposed a night (EventSubmitterDto in the backend): «Segnalata da» on its card and page. The
+/** Who proposed a night (EventSubmitterDto in the backend): the credit on its open card and page. The
  * same for every viewer, since the detail is cached: no relation, no follow button. */
 export interface EventSubmitterDto {
   userId: string;
@@ -146,13 +146,15 @@ export interface EventDetailDto {
    * Nested here its cityId and cityName come back null — the event's own
    * cityName is the one to read. */
   venue: VenueDetailDto | null;
-  /** Who proposed it: the «Segnalata da» chip. Null when an organizer or the admin created it, or
-   * when its author deleted their account. */
+  /** Who proposed it: «Grazie a … per la segnalazione» on its page. Null when an organizer or the admin
+   * created it, or when its author deleted their account. */
   submittedBy: EventSubmitterDto | null;
   danceStyles: string[];
   likesCount: number;
   goingCount: number;
   status: EventStatus;
+  /** The version on screen: sent back when a proposed night is published (SeenVersion). */
+  updatedAt: string;
 }
 
 /** Body for PATCH /events/{id} and /admin/events/{id}. Only the fields sent change: the backend

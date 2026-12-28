@@ -139,9 +139,6 @@
               <span class="truncate">{{ row.meta }}</span>
               }
             </p>
-            @if (row.submittedBy; as submitter) {
-            <app-community-mark class="shrink" [submitter]="submitter" />
-            }
             @if (row.live) {
             <app-live-badge class="ml-auto" />
             }

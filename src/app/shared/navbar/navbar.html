@@ -193,7 +193,8 @@
       </a>
     </div>
     @if (natale()) {
-    <app-natale-lights class="rail-hide -mx-3.5 -my-1" />
+    <!-- shrink-0: on a menu taller than the screen, the lights (nothing in the flow) would be squashed flat. -->
+    <app-natale-lights class="rail-hide -mx-3.5 -my-1 shrink-0" />
     }
 
     <app-nav-menu variant="rail" (signIn)="openAuth()" />

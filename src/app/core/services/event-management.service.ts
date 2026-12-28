@@ -26,6 +26,14 @@ export type EventManagementScope = 'admin' | 'organizer' | 'submitter';
  * submitter sends a whole EventSubmissionDto instead (submit, updateSubmission). */
 export type PublisherScope = Exclude<EventManagementScope, 'submitter'>;
 
+/** What was on screen when a proposed night is published, the night's updatedAt and its venue's: changed
+ * by its author since, it's a 409 (EVENT_CHANGED, VENUE_CHANGED) and nothing goes out unseen. The
+ * venue's is the admin's, whose publishing approves the venue too (D15). */
+export interface SeenVersion {
+  updatedAt?: string;
+  venueUpdatedAt?: string;
+}
+
 /** The admin's list filters. The organizer's and the submitter's lists are always their own nights. */
 export interface ManagedEventsFilters {
   organizerId?: string | null;
@@ -114,10 +122,16 @@ export class EventManagementService {
     return this.http.patch<EventDetailDto>(this.url(endpoints.events.updateSubmission(id)), body);
   }
 
-  /** The submitter may only cancel (CANCELLED): publishing is the admin's or the organizer's. */
-  updateStatus(scope: EventManagementScope, id: string, status: EventStatus): Observable<EventDetailDto> {
+  /** The submitter may only cancel (CANCELLED): publishing is the admin's or the organizer's, with the
+   * version they saw. */
+  updateStatus(
+    scope: EventManagementScope,
+    id: string,
+    status: EventStatus,
+    seen: SeenVersion = {},
+  ): Observable<EventDetailDto> {
     const path = scope === 'admin' ? endpoints.admin.updateEventStatus(id) : endpoints.events.updateStatus(id);
-    return this.http.patch<EventDetailDto>(this.url(path), { status });
+    return this.http.patch<EventDetailDto>(this.url(path), { status, ...seen });
   }
 
   delete(scope: EventManagementScope, id: string): Observable<void> {

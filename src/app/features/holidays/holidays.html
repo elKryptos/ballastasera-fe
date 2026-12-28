@@ -111,7 +111,7 @@
   </div>
 </main>
 
-<app-auth-modal [(open)]="authOpen" [text]="authText()" returnUrl="/capodanno-latino-milano" />
+<app-auth-modal [open]="signIn.open()" (openChange)="signIn.openChanged($event)" [text]="signIn.text()" returnUrl="/capodanno-latino-milano" />
 
 <app-night-actions [(open)]="actionsOpen" [event]="actionsEvent()" [going]="actionsEvent() ? isGoing(actionsEvent()!) : false"
   (inviteRequested)="openInvite(actionsEvent()!)" (peopleRequested)="openPeople(actionsEvent()!)" />
@@ -121,7 +121,7 @@
 @if (showsPeople) {
 @if (peopleEvent(); as night) {
 <app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
-  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="signInFromPeople()" />
+  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="signIn.ask()" />
 }
 }
 

@@ -25,6 +25,10 @@ export class MapViewStateService {
    * venue's layer and opens its card once its badge is drawn. A one-off too. */
   openVenue: { id: string; type: VenueType } | null = null;
 
+  /** A night or a venue was written since the map last asked (eventCacheInterceptor): its pins may be
+   * old, so the map asks again when it next shows, and clears this. */
+  stale = false;
+
   /** Points the map at a night, its card open (restoreSelectedEvent in map.ts), close enough to see its
    * street: an event's page and the Serate tab's quick actions, right before going to /mappa. */
   showEvent(event: { id: string; latitude: number; longitude: number }): void {

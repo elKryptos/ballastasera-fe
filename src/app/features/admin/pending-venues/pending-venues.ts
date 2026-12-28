@@ -29,6 +29,11 @@ export class PendingVenues {
       });
   }
 
+  /** Corrected by its author since the list came in: its card shows it as it is now. */
+  protected onChanged(changed: VenueAdminDto): void {
+    this.venues.update((venues) => venues?.map((venue) => (venue.id === changed.id ? changed : venue)) ?? null);
+  }
+
   /** Approved or deleted: no longer waiting. */
   protected onReviewed(id: string): void {
     this.venues.update((venues) => venues?.filter((venue) => venue.id !== id) ?? null);

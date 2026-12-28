@@ -7,6 +7,10 @@ const EVENT_ERRORS: Record<number | string, string> = {
   400: 'Controlla i dati della serata e riprova.',
   403: 'Non puoi modificare questa serata: non è della tua pagina, o il locale scelto non è tuo.',
   404: 'La serata, il locale o la città scelta non esiste più.',
+  EVENT_CHANGED:
+    'La serata è stata modificata da chi l\'ha segnalata: ora vedi i dati nuovi. Ricontrollali e pubblica di nuovo.',
+  VENUE_CHANGED:
+    'Il locale è stato corretto da chi l\'ha segnalato: ora vedi i dati nuovi. Ricontrollali e pubblica di nuovo.',
   CITY_NOT_ACTIVE: 'La sua città non è ancora attiva: la serata si potrà pubblicare quando apre.',
   PENDING_EVENTS_LIMIT: 'Hai già tante serate in attesa: potrai segnalarne un\'altra appena ne controlliamo una.',
   PENDING_VENUES_LIMIT:

@@ -138,8 +138,9 @@ export class ManagedEvent {
       });
 
     // While the backend converts the flyer, ask again now and then: the page shows it once it's
-    // ready, or says it failed. Only the flyer is taken from the answer, so a cancel made meanwhile
-    // isn't undone by an older read. flyerProcessing is a computed: it only emits when it changes.
+    // ready, or says it failed. The whole night is taken, so what's on screen is always one version,
+    // the one «Pubblica» sends back; an older read is dropped, or it would undo a cancel made
+    // meanwhile. flyerProcessing is a computed: it only emits when it changes.
     toObservable(this.flyerProcessing)
       .pipe(
         switchMap((processing) =>
@@ -156,10 +157,10 @@ export class ManagedEvent {
         takeUntilDestroyed(),
       )
       .subscribe((fresh) => {
+        const shown = this.event();
+        if (!shown || Date.parse(fresh.updatedAt) < Date.parse(shown.updatedAt)) return;
         if (fresh.flyerStatus === 'FAILED') this.flyerPreview.clear();
-        this.event.update((event) =>
-          event && { ...event, flyerStatus: fresh.flyerStatus, flyerUrl: fresh.flyerUrl },
-        );
+        this.event.set(fresh);
       });
   }
 
@@ -192,8 +193,8 @@ export class ManagedEvent {
     });
   }
 
-  /** Cancelled or published: the night as it is now. */
-  protected onStatusChanged(event: EventDetailDto): void {
+  /** Cancelled, published, or changed by its author meanwhile: the night as it is now. */
+  protected onNightChanged(event: EventDetailDto): void {
     this.event.set(event);
   }
 

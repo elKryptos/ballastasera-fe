@@ -11,24 +11,24 @@ import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { injectPageShare } from '../../../core/utils/page-share';
 import { PartnerMark } from '../../../core/utils/partner-mark';
 import { specialNightBadge } from '../../../core/utils/special-night';
-import { CommunityMark } from '../../../shared/community-mark/community-mark';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
+import { SubmitterCredit } from '../../../shared/submitter-credit/submitter-credit';
 import { PartnerConfirm } from '../partner-confirm/partner-confirm';
 
 /**
  * A Serate night opened (Serate v2, canvas «Serate v2 — propuesta UX/UI», A): in its row on a phone, in
  * the panel beside the list on a desktop. The big flyer, when and where, the price and the styles, who's
  * going (a tap: «Chi ci va»), «Ci vado» with ♥ and Condividi beside it, and once gone to Cerco qualcuno
- * and Invita, with the rides still to come. At its foot, «Portami lì» (Google Maps, the way there) and
- * «Apri la serata». Its owner keeps the state and the reward: this only says what was pressed, and where
- * (the button), for the reward to come out of it.
+ * and Invita, with the rides still to come. Then the thanks to who brought it here (D17) and, at its
+ * foot, «Portami lì» (Google Maps, the way there) and «Apri la serata». Its owner keeps the state and the
+ * reward: this only says what was pressed, and where (the button), for the reward to come out of it.
  */
 @Component({
   selector: 'app-night-card',
-  imports: [NgTemplateOutlet, RouterLink, CommunityMark, EventPinIcon, GoingFaces, LiveBadge, PartnerConfirm, SpecialNightPill],
+  imports: [NgTemplateOutlet, RouterLink, EventPinIcon, GoingFaces, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit],
   templateUrl: './night-card.html',
   styleUrl: './night-card.css',
   // In the panel, a column that lets its flyer shrink to the height left (and no more than its own).

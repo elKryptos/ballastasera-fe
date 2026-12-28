@@ -94,6 +94,7 @@ export const endpoints = {
     detail: (id: string) => `/rest/venues/${id}`,
     propose: '/rest/venues/proposals',
     myProposals: '/rest/venues/proposals/mine',
+    updateProposal: (id: string) => `/rest/venues/proposals/${id}`,
     cancelProposal: (id: string) => `/rest/venues/proposals/${id}`,
   },
 

@@ -105,9 +105,10 @@ export class AdminService {
   }
 
   /** A proposed venue out: PENDING to ACTIVE, on the search, the map and /scuole (D16). Refusing it is
-   * deleteVenue. */
-  approveVenue(id: string): Observable<VenueAdminDto> {
-    return this.http.patch<VenueAdminDto>(`${environment.apiUrl}${endpoints.admin.approveVenue(id)}`, null);
+   * deleteVenue. updatedAt is the one of the venue on screen: corrected by its author since, a 409
+   * VENUE_CHANGED. */
+  approveVenue(id: string, updatedAt: string): Observable<VenueAdminDto> {
+    return this.http.patch<VenueAdminDto>(`${environment.apiUrl}${endpoints.admin.approveVenue(id)}`, { updatedAt });
   }
 
   /** Oldest first while pending, latest reviewed first otherwise: the backend sorts them. */

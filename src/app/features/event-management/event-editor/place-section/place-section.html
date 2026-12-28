@@ -72,7 +72,10 @@
   }
   }
   } @else {
+  <!-- Made anew by «Annulla»: its search and the pasted point keep what was typed. -->
+  @for (round of [store.undoRound()]; track round) {
   <app-address-search />
+  }
   }
 
   @if (!canLeaveVenue() && store.scope() === 'admin') {

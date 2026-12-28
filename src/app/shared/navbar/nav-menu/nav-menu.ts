@@ -15,6 +15,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { initialOf } from '../../../core/utils/initials';
 import { RailTooltip } from '../../directives/rail-tooltip.directive';
 import { RoleDirective } from '../../directives/role.directive';
+import { ContributeBarState } from '../../contribute-bar/contribute-bar-state';
 import { NavIcon } from '../../nav-icon/nav-icon';
 import { HalloweenCard } from '../../season/halloween';
 import { injectMyOrganizerName } from '../my-organizer-name';
@@ -77,6 +78,8 @@ export class NavMenu {
   /** «Contribuisci» (communitySubmissions, D18): a night or a venue to «segnalare», and the ones sent. */
   protected readonly contributeEnabled = this.featureFlags.isEnabled(FEATURE_FLAGS.communitySubmissions);
   protected readonly contributeUrls = CONTRIBUTE_URLS;
+  /** «Cosa manca?», the navbar's sheet: opened by the rail's one «Segnala». */
+  protected readonly contribute = inject(ContributeBarState);
   /** Gestione's «Le tue segnalazioni» opens on the venues: organizers publish their nights, they only propose venues. */
   protected readonly proposedVenuesView = PROPOSED_VENUES_VIEW;
   protected readonly publishUrl = injectPublishUrl();

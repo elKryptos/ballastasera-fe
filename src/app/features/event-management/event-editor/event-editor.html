@@ -49,18 +49,14 @@
         }
       </div>
 
-      <!-- The canvas's bottom bar, over a fade: the button always in reach. -->
-      <div class="ev-dock z-10 -mx-4 flex flex-col gap-2 bg-linear-to-t from-ground from-76% to-transparent px-4 pt-7 @3xl:items-end @5xl:-mx-8 @5xl:px-8">
+      <app-form-dock [label]="eventId ? 'Salva le modifiche' : proposing ? 'Invia la serata' : 'Pubblica serata'"
+        [busy]="saving.busy()" [editing]="eventId !== null" [changed]="changed()" (undone)="discard()">
         @if (saving.error(); as message) {
         <p class="text-[0.8125rem] text-(--ev-error)" role="alert">{{ message }}</p>
         } @else if (invalidOnSave()) {
         <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Manca qualcosa: controlla i campi in rosso.</p>
         }
-        <button type="submit" [disabled]="saving.busy()"
-          class="h-13 cursor-pointer rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50 @3xl:w-80">
-          {{ saving.busy() ? 'Salvataggio…' : eventId ? 'Salva le modifiche' : proposing ? 'Invia la serata' : 'Pubblica serata' }}
-        </button>
-      </div>
+      </app-form-dock>
     </form>
     }
   </div>

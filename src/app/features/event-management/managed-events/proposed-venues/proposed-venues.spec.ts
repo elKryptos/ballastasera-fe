@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { VenueDetailDto } from '../../../../core/models/venue.model';
 import { VenuesService } from '../../../../core/services/venues.service';
+import { EVENT_MANAGEMENT_CONTEXT } from '../../event-management.context';
 import { ProposedVenues } from './proposed-venues';
 
 const WAITING = { id: 'v1', name: 'Salsa Academy', type: 'SCHOOL', address: 'Via Roma 1, Milano', status: 'PENDING' } as VenueDetailDto;
@@ -15,7 +16,11 @@ describe('ProposedVenues', () => {
 
   const render = async (venues: VenueDetailDto[]) => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: VenuesService, useValue: { getMyProposals: () => of(venues), cancelProposal } }],
+      providers: [
+        provideRouter([]),
+        { provide: EVENT_MANAGEMENT_CONTEXT, useValue: { basePath: '/le-tue-segnalazioni' } },
+        { provide: VenuesService, useValue: { getMyProposals: () => of(venues), cancelProposal } },
+      ],
     });
     fixture = TestBed.createComponent(ProposedVenues);
     await fixture.whenStable();
@@ -43,8 +48,10 @@ describe('ProposedVenues', () => {
   });
   afterAll(() => Object.assign(HTMLDialogElement.prototype, { showModal, close }));
 
-  it('tells the waiting ones from those out, only the waiting ones taken back', async () => {
+  it('tells the waiting ones from those out, only the waiting ones corrected or taken back', async () => {
     await render([WAITING, OUT]);
+    const edits = [...(fixture.nativeElement as HTMLElement).querySelectorAll('a[href$="/modifica"]')];
+    expect(edits.map((a) => a.getAttribute('href'))).toEqual(['/le-tue-segnalazioni/locale/v1/modifica']);
     expect(text()).toContain('In attesa');
     expect(text()).toContain('Pubblicato');
     expect((fixture.nativeElement as HTMLElement).querySelector('a[href="/luogo/v2"]')).not.toBeNull();

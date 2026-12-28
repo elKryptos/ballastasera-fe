@@ -199,6 +199,14 @@
   @if (contributeEnabled) {
   <div class="flex flex-col gap-0.5">
     <h2 class="drawer-label">Contribuisci</h2>
+    @if (variant() === 'rail') {
+    <!-- One row on the rail, short of height: a night or a venue is picked in «Cosa manca?», as from the phones' «+». -->
+    <button type="button" (click)="contribute.openSheet()" aria-haspopup="dialog" appRailTooltip="Segnala"
+      class="drawer-item w-full cursor-pointer text-left">
+      <app-nav-icon name="pubblica" class="text-(--drawer-mint)" />
+      <span class="grow">Segnala</span>
+    </button>
+    } @else {
     <a class="drawer-item" [routerLink]="contributeUrls.night" routerLinkActive ariaCurrentWhenActive="page"
       appRailTooltip="Segnala una serata">
       <app-nav-icon name="pubblica" class="text-(--drawer-mint)" />
@@ -209,6 +217,7 @@
       <app-nav-icon name="scuole" class="text-(--drawer-yellow)" />
       <span class="grow">Segnala un locale</span>
     </a>
+    }
     <a class="drawer-item" [routerLink]="contributeUrls.mine" routerLinkActive [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page" appRailTooltip="Le tue segnalazioni">
       <app-nav-icon name="pubblicate" class="text-(--drawer-violet)" />

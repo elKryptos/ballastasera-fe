@@ -27,6 +27,13 @@ export function apiErrorMessage(
   return fallback;
 }
 
+/** The proposed night or venue being approved was changed by its author after it was loaded: to be
+ * shown again before it's approved. */
+export function isSubmissionChanged(error: unknown): boolean {
+  const code = apiErrorCode(error);
+  return code === 'EVENT_CHANGED' || code === 'VENUE_CHANGED';
+}
+
 /** The venue a proposed one duplicates, from the 409 the backend answers (D14): ACTIVE already. Null
  * for any other failure. */
 export function existingVenueId(error: unknown): string | null {

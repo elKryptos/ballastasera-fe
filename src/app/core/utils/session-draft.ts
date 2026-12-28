@@ -1,6 +1,6 @@
 /** A form filled in signed out, kept in sessionStorage while its author signs in with Google (D19):
  * this tab only, like the returnUrl, and read once. Past maxAgeMs it's dropped, so a later visit
- * doesn't send what they may have given up on. Storage off, nothing is kept and the form is filled
+ * doesn't bring back what they may have given up on. Storage off, nothing is kept and the form is filled
  * in again. */
 export interface SessionDraft<T> {
   keep(value: T): void;

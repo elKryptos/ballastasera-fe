@@ -8,17 +8,18 @@ import { PendingVenueCard } from './pending-venue-card';
 
 const VENUE = {
   id: 'v1', name: 'Salsa Academy', type: 'SCHOOL', cityName: 'Milano', address: 'Via Roma 1', instagram: 'salsa_academy',
-  status: 'PENDING', createdBy: { displayName: 'Lucia' },
+  updatedAt: '2026-12-28T10:00:00Z', status: 'PENDING', createdBy: { displayName: 'Lucia' },
 } as unknown as VenueAdminDto;
 
 describe('PendingVenueCard', () => {
   let fixture: ComponentFixture<PendingVenueCard>;
   let reviewed: number;
-  const admin = { approveVenue: vi.fn(), deleteVenue: vi.fn() };
+  const admin = { approveVenue: vi.fn(), deleteVenue: vi.fn(), getVenue: vi.fn() };
 
   beforeEach(async () => {
     admin.approveVenue.mockReset();
     admin.deleteVenue.mockReset();
+    admin.getVenue.mockReset();
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AdminService, useValue: admin }] });
     fixture = TestBed.createComponent(PendingVenueCard);
     fixture.componentRef.setInput('venue', VENUE);
@@ -41,8 +42,23 @@ describe('PendingVenueCard', () => {
     admin.approveVenue.mockReturnValue(of({ ...VENUE, status: 'ACTIVE' }));
     page().approve();
     await fixture.whenStable();
-    expect(admin.approveVenue).toHaveBeenCalledWith('v1');
+    expect(admin.approveVenue).toHaveBeenCalledWith('v1', '2026-12-28T10:00:00Z');
     expect(reviewed).toBe(1);
+  });
+
+  it('shows one corrected meanwhile as it is now, instead of approving it', async () => {
+    const fresh = { ...VENUE, address: 'Via Verdi 9', updatedAt: '2026-12-28T11:00:00Z' };
+    admin.approveVenue.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 409, error: { errors: { code: 'VENUE_CHANGED' } } })),
+    );
+    admin.getVenue.mockReturnValue(of(fresh));
+    const changed: VenueAdminDto[] = [];
+    fixture.componentInstance.changed.subscribe((venue) => changed.push(venue));
+    page().approve();
+    await fixture.whenStable();
+    expect(changed).toEqual([fresh]);
+    expect(reviewed).toBe(0);
+    expect(text()).toContain('ora vedi i dati nuovi');
   });
 
   it('keeps one with nights and says what to do (409)', async () => {

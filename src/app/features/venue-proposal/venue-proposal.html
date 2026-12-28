@@ -10,11 +10,22 @@
       {{ context.back.label }}
     </a>
 
-    <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">Segnala un locale</h1>
+    <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">
+      {{ editingId ? 'Modifica il locale' : 'Segnala un locale' }}
+    </h1>
     <p class="mt-2 text-[0.9375rem] leading-[1.45] text-lead">
+      @if (editingId) {
+      Correggi quello che non va: finché non lo controlliamo, puoi cambiarlo. Anche le serate in questo locale si aggiornano.
+      } @else {
       Una scuola o un locale dove si balla e che qui non c'è ancora. Lo controlliamo e lo mettiamo sulla mappa.
+      }
     </p>
 
+    @if (loadError(); as message) {
+    <p class="mt-3.5 text-sm text-(--ev-error)" role="alert">{{ message }}</p>
+    } @else if (!ready()) {
+    <p class="mt-3.5 text-sm text-lead" role="status">Carico il locale…</p>
+    } @else {
     <form class="mt-3.5 flex flex-col" novalidate [formGroup]="form" (ngSubmit)="send()">
       <div class="flex flex-col gap-3.5 @3xl:grid @3xl:grid-cols-2 @3xl:items-start @3xl:gap-4">
         <section class="flex flex-col gap-3.5 rounded-[1.125rem] border border-line bg-(--ev-raised) p-4">
@@ -45,7 +56,10 @@
           </p>
           }
 
+          <!-- Made anew by «Annulla»: its search and the pasted point keep what was typed. -->
+          @for (round of [undoRound()]; track round) {
           <app-address-search />
+          }
           @if (controls.address.invalid && controls.address.touched) {
           <p class="text-[0.8125rem] text-(--ev-error)" role="alert">
             {{ controls.address.hasError('maxlength') ? 'L\'indirizzo è troppo lungo: massimo 150 caratteri.' : 'Inserisci l\'indirizzo.' }}
@@ -54,8 +68,8 @@
         </section>
       </div>
 
-      <!-- As in the nights' editor: the button always in reach, over a fade. -->
-      <div class="ev-dock z-10 -mx-4 flex flex-col gap-2 bg-linear-to-t from-ground from-76% to-transparent px-4 pt-7 @3xl:items-end @5xl:-mx-8 @5xl:px-8">
+      <app-form-dock [label]="editingId ? 'Salva le modifiche' : 'Invia il locale'" busyLabel="Invio…"
+        [busy]="sending.busy()" [editing]="editingId !== null" [changed]="changed()" (undone)="discard()">
         @if (sending.error(); as message) {
         <p class="text-[0.8125rem] text-(--ev-error)" role="alert">
           {{ message }}
@@ -66,12 +80,9 @@
         } @else if (invalidOnSend()) {
         <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Manca qualcosa: controlla i campi in rosso.</p>
         }
-        <button type="submit" [disabled]="sending.busy()"
-          class="h-13 cursor-pointer rounded-2xl bg-rose text-base font-extrabold text-(--ev-on-rose) disabled:cursor-default disabled:opacity-50 @3xl:w-80">
-          {{ sending.busy() ? 'Invio…' : 'Invia il locale' }}
-        </button>
-      </div>
+      </app-form-dock>
     </form>
+    }
   </div>
 </main>
 

@@ -28,6 +28,7 @@ import { VenuesService } from '../../../core/services/venues.service';
 import { instagramHandle, instagramUrl, waMeUrl } from '../../../core/utils/event-format';
 import { EventSchedule, scheduleOf, scheduleRange, scheduleStart } from '../../../core/utils/event-schedule';
 import { notBlank, optionalInstagram } from '../../../core/utils/form-validators';
+import { trackChanges } from '../../../core/utils/track-changes';
 import { proposedVenueControls, proposedVenueIdentity } from '../../../shared/proposed-venue-fields/proposed-venue-fields';
 
 /** Where a night is held: one of the venues, or an address of its own. */
@@ -196,6 +197,14 @@ export class EventEditorFormStore {
     { validators: [placeChosen, priceWhenPaid, endDayWhenOverDays] },
   );
 
+  private readonly changes = trackChanges(this.form, () => this.content());
+  /** Editing, the form would save something other than the night as it's saved. */
+  readonly changed = this.changes.changed;
+  /** One more at each «Annulla» (discard): the address search starts over with it. */
+  readonly undoRound = signal(0);
+  /** The styles startEdit looked the night's up in, for discard(). */
+  private styles: DanceStyleDto[] = [];
+
   private readonly kind = toSignal(this.form.controls.eventType.valueChanges, {
     initialValue: this.form.controls.eventType.value,
   });
@@ -305,7 +314,12 @@ export class EventEditorFormStore {
       const kinds = this.allowedKinds();
       const eventType = this.form.controls.eventType;
       const fallback = this.proposing() ? kinds[0] : venue && EVENT_TYPE_OF_VENUE[venue.type];
-      if (fallback && !kinds.includes(eventType.value as EventType)) this.setKind(fallback);
+      if (fallback && !kinds.includes(eventType.value as EventType)) {
+        // On a night just opened it's the form's doing: nothing the user has to save or undo.
+        const untouched = untracked(() => this.mode() === 'edit' && !this.changed());
+        this.setKind(fallback);
+        if (untouched) untracked(() => this.changes.markSaved());
+      }
       const locked = kinds.length === 1;
       if (locked && eventType.enabled) eventType.disable();
       if (!locked && eventType.disabled) eventType.enable();
@@ -351,6 +365,7 @@ export class EventEditorFormStore {
     this.scope.set(scope);
     this.mode.set('edit');
     this.cities.set(cities);
+    this.styles = styles;
     this.event.set(event);
     this.organizer.set(event.organizer);
     const venue = event.venue;
@@ -377,7 +392,42 @@ export class EventEditorFormStore {
     });
     this.form.controls.organizerId.disable();
     // Not for a venue still PENDING: nobody organizes there yet, and the public detail is a 404.
-    if (scope === 'submitter' && venue && venue.status !== 'PENDING') this.venuePicked$.next(venue.id);
+    // Nor for one already asked for: «Annulla» comes back here.
+    if (this.venueDetail()?.id !== venue?.id) this.venueDetail.set(null);
+    if (scope === 'submitter' && venue && venue.status !== 'PENDING' && !this.venueDetail()) this.venuePicked$.next(venue.id);
+    this.changes.markSaved();
+  }
+
+  /** «Annulla»: the night being edited, back as it's saved. */
+  discard(): void {
+    const event = this.event();
+    if (!event) return;
+    if (this.addingVenue()) this.stopAddingVenue();
+    this.startEdit(this.scope(), event, this.cities(), this.styles);
+    this.undoRound.update((round) => round + 1);
+  }
+
+  /** What saving would keep, to tell a change from none: a venue gives the night its city and its address,
+   * and a proposed night that's no special kind is just a «Serata», whichever the venue makes it. */
+  private content(): unknown {
+    const value = this.form.getRawValue();
+    const kind = value.eventType;
+    const adding = this.addingVenue();
+    return {
+      title: value.title.trim(),
+      kind: this.proposing() && !(kind && isSpecialEventType(kind)) ? null : kind,
+      styles: [...value.danceStyleIds].sort((a, b) => a - b),
+      description: value.description.trim(),
+      schedule: value.schedule,
+      place:
+        value.placeMode === 'venue' && !adding
+          ? value.venueId
+          : [value.cityId, textOf(value.address), value.latitude, value.longitude, adding ? value.newVenue : null],
+      entry: value.entry,
+      price: value.entry === 'paid' ? value.price : null,
+      instagram: value.instagram.trim(),
+      whatsapp: value.whatsapp.trim(),
+    };
   }
 
   /** What a proposed night's form holds, to keep across the trip to Google's sign-in (D19). */

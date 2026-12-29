@@ -81,6 +81,13 @@ special night's own), the ♥ in the like's rose. */
   color: var(--ev-on-go);
 }
 
+/* The panel's turns gold rather than jumping to it. */
+.go-soft {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
 .square {
   display: flex;
   align-items: center;
@@ -142,6 +149,29 @@ special night's own), the ♥ in the like's rose. */
   cursor: not-allowed;
 }
 
+/* In the panel, the four in one line: 56px under 12 of air, which are its own (the card's gap taken back), so
+closed it takes nothing. */
+.after-line {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.375rem;
+  height: 4.25rem;
+  margin-top: -0.75rem;
+  padding-top: 0.75rem;
+  box-sizing: border-box;
+}
+
+.after-line .after {
+  flex-direction: column;
+  gap: 0.1875rem;
+  height: 3.5rem;
+  font-size: 0.71875rem;
+}
+
+.after-line .soon {
+  right: 0.375rem;
+}
+
 .soon {
   position: absolute;
   top: -0.5625rem;
@@ -168,14 +198,45 @@ special night's own), the ♥ in the like's rose. */
   text-decoration: none;
 }
 
-/* Only when said here, never on opening: the ✓ or ♥ leaps, what follows Ci vado comes in. Top-level, out
+/* Only when just said, never on opening: the ✓ or ♥ leaps, what follows Ci vado comes in. Top-level, out
 of @media (the built CSS has dropped them there); "Riduci movimento" only turns them off. */
 .leap {
   animation: card-leap 0.45s 0.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 
+/* «Ci vado» just pressed: its button jumps, as a row's (swipe-row.css). */
+.go-jump {
+  animation: card-jump 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
 .after-in {
   animation: card-in 0.3s 0.35s ease-out both;
+}
+
+/* After the ✓ and its sparks have had their moment. Any longer, and TOGGLED_MS (serate.ts) with it. */
+.after-open {
+  animation: after-open 0.42s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+@keyframes after-open {
+  from {
+    height: 0;
+    padding-top: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes card-jump {
+  35% {
+    scale: 1.06;
+  }
+  70% {
+    scale: 0.985;
+  }
 }
 
 @keyframes card-leap {
@@ -199,7 +260,13 @@ of @media (the built CSS has dropped them there); "Riduci movimento" only turns 
 
 @media (prefers-reduced-motion: reduce) {
   .leap,
-  .after-in {
+  .go-jump,
+  .after-in,
+  .after-open {
     animation: none;
+  }
+
+  .go-soft {
+    transition: none;
   }
 }

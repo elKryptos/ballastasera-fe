@@ -93,6 +93,24 @@ probarlo con alguien). Se hizo en esta rama, no en `feature/serate-v2` (fase 0).
   su scroll, que si no movía el menú y la tira); comentarios que aún decían «aro». Sin CSS ni exports sin usar.
   549/549 tests, build limpio; probado en el navegador.
 
+**Cuarta pasada (29/12, pedida por el usuario)**: canvas «Ci vado sin saltos», elegida la
+**B**. Solo desktop, salvo la dirección.
+- [x] **Tira de días del ancho de la lista**; el panel sube a su lado (antes, de lado a lado).
+- [x] **«Ci vai» en la línea del título** (`NextNight compact`), a la izquierda de «Segnala»: ya no le quita alto al panel.
+  Sin las caras de los amigos (ni su petición). En el móvil sigue flotando igual.
+- [x] **Los cuatro botones de después, en una línea** en el panel (`.after-line`, 56 px). Primero la recompensa; a los
+  450 ms se abren ellos y la pastilla, y el flyer cede una sola vez. Al quitarlo se pliegan (`foldAway`). Solo cuando se
+  acaba de decir (`Serate.toggled`): al cargar o elegir otra serata están sin animar.
+- [x] **Dirección sin CAP** en la tarjeta abierta y el panel (`addressShort`); «Portami lì» manda la completa.
+- [x] **La recompensa del panel ya se ve**: al subir el contador, el panel lo tomaba por otra serata y la cortaba
+  (`NightPanel.nightId`).
+- 600/600 tests, build limpio; probado a 1440, 1280 y 1100 (claro y oscuro) y 390. Falta con sesión real.
+- [x] **La recompensa sin «CI VAI!»** (elegida la 2 del canvas, móvil y desktop; fila, tarjeta abierta y panel): salta el
+  botón (`.go-jump`) y el «+1» salta sobre el avatar propio, con los colores del ✓, y al subir lo
+  descubre (`WhoGoes`, 29/12; sin fotos, tras «N ci vanno»; no ocupa sitio). Capodanno conserva cartel y «+1»
+  en su sitio (`GoBurst.signs`).
+- [x] **El ✓ de la fila ya no se corta** al saltar: crece desde su esquina, hacia dentro del flyer (`.mark-v2`).
+
 **Para seguir mañana, en orden** (último cambio del 20/12, noche: color de los días al 65 %; todo sin commit, el usuario lo pidió así):
 1. `pnpm test` y `pnpm build` (tampoco se pasaron tras «filas cerradas» y «color más fuerte») (sin avisos; mirar el presupuesto de CSS por componente: `swipe-row.css` creció).
 2. ~~Quitar «Dove» del diálogo Filtri en `/serate`~~ (hecho, ver arriba). Ver en el navegador las filas cerradas al entrar, el color de los días al 65 % y las filas sin líneas entre ellas (oscuro y claro, móvil y desktop).
@@ -123,7 +141,7 @@ swipe, recompensa, mantener pulsado, chips. Solo FE: ni backend, ni peticiones n
 | Desktop | Dos columnas de filas | Lista a la izquierda, panel fijo a la derecha (~460 px) |
 | Menú de abajo (móvil) | Barra pegada, cinco iconos con su nombre | Píldora flotante: solo el activo lleva nombre. Se esconde al bajar y vuelve al subir |
 | Ci vado, color | ✓ y número | Neutro hasta que vas; cuando vas, oro `#ffd166` con tinta oscura, como el ✓ dorado del flyer |
-| Tarjeta «Ci vai» | Arriba, se va con el scroll; abre la página | Móvil: flota sobre el menú y baja a su sitio cuando se esconde. Desktop: encima del panel. Al tocarla abre esa serata en la lista |
+| Tarjeta «Ci vai» | Arriba, se va con el scroll; abre la página | Móvil: flota sobre el menú y baja a su sitio cuando se esconde. Desktop: en la línea del título. Al tocarla abre esa serata en la lista |
 | Precio y ♥ en la fila | Siempre (precio en la 3.ª línea, ♥ con su número a la derecha) | Siempre: precio en la 4.ª línea (móvil) o encima de las caras (desktop); ♥ con su número, que se pulsa |
 | «Chi ci va» | Un toque en las caras de la fila | Igual: un toque en las caras de la fila; también desde la tarjeta y el panel |
 | Offro / Cerco passaggio | Al final de una fila de chips que se desliza | Visibles a la vez, siguen en «Presto» |
@@ -213,7 +231,7 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 
 | Pieza | Móvil | Desktop |
 |---|---|---|
-| Tira: cada día | 50 × 66, radio 14, hueco 6, se desliza; sin «Altre» | 7 a la vista (una semana), 66 de alto, hueco 8; flechas de 44 × 66 a los lados |
+| Tira: cada día | 50 × 66, radio 14, hueco 6, se desliza; sin «Altre» | 7 a la vista (una semana), del ancho de la lista (el panel sube a su lado), 66 de alto, hueco 8; flechas de 44 × 66 a los lados |
 | Grupo de un día | Radio 24, fondo con 9 % del color del día | Igual |
 | Fila | Flyer 66 × 88, radio 18; 104 de alto | Flyer 58 × 72, radio 18; la elegida, aro de 2 px `--ev-pick` |
 | Botón «Ci vado» de la fila | 60 × 54, radio 16, icono sobre el texto | 44 de alto, radio 14, en una línea |
@@ -230,8 +248,9 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 - **Sin ir**: botones neutros con borde (`--ev-surface` en la fila, `--ev-raised` el grande). **Vas**: oro `#ffd166` con tinta `#1b1819`, en los dos temas (elegido el 20/12; el rosa liso no le gustaba), sin
   degradado, y la fila o la tarjeta en cálido (`--go-wash`). El oro → rosa queda solo en el ✓ del flyer.
 - **Día de la tira**: elegido, lleno con su color; con serate, superficie y borde; vacío, sin fondo y con «+».
-- **Hueco de la locandina** («Segnala»): 80 × 104, punteado de 2 px en `--ev-like`, con dos flyers detrás a −12° y 12°
-  que se abren al aparecer. Dentro, «Lun 21» o un «+». En «Manca una serata?», solo el hueco, de 50 × 62.
+- **Hueco de la locandina** («Segnala»): 80 × 104, punteado de 2 px en `--ev-like`, con dos flyers detrás a −22° y 22°
+  desde su base (29/12; antes 12°), que se abren al aparecer. Dentro, «Lun 21» o un «+». En «Manca una serata?», el mismo abanico en
+  pequeño (hueco de 48 × 62, `FlyerFan`; 29/12, antes el hueco solo).
 
 ## Fases
 
@@ -350,8 +369,10 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
     observador, dos marcas en el título en vez de una.
 - [x] En desktop, pastilla «Segnala» fija junto a Filtri: ahí no hay barra de arriba.
 - [~] Organizadores y admin conservan su «+» de publicar.
-- [x] `contribute-sheet` con la gráfica nueva: hueco punteado delante de dos flyers, «Segnala serata» en rosa y «Segnala
-  locale o scuola» debajo. Los flyers salen de lo ya cargado (`CityEventsService.entries()`); si no hay, solo el hueco.
+- [x] `contribute-sheet` con la gráfica nueva: hueco punteado delante de dos flyers, y debajo los mismos dos botones
+  que «Manca una serata?» (`ContributeChoices`, 29/12; antes, uno rosa sobre el otro): «Segnala serata» en el par invertido
+  (`--ev-primary`, como el «Segnala» de arriba, elegido el 29/12) y «Segnala locale» neutro. Los flyers salen de lo ya
+  cargado (`CityEventsService.entries()`); si no hay, solo el hueco.
 - [x] «+» en los días vacíos: el mismo panel con «Lunedì 21» y «Ancora nessuna serata. Sai dove si balla? Dillo a tutti.».
   Desde la pastilla: «Cosa manca?» y «Una serata, una scuola, un locale: dillo a tutti.»
 - [x] `/le-tue-segnalazioni/nuova?giorno=2026-12-21`: el editor llega con el día puesto, solo si es una fecha válida y no

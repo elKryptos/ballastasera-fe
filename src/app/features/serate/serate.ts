@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  AnimationCallbackEvent,
   Component,
   DestroyRef,
   ElementRef,
@@ -28,6 +29,7 @@ import {
 } from '../../core/utils/event-filters';
 import { nightPlace } from '../../core/utils/event-format';
 import { friendsWho } from '../../core/utils/profile-view';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { CityChip } from '../../shared/city-picker/city-chip/city-chip';
@@ -41,7 +43,8 @@ import { SortChoice } from '../../shared/nights-list/sort-choice';
 import { NataleLights, NataleSnow } from '../../shared/season/natale';
 import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
 import { DayStrip, StripDay } from './day-strip/day-strip';
-import { NextNight } from './next-night/next-night';
+import { foldAway } from './fold-away';
+import { NEXT_NIGHT_FOLD, NextNight } from './next-night/next-night';
 import { NightActions } from './night-actions/night-actions';
 import { NightPanel } from './night-panel/night-panel';
 import { NightSignIn, resumePendingNight } from './pending-night';
@@ -52,6 +55,9 @@ import { SwipeRow } from './swipe-row/swipe-row';
 const DEFAULT_SORT: ListSort = 'popular';
 /** Names in the "Ci vanno anche…" toast, before "e altri N". */
 const TOAST_FRIENDS = 2;
+/** How long the page moves for a Ci vado just said: longer than what opens last, the panel's
+ * .after-open (night-card.css: 870 ms with its delay), which would be cut short. */
+const TOGGLED_MS = 1200;
 /** From this width of the page (@5xl), the list and the night picked beside it. */
 const WIDE_PX = 1024;
 /** Scrolled this far down in one go, the bottom bar steps aside; this far up, it's back. */
@@ -72,8 +78,9 @@ const PASSED_MARGIN = '-48px 0px 0px 0px';
  * to slide (SwipeRow): right for Ci vado, left for Mi piace, held for the quick actions (NightActions); or
  * its own «Ci vado» and ♥. A tap opens it there, one at a time (NightCard); beside the list on a desktop,
  * the night picked in a panel (NightPanel). «Ci vai», the soonest night the visitor goes to, floats over the
- * bottom bar, which steps aside while the list scrolls down. The search is NightsList, shared with the Lista
- * (/lista), here over all its days (allDays): /lista and the map keep theirs.
+ * bottom bar, which steps aside while the list scrolls down; on a desktop it's in the title's line. The
+ * search is NightsList, shared with the Lista (/lista), here over all its days (allDays): /lista and the map
+ * keep theirs.
  */
 @Component({
   selector: 'app-serate',
@@ -199,6 +206,11 @@ export class Serate {
     return items.find((item) => item.event.id === id)?.event ?? items[0]?.event ?? null;
   });
 
+  /** The night whose Ci vado was just said or taken back, for as long as the page moves for it (the desktop's
+   * «Ci vai» and what follows Ci vado in the panel). Loaded with the page, they're just there. */
+  protected readonly toggled = signal<string | null>(null);
+  private toggledTimer: ReturnType<typeof setTimeout> | undefined;
+
   private ownScrollUntil = 0;
 
   constructor() {
@@ -303,6 +315,7 @@ export class Serate {
       });
     });
     destroyRef.onDestroy(() => {
+      clearTimeout(this.toggledTimer);
       this.tabBar.away.set(false);
       this.contribute.passed.set(false);
     });
@@ -331,6 +344,11 @@ export class Serate {
     else this.openId.set(event.id);
   }
 
+  /** The desktop's «Ci vai» on its way out: folded away if its Ci vado was just taken back. */
+  protected foldNext(event: AnimationCallbackEvent): void {
+    foldAway(event, this.toggled() !== null, NEXT_NIGHT_FOLD);
+  }
+
   /** A day of the strip: the list scrolls to it, under the strip. */
   protected goTo(night: number, rowId: string | null = null): void {
     const target = rowId === null ? null : this.rowElement(rowId);
@@ -339,7 +357,7 @@ export class Serate {
     this.activeNight.set(night);
     this.ownScroll();
     const top = section.getBoundingClientRect().top + window.scrollY - this.stripBottom() - 8;
-    window.scrollTo({ top: Math.max(0, top), behavior: calm() ? 'auto' : 'smooth' });
+    window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** An empty day's «+»: «Segnala» with that day (the desktop's «Segnala»: any day). */
@@ -371,6 +389,9 @@ export class Serate {
       this.signIn.askFor({ kind: 'going', eventId: event.id, title: event.title });
       return;
     }
+    this.toggled.set(event.id);
+    clearTimeout(this.toggledTimer);
+    this.toggledTimer = setTimeout(() => this.toggled.set(null), TOGGLED_MS);
     if (!this.socialEnabled || !this.list.isGoing(event.id)) return;
     this.events.getFriendsGoing(event.id).subscribe({
       next: (friends) => {
@@ -429,17 +450,13 @@ export class Serate {
   }
 
   private revealRow(id: string): void {
-    this.rowElement(id)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+    this.rowElement(id)?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** The page is about to scroll by itself: not the finger, so the bottom bar and the strip don't follow. */
   private ownScroll(): void {
     this.ownScrollUntil = Date.now() + OWN_SCROLL_MS;
   }
-}
-
-function calm(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Once the list is drawn: in a test or on the server, nothing to scroll. */

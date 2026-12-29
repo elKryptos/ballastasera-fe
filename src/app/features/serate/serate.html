@@ -8,9 +8,10 @@
 
 <!-- --lights-h: Natale's lights' height while they're there, the strip sticking under them. --row-clear-top:
     what's stuck under the top bar (the lights, the strip), --row-clear-bottom: «Ci vai» floating over the
-    bottom bar; a row brought into view clears both (swipe-row.css). -->
+    bottom bar; a row brought into view clears both (swipe-row.css). --panel-w, --panel-top: the desktop panel's
+    width and where it sticks, which the title's line and the strip keep to. -->
 <main #main appSidebarPush
-  class="@container pt-(--header-h) [--row-clear-top:calc(var(--lights-h,0px)+5.25rem)] md:pt-0 md:[--row-clear-top:calc(5.25rem-var(--header-h))] @5xl:[--row-clear-top:calc(10.5rem-var(--header-h))]"
+  class="@container pt-(--header-h) [--panel-top:5.25rem] [--panel-w:28.75rem] [--row-clear-top:calc(var(--lights-h,0px)+5.25rem)] md:pt-0 md:[--row-clear-top:calc(5.25rem-var(--header-h))] @5xl:[--row-clear-top:calc(10.5rem-var(--header-h))]"
   [style.--lights-h]="natale() ? 'var(--natale-lights-h)' : null"
   [style.--row-clear-bottom]="list.nextGoing() && !wide() ? '4.125rem' : null">
   <!-- Natale on phones: lights hanging from the top bar, over the city and Filtri, and staying there as the
@@ -30,10 +31,17 @@
         Dove si balla <span class="text-(--ev-link)">stasera</span>?
       </h1>
       <ng-container [ngTemplateOutlet]="city" />
-      <span class="ml-auto flex gap-2.5">
+      <!-- Beside the panel, as wide as it: «Ci vai» in the room left of the buttons, from the panel's edge. -->
+      <span class="ml-auto flex justify-end gap-2.5 @5xl:w-(--panel-w)">
+        @if (wide()) {
+        @if (list.nextGoing(); as next) {
+        <app-next-night compact class="min-w-0 flex-1" [event]="next" [now]="list.now()"
+          [animate.enter]="toggled() !== null ? 'unfold' : ''" (animate.leave)="foldNext($event)" (opened)="openNext(next)" />
+        }
+        }
         @if (contributeEnabled) {
         <button type="button" (click)="addOn(null)" aria-haspopup="dialog"
-          class="hidden h-10 cursor-pointer items-center gap-1.75 rounded-xl bg-(--ev-text) pr-3.25 pl-2 text-sm font-bold whitespace-nowrap text-ground md:flex">
+          class="hidden h-10 shrink-0 cursor-pointer items-center gap-1.75 rounded-xl bg-(--ev-text) pr-3.25 pl-2 text-sm font-bold whitespace-nowrap text-ground md:flex">
           <span class="flex size-5.5 items-center justify-center rounded-full bg-rose text-[#1b1819]" aria-hidden="true">
             <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
               <path d="M12 5v14M5 12h14" />
@@ -62,9 +70,10 @@
   </div>
 
   <!-- The days, stuck under the top bar (Natale: under its lights), on the page's ground: 84px tall
-      (--row-clear-top); beside the panel, under the title's line, 92. -->
+      (--row-clear-top); beside the panel, under the title's line, 92, and only as wide as the list (off its
+      right, the panel, the grid's gap and the page's margin): the panel stands beside it. -->
   <div #strip class="sticky top-[calc(var(--header-h)+var(--lights-h,0px))] z-4 bg-ground pt-2 pb-2.5 md:top-0 @5xl:top-19 @5xl:pb-4.5">
-    <div class="mx-auto max-w-300 @5xl:px-8">
+    <div class="mx-auto max-w-300 @5xl:pr-[calc(var(--panel-w)+3.5rem)] @5xl:pl-8">
       @if (stripDays().length) {
       <app-day-strip [days]="stripDays()" [active]="stripActive()" [paged]="wide()" [canAdd]="contributeEnabled"
         (picked)="goTo($event)" (addPicked)="addOn($event)" />
@@ -77,7 +86,7 @@
   <p class="sr-only" role="status">{{ list.hasData() ? list.countLabel() : '' }}</p>
 
   <div class="mx-auto max-w-300 px-2.5 pt-1 pb-6 @5xl:px-8"
-    [class]="wide() ? 'grid grid-cols-[minmax(0,1fr)_28.75rem] items-start gap-6' : 'flex flex-col'">
+    [class]="wide() ? 'grid grid-cols-[minmax(0,1fr)_var(--panel-w)] items-start gap-6' : 'flex flex-col'">
     <div class="flex min-w-0 flex-col gap-5">
       @if (list.locateMessage(); as message) {
       <p role="status" class="mx-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 py-2 text-[0.8125rem] text-(--ev-soft)">
@@ -167,18 +176,16 @@
       }
     </div>
 
-    <!-- Desktop: «Ci vai» and the night picked, beside the list: as tall as its content, at most the screen
-        under the strip (its flyer then shrinks). Its foot where the list's ends (the grid's pb-6 off the
-        screen's foot): any lower, and at the list's end its sticky would push it up under the strip. -->
+    <!-- Desktop: the night picked, beside the list and its strip (-mt-22: up to the days' top, the strip's 92px
+        and the grid's 4 less the strip's own 8; over its ground, z-4): as tall as its content, at most the
+        screen under the title's line (its flyer then shrinks). Its foot where the list's ends (the grid's pb-6
+        off the screen's foot): any lower, and at the list's end its sticky would push it up under the title. -->
     @if (wide()) {
-    <aside class="sticky top-[10.75rem] flex h-[calc(100dvh-12.25rem)] min-h-0 flex-col gap-3" aria-label="Serata scelta">
-      @if (list.nextGoing(); as next) {
-      <app-next-night class="shrink-0" [event]="next" [now]="list.now()" (opened)="openNext(next)" />
-      }
+    <aside class="sticky top-(--panel-top) z-5 -mt-22 flex h-[calc(100dvh-var(--panel-top)-1.5rem)] min-h-0 flex-col" aria-label="Serata scelta">
       @if (panelNight(); as night) {
       <app-night-panel [event]="night" [now]="list.now()" [going]="list.isGoing(night.id)"
-        [liked]="list.isLiked(night.id)" (goingToggled)="toggleGoing(night)" (likeToggled)="toggleLike(night)"
-        (peopleRequested)="openPeople(night)" (inviteRequested)="openInvite(night)" />
+        [liked]="list.isLiked(night.id)" [moves]="toggled() === night.id" (goingToggled)="toggleGoing(night)"
+        (likeToggled)="toggleLike(night)" (peopleRequested)="openPeople(night)" (inviteRequested)="openInvite(night)" />
       }
     </aside>
     }

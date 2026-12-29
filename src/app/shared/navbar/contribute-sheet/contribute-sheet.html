@@ -1,39 +1,7 @@
 <app-sheet [(open)]="open" [title]="title()" [subtitle]="text()">
   <div class="flex flex-col gap-5">
-    <!-- The gap a flyer would fill, in front of two of the city's, fanned out as it opens. -->
-    <div class="fan" aria-hidden="true">
-      @for (url of flyers(); track url; let second = $index) {
-      <img [src]="url" alt="" draggable="false" decoding="async" class="fan-flyer" [class.fan-right]="second" />
-      }
-      <span class="fan-gap">
-        @if (day(); as day) {
-        <span class="text-sm leading-4 font-bold">{{ day.short }}</span>
-        <span class="font-display text-[2.375rem] leading-10 font-extrabold text-(--ev-text)">{{ day.num }}</span>
-        } @else {
-        <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        }
-      </span>
-    </div>
+    <app-flyer-fan class="self-center" [cityId]="cityId()" [day]="day()" />
 
-    <div class="flex flex-col gap-2.5">
-      <a [routerLink]="nightUrl" [queryParams]="nightQuery()" (click)="open.set(false)"
-        class="flex h-13 items-center justify-center gap-2.25 rounded-2xl bg-rose text-[1.0625rem] font-bold text-(--ev-on-rose) no-underline">
-        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        Segnala serata
-      </a>
-      <a [routerLink]="venueUrl" [queryParams]="venueQuery()" (click)="open.set(false)"
-        class="flex h-13 items-center justify-center gap-2.25 rounded-2xl border border-(--ev-edge) bg-(--ev-raised) text-base font-bold text-(--ev-text) no-underline">
-        <svg viewBox="0 0 24 24" class="size-5 text-(--ev-place)" fill="none" stroke="currentColor" stroke-width="2.2"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
-          <circle cx="12" cy="10" r="2.3" />
-        </svg>
-        Segnala locale o scuola
-      </a>
-    </div>
+    <app-contribute-choices [day]="day()?.iso ?? null" [cityId]="cityId()" (chosen)="open.set(false)" />
   </div>
 </app-sheet>

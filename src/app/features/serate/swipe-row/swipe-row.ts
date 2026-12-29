@@ -27,11 +27,13 @@ import { specialNightBadge } from '../../../core/utils/special-night';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
+import { reducedMotion } from '../../../core/utils/reduced-motion';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { GoingChips } from '../going-chips/going-chips';
+import { WhoGoes } from '../who-goes';
 import { NightCard } from '../night-card/night-card';
 import { SpecialSign } from '../special-sign/special-sign';
 
@@ -85,6 +87,7 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
     SpecialNightPill,
     SpecialSign,
     NightCard,
+    WhoGoes,
   ],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
@@ -407,7 +410,7 @@ export class SwipeRow {
       const room = window.innerHeight - parseFloat(margins.scrollMarginTop) - parseFloat(margins.scrollMarginBottom);
       if (this.host.offsetHeight > room) block = 'start';
     }
-    this.host.scrollIntoView?.({ block, behavior: still() ? 'auto' : 'smooth' });
+    this.host.scrollIntoView?.({ block, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** v2, opened or closed: from the height it had to the one it has now, its new content fading in and the
@@ -416,7 +419,7 @@ export class SwipeRow {
    * its way. "Riduci movimento", or nothing laid out yet: at once. */
   private resize(expanded: boolean): void {
     const clip = this.clip()?.nativeElement;
-    const from = clip && !still() && typeof clip.animate === 'function' ? clip.getBoundingClientRect().height : 0;
+    const from = clip && !reducedMotion() && typeof clip.animate === 'function' ? clip.getBoundingClientRect().height : 0;
     this.resizing?.cancel();
     this.resizing = null;
     afterNextRender(
@@ -467,9 +470,4 @@ function revealScale(px: number, commit: boolean): number {
  * three beats. */
 function buzz(pattern: number | number[]): void {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern);
-}
-
-/** "Riduci movimento": things go where they end up, at once. */
-function still(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

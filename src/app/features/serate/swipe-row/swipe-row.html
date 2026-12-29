@@ -285,7 +285,8 @@
 
       <!-- Its own two actions, over the link: «Ci vado» (gold once gone to) and ♥ with its count. -->
       <span class="relative flex shrink-0" [class]="wide() ? 'items-center gap-0' : 'flex-col self-stretch justify-between'">
-        <button type="button" class="go-button" [class.go-wide]="wide()" [class.go-on]="going()" [attr.aria-pressed]="going()"
+        <button type="button" class="go-button" [class.go-wide]="wide()" [class.go-on]="going()"
+          [class.go-jump]="goBurst()" [attr.aria-pressed]="going()"
           (click)="toggleGoing($any($event.currentTarget))">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
             stroke-linejoin="round" aria-hidden="true">
@@ -315,28 +316,25 @@
   }
 </div>
 
-<!-- v2: who's going, faces and how many: a tap, «Chi ci va». Nobody, nothing. -->
+<!-- v2: who's going, faces and how many: a tap, «Chi ci va». Nobody, nothing. Ci vado just said, its «+1». -->
 <ng-template #people>
   @let night = event();
   @if (night.goingCount > 0) {
   @if (showsPeople) {
   <button type="button" class="people-button" [class.people-wide]="wide()" aria-haspopup="dialog"
     [attr.aria-label]="'Chi ci va: ' + night.goingCount + (night.goingCount === 1 ? ' persona' : ' persone')" (click)="openPeople()">
-    @if (faces().length) {
-    <app-going-faces beside class="shrink-0" [avatars]="faces()" [count]="night.goingCount" />
-    }
-    <span class="truncate">{{ shortGoing() }}</span>
+    <app-who-goes class="gap-1.5" [faces]="faces()" [count]="night.goingCount" [plus]="goBurst()">{{ shortGoing() }}</app-who-goes>
   </button>
   } @else {
-  <span class="truncate text-[0.78125rem] text-(--ev-soft)">{{ shortGoing() }}</span>
+  <app-who-goes class="text-[0.78125rem] whitespace-nowrap text-(--ev-soft)" [count]="night.goingCount" [plus]="goBurst()">{{ shortGoing() }}</app-who-goes>
   }
   }
 </ng-template>
 
 <!-- What flies out of the row (out of its clip, so from the host): sparks or fireworks or notes,
-    «CI VAI!» and «+1». -->
+    and, but in v2, «CI VAI!» and «+1». -->
 @if (goBurst()) {
-<app-go-burst part="out" [kind]="burstKind()" />
+<app-go-burst part="out" [kind]="burstKind()" [signs]="!expandable()" />
 }
 
 <!-- The same actions without the gesture: for screen readers, and for a keyboard (shown on focus). v2 has

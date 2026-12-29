@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { reducedMotion } from '../../../core/utils/reduced-motion';
 
 /** One day of the strip: its night (nightOf), what it shows and what it says to a screen reader. */
 export interface StripDay {
@@ -134,7 +135,7 @@ export class DayStrip {
   /** Paged: the week before or after. */
   protected turn(by: -1 | 1): void {
     const row = this.row().nativeElement;
-    row.scrollBy?.({ left: by * row.clientWidth, behavior: calm() ? 'auto' : 'smooth' });
+    row.scrollBy?.({ left: by * row.clientWidth, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
   /** Paged: the arrows follow the strip, however it moved (an arrow, a trackpad). */
@@ -178,9 +179,9 @@ export class DayStrip {
     if (paged) {
       const page = Math.floor(index / 7);
       const first = row.children[page * 7] as HTMLElement | undefined;
-      if (first) row.scrollTo?.({ left: leftIn(row, first), behavior: calm() ? 'auto' : 'smooth' });
+      if (first) row.scrollTo?.({ left: leftIn(row, first), behavior: reducedMotion() ? 'auto' : 'smooth' });
     } else if (!this.dragging()) {
-      row.scrollTo?.({ left: Math.max(0, (index - 2) * PHONE_DAY_PX), behavior: calm() || !this.broughtOnce ? 'auto' : 'smooth' });
+      row.scrollTo?.({ left: Math.max(0, (index - 2) * PHONE_DAY_PX), behavior: reducedMotion() || !this.broughtOnce ? 'auto' : 'smooth' });
     }
     this.broughtOnce = true;
   }
@@ -206,10 +207,6 @@ export class DayStrip {
 /** Where a day starts in the strip's scrolled content. */
 function leftIn(row: HTMLElement, day: HTMLElement): number {
   return day.offsetParent === row ? day.offsetLeft : day.offsetLeft - row.offsetLeft;
-}
-
-function calm(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Once the strip is laid out: in a test or on the server there's nothing to scroll. */

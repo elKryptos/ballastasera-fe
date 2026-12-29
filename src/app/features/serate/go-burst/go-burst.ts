@@ -88,12 +88,13 @@ const EQ_BARS = Array.from({ length: 18 }, (_, i) => ({
 /**
  * The reward for saying Ci vado on a Serate row (canvas «Menu rivisto», the Prova and its note «Ci
  * vado · la ricompensa»), 1.3 s, CSS only. Any night gets the sblocco: a warm flash, gold rays and
- * waves from the ✓, sparks, a shine across, «CI VAI!» and a «+1». A congress its Fuochi: fireworks
+ * waves from the ✓, sparks, a shine across, «CI VAI!» and a «+1» (`signs`). A congress its Fuochi: fireworks
  * over the row and confetti raining down it. A concert its Sul palco: a strobe on the row's double
  * beat, two stage lights sweeping it, an equaliser along its foot, sound waves and notes from the ✓.
- * A special night's in its lights, which its row passes down (--go-from, --go-to). In three parts, wherever SwipeRow puts them: `back`, behind the
- * row's content and clipped to its card; `front`, over it (the sblocco's shine); `out`, what flies out
- * of the row, from its host, past the card's clip. With "Riduci movimento" there's none of it.
+ * A special night's in its lights, which its row passes down (--go-from, --go-to). In three parts,
+ * wherever SwipeRow puts them: `back`, behind the row's content and clipped to its card; `front`, over it
+ * (the sblocco's shine); `out`, what flies out of the row, from its host, past the card's clip. With "Riduci
+ * movimento" there's none of it.
  */
 @Component({
   selector: 'app-go-burst',
@@ -104,6 +105,8 @@ const EQ_BARS = Array.from({ length: 18 }, (_, i) => ({
 export class GoBurst {
   readonly kind = input.required<GoBurstKind>();
   readonly part = input.required<'back' | 'front' | 'out'>();
+  /** «CI VAI!» and «+1» over it. Not in Serate v2: its own button jumps, and the «+1» is on who's going (WhoGoes). */
+  readonly signs = input(true);
 
   protected readonly pieces = PIECES;
   protected readonly notes = NOTES;

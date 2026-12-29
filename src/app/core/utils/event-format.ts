@@ -201,6 +201,12 @@ export function addressLine(address: string): string {
   return [addressPrimary(address), addressSecondary(address)].filter(Boolean).join(', ');
 }
 
+/** The same without the CAP: "Via Panfilo Castaldi 8, Cinisello Balsamo". For who's reading where a
+ * night is (Serate): the CAP says nothing to them, and «Portami lì» keeps the full address. */
+export function addressShort(address: string): string {
+  return [addressPrimary(address), addressTown(address)].filter(Boolean).join(', ');
+}
+
 /** Where a night is, in a word or two: its venue, else its address's town. The map's cards and the
  * Serate rows. */
 export function nightPlace(event: { venueName: string | null; address: string }): string | null {

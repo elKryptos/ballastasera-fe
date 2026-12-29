@@ -153,13 +153,15 @@ stays behind the card while it eases back — set at once, it went out with the 
   color: var(--ev-on-partner);
 }
 
-/* Serate v2: the ✓ bigger, on the bigger flyer, ringed in night ink. */
+/* Serate v2: the ✓ bigger, on the bigger flyer, ringed in night ink. It pops from its own corner, over the
+flyer: nearer the row's foot, the row's clip cut it. */
 .mark-v2 {
   right: -0.4375rem;
   bottom: -0.4375rem;
   width: 1.625rem;
   height: 1.625rem;
   border: 3px solid var(--ev-going-mark);
+  transform-origin: 100% 100%;
 }
 
 /* v2's «Ci vado»: neutral until gone to, then gold with night ink (--ev-go). Its icon over its word on a
@@ -238,7 +240,6 @@ phone, on one line beside the desktop panel. */
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 0.375rem;
   margin: -0.5rem 0;
   padding: 0.5rem 0.375rem 0.5rem 0;
   font-size: 0.78125rem;
@@ -347,6 +348,11 @@ slide to take Ci vado back included. */
   animation: go-mark-pop 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
 }
 
+/* v2's «Ci vado», said: the button jumps (no «CI VAI!» there, GoBurst.signs). */
+.go-jump {
+  animation: go-jump 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
 .tick {
   display: inline-block;
   animation: row-tick 0.4s ease-out both;
@@ -428,6 +434,15 @@ slide to take Ci vado back included. */
   }
 }
 
+@keyframes go-jump {
+  35% {
+    scale: 1.16;
+  }
+  70% {
+    scale: 0.97;
+  }
+}
+
 @keyframes go-mark-pop {
   0% {
     transform: scale(0) rotate(-40deg);
@@ -468,7 +483,8 @@ slide to take Ci vado back included. */
   .fx-go,
   :host([data-kind='CONCERT']) .fx-go,
   .go-ring-spin,
-  .fx-mark-pop {
+  .fx-mark-pop,
+  .go-jump {
     animation: none;
   }
 

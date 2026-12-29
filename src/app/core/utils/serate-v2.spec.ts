@@ -1,6 +1,6 @@
 import { nightIsoDate, nightOf, nightOn, rangeFirstNight } from './event-filters';
 import { upcomingDateParam } from './event-schedule';
-import { isPriceKnown } from './event-format';
+import { addressShort, googleMapsUrl, isPriceKnown } from './event-format';
 
 describe('Serate v2 helpers', () => {
   // Sunday 20 December 2026, 21:00 local time.
@@ -25,6 +25,16 @@ describe('Serate v2 helpers', () => {
     expect(upcomingDateParam('2026-02-30', today)).toBeNull();
     expect(upcomingDateParam('21/12/2026', today)).toBeNull();
     expect(upcomingDateParam(null, today)).toBeNull();
+  });
+
+  it('reads an address without its CAP, and still sends Google the whole of it', () => {
+    const address = 'Via Panfilo Castaldi 8, 20092, Cinisello Balsamo, Lombardy, Italy';
+    expect(addressShort(address)).toBe('Via Panfilo Castaldi 8, Cinisello Balsamo');
+    expect(addressShort('Viale Europa, 72/C, 20047 Cusago MI')).toBe('Viale Europa 72/C, Cusago');
+    expect(addressShort('Via Roma 12, 20121 Milan')).toBe('Via Roma 12, Milano');
+    expect(addressShort('Via Roma 12, 20092')).toBe('Via Roma 12');
+    expect(addressShort('Idroscalo')).toBe('Idroscalo');
+    expect(googleMapsUrl(address)).toContain('20092');
   });
 
   it('tells a price someone gave from one nobody did', () => {

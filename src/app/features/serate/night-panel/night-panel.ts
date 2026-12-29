@@ -4,6 +4,7 @@ import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { specialNightBadge } from '../../../core/utils/special-night';
+import { reducedMotion } from '../../../core/utils/reduced-motion';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { NightCard } from '../night-card/night-card';
 
@@ -29,7 +30,7 @@ const LIKE_POP_MS = 900;
       <app-go-burst part="back" [kind]="kind()" />
       }
       <app-night-card class="relative" mode="panel" [event]="night" [now]="now()" [going]="going()"
-        [liked]="liked()" [partner]="partner" [celebrate]="goBurst()" [likePop]="likePop()"
+        [liked]="liked()" [partner]="partner" [celebrate]="goBurst()" [moves]="moves()" [likePop]="likePop()"
         (goingToggled)="toggleGoing($event)" (likeToggled)="toggleLike()" (peopleRequested)="peopleRequested.emit()"
         (inviteRequested)="inviteRequested.emit()" />
       @if (goBurst()) {
@@ -37,7 +38,7 @@ const LIKE_POP_MS = 900;
       }
     </article>
     @if (goBurst()) {
-    <app-go-burst part="out" [kind]="kind()" />
+    <app-go-burst part="out" [kind]="kind()" [signs]="false" />
     }
   `,
   // Its reward's colours and a special night's are app-night-panel's in styles.css, as a row's.
@@ -56,6 +57,8 @@ export class NightPanel {
   readonly now = input.required<number>();
   readonly going = input(false);
   readonly liked = input(false);
+  /** Its Ci vado was just said or taken back, here or in its row (NightCard.moves). */
+  readonly moves = input(false);
 
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
@@ -64,8 +67,10 @@ export class NightPanel {
 
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  /** Which night it is: the same through its counts changing, which make another event of it. */
+  private readonly nightId = computed(() => this.event().id);
   protected readonly partner = injectPartnerMark(
-    computed(() => this.event().id),
+    this.nightId,
     computed(() => this.socialEnabled && this.going()),
   );
   protected readonly special = computed(() => specialNightBadge(this.event()));
@@ -100,14 +105,14 @@ export class NightPanel {
     const injector = inject(Injector);
     let shown: string | null = null;
     effect(() => {
-      const id = this.event().id;
+      const id = this.nightId();
       untracked(() => {
         this.end(this.goBurst);
         this.end(this.likePop);
         this.wantGoBurst = this.wantLikePop = false;
         const changed = shown !== null && shown !== id;
         shown = id;
-        if (!changed || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        if (!changed || reducedMotion()) return;
         afterNextRender(
           () =>
             this.host.querySelector('app-night-card')?.animate?.(

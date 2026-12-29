@@ -157,6 +157,8 @@ describe('SwipeRow', () => {
     fixture.componentRef.setInput('going', true);
     fixture.detectChanges();
     expect(host.querySelector('app-go-burst[data-part="out"]')?.getAttribute('data-kind')).toBe('CONCERT');
+    // Capodanno's row, without a button of its own, keeps its sign.
+    expect(host.querySelector('.fx-stamp')).not.toBeNull();
     // The beat is the row's pulse in its kind's colours (swipe-row.css); no sblocco shine over it.
     expect(card().classList).toContain('fx-go');
     expect(host.querySelector('.fx-shine')).toBeNull();
@@ -261,6 +263,12 @@ describe('SwipeRow, Serate v2 (expandable)', () => {
     setGoing(true);
     expect(host().querySelector('app-go-burst')).not.toBeNull();
     expect(host().querySelector('.go-button')?.textContent).toContain('Ci vai');
+    // No sign over the button: the button itself jumps.
+    expect(host().querySelector('.fx-stamp')).toBeNull();
+    // The «+1» on who's going, not over the row.
+    expect(host().querySelector('.fx-plus')).toBeNull();
+    expect(host().querySelectorAll('app-who-goes .plus-one').length).toBe(1);
+    expect(host().querySelector('.go-button.go-jump')).not.toBeNull();
 
     fixture.componentRef.setInput('expanded', true);
     fixture.detectChanges();

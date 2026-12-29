@@ -1,22 +1,23 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { AnimationCallbackEvent, Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { danceStyleNameColor } from '../../../core/config/dance-styles';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { ToastService } from '../../../core/services/toast.service';
-import { addressLine, formatClock, formatPrice, googleMapsUrl, isLiveAt, isPriceKnown, priceColor } from '../../../core/utils/event-format';
+import { addressShort, formatClock, formatPrice, googleMapsUrl, isLiveAt, isPriceKnown, priceColor } from '../../../core/utils/event-format';
 import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { injectPageShare } from '../../../core/utils/page-share';
 import { PartnerMark } from '../../../core/utils/partner-mark';
 import { specialNightBadge } from '../../../core/utils/special-night';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
-import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
 import { SubmitterCredit } from '../../../shared/submitter-credit/submitter-credit';
+import { foldAway } from '../fold-away';
 import { PartnerConfirm } from '../partner-confirm/partner-confirm';
+import { WhoGoes } from '../who-goes';
 
 /**
  * A Serate night opened (Serate v2, canvas «Serate v2 — propuesta UX/UI», A): in its row on a phone, in
@@ -28,7 +29,7 @@ import { PartnerConfirm } from '../partner-confirm/partner-confirm';
  */
 @Component({
   selector: 'app-night-card',
-  imports: [NgTemplateOutlet, RouterLink, EventPinIcon, GoingFaces, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit],
+  imports: [NgTemplateOutlet, RouterLink, EventPinIcon, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit, WhoGoes],
   templateUrl: './night-card.html',
   styleUrl: './night-card.css',
   // In the panel, a column that lets its flyer shrink to the height left (and no more than its own).
@@ -51,8 +52,12 @@ export class NightCard {
   readonly partner = input.required<PartnerMark>();
   /** In its row (its head closes it again) or in the desktop panel (the flyer fills the height left). */
   readonly mode = input<'row' | 'panel'>('row');
-  /** Ci vado just said here: the ✓ leaps and what follows comes in. Not on every opening. */
+  /** Ci vado just said here: the ✓ leaps, the button jumps, a «+1» on who's going and, in a row, what follows
+   * comes in. Not on every opening. */
   readonly celebrate = input(false);
+  /** In the panel: its Ci vado was just said, or taken back, here or in its row. The ✓ leaps, what follows opens
+   * (after the reward) and closes, the flyer giving way with it; on picking another night it's just there. */
+  readonly moves = input(false);
   /** Mi piace just said: the heart on the flyer pops. */
   readonly likePop = input(false);
 
@@ -73,7 +78,7 @@ export class NightCard {
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly time = computed(() => formatClock(this.event().startAt));
   protected readonly special = computed(() => specialNightBadge(this.event()));
-  protected readonly address = computed(() => addressLine(this.event().address));
+  protected readonly address = computed(() => addressShort(this.event().address));
   /** «Prezzo non indicato» here, where there's room to say it (the row says nothing then). */
   protected readonly price = computed(() => formatPrice(this.event()));
   /** A price in its gold (free in its green). «Prezzo non indicato» in that gold dimmed towards the grey:
@@ -132,6 +137,11 @@ export class NightCard {
     if (this.partner().on()) return;
     this.partner().toggle();
     this.toasts.show('Cerchi qualcuno: ti trova chi va da solo.');
+  }
+
+  /** Ci vado taken back in the panel: what followed it closes, and the flyer grows back. */
+  protected closeAfters(event: AnimationCallbackEvent): void {
+    foldAway(event, this.moves(), [{ height: '0', paddingTop: '0', opacity: 0 }]);
   }
 
   protected share(): void {

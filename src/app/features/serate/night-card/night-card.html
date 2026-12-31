@@ -136,17 +136,18 @@
   </div>
   }
 
-  <!-- The panel's who's going: their faces and how many; a tap, «Chi ci va» (the row has it beside the flyer). -->
+  <!-- The panel's who's going: their faces and how many; a tap, «Chi ci va» (the row has it beside the flyer).
+      44px to tap, the margins taking back the air that leaves round one line. -->
   @if (mode() === 'panel') {
   @if (peopleOpens()) {
-  <button type="button" class="flex min-h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 text-left text-sm"
+  <button type="button" class="-my-2 flex min-h-11 w-full shrink-0 cursor-pointer items-center gap-2.5 text-left text-sm"
     aria-haspopup="dialog" (click)="peopleRequested.emit()">
     <app-who-goes class="flex-1 gap-2.5 leading-4.75 text-(--ev-soft)" [faces]="faces()" [count]="count()" [plus]="celebrate()">{{ who() }}</app-who-goes>
     <svg viewBox="0 0 24 24" class="size-4.5 shrink-0 text-(--ev-soft)" fill="none" stroke="currentColor" stroke-width="2.2"
       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
   </button>
   } @else {
-  <app-who-goes class="min-h-11 shrink-0 text-sm leading-4.75 text-(--ev-soft)" [count]="count()" [plus]="celebrate()">{{ who() }}</app-who-goes>
+  <app-who-goes class="-my-2 min-h-11 shrink-0 text-sm leading-4.75 text-(--ev-soft)" [count]="count()" [plus]="celebrate()">{{ who() }}</app-who-goes>
   }
   }
 

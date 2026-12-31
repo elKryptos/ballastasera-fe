@@ -1,4 +1,5 @@
 import {
+  groupByNight,
   inDateRange,
   listedNight,
   nightHeading,
@@ -92,6 +93,21 @@ describe('listedNight', () => {
     const proposed = { eventType: 'CLUB' as const, startAt: at(10, 30, 22), endAt: null };
     expect(inDateRange(proposed, 'tonight', new Date(2026, 11, 1, 1, 30).getTime())).toBe(true);
     expect(inDateRange(proposed, 'all', new Date(2026, 11, 1, 2, 30).getTime())).toBe(false);
+  });
+});
+
+describe('groupByNight', () => {
+  it('puts each under its night, earliest first, in the order they came', () => {
+    const items = [
+      { id: 'b', on: 8 },
+      { id: 'c', on: 3 },
+      { id: 'a', on: 8 },
+    ];
+    expect(groupByNight(items, (item) => item.on)).toEqual([
+      { night: 3, items: [items[1]] },
+      { night: 8, items: [items[0], items[2]] },
+    ]);
+    expect(groupByNight([], () => 0)).toEqual([]);
   });
 });
 

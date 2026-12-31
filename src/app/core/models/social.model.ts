@@ -21,7 +21,7 @@ export interface UserSummaryDto {
 /** GET /events/{id}/attendance/me. */
 export interface MyAttendanceDto {
   going: boolean;
-  /** "Cerco qualcuno con cui ballare" at this night. */
+  /** "Cerco un partner di ballo" at this night. */
   lookingForPartner: boolean;
 }
 

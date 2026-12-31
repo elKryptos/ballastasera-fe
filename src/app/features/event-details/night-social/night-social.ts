@@ -15,7 +15,7 @@ const FACES = 3;
 
 /**
  * A night's page with friends (social phases 3 and 6): the viewer's friends going ("Sara e Luca ci
- * vanno"), and once the viewer says "Ci vado" to a night not over, "Cerco qualcuno con cui ballare"
+ * vanno"), and once the viewer says "Ci vado" to a night not over, "Cerco un partner di ballo"
  * (for this night, saved at a tap) and "Invita a ballare". A private profile can't invite: the
  * button shows disabled, saying why and where to change it. Signed out, or with nothing to show,
  * nothing is drawn. Per viewer, so asked apart from the night's (cached) detail.
@@ -45,7 +45,7 @@ export class NightSocial {
 
   protected readonly over = computed(() => Date.parse(this.endAt()) <= this.now());
   protected readonly canAct = computed(() => this.signedIn() && this.going() && !this.over());
-  /** "Cerco qualcuno", once the viewer is going. */
+  /** "Cerco partner", once the viewer is going. */
   protected readonly partner = injectPartnerMark(
     this.eventId,
     computed(() => this.signedIn() && this.going()),

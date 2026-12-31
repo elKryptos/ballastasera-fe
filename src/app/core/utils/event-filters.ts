@@ -78,6 +78,18 @@ export function eventNight(event: { startAt: string }, now: number): number {
   return nightOf(start <= now ? now : start);
 }
 
+/** Things (nights, list items…) by the night each belongs to, earliest night first, each night's in the order they came. */
+export function groupByNight<T>(items: Iterable<T>, nightOfItem: (item: T) => number): { night: number; items: T[] }[] {
+  const byNight = new Map<number, T[]>();
+  for (const item of items) {
+    const night = nightOfItem(item);
+    const sameNight = byNight.get(night);
+    if (sameNight) sameNight.push(item);
+    else byNight.set(night, [item]);
+  }
+  return Array.from(byNight, ([night, sameNight]) => ({ night, items: sameNight })).sort((a, b) => a.night - b.night);
+}
+
 /** A calendar night as a day number, the way nightOf counts them (month 0 = January). */
 export function nightOn(year: number, month: number, day: number): number {
   return Math.round(Date.UTC(year, month, day) / DAY_MS);

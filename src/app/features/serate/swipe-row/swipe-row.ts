@@ -4,7 +4,6 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
-  WritableSignal,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -16,12 +15,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
-import { PARTY_GOLD } from '../../../core/config/map-pins';
+import { HEART_PATH } from '../../../core/config/icons';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
-import { addressTown, formatClock, isLiveAt, isPriceKnown, nightPlace } from '../../../core/utils/event-format';
+import { addressTown, formatClock, isLiveAt, isPriceKnown } from '../../../core/utils/event-format';
 import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { specialNightBadge } from '../../../core/utils/special-night';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
@@ -30,11 +28,12 @@ import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { reducedMotion } from '../../../core/utils/reduced-motion';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
-import { GoingFaces } from '../../../shared/going-faces/going-faces';
+import { FlyerMarks } from '../flyer-marks';
+import { injectFreshMarks } from '../fresh-marks';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
-import { GoingChips } from '../going-chips/going-chips';
 import { WhoGoes } from '../who-goes';
 import { NightCard } from '../night-card/night-card';
+import { burstAt, injectRewards } from '../rewards';
 import { SpecialSign } from '../special-sign/special-sign';
 
 /** How far the row follows the finger, at most. */
@@ -45,44 +44,26 @@ const COMMIT_PX = 90;
 const MOVE_PX = 8;
 /** Held still this long: the quick actions. */
 const HOLD_MS = 500;
-/** Each reward's run (swipe-row.css), then it goes: Mi piace's burst, Ci vado's sblocco. */
-const LIKE_BURST_MS = 900;
-const GO_BURST_MS = 1800;
-/** v2: how long a row takes to open or close. */
+/** How long a row takes to open or close. */
 const RESIZE_MS = 320;
 
-/** Mi piace: the heart's eight sparks all round it, gold and pink in turn. */
-const SPARKS = Array.from({ length: 8 }, (_, i) => {
-  const angle = (i * Math.PI) / 4 - Math.PI / 2;
-  return {
-    dx: `${Math.round(Math.cos(angle) * 22)}px`,
-    dy: `${Math.round(Math.sin(angle) * 22)}px`,
-    color: i % 2 ? 'var(--ev-like)' : PARTY_GOLD,
-  };
-});
-
 /**
- * One night of the Serate tab you act on with a finger (canvas "Menu rivisto", the Prova): slide it
- * right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's
- * far enough — hold it for the quick actions (it sinks a little meanwhile), tap it to open the night.
- * The ✓ and ♥ with their counts on its right say there's something to do; the marks on its flyer,
- * what's done: a heart's burst for Mi piace, and for Ci vado its reward (GoBurst: the sblocco, or a
- * congress's Fuochi, a concert's Sul palco). Once gone to it stays warm (its wash, its ring, its ✓)
- * with its chips at its foot (GoingChips), "Cerco qualcuno" marked on the flyer too. A congress or a
- * concert stands out at rest as well: washed in its pin's colours, ringed in its own (a congress's
- * festival ones), its pill where the time is, and its sign moving by it (SpecialSign). Screen readers
- * and keyboards get the same three actions as buttons.
+ * One night of the Serate tab (Serate v2, docs/serate-v2.md; the Capodanno page's too) you act on with a finger:
+ * slide it right for "Ci vado", left for "Mi piace" — what's under it says which, and a short buzz says it's far
+ * enough — hold it for the quick actions (it sinks a little meanwhile), or press its own «Ci vado» and ♥. A tap
+ * opens it where it is on a phone (NightCard), or picks it for the panel beside the list on a desktop. The marks
+ * on its flyer (FlyerMarks) say what's done, and each has its reward (GoBurst: for Ci vado the sblocco, or a
+ * congress's Fuochi, a concert's Sul palco). Once gone to it stays warm. A congress or a concert is washed in its
+ * pin's colours, its pill where the time is, and its sign moving by it (SpecialSign).
  */
 @Component({
   selector: 'app-swipe-row',
   imports: [
     NgTemplateOutlet,
-    RouterLink,
     EventPinIcon,
     EventPrice,
+    FlyerMarks,
     GoBurst,
-    GoingChips,
-    GoingFaces,
     LiveBadge,
     SpecialNightPill,
     SpecialSign,
@@ -91,19 +72,16 @@ const SPARKS = Array.from({ length: 8 }, (_, i) => {
   ],
   templateUrl: './swipe-row.html',
   styleUrl: './swipe-row.css',
-  // relative: the reward's sparks and «CI VAI!» fly from here, outside the row's clip; while it runs, the
+  // relative: the reward's sparks fly from here, outside the row's clip; while it runs, the
   // whole row over what the page sticks over its rows (Serate's day titles, z-4; Natale's lights, z-5).
   // data-kind and its look (specialNightBadge's style): a congress's or a concert's colours (styles.css,
   // app-swipe-row's), which its card, its reward and its sign all read from here.
   host: {
     class: 'relative block',
-    '[class.z-6]': 'goBurst()',
+    '[class.z-6]': 'bursts().length > 0',
     '[attr.data-kind]': 'special()?.type',
     '[style]': 'special()?.style',
-    // Serate v2: its own radius, and where the reward comes out of (the button pressed, or the ✓).
-    '[style.--card-r]': "expandable() ? (expanded() ? '1.25rem' : '1.125rem') : null",
-    '[style.--burst-x]': 'burstAt()?.x',
-    '[style.--burst-y]': 'burstAt()?.y',
+    '[style.--card-r]': "expanded() ? '1.25rem' : '1.125rem'",
   },
 })
 export class SwipeRow {
@@ -116,49 +94,51 @@ export class SwipeRow {
   readonly peek = input(0);
   /** Among the Halloween nights, one named for it: in pumpkin (season-halloween.css). */
   readonly seasonThemed = input(false);
-  /** Serate v2 (docs/serate-v2.md): the row with its own «Ci vado» and ♥, that opens where it is instead
-   * of leading to the night's page. Off: the list's row as it was (Capodanno). */
-  readonly expandable = input(false, { transform: booleanAttribute });
-  /** v2, on a phone: open, the night's card in its place (NightCard). */
+  /** On a phone: open, the night's card in its place (NightCard). */
   readonly expanded = input(false, { transform: booleanAttribute });
-  /** v2, beside the desktop panel: the row whose night the panel shows, raised off its day's veil. */
+  /** Beside the desktop panel: the row whose night the panel shows, raised off its day's veil. */
   readonly picked = input(false, { transform: booleanAttribute });
-  /** v2 on a desktop: a wider row, the price over the faces and «Ci vado» on one line. */
+  /** On a desktop: a wider row, the price over the faces and «Ci vado» on one line. */
   readonly wide = input(false, { transform: booleanAttribute });
 
   readonly goingToggled = output<void>();
   readonly likeToggled = output<void>();
   readonly actionsOpened = output<void>();
-  /** The chips' "Invita": the page opens the night's invite sheet. */
+  /** The open card's «Invita amici» and Condividi: the page opens the night's sheet. */
   readonly inviteRequested = output<void>();
+  readonly shareRequested = output<void>();
   /** Its faces were tapped: the page opens «Chi ci va». */
   readonly peopleRequested = output<void>();
-  /** v2: tapped, to open it (or close it, or show it in the panel). */
+  /** Tapped, to open it (or close it, or show it in the panel). */
   readonly opened = output<void>();
 
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
   protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
-  /** "Cerco qualcuno", once gone to: on the flyer and in the chips. */
+  /** Which night it is: the same through its counts changing, which make another event of it. */
+  private readonly nightId = computed(() => this.event().id);
+  /** "Cerco partner", once gone to: on the flyer and in the open card. */
   protected readonly partner = injectPartnerMark(
-    computed(() => this.event().id),
+    this.nightId,
     computed(() => this.socialEnabled && this.going()),
   );
+
+  /** Which of its flyer's marks were just put there, here or in the panel: they leap. */
+  protected readonly fresh = injectFreshMarks(this.nightId, this.partner.on);
 
   /** On now: "dalle 20:30" and the LIVE badge, as the map's list has it. */
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
-  protected readonly place = computed(() => nightPlace(this.event()));
-  /** v2's first line: the time, then the town. */
+  /** On the first line, after the time. */
   protected readonly town = computed(() => addressTown(this.event().address));
-  /** v2: a price, or nothing in the row (the card says «Prezzo non indicato»). */
+  /** A price, or nothing in the row (the card says «Prezzo non indicato»). */
   protected readonly hasPrice = computed(() => isPriceKnown(this.event()));
-  /** v2, for a screen reader: what the row's tap opens. */
+  /** For a screen reader: what the row's tap opens. */
   protected readonly rowLabel = computed(() => {
     const night = this.event();
     return [night.title, this.when(), night.venueName].filter(Boolean).join(', ');
   });
-  /** v2's count beside the faces. */
+  /** The count beside the faces. */
   protected readonly shortGoing = computed(() => {
     const count = this.event().goingCount;
     return count === 1 && this.going() ? 'Ci vai tu' : `${count} ${goingWords(count)}`;
@@ -167,7 +147,6 @@ export class SwipeRow {
    * dic", "Concerto · 21:30") as in /lista, its sign by it and its own Ci vado reward. */
   protected readonly special = computed(() => specialNightBadge(this.event()));
   protected readonly burstKind = computed((): GoBurstKind => this.special()?.type ?? 'REGULAR');
-  protected readonly goingWords = goingWords;
   /** Who's going, the visitor first once they are: a late one to say Ci vado sees themselves too. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);
 
@@ -202,55 +181,38 @@ export class SwipeRow {
     return Math.abs(this.offset()) > MOVE_PX ? 'follow' : 'hold';
   });
 
-  protected readonly sparks = SPARKS;
-  protected readonly goBurst = signal(false);
-  protected readonly likeBurst = signal(false);
-  /** v2: the reward's centre in the card, where it was asked for; null, the ✓'s (GoBurst's own). */
-  protected readonly burstAt = signal<{ x: string; y: string } | null>(null);
+  protected readonly heart = HEART_PATH;
+  /** Ci vado's runs with the row brought into view, what follows it in. */
+  private readonly rewards = injectRewards({
+    kind: this.burstKind,
+    going: this.going,
+    liked: this.liked,
+    partnerShown: this.fresh.partnerShown,
+    goStarted: () => {
+      buzz([12, 50, 24]);
+      this.reveal();
+    },
+  });
+  protected readonly goBurst = this.rewards.go.on;
+  protected readonly likeBurst = this.rewards.like.on;
+  protected readonly partnerBurst = this.rewards.partner.on;
+  /** What GoBurst draws. */
+  protected readonly bursts = this.rewards.running;
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  /** The row's clip: what grows or shrinks as it opens or closes (v2). */
+  /** The row's clip: what grows or shrinks as it opens or closes. */
   private readonly clip = viewChild<ElementRef<HTMLElement>>('clip');
   /** Its opening or closing under way, stopped where it stands if tapped again. */
   private resizing: Animation | null = null;
   private start: { x: number; buzzed: boolean } | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | undefined;
-  /** One timer a burst: a new one restarts it. */
-  private readonly burstTimers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
   /** A drag or a hold just ended on the card: the click that follows, if the browser sends one
    * (a phone often doesn't), isn't a tap. Forgotten on the next press, so it can't eat that tap. */
   private swallowClick = false;
-  /** Asked for here, so its reward shows once the page has said yes (signed out, it opens the login). */
-  private wantGoBurst = false;
-  private wantLikeBurst = false;
 
   constructor() {
-    // Said here: the reward, and the row brought into view with its chips. Taken back (a quick second
-    // slide, or from elsewhere): the reward stops there, rather than run on over a row that's no
-    // longer gone to.
-    effect(() => {
-      const going = this.going();
-      untracked(() => {
-        if (going && this.wantGoBurst) {
-          this.burst(this.goBurst, GO_BURST_MS);
-          buzz([12, 50, 24]);
-          this.reveal();
-        } else if (!going) {
-          this.endBurst(this.goBurst);
-        }
-        this.wantGoBurst = false;
-      });
-    });
-    effect(() => {
-      const liked = this.liked();
-      untracked(() => {
-        if (liked && this.wantLikeBurst) this.burst(this.likeBurst, LIKE_BURST_MS);
-        else if (!liked) this.endBurst(this.likeBurst);
-        this.wantLikeBurst = false;
-      });
-    });
-    // v2: opened or closed (or another one opened, above it), the reward is over: it never runs on, nor
+    // Opened or closed (or another one opened, above it), the reward is over: it never runs on, nor
     // starts again, in the card or the row taking its place. Opened, the whole card is brought into view.
     let wasExpanded = false;
     effect(() => {
@@ -258,14 +220,14 @@ export class SwipeRow {
       untracked(() => {
         if (expanded === wasExpanded) return;
         wasExpanded = expanded;
-        this.endBurst(this.goBurst);
-        this.endBurst(this.likeBurst);
+        this.rewards.end();
+        if (expanded) this.fresh.clear();
+        else this.fresh.replay();
         this.resize(expanded);
       });
     });
     // The click a slide or a hold ends with (a phone sends one after a hold) is stopped on its way down,
-    // in the capture phase, before anything in the row hears it: the night's link above all, whose
-    // RouterLink navigates whatever preventDefault says, so the menu just opened isn't left behind.
+    // in the capture phase, before anything in the row hears it: the night's link, the faces, a button.
     const swallow = (event: MouseEvent) => {
       if (!this.swallowClick) return;
       this.swallowClick = false;
@@ -276,18 +238,15 @@ export class SwipeRow {
     inject(DestroyRef).onDestroy(() => {
       this.host.removeEventListener('click', swallow, { capture: true });
       clearTimeout(this.holdTimer);
-      this.burstTimers.forEach((timer) => clearTimeout(timer));
     });
   }
 
   protected down(event: PointerEvent): void {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     // A new press anywhere on the row: the click a slide or a hold ended with never came, so this one's
-    // let through. Before the chips' way out: a tap on Condividi right after sliding to Ci vado was
-    // swallowed, as if the chips were off while the reward ran.
+    // let through: a tap on Condividi right after sliding to Ci vado was swallowed, as if it were off while
+    // the reward ran.
     this.swallowClick = false;
-    // The chips scroll and take their own taps: no swipe, no hold from there.
-    if ((event.target as Element).closest('app-going-chips')) return;
     this.start = { x: event.clientX, buzzed: false };
     this.drag.set(0);
     this.pressing.set(true);
@@ -352,17 +311,21 @@ export class SwipeRow {
   }
 
   protected toggleGoing(from: Element | null = null): void {
-    this.wantGoBurst = !this.going();
-    if (this.expandable()) this.aim(from);
+    this.rewards.go.ask(this.aim(from, 'bottom'));
     this.goingToggled.emit();
   }
 
-  protected toggleLike(): void {
-    this.wantLikeBurst = !this.liked();
+  protected toggleLike(from: Element | null = null): void {
+    this.rewards.like.ask(this.aim(from, 'top'));
     this.likeToggled.emit();
   }
 
-  /** v2: the row's tap (on the night's link, which a Ctrl/⌘ click or a middle one still opens in another
+  /** «Cerco partner» turned on in the open card: its reward comes with its mark, once its sheet is gone. */
+  protected cheerPartner(from: Element): void {
+    this.rewards.partner.ask(this.aim(from, 'bottom'));
+  }
+
+  /** The row's tap (on the night's link, which a Ctrl/⌘ click or a middle one still opens in another
    * tab). A click ending a slide or a hold never gets here (see the constructor). */
   protected openTap(event: MouseEvent): void {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -370,31 +333,14 @@ export class SwipeRow {
     this.opened.emit();
   }
 
-  /** v2: the reward out of what was pressed, its centre; from a slide, out of the ✓ on the flyer. */
-  private aim(from: Element | null): void {
+  /** The reward out of what was pressed; from a slide, out of its mark on the flyer: the ✓ at the bottom, the
+   * ♥ at the top. Else out of the ✓ (null, GoBurst's own). */
+  private aim(from: Element | null, corner: 'top' | 'bottom') {
     const card = this.host.querySelector('article');
-    const target = from ?? this.host.querySelector('[data-flyer]');
-    if (!card || !target) return this.burstAt.set(null);
-    const box = card.getBoundingClientRect();
-    const at = target.getBoundingClientRect();
-    const scale = box.width / card.offsetWidth || 1;
-    const x = from ? at.left + at.width / 2 : at.right - 6;
-    const y = from ? at.top + at.height / 2 : at.bottom - 6;
-    this.burstAt.set({ x: `${Math.round((x - box.left) / scale)}px`, y: `${Math.round((y - box.top) / scale)}px` });
+    return from ? burstAt(card, from) : burstAt(card, this.host.querySelector('[data-flyer]'), corner);
   }
 
-  private burst(on: WritableSignal<boolean>, ms: number): void {
-    on.set(true);
-    clearTimeout(this.burstTimers.get(on));
-    this.burstTimers.set(on, setTimeout(() => on.set(false), ms));
-  }
-
-  private endBurst(on: WritableSignal<boolean>): void {
-    clearTimeout(this.burstTimers.get(on));
-    on.set(false);
-  }
-
-  /** Once its chips are in (the next render), or it's open, the whole row in view: the last one above
+  /** Once what follows Ci vado is in (the next render), or it's open, the whole row in view: the last one above
    * the phones' bottom bar would open them under it. Nothing moves when it's in view already ('nearest');
    * its scroll margins (swipe-row.css) keep it clear of what's stuck at the top and floats at the bottom.
    * Taller than the room between them (an open card on a small phone), its top comes first. Measured by
@@ -405,7 +351,7 @@ export class SwipeRow {
 
   private revealNow(): void {
     let block: ScrollLogicalPosition = 'nearest';
-    if (this.expandable() && typeof getComputedStyle === 'function') {
+    if (typeof getComputedStyle === 'function') {
       const margins = getComputedStyle(this.host);
       const room = window.innerHeight - parseFloat(margins.scrollMarginTop) - parseFloat(margins.scrollMarginBottom);
       if (this.host.offsetHeight > room) block = 'start';
@@ -413,7 +359,7 @@ export class SwipeRow {
     this.host.scrollIntoView?.({ block, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 
-  /** v2, opened or closed: from the height it had to the one it has now, its new content fading in and the
+  /** Opened or closed: from the height it had to the one it has now, its new content fading in and the
    * rows under it following; opened, brought into view once there. Measured here, before the view changes
    * (an effect runs before its component's template is refreshed), from where it stood if it was still on
    * its way. "Riduci movimento", or nothing laid out yet: at once. */

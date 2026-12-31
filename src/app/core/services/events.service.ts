@@ -52,7 +52,7 @@ export class EventsService {
     });
   }
 
-  /** "Ci vado". With lookingForPartner (social), also sets or clears "Cerco qualcuno con cui ballare"
+  /** "Ci vado". With lookingForPartner (social), also sets or clears "Cerco un partner di ballo"
    * at this night; without it, that stays as it was. */
   addAttendance(eventId: string, lookingForPartner?: boolean): Observable<void> {
     const body = lookingForPartner === undefined ? {} : { lookingForPartner };

@@ -26,7 +26,7 @@ fila v2, tira, `?giorno=`, `rangeFirstNight`). Home: su `<head>` prerenderizado 
   por semana.
 - `/le-tue-segnalazioni/nuova?giorno=2026-12-21` llega con «Lunedì 21 dicembre»; una fecha pasada se ignora.
 - `/lista`: su barra «Segnala», la tarjeta final con dos botones y el «+» que se transforma; el menú no se esconde allí.
-- Capodanno: sus 21 filas siguen siendo las clásicas (`.swipe.card`), ninguna tarjeta nueva.
+- Capodanno: sus 21 filas seguían siendo las clásicas (`.swipe.card`). Desde el 30/12 usa las nuevas (ver abajo).
 
 **Sin probar todavía** (hace falta sesión o teléfono):
 - La recompensa saliendo del botón con sesión (en la fila, en la tarjeta y en el panel) y que no se repite: cubierto solo
@@ -107,9 +107,51 @@ probarlo con alguien). Se hizo en esta rama, no en `feature/serate-v2` (fase 0).
 - 600/600 tests, build limpio; probado a 1440, 1280 y 1100 (claro y oscuro) y 390. Falta con sesión real.
 - [x] **La recompensa sin «CI VAI!»** (elegida la 2 del canvas, móvil y desktop; fila, tarjeta abierta y panel): salta el
   botón (`.go-jump`) y el «+1» salta sobre el avatar propio, con los colores del ✓, y al subir lo
-  descubre (`WhoGoes`, 29/12; sin fotos, tras «N ci vanno»; no ocupa sitio). Capodanno conserva cartel y «+1»
-  en su sitio (`GoBurst.signs`).
-- [x] **El ✓ de la fila ya no se corta** al saltar: crece desde su esquina, hacia dentro del flyer (`.mark-v2`).
+  descubre (`WhoGoes`, 29/12; sin fotos, tras «N ci vanno»; no ocupa sitio). Desde el 30/12, también en Capodanno.
+- [x] **El ✓ de la fila ya no se corta** al saltar: crece desde su esquina, hacia dentro del flyer (`FlyerMarks`).
+- [x] **Mi piace y «Cerco qualcuno» a la altura de Ci vado** (29/12): sus marcas en el flyer, del tamaño del ✓, con
+  degradado y brillo (`FlyerMarks`, las mismas en la fila, la tarjeta y el panel), también la de «Cerco qualcuno» en la tarjeta abierta y el panel,
+  que no salía. Recompensa propia desde su botón (`GoBurst` `LIKE` y `PARTNER`: corazones / parejitas que suben, ondas,
+  salta el botón), más pequeña que la de Ci vado. La de «Cerco qualcuno» espera a que se cierre su confirmación
+  (`FreshMarks.partnerShown`). La fila y el panel comparten el estado (`PartnerMarkService`).
+- [x] **Las tres marcas aparecen igual** (29/12): un solo salto (`.mark-leap`, en `FlyerMarks`, el del ✓ de la fila) y una sola
+  regla (`fresh-marks.ts`): saltan en la fila y en la tarjeta o el panel, se diga donde se diga, y nunca al cargar ni al
+  abrir una fila. Lo dicho en la fila abierta (móvil) salta una vez más al cerrarla (`FreshMarks.replay`). La recompensa
+  (`GoBurst`) sigue saliendo solo de donde se pulsa (`rewards.ts`, la fila y el panel).
+- [x] **«Cerco qualcuno» no se apaga solo** (29/12): una respuesta de `attendance/me` que salió antes del toque ya no lo
+  deshace, ni una pedida mientras se guarda; al volver a una serata el panel lo enseña al momento (`PartnerMarkService`). La fila y
+  el panel preguntan una sola vez, y al quitar Ci vado se olvida.
+- [x] **Revisión del diff (30/12)**: lo que el backend rechaza vuelve sin saltar (`undone`); un solo estado de «Cerco
+  qualcuno» por serata (`PartnerMarkService`) y un solo botón (`injectPartnerToggle`, fila y tarjeta); lo que tarda en
+  cerrarse un diálogo, solo en el CSS (`--dialog-out`); `reducedMotion()`, `onNextFrame()` y `HEART_PATH` en vez de copias.
+- [x] **«Cerco qualcuno» ahora es «Cerco partner», y lleno quiere decir encendido** (30/12, canvas «Cerco qualcuno: apagado y
+  encendido», opción A): los botones de después de Ci vado son neutros, solo el icono en su color; encendido, «Cerchi partner»
+  lleno de verde con el mismo icono de la pareja (no un ✓). «Invita amici» ya no va relleno de violeta. Los efectos no cambian.
+  Donde hay sitio, «partner di ballo» (confirmación, avisos, «Chi ci va», perfil y página de la serata), para que no suene a buscar
+  pareja.
+- [x] **Condividi abre una hoja con la card de la serata** (30/12, canvas del botón Condividi, opción A «Locandina»): flyer
+  real entero, fecha, título, local y zona; con Ci vado, la pastilla «Io ci vado!»; sin flyer, la fecha en su sitio. En
+  `/serate` (tarjeta abierta, panel y menú de mantener pulsado), `/capodanno-latino-milano` y la página de la serata. Una
+  serata anulada sigue compartiendo solo el enlace.
+  - `shared/story-sheet` (`StorySheet`) es la hoja, la misma del perfil; `shared/night-share` pone la serata
+    (`night-story.ts` dibuja); lo común de dibujar flyers y textos está en `core/utils/story-canvas.ts` (también las cards
+    del admin).
+  - Teléfono: «Condividi nelle storie» copia el enlace y comparte solo la imagen (con un enlace al lado, Instagram no ofrece
+    las historias en todos los teléfonos); se pega con el adesivo «Link». «Invia il link» manda el enlace. Ordenador:
+    «Scarica la card», también en el perfil.
+  - `fitSize` mide otra vez al tamaño encontrado: la fuente de los títulos es más ancha, en proporción, cuanto más pequeña.
+- [x] **`/capodanno-latino-milano` con el diseño de `/serate`** (30/12, pedido por el usuario): filas que se abren, una a la
+  vez, bloques del color del día y, en desktop, panel al lado. Textos, título, datos estructurados y los 17 enlaces del HTML
+  del servidor, iguales que en la publicada.
+  - Lo que comparten las dos páginas: `NightRows` (estado y toques), `night-sheets`, `day-title`, `swipe-pill` y
+    `rows-placeholder`.
+  - Borrado lo que ya no usa nadie: el aspecto clásico de `SwipeRow` y su entrada `expandable`, `GoingChips` (sus tests,
+    en `night-card.spec.ts`), `GoBurst.signs` y el CSS de «CI VAI!».
+- [x] **El ♥ de la tarjeta abierta y del panel, lleno de rosa cuando está dado** (30/12, opción A): `--ev-like-on` con el
+  corazón blanco, como «Ci vai» y «Cerchi partner» y como ya hacían el mapa y la página de la serata. Apagado y efectos, igual.
+- [ ] Falta en teléfono real (iPhone y Android): compartir en historias y que el enlace esté copiado al llegar a Instagram.
+- Ojo: `ng serve` también puede quedarse con una plantilla vieja en el navegador (HMR, `/@ng/component`), aun recargando:
+  `NG0950` y flyers que no salen. Reiniciarlo lo arregla.
 
 **Para seguir mañana, en orden** (último cambio del 20/12, noche: color de los días al 65 %; todo sin commit, el usuario lo pidió así):
 1. `pnpm test` y `pnpm build` (tampoco se pasaron tras «filas cerradas» y «color más fuerte») (sin avisos; mirar el presupuesto de CSS por componente: `swipe-row.css` creció).
@@ -123,8 +165,7 @@ Herramientas de prueba (scratchpad de la sesión, pueden desaparecer): `pv.mjs` 
 contra `ng serve` en 4200, pasos en `st*.mjs`, tema por `localStorage['ballastasera.theme']`); `ng.getComponent(...)`
 sirve para leer señales en dev. Ojo: el `ng serve` del 4200 no es de Claude, no pararlo.
 
-**Dónde está**: `serate/night-card`, `serate/night-panel`, `serate/day-strip` (nuevos); `SwipeRow` con `expandable`
-(apagado por defecto); `NightsList` con `allDays` y `lastNight`; `navbar` (píldora y «+» que se transforma),
+**Dónde está**: `serate/night-card`, `serate/night-panel`, `serate/day-strip` (nuevos); `SwipeRow`; `NightsList` con `allDays` y `lastNight`; `navbar` (píldora y «+» que se transforma),
 `TabBarState.away`, `ContributeBarState.openSheet(día)`; `contribute-sheet` y `missing-night-card` nuevos;
 `event-editor` lee `?giorno=`; tokens `--ev-on-day`, `--ev-go`, `--ev-on-go`, `--ev-go-edge` en `styles.css`.
 
@@ -158,11 +199,11 @@ swipe, recompensa, mantener pulsado, chips. Solo FE: ni backend, ni peticiones n
 - **Recompensa** (`GoBurst`): la normal, la de congreso y la de concierto.
 - **`SwipeCoach`**: la sbirciata al entrar y la pastilla **arriba**, hasta que se aprende. En el prototipo el texto está
   al final solo para enseñar el gesto.
-- LIVE y «dalle 20:30», `CommunityMark`, pastilla y signo de congreso/concierto, marca «Cerchi qualcuno»,
+- LIVE y «dalle 20:30», `CommunityMark`, pastilla y signo de congreso/concierto, marca «Cerchi partner»,
   `PartnerConfirm`, toast «Ci vanno anche…», «Stasera è tranquilla», carga, error, lista vacía, aviso de lista cortada,
   orden en Filtri, Natale y Halloween.
-- **`/capodanno-latino-milano`** usa las mismas `SwipeRow`, está prerenderizada y es para Google: su aspecto y su
-  comportamiento no se tocan. Todo lo nuevo de `SwipeRow` va apagado por defecto.
+- **`/capodanno-latino-milano`** es para Google: sus textos, títulos y datos estructurados no se tocan. ~~Su aspecto
+  tampoco~~: desde el 30/12 es el de `/serate`.
 - Los formularios de «Segnala»: el usuario los quiere como están.
 - La home y su head (SEO).
 
@@ -239,7 +280,7 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 | Precio en la fila | 13,5, en negrita, delante de las caras | 15, en negrita, encima de las caras |
 | Tarjeta abierta / panel | Flyer 132 × 172, radio 20 | 460 de ancho con márgenes, radio 24, el flyer ocupa el alto que sobra |
 | «Ci vado» grande, ♥ y condividi | 52 de alto, radio 16 | Igual |
-| Cerco qualcuno, Invita, passaggi | 44 de alto, radio 14 | Igual |
+| Cerco partner, Invita, passaggi | 44 de alto, radio 14; neutros, icono en color; «Cerchi partner», lleno de `--ev-partner` | 56 de alto, los cuatro en una línea; mismos colores |
 | Tarjeta «Ci vai» | 56 de alto, radio 18, a 14 de los lados y 88 del fondo (14 con el menú escondido) | 56 de alto, radio 16, encima del panel |
 | Menú flotante | 64 de alto, radio 32, a 14 de los lados y del fondo; pestañas de 50, la activa casi el doble de ancha | No hay: está el rail |
 | ✓ dorado en el flyer | Fila 26, tarjeta 40, abajo a la derecha | Fila 26, panel 46 |
@@ -260,7 +301,7 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 - [ ] Resolver las «Decisiones pendientes».
 
 ### 1 · La fila se abre
-- [x] `SwipeRow`: entradas nuevas `expandable` y `expanded` y salida `opened`, apagadas por defecto.
+- [x] `SwipeRow`: entrada nueva `expanded` y salida `opened` (`expandable`, quitada el 30/12: todas las filas se abren).
 - [x] El título sigue siendo un `<a>` a `/evento/:id`, con `aria-expanded`; el toque normal abre la fila y Ctrl/⌘ +
   clic abre la página en otra pestaña. Ojo: `RouterLink` navega aunque se llame a `preventDefault`, hay que pararlo
   en captura, como ya hace `swallow`.
@@ -292,8 +333,8 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 - [x] **Al abrir una fila, entera a la vista**: entre la tira de días y lo que flota abajo. Al abrir se cierra la de
   arriba y todo sube, así que se mide después. Si no cabe, manda la parte de arriba.
 - [x] Una sola abierta a la vez. Al entrar, abierta la primera de esta noche.
-- [~] Después de Ci vado: Cerco qualcuno e Invita, y debajo Offro y Cerco passaggio («Presto»). Condividi pasa al botón
-  cuadrado. `GoingChips` no cambia en Capodanno.
+- [~] Después de Ci vado: Cerco partner e Invita, y debajo Offro y Cerco passaggio («Presto»). Condividi pasa al botón
+  cuadrado.
 - [~] Deslizar empezando sobre un botón funciona y no lo pulsa al soltar.
 - [x] Con la tarjeta abierta no se duplican las acciones de teclado y lector (`.row-action`).
 
@@ -388,14 +429,14 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 - [ ] En `navbar.html`: el `@if (contributeBarPassed())` que cambia un botón por otro y la clase `.contribute-pill`, que
   sustituye la pieza que se transforma.
 - [ ] La `NextNight` de arriba de la lista (su sitio pasa a flotar): lo que no use la versión flotante.
-- [ ] En `SwipeRow`, la columna de números de la derecha **no** se borra mientras Capodanno la use (va apagada en
-  `/serate`). Solo si Capodanno pasa también a la fila nueva.
+- [x] En `SwipeRow`, la columna de números de la derecha: borrada el 30/12, al pasar Capodanno a la fila nueva.
 - [ ] CSS que quede sin selector en `serate`, `swipe-row.css` y `navbar.css` (buscar cada clase antes de borrarla).
 - [ ] Tests de lo borrado; los de `/lista` y del mapa no se tocan.
 
 **No romper** (comprobar uno por uno antes de mezclar):
 - [ ] `/lista` y `/mappa` siguen filtrando por días con sus chips, y `?quando=` sigue funcionando en los dos.
-- [ ] Capodanno (`/capodanno-latino-milano`): mismo HTML prerenderizado que en `main`, filas y hojas iguales.
+- [x] Capodanno (`/capodanno-latino-milano`): el HTML del servidor lleva las mismas serate, enlaces, título y datos
+  estructurados que la publicada (30/12).
 - [ ] La página de la serata: «Chi ci va», precio y botones iguales.
 - [ ] Las diez pantallas que leen `--bottom-inset`, con el menú visible y escondido.
 - [ ] El mapa esconde el menú como hoy (`TabBarState`), sin pisarse con el del scroll.
@@ -404,7 +445,7 @@ Por si el canvas no está a mano. Colores: los `--ev-*` de siempre, en oscuro y 
 - [ ] Sin sesión: «Ci vado», ♥ y «Chi ci va» piden entrar como hoy (`PendingNight`), y al volver se completa.
 
 - [ ] Tests nuevos: abrir/cerrar, recompensa una sola vez, tira (puntos, días vacíos, lista cortada), `?quando=`,
-  `?giorno=`. Y que Capodanno no cambia.
+  `?giorno=`. Los de Capodanno, en `holidays.spec.ts`.
 - [ ] Móvil real, con y sin sesión: swipe, mantener pulsado, scroll vertical sobre la fila abierta, última fila sobre la
   barra, menú que se esconde y vuelve, tema claro, «Riduci movimento».
 - [ ] Teclado y lector de pantalla. Botones de 44 px como mínimo.

@@ -15,6 +15,7 @@ import { controlValue, toggleControl } from '../../core/utils/form-controls';
 import { initialOf } from '../../core/utils/initials';
 import { REQUEST_URL, requestStatusOf } from '../../core/utils/organizer-request-status';
 import { FormSave } from '../../core/utils/pending-action';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 import { profileErrorMessage } from '../../core/utils/profile-errors';
 import { ProfileFormValue, profileFormValue, sameProfile, toUserUpdate } from '../../core/utils/user-update';
 import {
@@ -226,8 +227,7 @@ export class Account {
   protected jumpTo(id: string): void {
     const section = this.document.getElementById(id);
     if (!section) return;
-    const still = this.document.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    section.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    section.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
     section.focus({ preventScroll: true });
   }
 

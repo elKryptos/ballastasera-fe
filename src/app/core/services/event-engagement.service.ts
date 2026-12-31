@@ -14,6 +14,8 @@ export interface EngagementChange {
   eventId: string;
   field: 'goingCount' | 'likesCount';
   delta: 1 | -1;
+  /** Back as it was, the backend having refused it: nobody just said it. */
+  undone?: boolean;
 }
 
 /**
@@ -173,9 +175,9 @@ export class EventEngagementService {
 
     const wasActive = idsSignal().has(id);
     // The count moves with the state, in the city's cached nights (every list), the map's and the caller's own.
-    const count = (delta: 1 | -1) => {
+    const count = (delta: 1 | -1, undone?: boolean) => {
       this.cityEvents.adjustCount(id, field, delta);
-      this.changesSubject.next({ eventId: id, field, delta });
+      this.changesSubject.next({ eventId: id, field, delta, undone });
       onCountChange?.(delta);
     };
     this.setMembership(idsSignal, id, !wasActive);
@@ -193,7 +195,7 @@ export class EventEngagementService {
         pending.delete(id);
         // Restore the exact previous state rather than flipping again.
         if (stillTheirs()) this.setMembership(idsSignal, id, wasActive);
-        count(wasActive ? 1 : -1);
+        count(wasActive ? 1 : -1, true);
       },
     });
     return true;

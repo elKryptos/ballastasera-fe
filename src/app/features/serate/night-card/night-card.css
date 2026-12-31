@@ -8,56 +8,6 @@ the screen's height is short. */
   object-fit: contain;
 }
 
-/* What's done, on the flyer's corners: the ✓ in the gold into rose of a row gone to (--go-badge, a
-special night's own), the ♥ in the like's rose. */
-.mark-go,
-.mark-like {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border-radius: 50%;
-}
-
-.mark-go {
-  right: -0.5rem;
-  bottom: -0.5rem;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 4px solid var(--ev-going-mark, #1b1819);
-  background: var(--go-badge);
-  color: var(--go-badge-ink);
-  box-shadow: 0 0 12px var(--go-glow);
-}
-
-.mark-go-panel {
-  right: -0.625rem;
-  bottom: -0.625rem;
-  width: 2.875rem;
-  height: 2.875rem;
-}
-
-.mark-go > svg {
-  width: 45%;
-  height: 45%;
-}
-
-.mark-like {
-  top: -0.3125rem;
-  right: -0.3125rem;
-  width: 1.375rem;
-  height: 1.375rem;
-  border: 2px solid var(--ev-surface);
-  background: var(--ev-like-on);
-  color: #ffffff;
-}
-
-.mark-like > svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
 /* «Ci vado», big: neutral until gone to, then gold with night ink (--ev-go, chosen on 20/12). */
 .go-cta {
   display: flex;
@@ -101,7 +51,19 @@ special night's own), the ♥ in the like's rose. */
   cursor: pointer;
 }
 
-/* After Ci vado: two by two, 44px, each in its colour; the rides dashed, «Presto» on their corner. */
+/* The ♥: on, filled with its colour as «Ci vai» and «Cerchi partner» (and as on the map and the night's page). */
+.square-like {
+  color: var(--ev-like);
+}
+
+.square-like[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--ev-like-on);
+  color: #fff;
+}
+
+/* After Ci vado: two by two, 44px. Neutral, only their icon in its colour: filled is what's on, as Ci vado's
+gold (canvas, «Cerco qualcuno»: apagado y encendido). The rides dashed, «Presto» on their corner. */
 .after {
   position: relative;
   display: flex;
@@ -125,21 +87,30 @@ special night's own), the ♥ in the like's rose. */
   flex-shrink: 0;
 }
 
-.after-partner {
+.after-partner,
+.after-invite {
+  border: 1px solid var(--ev-edge);
+  background: var(--ev-raised);
+  color: var(--ev-text);
+}
+
+.after-partner > svg {
+  color: var(--ev-partner);
+}
+
+.after-invite > svg {
+  color: var(--ev-day-2);
+}
+
+/* On ("Cerchi partner"): filled with its colour, the same couple on it. */
+.after-partner[aria-pressed='true'] {
+  border-color: transparent;
   background: var(--ev-partner);
   color: var(--ev-on-partner);
 }
 
-/* On: ringed in its own colour. */
-.after-partner[aria-pressed='true'] {
-  box-shadow:
-    0 0 0 2px var(--ev-surface),
-    0 0 0 3.5px var(--ev-partner);
-}
-
-.after-invite {
-  background: var(--ev-day-2);
-  color: var(--ev-on-day);
+.after-partner[aria-pressed='true'] > svg {
+  color: inherit;
 }
 
 .after-soon {
@@ -198,13 +169,9 @@ closed it takes nothing. */
   text-decoration: none;
 }
 
-/* Only when just said, never on opening: the ✓ or ♥ leaps, what follows Ci vado comes in. Top-level, out
-of @media (the built CSS has dropped them there); "Riduci movimento" only turns them off. */
-.leap {
-  animation: card-leap 0.45s 0.05s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-}
-
-/* «Ci vado» just pressed: its button jumps, as a row's (swipe-row.css). */
+/* Only when just said, never on opening: the button jumps, as a row's (swipe-row.css), and what
+follows Ci vado comes in. Top-level, out of @media (the built CSS has dropped them there); "Riduci movimento"
+only turns them off. */
 .go-jump {
   animation: card-jump 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -213,7 +180,7 @@ of @media (the built CSS has dropped them there); "Riduci movimento" only turns 
   animation: card-in 0.3s 0.35s ease-out both;
 }
 
-/* After the ✓ and its sparks have had their moment. Any longer, and TOGGLED_MS (serate.ts) with it. */
+/* After the ✓ and its sparks have had their moment. Any longer, and TOGGLED_MS (night-rows.ts) with it. */
 .after-open {
   animation: after-open 0.42s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
@@ -239,18 +206,6 @@ of @media (the built CSS has dropped them there); "Riduci movimento" only turns 
   }
 }
 
-@keyframes card-leap {
-  0% {
-    transform: scale(0);
-  }
-  60% {
-    transform: scale(1.35);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 @keyframes card-in {
   from {
     opacity: 0;
@@ -259,7 +214,6 @@ of @media (the built CSS has dropped them there); "Riduci movimento" only turns 
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .leap,
   .go-jump,
   .after-in,
   .after-open {

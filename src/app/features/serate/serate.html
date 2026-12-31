@@ -13,7 +13,7 @@
 <main #main appSidebarPush
   class="@container pt-(--header-h) [--panel-top:5.25rem] [--panel-w:28.75rem] [--row-clear-top:calc(var(--lights-h,0px)+5.25rem)] md:pt-0 md:[--row-clear-top:calc(5.25rem-var(--header-h))] @5xl:[--row-clear-top:calc(10.5rem-var(--header-h))]"
   [style.--lights-h]="natale() ? 'var(--natale-lights-h)' : null"
-  [style.--row-clear-bottom]="list.nextGoing() && !wide() ? '4.125rem' : null">
+  [style.--row-clear-bottom]="list.nextGoing() && !rows.wide() ? '4.125rem' : null">
   <!-- Natale on phones: lights hanging from the top bar, over the city and Filtri, and staying there as the
       page scrolls: stuck under the bar on the page's ground, the bar's own garland. Over the strip (z-5,
       its z-4), which sticks under them. On desktop they're the rail's. -->
@@ -33,10 +33,10 @@
       <ng-container [ngTemplateOutlet]="city" />
       <!-- Beside the panel, as wide as it: «Ci vai» in the room left of the buttons, from the panel's edge. -->
       <span class="ml-auto flex justify-end gap-2.5 @5xl:w-(--panel-w)">
-        @if (wide()) {
+        @if (rows.wide()) {
         @if (list.nextGoing(); as next) {
         <app-next-night compact class="min-w-0 flex-1" [event]="next" [now]="list.now()"
-          [animate.enter]="toggled() !== null ? 'unfold' : ''" (animate.leave)="foldNext($event)" (opened)="openNext(next)" />
+          [animate.enter]="rows.toggled() !== null ? 'unfold' : ''" (animate.leave)="foldNext($event)" (opened)="openNext(next)" />
         }
         }
         @if (contributeEnabled) {
@@ -75,7 +75,7 @@
   <div #strip class="sticky top-[calc(var(--header-h)+var(--lights-h,0px))] z-4 bg-ground pt-2 pb-2.5 md:top-0 @5xl:top-19 @5xl:pb-4.5">
     <div class="mx-auto max-w-300 @5xl:pr-[calc(var(--panel-w)+3.5rem)] @5xl:pl-8">
       @if (stripDays().length) {
-      <app-day-strip [days]="stripDays()" [active]="stripActive()" [paged]="wide()" [canAdd]="contributeEnabled"
+      <app-day-strip [days]="stripDays()" [active]="stripActive()" [paged]="rows.wide()" [canAdd]="contributeEnabled"
         (picked)="goTo($event)" (addPicked)="addOn($event)" />
       } @else {
       <div class="h-16.5" aria-hidden="true"></div>
@@ -86,7 +86,7 @@
   <p class="sr-only" role="status">{{ list.hasData() ? list.countLabel() : '' }}</p>
 
   <div class="mx-auto max-w-300 px-2.5 pt-1 pb-6 @5xl:px-8"
-    [class]="wide() ? 'grid grid-cols-[minmax(0,1fr)_var(--panel-w)] items-start gap-6' : 'flex flex-col'">
+    [class]="rows.wide() ? 'grid grid-cols-[minmax(0,1fr)_var(--panel-w)] items-start gap-6' : 'flex flex-col'">
     <div class="flex min-w-0 flex-col gap-5">
       @if (list.locateMessage(); as message) {
       <p role="status" class="mx-1.5 rounded-xl border border-(--ev-edge) bg-(--ev-surface) px-3 py-2 text-[0.8125rem] text-(--ev-soft)">
@@ -101,36 +101,16 @@
           (click)="list.retry()">Riprova</button>
       </div>
       } @else if (!list.hasData()) {
-      <!-- The rows' own shape, so nothing jumps when they come in. -->
-      <div class="flex flex-col gap-0.5 rounded-3xl bg-(--ev-surface)/40 p-1.5" aria-hidden="true">
-        @for (placeholder of [1, 2, 3, 4]; track placeholder) {
-        <div class="flex h-26 animate-pulse items-center gap-3 rounded-[1.125rem] p-2">
-          <div class="h-22 w-16.5 shrink-0 rounded-xl bg-(--ev-raised)"></div>
-          <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-            <div class="h-3.5 w-1/3 rounded-md bg-(--ev-raised)"></div>
-            <div class="h-4 w-3/4 rounded-md bg-(--ev-raised)"></div>
-            <div class="h-3.5 w-1/2 rounded-md bg-(--ev-raised)"></div>
-          </div>
-        </div>
-        }
-      </div>
+      <app-rows-placeholder />
       } @else {
       @if (!coach.learned() && list.groups().length) {
-      <!-- How the rows work, until the visitor has done it once (SwipeCoach): a tap slides the first one. -->
-      <button type="button" (click)="coach.play()"
-        class="-my-1.5 flex h-11 cursor-pointer items-center justify-center gap-2 self-center rounded-full px-4 text-[0.84375rem] font-semibold text-(--ev-soft)">
-        <span>Scorri → <strong class="text-(--ev-text)">Ci vado</strong></span>
-        <span aria-hidden="true">·</span>
-        <span>← <strong class="text-(--ev-like)">Mi piace</strong></span>
-        <span aria-hidden="true">·</span>
-        <span>Tieni premuto: altro</span>
-      </button>
+      <app-swipe-pill class="-my-1.5 self-center" />
       }
 
       @if (quietTonight(); as title) {
       <section [id]="'serate-night-' + stripDays()[0]?.night" [attr.data-night]="stripDays()[0]?.night"
         aria-labelledby="serate-tonight">
-        <ng-container [ngTemplateOutlet]="dayTitle" [ngTemplateOutletContext]="{ $implicit: title, id: 'serate-tonight', count: '' }" />
+        <h2 id="serate-tonight" [appDayTitle]="title"></h2>
         <div class="ev-day-block p-1" [style.--day]="'var(--ev-day-' + title.weekday + ')'">
           <p class="rounded-[1.125rem] border border-dashed border-(--ev-edge) px-3.5 py-3 text-[0.8125rem] text-(--ev-soft)">
             Stasera è tranquilla. Ecco le prossime serate.
@@ -142,8 +122,7 @@
       @for (group of days(); track group.night; let firstGroup = $first) {
       <section [id]="'serate-night-' + group.night" [attr.data-night]="group.night"
         [attr.aria-labelledby]="'serate-title-' + group.night">
-        <ng-container [ngTemplateOutlet]="dayTitle"
-          [ngTemplateOutletContext]="{ $implicit: group.title, id: 'serate-title-' + group.night, count: group.count }" />
+        <h2 [id]="'serate-title-' + group.night" [appDayTitle]="group.title" [count]="group.items.length"></h2>
         <!-- The day's veil under its rows, which wear it too (--row-wash): no lines between them (as in the canvas). -->
         <div class="ev-day-block p-1" [style.--day]="'var(--ev-day-' + group.title.weekday + ')'">
           <div class="flex flex-col gap-0.5">
@@ -151,13 +130,13 @@
             @let night = item.event;
             <app-swipe-row [attr.data-row]="night.id" [event]="night" [now]="list.now()" [going]="list.isGoing(night.id)"
               [liked]="list.isLiked(night.id)" [peek]="firstGroup && first ? coach.peek() : 0"
-              [seasonThemed]="halloweenThemed(night)" expandable [wide]="wide()"
-              [expanded]="!wide() && openId() === night.id" [picked]="wide() && panelNight()?.id === night.id"
-              (opened)="wide() ? pick(night) : toggleOpen(night)" (goingToggled)="toggleGoing(night)"
-              (likeToggled)="toggleLike(night)" (actionsOpened)="openActions(night)" (inviteRequested)="openInvite(night)"
-              (peopleRequested)="openPeople(night)" />
+              [seasonThemed]="halloweenThemed(night)" [wide]="rows.wide()"
+              [expanded]="!rows.wide() && rows.openId() === night.id" [picked]="rows.wide() && panelNight()?.id === night.id"
+              (opened)="tapRow(night)" (goingToggled)="toggleGoing(night)"
+              (likeToggled)="rows.toggleLike(night)" (actionsOpened)="rows.hold(night)" (inviteRequested)="rows.invite.show(night)"
+              (peopleRequested)="rows.people.show(night)" (shareRequested)="rows.share.show(night)" />
             }
-            </div>
+          </div>
         </div>
       </section>
       } @empty {
@@ -180,12 +159,13 @@
         and the grid's 4 less the strip's own 8; over its ground, z-4): as tall as its content, at most the
         screen under the title's line (its flyer then shrinks). Its foot where the list's ends (the grid's pb-6
         off the screen's foot): any lower, and at the list's end its sticky would push it up under the title. -->
-    @if (wide()) {
+    @if (rows.wide()) {
     <aside class="sticky top-(--panel-top) z-5 -mt-22 flex h-[calc(100dvh-var(--panel-top)-1.5rem)] min-h-0 flex-col" aria-label="Serata scelta">
       @if (panelNight(); as night) {
       <app-night-panel [event]="night" [now]="list.now()" [going]="list.isGoing(night.id)"
-        [liked]="list.isLiked(night.id)" [moves]="toggled() === night.id" (goingToggled)="toggleGoing(night)"
-        (likeToggled)="toggleLike(night)" (peopleRequested)="openPeople(night)" (inviteRequested)="openInvite(night)" />
+        [liked]="list.isLiked(night.id)" [moves]="rows.toggled() === night.id" (goingToggled)="toggleGoing(night)"
+        (likeToggled)="rows.toggleLike(night)" (peopleRequested)="rows.people.show(night)" (inviteRequested)="rows.invite.show(night)"
+        (shareRequested)="rows.share.show(night)" />
       }
     </aside>
     }
@@ -193,7 +173,7 @@
 
   <!-- Phones (and a narrow page): «Ci vai» floating over the bottom bar, stepping down with it when it steps
       aside; at the list's end, in its place. -->
-  @if (!wide()) {
+  @if (!rows.wide()) {
   @if (list.nextGoing(); as next) {
   <div class="sticky bottom-[calc(var(--bottom-inset)+0.625rem)] z-10 mx-auto max-w-xl px-3.5 pb-2.5 transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
     [style.transform]="menuAway() ? 'translateY(calc(var(--tabbar-h) - 0.25rem))' : null">
@@ -225,35 +205,7 @@
   }
 </ng-template>
 
-<!-- A day's title, over its block (not stuck: the strip says which day the list is at): its name in its
-    colour, its date, how many nights. -->
-<ng-template #dayTitle let-title let-id="id" let-count="count">
-  <h2 [id]="id" class="flex items-baseline gap-2 px-1.5 pb-2 whitespace-nowrap">
-    <span class="font-display text-[1.3125rem] leading-6.5 font-extrabold" [style.color]="'var(--ev-day-' + title.weekday + ')'">{{ title.name }}</span>
-    <span class="min-w-0 truncate text-[0.84375rem] font-semibold text-(--ev-soft)">{{ title.date }}</span>
-    @if (count) {
-    <span class="ml-auto shrink-0 text-[0.8125rem] font-semibold text-(--ev-soft)">{{ count }}</span>
-    }
-  </h2>
-</ng-template>
-
-<app-auth-modal [open]="signIn.open()" (openChange)="signIn.openChanged($event)" [text]="signIn.text()" returnUrl="/serate" />
-
-<app-night-actions [(open)]="actionsOpen" [event]="actionsEvent()" [going]="actionsEvent() ? list.isGoing(actionsEvent()!.id) : false"
-  (inviteRequested)="openInvite(actionsEvent()!)" (peopleRequested)="openPeople(actionsEvent()!)" />
-
-<!-- «Chi ci va», the same sheet as a night's page: its people load only once it opens. Signed out, a
-    tap on someone opens the login. -->
-@if (showsPeople) {
-@if (peopleEvent(); as night) {
-<app-attendees-sheet [(open)]="peopleOpen" [eventId]="night.id" [goingCount]="night.goingCount"
-  [night]="{ title: night.title, place: placeOf(night) }" (signInRequested)="signIn.ask()" />
-}
-}
-
-@if (inviteEvent(); as night) {
-<app-invite-sheet [(open)]="inviteOpen" [eventId]="night.id" [eventTitle]="night.title" />
-}
+<app-night-sheets returnUrl="/serate" />
 
 <!-- Its one filter, the order, in the shared dialog without the map's: the city is on the page itself. No
     "how far": the city is the area, and Distanza in Ordina puts the nearest first. -->

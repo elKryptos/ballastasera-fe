@@ -2,6 +2,7 @@ import { Component, DestroyRef, PLATFORM_ID, computed, inject, signal } from '@a
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { HEART_PATH } from '../../core/config/icons';
 import { EVENT_TYPE_LABELS } from '../../core/config/map-pins';
 import { DanceStyleDto } from '../../core/models/dance-style.model';
 import { EventType } from '../../core/models/event.model';
@@ -94,6 +95,7 @@ export class EventList {
   protected readonly list = inject(NightsList);
   private readonly filters = inject(EventFiltersService);
 
+  protected readonly heart = HEART_PATH;
   protected readonly defaultSort = DEFAULT_SORT;
   protected readonly danceStyles = signal<DanceStyleDto[]>([]);
   protected readonly filtersOpen = signal(false);

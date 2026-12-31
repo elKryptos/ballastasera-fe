@@ -5,7 +5,6 @@ import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { MapViewStateService } from '../../../core/services/map-view-state.service';
 import { injectFacesSeenBy } from '../../../core/utils/going-faces';
-import { injectPageShare } from '../../../core/utils/page-share';
 import { GoingFaces } from '../../../shared/going-faces/going-faces';
 import { NavIcon } from '../../../shared/nav-icon/nav-icon';
 import { Sheet } from '../../../shared/sheet/sheet';
@@ -38,7 +37,7 @@ import { Sheet } from '../../../shared/sheet/sheet';
           }
         </button>
         }
-        <button type="button" class="action" (click)="share(night)">
+        <button type="button" class="action" (click)="share()">
           <span class="action-icon text-(--ev-text)" aria-hidden="true">
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -46,8 +45,8 @@ import { Sheet } from '../../../shared/sheet/sheet';
             </svg>
           </span>
           <span class="action-text">
-            <span class="action-title">{{ pageShare.copied() ? 'Link copiato' : 'Condividi' }}</span>
-            <span class="action-sub">WhatsApp, Instagram, o copia il link</span>
+            <span class="action-title">Condividi</span>
+            <span class="action-sub">Nelle storie, su WhatsApp, o copia il link</span>
           </span>
         </button>
         @if (socialEnabled) {
@@ -144,16 +143,18 @@ export class NightActions {
   readonly inviteRequested = output<void>();
   /** «Chi ci va»: the page closes this and opens the night's people. */
   readonly peopleRequested = output<void>();
+  /** «Condividi»: the page closes this and opens the night's card for the stories. */
+  readonly shareRequested = output<void>();
 
   protected readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   /** «Chi ci va» is the dancer profiles' (dancerProfile), as on a night's page. */
   protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
-  protected readonly pageShare = injectPageShare();
   /** Who's going, the visitor first once they are, as on the row. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);
 
-  protected share(night: EventCardDto): void {
-    void this.pageShare.share(night.title, `/evento/${night.id}`);
+  protected share(): void {
+    this.open.set(false);
+    this.shareRequested.emit();
   }
 
   protected people(): void {

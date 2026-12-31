@@ -27,8 +27,9 @@ import { EventPinIcon } from '../../shared/event-filters/pin-icons';
 import { CitiesService } from '../../core/services/cities.service';
 import { CurrentCityService } from '../../core/services/current-city.service';
 import { CityEventsService } from '../../core/services/city-events.service';
-import { DAY_MS, capitalize, eventNight, nightOf, nightOn } from '../../core/utils/event-filters';
+import { DAY_MS, capitalize, eventNight, groupByNight, nightOf, nightOn } from '../../core/utils/event-filters';
 import { addressPrimary, addressTown, formatClock, formatPrice, isOverAt } from '../../core/utils/event-format';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 import { SeasonService } from '../../core/services/season.service';
 import { NataleLights, NataleSnow } from '../../shared/season/natale';
 
@@ -123,13 +124,9 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.setupRevealAnimations();
-    if (this.isBrowser && !this.prefersReducedMotion()) {
+    if (this.isBrowser && !reducedMotion()) {
       this.setupAmbientParallax();
     }
-  }
-
-  private prefersReducedMotion(): boolean {
-    return this.isBrowser && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   /**
@@ -144,7 +141,7 @@ export class Landing implements AfterViewInit, OnDestroy {
       return;
     }
 
-    if (this.prefersReducedMotion()) {
+    if (reducedMotion()) {
       targets.forEach((el) => el.classList.add('in-view'));
       return;
     }
@@ -325,16 +322,10 @@ export class Landing implements AfterViewInit, OnDestroy {
 
   /** The first PANEL_DAYS days with nights, from tonight. */
   protected readonly days = computed<PanelDay[]>(() => {
-    const byNight = new Map<number, EventCardDto[]>();
     const now = this.now();
-    for (const event of this.upcoming() ?? []) {
-      const night = eventNight(event, now);
-      byNight.set(night, [...(byNight.get(night) ?? []), event]);
-    }
-    return [...byNight.entries()]
-      .sort(([a], [b]) => a - b)
+    return groupByNight(this.upcoming() ?? [], (event) => eventNight(event, now))
       .slice(0, PANEL_DAYS)
-      .map(([night, nights]) => ({ night, nights }));
+      .map(({ night, items }) => ({ night, nights: items }));
   });
 
   /** The day a chip picked; the first day with nights until one is. */

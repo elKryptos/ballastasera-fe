@@ -2,8 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { Subject } from 'rxjs';
 import { MockInstance } from 'vitest';
 import { EventCardDto } from '../../../core/models/event.model';
+import { EngagementChange, EventEngagementService } from '../../../core/services/event-engagement.service';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { SwipeRow } from './swipe-row';
 
@@ -19,6 +21,7 @@ const NIGHT = {
   goingCount: 3,
   likesCount: 0,
   goingAvatars: ['https://example.com/a.jpg'],
+  danceStyles: [],
   price: null,
   priceType: 'FREE',
 } as unknown as EventCardDto;
@@ -27,8 +30,8 @@ describe('SwipeRow', () => {
   let fixture: ComponentFixture<SwipeRow>;
   let opened: number;
   let people: number;
-  /** RouterLink's way to the night: navigates whatever preventDefault says, so this is what to watch. */
-  let navigations: MockInstance<Router['navigateByUrl']>;
+  /** Taps on the row, which opens it. */
+  let taps: number;
   let going: number;
 
   const card = () => fixture.nativeElement.querySelector('article') as HTMLElement;
@@ -56,12 +59,13 @@ describe('SwipeRow', () => {
       ],
     });
     fixture = TestBed.createComponent(SwipeRow);
-    navigations = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture.componentRef.setInput('event', NIGHT);
     fixture.componentRef.setInput('now', Date.parse('2026-11-28T12:00:00Z'));
     opened = 0;
     going = 0;
     fixture.componentInstance.actionsOpened.subscribe(() => opened++);
+    taps = 0;
+    fixture.componentInstance.opened.subscribe(() => taps++);
     people = 0;
     fixture.componentInstance.peopleRequested.subscribe(() => people++);
     fixture.componentInstance.goingToggled.subscribe(() => going++);
@@ -70,7 +74,7 @@ describe('SwipeRow', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('opens the night on a tap after a slide the phone sent no click for', () => {
+  it('opens on a tap after a slide the phone sent no click for', () => {
     pointer('pointerdown', 0);
     pointer('pointermove', 120);
     pointer('pointerup', 120);
@@ -79,7 +83,7 @@ describe('SwipeRow', () => {
     pointer('pointerdown', 0);
     pointer('pointerup', 0);
     expect(tap()).toBe(true);
-    expect(navigations).toHaveBeenCalledTimes(1);
+    expect(taps).toBe(1);
   });
 
   it('opens the quick actions on a hold, the finger still down', () => {
@@ -94,7 +98,7 @@ describe('SwipeRow', () => {
     pointer('pointerup', 120);
     expect(going).toBe(0);
     expect(tap()).toBe(false);
-    expect(navigations).not.toHaveBeenCalled();
+    expect(taps).toBe(0);
     expect(opened).toBe(1);
   });
 
@@ -106,7 +110,7 @@ describe('SwipeRow', () => {
     facesZone().click();
     expect(facesZone().getAttribute('aria-label')).toBe('Chi ci va: 3 persone');
     expect(people).toBe(1);
-    expect(navigations).not.toHaveBeenCalled();
+    expect(taps).toBe(0);
   });
 
   it('opens the quick actions, not «Chi ci va», on a hold from the faces', () => {
@@ -157,14 +161,16 @@ describe('SwipeRow', () => {
     fixture.componentRef.setInput('going', true);
     fixture.detectChanges();
     expect(host.querySelector('app-go-burst[data-part="out"]')?.getAttribute('data-kind')).toBe('CONCERT');
-    // Capodanno's row, without a button of its own, keeps its sign.
-    expect(host.querySelector('.fx-stamp')).not.toBeNull();
     // The beat is the row's pulse in its kind's colours (swipe-row.css); no sblocco shine over it.
     expect(card().classList).toContain('fx-go');
     expect(host.querySelector('.fx-shine')).toBeNull();
   });
 
-  it('lets the first tap on a chip through right after sliding to Ci vado, the reward still running', () => {
+  it('lets the first tap on a button of the open night through right after sliding to Ci vado, the reward still running', () => {
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    let shared = 0;
+    fixture.componentInstance.shareRequested.subscribe(() => shared++);
     pointer('pointerdown', 0);
     pointer('pointermove', 120);
     pointer('pointerup', 120);
@@ -172,12 +178,10 @@ describe('SwipeRow', () => {
     fixture.detectChanges();
 
     // The phone sent no click for the slide; the next press is on Condividi.
-    const share = fixture.nativeElement.querySelector('app-going-chips .chip-share') as HTMLButtonElement;
-    let tapped = false;
-    share.addEventListener('click', () => (tapped = true));
+    const share = fixture.nativeElement.querySelector('app-night-card [aria-label="Condividi"]') as HTMLButtonElement;
     share.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     share.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    expect(tapped).toBe(true);
+    expect(shared).toBe(1);
   });
 
   it('opens nothing when the browser takes the press over for a scroll before the hold', () => {
@@ -189,7 +193,8 @@ describe('SwipeRow', () => {
   });
 });
 
-describe('SwipeRow, Serate v2 (expandable)', () => {
+describe('SwipeRow, opening in place', () => {
+  let changes: Subject<EngagementChange>;
   let fixture: ComponentFixture<SwipeRow>;
   let navigations: MockInstance<Router['navigateByUrl']>;
   let opened: number;
@@ -208,12 +213,14 @@ describe('SwipeRow, Serate v2 (expandable)', () => {
   };
 
   beforeEach(() => {
+    changes = new Subject();
     vi.useFakeTimers();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'evento/:id', children: [] }]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: EventEngagementService, useValue: { changes } },
         { provide: FeatureFlagService, useValue: { isEnabled: (flag: string) => flag === 'dancerProfile' } },
       ],
     });
@@ -221,7 +228,6 @@ describe('SwipeRow, Serate v2 (expandable)', () => {
     navigations = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fixture.componentRef.setInput('event', { ...NIGHT, price: 12, priceType: 'PAID', danceStyles: ['Salsa'] });
     fixture.componentRef.setInput('now', Date.parse('2026-11-28T12:00:00Z'));
-    fixture.componentRef.setInput('expandable', true);
     opened = 0;
     going = 0;
     fixture.componentInstance.opened.subscribe(() => opened++);
@@ -263,10 +269,7 @@ describe('SwipeRow, Serate v2 (expandable)', () => {
     setGoing(true);
     expect(host().querySelector('app-go-burst')).not.toBeNull();
     expect(host().querySelector('.go-button')?.textContent).toContain('Ci vai');
-    // No sign over the button: the button itself jumps.
-    expect(host().querySelector('.fx-stamp')).toBeNull();
-    // The «+1» on who's going, not over the row.
-    expect(host().querySelector('.fx-plus')).toBeNull();
+    // The «+1» on who's going, and the button itself jumps.
     expect(host().querySelectorAll('app-who-goes .plus-one').length).toBe(1);
     expect(host().querySelector('.go-button.go-jump')).not.toBeNull();
 
@@ -280,5 +283,78 @@ describe('SwipeRow, Serate v2 (expandable)', () => {
     vi.runAllTimers();
     fixture.detectChanges();
     expect(host().querySelector('app-go-burst')).toBeNull();
+  });
+
+  it('gives Mi piace its own reward, over the ♥ pressed, and ends it when taken back', () => {
+    const like = () => host().querySelector('app-go-burst[data-kind="LIKE"][data-part="out"]');
+    (host().querySelector('.love-button') as HTMLButtonElement).click();
+    fixture.componentRef.setInput('liked', true);
+    fixture.detectChanges();
+    expect(like()?.querySelectorAll('.fx-note').length).toBeGreaterThan(0);
+    expect(host().querySelector('.love-button.go-jump')).not.toBeNull();
+
+    fixture.componentRef.setInput('liked', false);
+    fixture.detectChanges();
+    expect(like()).toBeNull();
+  });
+
+  it('shows a like already there without a reward', () => {
+    fixture.componentRef.setInput('liked', true);
+    fixture.detectChanges();
+    expect(host().querySelector('.mark-like')).not.toBeNull();
+    expect(host().querySelector('.mark-leap')).toBeNull();
+    expect(host().querySelector('app-go-burst')).toBeNull();
+  });
+
+  it.each([
+    ['going', 'goingCount', '.mark-going'],
+    ['liked', 'likesCount', '.mark-like'],
+  ] as const)('makes the mark of %s leap wherever it was said, once, and not again on opening', (input, field, mark) => {
+    // Said in the panel: no reward here, the mark leaps all the same.
+    changes.next({ eventId: 'e1', field, delta: 1 });
+    fixture.componentRef.setInput(input, true);
+    fixture.detectChanges();
+    expect(host().querySelector(mark + '.mark-leap')).not.toBeNull();
+    expect(host().querySelector('app-go-burst')).toBeNull();
+
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    expect(host().querySelectorAll('app-night-card .mark')).toHaveLength(1);
+    expect(host().querySelector('.mark-leap')).toBeNull();
+  });
+
+  it('makes what was said in the open row leap once more in the closed one, and only then', () => {
+    const expand = (value: boolean) => {
+      fixture.componentRef.setInput('expanded', value);
+      fixture.detectChanges();
+    };
+    expand(true);
+    changes.next({ eventId: 'e1', field: 'likesCount', delta: 1 });
+    fixture.componentRef.setInput('liked', true);
+    fixture.detectChanges();
+    vi.advanceTimersByTime(2000);
+    expand(false);
+    expect(host().querySelector('.mark-like.mark-leap')).not.toBeNull();
+
+    vi.advanceTimersByTime(2000);
+    expand(true);
+    expand(false);
+    expect(host().querySelector('.mark-leap')).toBeNull();
+  });
+
+  it('is simply there again when the backend refuses to take it back', () => {
+    changes.next({ eventId: 'e1', field: 'likesCount', delta: -1 });
+    changes.next({ eventId: 'e1', field: 'likesCount', delta: 1, undone: true });
+    fixture.componentRef.setInput('liked', true);
+    fixture.detectChanges();
+    expect(host().querySelector('.mark-like')).not.toBeNull();
+    expect(host().querySelector('.mark-leap')).toBeNull();
+  });
+
+  it("doesn't leap for another night's", () => {
+    changes.next({ eventId: 'e2', field: 'likesCount', delta: 1 });
+    fixture.componentRef.setInput('liked', true);
+    fixture.detectChanges();
+    expect(host().querySelector('.mark-leap')).toBeNull();
   });
 });

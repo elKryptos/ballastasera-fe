@@ -1,22 +1,20 @@
-import { Component, DestroyRef, ElementRef, Injector, WritableSignal, afterNextRender, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, output, untracked } from '@angular/core';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { specialNightBadge } from '../../../core/utils/special-night';
 import { reducedMotion } from '../../../core/utils/reduced-motion';
+import { injectFreshMarks } from '../fresh-marks';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
 import { NightCard } from '../night-card/night-card';
-
-/** The reward's run (as a row's, SwipeRow), then it goes. */
-const GO_BURST_MS = 1800;
-const LIKE_POP_MS = 900;
+import { burstAt, injectRewards } from '../rewards';
 
 /**
  * The night picked in the list, beside it on a desktop (Serate v2, docs/serate-v2.md, phase 4): its card
- * (NightCard) as tall as the screen, warm once gone to. Saying Ci vado here, the reward comes out of the
- * button, here and nowhere else; another night picked meanwhile ends it, and coming back doesn't play it
- * again.
+ * (NightCard) as tall as the screen, warm once gone to. Saying Ci vado, Mi piace or
+ * «Cerco partner» here, its reward comes out of the button, here and nowhere else; another night picked
+ * meanwhile ends it, and coming back doesn't play it again.
  */
 @Component({
   selector: 'app-night-panel',
@@ -26,30 +24,29 @@ const LIKE_POP_MS = 900;
     <article class="relative flex min-h-0 flex-col rounded-(--card-r) border p-4 shadow-(--ev-shadow)"
       [class]="going() ? 'border-(--ev-go-edge)' : 'border-(--ev-edge)'"
       [style.background]="going() ? 'var(--go-wash) border-box' : 'var(--ev-surface)'">
-      @if (goBurst()) {
-      <app-go-burst part="back" [kind]="kind()" />
+      @for (burst of rewards.running(); track burst.kind) {
+      <app-go-burst part="back" [kind]="burst.kind" [at]="burst.at" />
       }
       <app-night-card class="relative" mode="panel" [event]="night" [now]="now()" [going]="going()"
-        [liked]="liked()" [partner]="partner" [celebrate]="goBurst()" [moves]="moves()" [likePop]="likePop()"
-        (goingToggled)="toggleGoing($event)" (likeToggled)="toggleLike()" (peopleRequested)="peopleRequested.emit()"
-        (inviteRequested)="inviteRequested.emit()" />
-      @if (goBurst()) {
+        [liked]="liked()" [partner]="partner" [fresh]="fresh" [celebrate]="rewards.go.on()" [moves]="moves()"
+        [likePop]="rewards.like.on()" [partnerPop]="rewards.partner.on()"
+        (goingToggled)="toggleGoing($event)" (likeToggled)="toggleLike($event)" (partnerTurnedOn)="cheerPartner($event)" (peopleRequested)="peopleRequested.emit()"
+        (inviteRequested)="inviteRequested.emit()" (shareRequested)="shareRequested.emit()" />
+      @if (rewards.go.on()) {
       <app-go-burst part="front" [kind]="kind()" />
       }
     </article>
-    @if (goBurst()) {
-    <app-go-burst part="out" [kind]="kind()" [signs]="false" />
+    @for (burst of rewards.running(); track burst.kind) {
+    <app-go-burst part="out" [kind]="burst.kind" [at]="burst.at" />
     }
   `,
   // Its reward's colours and a special night's are app-night-panel's in styles.css, as a row's.
   host: {
     class: 'relative flex min-h-0 flex-col',
-    '[class.z-6]': 'goBurst()',
+    '[class.z-6]': 'rewards.running().length > 0',
     '[attr.data-kind]': 'special()?.type',
     '[style]': 'special()?.style',
     '[style.--card-r]': "'1.5rem'",
-    '[style.--burst-x]': 'burstAt()?.x',
-    '[style.--burst-y]': 'burstAt()?.y',
   },
 })
 export class NightPanel {
@@ -64,6 +61,7 @@ export class NightPanel {
   readonly likeToggled = output<void>();
   readonly peopleRequested = output<void>();
   readonly inviteRequested = output<void>();
+  readonly shareRequested = output<void>();
 
   private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
@@ -73,33 +71,17 @@ export class NightPanel {
     this.nightId,
     computed(() => this.socialEnabled && this.going()),
   );
+  protected readonly fresh = injectFreshMarks(this.nightId, this.partner.on);
   protected readonly special = computed(() => specialNightBadge(this.event()));
   protected readonly kind = computed((): GoBurstKind => this.special()?.type ?? 'REGULAR');
-  protected readonly goBurst = signal(false);
-  protected readonly likePop = signal(false);
-  protected readonly burstAt = signal<{ x: string; y: string } | null>(null);
-
-  private wantGoBurst = false;
-  private wantLikePop = false;
-  private readonly timers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
+  protected readonly rewards = injectRewards({
+    kind: this.kind,
+    going: this.going,
+    liked: this.liked,
+    partnerShown: this.fresh.partnerShown,
+  });
 
   constructor() {
-    effect(() => {
-      const going = this.going();
-      untracked(() => {
-        if (going && this.wantGoBurst) this.run(this.goBurst, GO_BURST_MS);
-        else if (!going) this.end(this.goBurst);
-        this.wantGoBurst = false;
-      });
-    });
-    effect(() => {
-      const liked = this.liked();
-      untracked(() => {
-        if (liked && this.wantLikePop) this.run(this.likePop, LIKE_POP_MS);
-        else if (!liked) this.end(this.likePop);
-        this.wantLikePop = false;
-      });
-    });
     // Another night picked: whatever this one was celebrating is over, and isn't played again on coming back.
     // The new one comes in rather than at once: its card fades up in place ("Riduci movimento": at once).
     const injector = inject(Injector);
@@ -107,9 +89,8 @@ export class NightPanel {
     effect(() => {
       const id = this.nightId();
       untracked(() => {
-        this.end(this.goBurst);
-        this.end(this.likePop);
-        this.wantGoBurst = this.wantLikePop = false;
+        this.rewards.end();
+        this.fresh.clear();
         const changed = shown !== null && shown !== id;
         shown = id;
         if (!changed || reducedMotion()) return;
@@ -123,36 +104,24 @@ export class NightPanel {
         );
       });
     });
-    inject(DestroyRef).onDestroy(() => this.timers.forEach((timer) => clearTimeout(timer)));
   }
 
   protected toggleGoing(from: Element): void {
-    this.wantGoBurst = !this.going();
-    const card = this.host.querySelector('article');
-    if (card) {
-      const box = card.getBoundingClientRect();
-      const at = from.getBoundingClientRect();
-      this.burstAt.set({
-        x: `${Math.round(at.left + at.width / 2 - box.left)}px`,
-        y: `${Math.round(at.top + at.height / 2 - box.top)}px`,
-      });
-    }
+    this.rewards.go.ask(this.aim(from));
     this.goingToggled.emit();
   }
 
-  protected toggleLike(): void {
-    this.wantLikePop = !this.liked();
+  protected toggleLike(from: Element): void {
+    this.rewards.like.ask(this.aim(from));
     this.likeToggled.emit();
   }
 
-  private run(on: WritableSignal<boolean>, ms: number): void {
-    on.set(true);
-    clearTimeout(this.timers.get(on));
-    this.timers.set(on, setTimeout(() => on.set(false), ms));
+  /** «Cerco partner» turned on: its reward comes with its mark, once its sheet is gone. */
+  protected cheerPartner(from: Element): void {
+    this.rewards.partner.ask(this.aim(from));
   }
 
-  private end(on: WritableSignal<boolean>): void {
-    clearTimeout(this.timers.get(on));
-    on.set(false);
+  private aim(from: Element) {
+    return burstAt(this.host.querySelector('article'), from);
   }
 }

@@ -74,7 +74,7 @@ describe('EventEngagementService', () => {
     request.error(new Error('no'));
     expect(changes).toEqual([
       { eventId: 'e1', field: 'goingCount', delta: 1 },
-      { eventId: 'e1', field: 'goingCount', delta: -1 },
+      { eventId: 'e1', field: 'goingCount', delta: -1, undone: true },
     ]);
   });
 

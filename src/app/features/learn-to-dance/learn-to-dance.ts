@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { LessonCouple } from './couple/lesson-couple';
 import { LessonDance } from './dance/lesson-dance';
@@ -116,7 +117,6 @@ export class LearnToDance {
   }
 
   protected scrollTo(id: string): void {
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.document.getElementById(id)?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    this.document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 }

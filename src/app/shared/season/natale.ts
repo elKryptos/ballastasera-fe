@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, ElementRef, PLATFORM_ID, computed, effect, inject, input } from '@angular/core';
 import { SeasonService } from '../../core/services/season.service';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 
 /* Natale's pieces, added only while SeasonService says it's Natale: the snow (the page, the top bar
 and the rail, one component), the lights (on phones over Serate, Lista and the home, on desktop under the rail's logo)
@@ -139,7 +140,7 @@ export function injectNataleLed(): void {
   if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
   const season = inject(SeasonService);
   const host: HTMLElement = inject(ElementRef).nativeElement;
-  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lessMotion = reducedMotion();
   const marks = () => host.querySelectorAll('.brand-mark');
   effect((onCleanup) => {
     if (lessMotion || !season.natale() || !season.snowing()) return;

@@ -65,7 +65,7 @@
         <ng-icon name="lucideArrowLeft" class="size-5" />
         <span class="hidden @5xl:inline">Indietro</span>
       </button>
-      <button type="button" (click)="share(event)" aria-label="Condividi"
+      <button type="button" (click)="share(event)" aria-label="Condividi" [attr.aria-haspopup]="cancelled() ? null : 'dialog'"
         class="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-(--ev-glass-edge) bg-(--ev-glass) text-(--ev-glass-text) shadow-(--ev-float-shadow) backdrop-blur-md">
         <ng-icon [name]="copied() === 'link' ? 'lucideCheck' : 'lucideShare2'" class="size-5" />
       </button>
@@ -232,7 +232,7 @@
       </section>
       </div>
 
-      <!-- With friends (social): who of them goes, and once going "Cerco qualcuno" and "Invita a ballare". -->
+      <!-- With friends (social): who of them goes, and once going "Cerco partner" and "Invita a ballare". -->
       @if (socialEnabled && !cancelled()) {
       <app-night-social [eventId]="event.id" [eventTitle]="event.title" [endAt]="endsAt()" [going]="going()"
         [now]="now()" />
@@ -414,6 +414,10 @@
         (click)="toggleFlyerZoom(); $event.stopPropagation()" />
     </div>
   </div>
+  }
+
+  @if (sharedNight(); as night) {
+  <app-night-share [(open)]="shareOpen" [night]="night" [going]="going()" />
   }
 
   @if (dancerProfileEnabled) {

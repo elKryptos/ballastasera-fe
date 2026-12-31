@@ -1,0 +1,68 @@
+/* The 1080×1920 card, shown small: as tall as the sheet allows. */
+.card {
+  display: block;
+  width: auto;
+  height: min(26rem, 52dvh);
+  aspect-ratio: 9 / 16;
+  align-self: center;
+  border: 1px solid var(--ev-edge);
+  border-radius: 1.25rem;
+  background: #0f0d0e;
+}
+
+/* While its flyer comes in. */
+.drawing {
+  animation: card-drawing 1.2s ease-in-out infinite;
+}
+
+@keyframes card-drawing {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1.5rem;
+  border-top: 1px solid var(--ev-edge);
+}
+
+.primary,
+.secondary {
+  display: flex;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-rose);
+  color: var(--ev-on-rose);
+}
+
+.primary:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.secondary {
+  flex: 1 1 0;
+  border: 1px solid var(--ev-edge);
+  background: transparent;
+  color: var(--ev-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing {
+    animation: none;
+  }
+}

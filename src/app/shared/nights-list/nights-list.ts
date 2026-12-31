@@ -19,6 +19,7 @@ import {
   compareByLiveThenStart,
   dateRangeFromSlug,
   eventNight,
+  groupByNight,
   isHalloweenEvent,
   listedNight,
   matchesEventFilters,
@@ -153,19 +154,10 @@ export class NightsList {
           Number(isHalloweenEvent(b.event)) - Number(isHalloweenEvent(a.event)) || sorted(a, b)
       : sorted;
     const range = this.range();
-    const byNight = new Map<number, NightsListItem[]>();
-    for (const item of this.items()) {
-      // Under the first of its nights the days picked take in: a congress on since yesterday is under Domani's.
-      const night = listedNight(item.event, range, now) ?? eventNight(item.event, now);
-      const items = byNight.get(night);
-      if (items) items.push(item);
-      else byNight.set(night, [item]);
-    }
-    return Array.from(byNight, ([night, items]) => ({
-      night,
-      heading: nightHeading(night, now),
-      items: items.sort(compare),
-    })).sort((a, b) => a.night - b.night);
+    // Under the first of its nights the days picked take in: a congress on since yesterday is under Domani's.
+    return groupByNight(this.items(), ({ event }) => listedNight(event, range, now) ?? eventNight(event, now)).map(
+      ({ night, items }) => ({ night, heading: nightHeading(night, now), items: items.sort(compare) }),
+    );
   });
 
   /** "Mostra N serate" in the filters dialog. */

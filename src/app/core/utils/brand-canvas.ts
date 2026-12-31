@@ -54,3 +54,15 @@ export function drawWordmark(ctx: Ctx, x: number, y: number, size: number, color
   ctx.fillText('stasera', x + balla, y);
   return balla + ctx.measureText('stasera').width;
 }
+
+/** The mark and the wordmark, `size` px, centred on `center`, the wordmark's baseline at y. */
+export function drawLockup(ctx: Ctx, center: number, y: number, size: number, colors: { text: string; accent: string; bars: string }): void {
+  const markHeight = (size * 128) / 92;
+  const markWidth = (markHeight * MARK_WIDTH) / MARK_HEIGHT;
+  const gap = (size * 24) / 92;
+  ctx.font = `800 ${size}px ${DISPLAY_FONT}`;
+  const textWidth = ctx.measureText('ballastasera').width;
+  const left = center - (markWidth + gap + textWidth) / 2;
+  drawMark(ctx, left, y - markHeight + (size * 18) / 92, markHeight, { pin: colors.accent, bars: colors.bars });
+  drawWordmark(ctx, left + markWidth + gap, y, size, colors);
+}

@@ -36,7 +36,7 @@ describe('ProposedVenues', () => {
 
   beforeEach(() => cancelProposal.mockReset());
 
-  // jsdom's <dialog> has no showModal: the open attribute is enough here (as in going-chips.spec).
+  // jsdom's <dialog> has no showModal: the open attribute is enough here (as in night-card.spec).
   const { showModal, close } = HTMLDialogElement.prototype;
   beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {

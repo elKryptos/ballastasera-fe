@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
 import { EntryMode } from '../../../../core/models/event.model';
+import { reducedMotion } from '../../../../core/utils/reduced-motion';
 import { EventEditorFormStore } from '../event-editor-form.store';
 
 const ENTRY_CHOICES: Choice<EntryMode>[] = [
@@ -36,8 +37,7 @@ export class EntrySection {
         const input = this.price()?.nativeElement;
         if (!input) return;
         input.focus({ preventScroll: true });
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        input.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        input.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
       },
       { injector: this.injector },
     );

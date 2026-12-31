@@ -27,6 +27,8 @@ import { SidebarPushDirective } from '../../shared/directives/sidebar-push.direc
 import { LinkedText } from '../../shared/linked-text/linked-text';
 import { EventPrice } from '../../shared/event-price/event-price';
 import { MapPreview } from '../../shared/map-preview/map-preview';
+import { NightShare } from '../../shared/night-share/night-share';
+import { SharedNight } from '../../shared/night-share/night-story';
 import { EventPinIcon, VenuePinIcon } from '../../shared/event-filters/pin-icons';
 import { SubmitterCredit } from '../../shared/submitter-credit/submitter-credit';
 import { AttendeesSheet, reopenAttendees } from '../../shared/attendees-sheet/attendees-sheet';
@@ -95,6 +97,7 @@ const CROWD_FACES = 3;
     NgIcon,
     NgTemplateOutlet,
     MapPreview,
+    NightShare,
     EventPinIcon,
     VenuePinIcon,
     LinkedText,
@@ -156,7 +159,7 @@ export class EventDetails {
 
   /** "Chi ci va" as a whole list, and from it each person's profile (AttendeesSheet). */
   protected readonly dancerProfileEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
-  /** Friends going, "Cerco qualcuno" and "Invita a ballare" (NightSocial). */
+  /** Friends going, "Cerco partner" and "Invita a ballare" (NightSocial). */
   protected readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
   protected readonly attendeesOpen = signal(false);
   private readonly engagement = inject(EventEngagementService);
@@ -175,7 +178,10 @@ export class EventDetails {
    * it, so a liked heart is filled through an arbitrary variant on the inner
    * svg. Its colour follows the button's. */
   protected readonly heartIconClass = computed(() => (this.liked() ? '[&_svg]:fill-current' : ''));
-  /** Share (the native sheet, or copying the link) and "Copia indirizzo";
+  /** «Condividi»: the night's card for the stories and its link (NightShare); null until it's first wanted. */
+  protected readonly sharedNight = signal<SharedNight | null>(null);
+  protected readonly shareOpen = signal(false);
+  /** A cancelled night's link (the native sheet, or copying it) and "Copia indirizzo";
    * copied() names the button that should say "Copiato" for a moment. */
   private readonly pageShare = injectPageShare<'address'>();
   protected readonly copied = this.pageShare.copied;
@@ -435,8 +441,14 @@ export class EventDetails {
     this.venueAboutExpanded.update((expanded) => !expanded);
   }
 
-  protected share(event: EventDetailDto): Promise<void> {
-    return this.pageShare.share(event.title);
+  /** Its card for the stories and its link; just the link of a cancelled one, which isn't to be advertised. */
+  protected share(event: EventDetailDto): void {
+    if (this.cancelled()) {
+      void this.pageShare.share(event.title);
+      return;
+    }
+    this.sharedNight.set({ ...event, venueName: event.venue?.name ?? null });
+    this.shareOpen.set(true);
   }
 
   protected copyAddress(event: EventDetailDto): Promise<boolean> {

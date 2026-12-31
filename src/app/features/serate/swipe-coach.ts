@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 import { SWIPE_LEARNED_KEY, readStored, writeStored } from '../../core/utils/swipe-hints';
 
 /** How many times the first row has slid by itself: at most PEEK_MAX visits. */
@@ -27,7 +28,7 @@ const TAP_START_MS = 700;
  * on a visit, right then left, at most three visits; and a pill says it ("Scorri → Ci vado · ← Mi piace
  * · Tieni premuto: altro"), which slides it again when tapped — both until the visitor has done it
  * once. Remembered in localStorage. With "Riduci movimento" only the pill: nothing moves by itself.
- * Provided by the Serate page.
+ * Provided by the page: Serate's and Capodanno's.
  */
 @Injectable()
 export class SwipeCoach {
@@ -56,7 +57,7 @@ export class SwipeCoach {
 
   /** The pill was tapped: again. */
   play(startMs = TAP_START_MS): void {
-    if (!this.isBrowser || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!this.isBrowser || reducedMotion()) return;
     this.timers.forEach(clearTimeout);
     this.timers = PEEK_STEPS.map(([ms, px]) => setTimeout(() => this.peek.set(px), startMs + ms));
   }

@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input, numberAttribute } from '@angular/core';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 
 /**
  * The lesson's entrance: whatever starts below the fold rises in once it's
@@ -25,7 +26,7 @@ export class Reveal {
         el.classList.add('is-revealed');
         return;
       }
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const calm = reducedMotion();
       let seen = false;
       let hidden = false;
 

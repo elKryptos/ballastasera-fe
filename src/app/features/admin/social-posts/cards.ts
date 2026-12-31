@@ -7,6 +7,15 @@
  * one purple square after another. */
 
 import { BODY_FONT, DISPLAY_FONT, MARK_HEIGHT, MARK_WIDTH, drawMark, drawWordmark } from '../../../core/utils/brand-canvas';
+import {
+  clipped,
+  drawCovering,
+  drawFlyerBackdrop,
+  fitSize,
+  fitted,
+  sourceSize,
+  wrapped,
+} from '../../../core/utils/story-canvas';
 
 /** A post's picture (4:5, the tallest a carousel shows whole) or a story's. */
 export type Format = 'post' | 'story';
@@ -246,46 +255,10 @@ export function drawCard(ctx: Ctx, format: Format, card: Card, index: number, to
   }
 }
 
-/** The brand's night sky, or, with a flyer, that flyer blown up past the
- * frame, blurred and under a dark veil: the card takes its colours, and the
- * words on it read as on the plain one. */
+/** The flyer blurred (drawFlyerBackdrop), or, without one, the brand's night sky. */
 function drawBackdrop(ctx: Ctx, frame: Frame, flyer: CanvasImageSource | null): void {
-  const { width, height } = frame;
-  const size = flyer ? sourceSize(flyer) : null;
-  if (!flyer || !size) {
-    drawSky(ctx, frame);
-    return;
-  }
-  ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, width, height);
-  // Blurred by shrinking it to a few pixels and blowing it back up, which
-  // every browser does; a canvas's own filter, where there is one, smooths
-  // the seams the enlargement leaves. Past the frame on every side, so the
-  // blur doesn't fade its edges.
-  const tiny = ctx.canvas.ownerDocument.createElement('canvas');
-  tiny.width = BLUR_PIXELS;
-  tiny.height = Math.round((BLUR_PIXELS * height) / width);
-  const tinyCtx = tiny.getContext('2d');
-  if (tinyCtx) {
-    drawCovering(tinyCtx, flyer, size, 0, 0, tiny.width, tiny.height);
-    const bleed = 120;
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.filter = 'blur(24px) saturate(1.3)';
-    ctx.drawImage(tiny, -bleed, -bleed, width + 2 * bleed, height + 2 * bleed);
-    ctx.restore();
-  }
-  const veil = ctx.createLinearGradient(0, 0, 0, height);
-  veil.addColorStop(0, 'rgba(26, 14, 46, 0.66)');
-  veil.addColorStop(0.45, 'rgba(26, 14, 46, 0.58)');
-  veil.addColorStop(1, 'rgba(26, 14, 46, 0.92)');
-  ctx.fillStyle = veil;
-  ctx.fillRect(0, 0, width, height);
+  if (!flyer || !drawFlyerBackdrop(ctx, frame, flyer)) drawSky(ctx, frame);
 }
-
-/** How many pixels across a flyer is shrunk to, to blur it. */
-const BLUR_PIXELS = 24;
 
 function drawSky(ctx: Ctx, { width, height }: Frame): void {
   const sky = ctx.createLinearGradient(0, 0, 0, height);
@@ -411,23 +384,6 @@ function layOut(ctx: Ctx, blocks: Block[], width: number, scale: number) {
     return { block, font, size, lines, lineHeight, gap };
   });
   return { blocks: laid, height };
-}
-
-/** `text` in lines no wider than `maxWidth`, in the context's current font. */
-function wrapped(ctx: Ctx, text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
-  let line = '';
-  for (const word of text.split(/\s+/)) {
-    const longer = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(longer).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = longer;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
 }
 
 // --- A night's card: its heading, then a row per event.
@@ -560,22 +516,6 @@ function drawThumb(
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, radius);
   ctx.stroke();
-}
-
-/** `source` as CSS's object-fit: cover: filling the box, what spills
- * cropped, centred. */
-function drawCovering(
-  ctx: Ctx,
-  source: CanvasImageSource,
-  size: { width: number; height: number },
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-): void {
-  const zoom = Math.max(width / size.width, height / size.height);
-  const drawn = { width: size.width * zoom, height: size.height * zoom };
-  ctx.drawImage(source, x + (width - drawn.width) / 2, y + (height - drawn.height) / 2, drawn.width, drawn.height);
 }
 
 /** Up to three flyers fanned out under the wordmark, the first upright in
@@ -760,30 +700,4 @@ function drawEvent(ctx: Ctx, frame: Frame, card: Extract<Card, { kind: 'event' }
   for (const style of card.styles) {
     tagX += drawTag(ctx, style, tagX, y + 16 * k, tagSize, TAG, BONE) + 14 * k;
   }
-}
-
-function sourceSize(source: CanvasImageSource): { width: number; height: number } | null {
-  const { width, height } = source as { width?: unknown; height?: unknown };
-  return typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0 ? { width, height } : null;
-}
-
-/** `size`, or as much smaller as it takes for `text` to fit on one line. */
-function fitSize(ctx: Ctx, text: string, weight: number, size: number, maxWidth: number, family: string): number {
-  ctx.font = `${weight} ${size}px ${family}`;
-  const width = ctx.measureText(text).width;
-  return width <= maxWidth ? size : Math.floor((size * maxWidth) / width);
-}
-
-/** The font that does it. */
-function fitted(ctx: Ctx, text: string, weight: number, size: number, maxWidth: number, family: string): string {
-  return `${weight} ${fitSize(ctx, text, weight, size, maxWidth, family)}px ${family}`;
-}
-
-/** `text` cut short with an ellipsis where it's wider than `maxWidth`, in
- * the context's current font. */
-function clipped(ctx: Ctx, text: string, maxWidth: number): string {
-  if (ctx.measureText(text).width <= maxWidth) return text;
-  let end = text.length;
-  while (end > 1 && ctx.measureText(`${text.slice(0, end).trimEnd()}…`).width > maxWidth) end--;
-  return `${text.slice(0, end).trimEnd()}…`;
 }

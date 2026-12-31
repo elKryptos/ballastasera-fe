@@ -13,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { onNextFrame } from '../../../core/utils/next-frame';
 import { reducedMotion } from '../../../core/utils/reduced-motion';
 
 /** One day of the strip: its night (nightOf), what it shows and what it says to a screen reader. */
@@ -89,7 +90,7 @@ export class DayStrip {
       this.active();
       this.days();
       this.paged();
-      untracked(() => afterNextRenderOnce(() => this.placePill()));
+      untracked(() => onNextFrame(() => this.placePill()));
     });
     // The day being looked at stays in view: a phone keeps two days before it, a desktop turns to its week.
     // Once for each day (or layout): the list's clock ticking anew mustn't undo an arrow or a drag.
@@ -101,7 +102,7 @@ export class DayStrip {
       const key = `${active}:${paged}`;
       if (!known || key === brought) return;
       brought = key;
-      untracked(() => afterNextRenderOnce(() => this.bring(active, paged)));
+      untracked(() => onNextFrame(() => this.bring(active, paged)));
     });
     afterNextRender(() => {
       const row = this.row().nativeElement;
@@ -207,9 +208,4 @@ export class DayStrip {
 /** Where a day starts in the strip's scrolled content. */
 function leftIn(row: HTMLElement, day: HTMLElement): number {
   return day.offsetParent === row ? day.offsetLeft : day.offsetLeft - row.offsetLeft;
-}
-
-/** Once the strip is laid out: in a test or on the server there's nothing to scroll. */
-function afterNextRenderOnce(run: () => void): void {
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
 }

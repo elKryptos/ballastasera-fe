@@ -1,10 +1,8 @@
-/* Where each part sits in a Serate row (SwipeRow). Their centre is the ✓ on the flyer (--cx, --cy):
-55×73 px into the card's padding box (the flyer at 8 px, 52×70, the mark 22 px hanging 6 px out of
-its corner), a pixel more each way from the row. Or where its caller says (--burst-x, --burst-y): the
-button pressed, in Serate v2. Decorative: taps go through. */
+/* Its centre (--cx, --cy) is where its caller says, in the card (GoBurst.at): the button pressed or, from a
+slide, the mark on the flyer; without it, about the ✓ on a phone's row. Decorative: taps go through. */
 :host {
-  --cx: var(--burst-x, 55px);
-  --cy: var(--burst-y, 73px);
+  --cx: var(--burst-x, 68px);
+  --cy: var(--burst-y, 90px);
   position: absolute;
   pointer-events: none;
 }
@@ -29,8 +27,17 @@ gold and rose, a special night's own. */
   --flash: color-mix(in srgb, var(--go-from) 55%, transparent), color-mix(in srgb, var(--go-to) 18%, transparent);
   --wave: var(--go-from);
   --wave-2: var(--go-to);
-  --stamp: color-mix(in srgb, var(--go-from) 20%, #fff), var(--go-from), var(--go-to);
-  --stamp-glow: color-mix(in srgb, var(--go-to) 55%, transparent);
+}
+
+/* Mi piace's and «Cerco partner»'s in their own, a special night's too. */
+:host([data-kind='LIKE']) {
+  --go-from: #ff8fab;
+  --go-to: var(--ev-like-on);
+}
+
+:host([data-kind='PARTNER']) {
+  --go-from: var(--color-mint);
+  --go-to: var(--ev-partner);
 }
 
 .fx-flash {
@@ -220,35 +227,6 @@ at the lamp, soft at the edges (the mask), fading down the row. */
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 5px currentColor);
 }
 
-.fx-stamp {
-  position: absolute;
-  top: 18px;
-  right: 58px;
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  background: linear-gradient(var(--stamp));
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 3px 0 rgba(27, 24, 25, 0.85)) drop-shadow(0 0 14px var(--stamp-glow));
-  transform-origin: 50% 60%;
-  animation: go-stamp 1.25s 0.05s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-.fx-plus {
-  position: absolute;
-  top: 22px;
-  right: 6px;
-  font-size: 0.8125rem;
-  font-weight: 800;
-  color: var(--go-gold);
-  animation: go-plus 1s 0.1s ease-out both;
-}
-
 @keyframes go-flash {
   to {
     opacity: 0;
@@ -425,49 +403,6 @@ at the lamp, soft at the edges (the mask), fading down the row. */
   100% {
     opacity: 0;
     transform: translate(var(--fly), 0) scale(0.9);
-  }
-}
-
-@keyframes go-stamp {
-  0% {
-    opacity: 0;
-    transform: translateY(0) scale(2.6) rotate(-10deg);
-  }
-  12% {
-    opacity: 1;
-    transform: translateY(0) scale(0.9) rotate(-6deg);
-  }
-  20% {
-    transform: translateY(0) scale(1.06) rotate(-6deg);
-  }
-  28%,
-  72% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(-6deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-16px) scale(1.05) rotate(-6deg);
-  }
-}
-
-@keyframes go-plus {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6);
-  }
-  20% {
-    opacity: 1;
-    transform: translateY(0) scale(1.2);
-  }
-  40%,
-  75% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-20px) scale(1);
   }
 }
 

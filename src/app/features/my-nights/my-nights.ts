@@ -3,6 +3,7 @@ import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
+import { HEART_PATH } from '../../core/config/icons';
 import { EventCardDto } from '../../core/models/event.model';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
 import { MyNightsKind, UserActivityService } from '../../core/services/user-activity.service';
@@ -66,6 +67,7 @@ export class MyNights {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
+  protected readonly heart = HEART_PATH;
   protected readonly tab = signal<MyNightsKind>('going');
   protected readonly pastOpen = signal(false);
   protected readonly now = signal(Date.now());

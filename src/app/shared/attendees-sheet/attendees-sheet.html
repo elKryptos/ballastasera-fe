@@ -61,7 +61,7 @@
     @if (rows().length) {
     <!-- What the green dot means, once someone has it (canvas, «Serate · Cerco qualcuno, spiegato»). -->
     @if (anyLooking()) {
-    <p class="legend"><span class="legend-dot" aria-hidden="true"></span>Il pallino verde: cerca qualcuno con cui ballare</p>
+    <p class="legend"><span class="legend-dot" aria-hidden="true"></span>Il pallino verde: cerca un partner di ballo</p>
     }
     <ul class="people">
       @for (row of rows(); track row.attendee.userId) {
@@ -75,7 +75,7 @@
             } @else {
             <span class="face face-initial" [style.color]="row.tone.fg" aria-hidden="true">{{ row.initial }}</span>
             }
-            <!-- "Cerco qualcuno con cui ballare" at this night (social). -->
+            <!-- "Cerco un partner di ballo" at this night (social). -->
             @if (row.attendee.lookingForPartner) {
             <span class="partner-dot" aria-hidden="true"></span>
             }
@@ -91,7 +91,7 @@
             </span>
             <!-- Who's looking says so in words too, in place of the handle. -->
             @if (row.attendee.lookingForPartner) {
-            <span class="person-hint partner-hint">{{ row.isMe ? 'cerchi' : 'cerca' }} qualcuno con cui ballare</span>
+            <span class="person-hint partner-hint">{{ row.isMe ? 'cerchi' : 'cerca' }} un partner di ballo</span>
             } @else if (row.handle; as handle) {
             <span class="person-hint">
               <svg viewBox="0 0 24 24" class="hint-icon" fill="none" stroke="currentColor" stroke-width="2"

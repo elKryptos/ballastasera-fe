@@ -1,28 +1,23 @@
-import { Component, DestroyRef, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, DestroyRef, ElementRef, PLATFORM_ID, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { map, switchMap, tap } from 'rxjs';
-import { FEATURE_FLAGS } from '../../core/config/feature-flags';
 import { EventCardDto } from '../../core/models/event.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CitiesService } from '../../core/services/cities.service';
 import { CityEventsService } from '../../core/services/city-events.service';
 import { EventEngagementService } from '../../core/services/event-engagement.service';
-import { EventsService } from '../../core/services/events.service';
-import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { SeoService } from '../../core/services/seo.service';
-import { ToastService } from '../../core/services/toast.service';
-import { capitalize, nightDate, nightOf, nightOn } from '../../core/utils/event-filters';
-import { nightPlace } from '../../core/utils/event-format';
+import { NightTitle, groupByNight, nightOf, nightOn, nightTitle } from '../../core/utils/event-filters';
 import { nightsStructuredData } from '../../core/utils/event-structured-data';
-import { friendsWho } from '../../core/utils/profile-view';
-import { AttendeesSheet } from '../../shared/attendees-sheet/attendees-sheet';
-import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
-import { InviteSheet } from '../event-details/invite-sheet/invite-sheet';
-import { NightActions } from '../serate/night-actions/night-actions';
-import { NightSignIn, resumePendingNight } from '../serate/pending-night';
+import { DayTitle } from '../serate/day-title';
+import { NightPanel } from '../serate/night-panel/night-panel';
+import { NightRows } from '../serate/night-rows';
+import { NightSheets } from '../serate/night-sheets/night-sheets';
+import { RowsPlaceholder } from '../serate/rows-placeholder';
 import { SwipeCoach } from '../serate/swipe-coach';
+import { SwipePill } from '../serate/swipe-pill';
 import { SwipeRow } from '../serate/swipe-row/swipe-row';
 
 /** The page's path: the words people search for, with no year, so it's the same page every
@@ -31,12 +26,10 @@ export const HOLIDAYS_PATH = 'capodanno-latino-milano';
 
 /** The rows' clock: their LIVE badge and "dalle 22:00" move on by themselves. */
 const CLOCK_TICK_MS = 60_000;
-/** Names in the "Ci vanno anche…" toast, before "e altri N". */
-const TOAST_FRIENDS = 2;
 
 interface HolidayNight {
   night: number;
-  heading: string;
+  title: NightTitle;
   events: EventCardDto[];
 }
 
@@ -60,15 +53,15 @@ function holidaySeason(now: number): { year: number; newYearsEve: number; first:
  * milano" is the year's biggest search for these nights, and the home's own words are about any
  * night. Rendered on the server (app.routes.server.ts), so a crawler gets the nights themselves.
  *
- * The nights are the Serate tab's rows (SwipeRow), with all they do there: slide right for Ci vado
- * and its reward, left for Mi piace, hold for the quick actions, tap to open the night — and how to
- * do it taught the same way (SwipeCoach). Signed out, the sign-in keeps what was tried for after it.
+ * The nights are the Serate tab's (NightRows, SwipeRow, NightPanel), with all they do there: rows that open on
+ * a phone, the night picked beside them on a desktop, the slide, the hold, the rewards and the sheets — and how
+ * to do it taught the same way (SwipeCoach). Signed out, the sign-in keeps what was tried for after it.
  */
 @Component({
   selector: 'app-holidays',
-  imports: [RouterLink, SidebarPushDirective, SwipeRow, AuthModal, NightActions, AttendeesSheet, InviteSheet],
+  imports: [DayTitle, NgTemplateOutlet, NightPanel, NightSheets, RouterLink, RowsPlaceholder, SidebarPushDirective, SwipePill, SwipeRow],
   templateUrl: './holidays.html',
-  providers: [SwipeCoach],
+  providers: [SwipeCoach, NightRows],
   // overflow-clip: a row's Ci vado reward flies out of it, past the page's edges (see Serate).
   host: { class: 'block min-h-dvh overflow-clip bg-ground text-(--ev-text)' },
 })
@@ -76,11 +69,10 @@ export class Holidays {
   private readonly seo = inject(SeoService);
   private readonly cityEvents = inject(CityEventsService);
   private readonly engagement = inject(EventEngagementService);
-  private readonly eventsService = inject(EventsService);
-  private readonly toasts = inject(ToastService);
-  private readonly socialEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.social);
-  protected readonly showsPeople = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.dancerProfile);
   protected readonly coach = inject(SwipeCoach);
+  /** Its rows: which is open or picked, what they do and the sheets they open. */
+  protected readonly rows = inject(NightRows);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   private readonly season = holidaySeason(Date.now());
   protected readonly year = this.season.year;
@@ -100,21 +92,24 @@ export class Holidays {
     (this.events() ?? []).filter((event) => nightOf(Date.parse(event.startAt)) === this.season.newYearsEve),
   );
 
+  protected readonly newYearsEveTitle = computed<NightTitle>(() => ({
+    ...nightTitle(this.season.newYearsEve, this.now()),
+    name: 'La notte del 31 dicembre',
+    date: '',
+  }));
+
   /** The other nights of the holidays, night by night. */
   protected readonly otherNights = computed<HolidayNight[]>(() => {
-    const byNight = new Map<number, EventCardDto[]>();
-    for (const event of this.events() ?? []) {
-      const night = nightOf(Date.parse(event.startAt));
-      if (night === this.season.newYearsEve || night < this.season.first || night > this.season.last) continue;
-      byNight.set(night, [...(byNight.get(night) ?? []), event]);
-    }
-    return [...byNight.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([night, events]) => ({ night, heading: capitalize(nightDate(night, 'long')), events }));
+    const now = this.now();
+    const { newYearsEve, first, last } = this.season;
+    return groupByNight(this.events() ?? [], (event) => nightOf(Date.parse(event.startAt)))
+      .filter(({ night }) => night !== newYearsEve && night >= first && night <= last)
+      .map(({ night, items }) => ({ night, title: nightTitle(night, now), events: items }));
   });
 
-  /** The first row of the page, the one the sbirciata slides. */
-  private readonly firstId = computed(() => this.newYearsEve()[0]?.id ?? this.otherNights()[0]?.events[0]?.id ?? null);
+  /** All of them, in the page's order. */
+  protected readonly nights = computed(() => [...this.newYearsEve(), ...this.otherNights().flatMap((group) => group.events)]);
+  protected readonly panelNight = computed(() => this.rows.picked(this.nights()));
 
   /** The 31st is behind us: the page says so and points to tonight's nights instead. */
   protected readonly over = nightOf(Date.now()) > this.season.newYearsEve;
@@ -122,15 +117,6 @@ export class Holidays {
   /** In the browser, once the page is up: the coaching pill reads localStorage, which the server
    * can't, so it shows from here on rather than disagree with the server's markup. */
   protected readonly inBrowser = signal(false);
-
-  protected readonly signIn = new NightSignIn();
-  protected readonly actionsEvent = signal<EventCardDto | null>(null);
-  protected readonly actionsOpen = signal(false);
-  protected readonly inviteEvent = signal<EventCardDto | null>(null);
-  protected readonly inviteOpen = signal(false);
-  protected readonly peopleEvent = signal<EventCardDto | null>(null);
-  protected readonly peopleOpen = signal(false);
-  protected readonly placeOf = nightPlace;
 
   constructor() {
     const year = this.year;
@@ -179,63 +165,17 @@ export class Holidays {
     afterNextRender(() => this.inBrowser.set(true));
 
     // The sbirciata, once the first rows are in and the page is the browser's.
-    const ready = computed(() => this.inBrowser() && this.firstId() !== null);
+    const ready = computed(() => this.inBrowser() && this.nights().length > 0);
     effect(() => {
       if (ready()) untracked(() => this.coach.peekOnVisit());
     });
 
-    // Back from signing in for a row's Ci vado or Mi piace: done now, without sliding it again.
-    resumePendingNight();
+    this.rows.pickUp(this.nights);
+    this.rows.watchWidth(this.main);
   }
 
-  protected isGoing(event: EventCardDto): boolean {
-    return this.engagement.isGoing(event.id);
-  }
-
-  protected isLiked(event: EventCardDto): boolean {
-    return this.engagement.isLiked(event.id);
-  }
-
+  /** The first row of the page is the one the sbirciata slides. */
   protected peekOf(event: EventCardDto): number {
-    return event.id === this.firstId() ? this.coach.peek() : 0;
-  }
-
-  /** Ci vado, or no longer: signed out, the sign-in instead. The row's own reward says it; a toast
-   * only for the friends going too. */
-  protected toggleGoing(event: EventCardDto): void {
-    this.coach.done();
-    if (!this.engagement.toggleGoing(event.id)) {
-      this.signIn.askFor({ kind: 'going', eventId: event.id, title: event.title });
-      return;
-    }
-    if (!this.socialEnabled || !this.engagement.isGoing(event.id)) return;
-    this.eventsService.getFriendsGoing(event.id).subscribe({
-      next: (friends) => {
-        if (friends.length) this.toasts.show(`Ci vanno anche ${friendsWho(friends, TOAST_FRIENDS)}.`);
-      },
-      error: () => undefined,
-    });
-  }
-
-  protected toggleLike(event: EventCardDto): void {
-    this.coach.done();
-    if (!this.engagement.toggleLike(event.id)) this.signIn.askFor({ kind: 'like', eventId: event.id, title: event.title });
-  }
-
-  protected openActions(event: EventCardDto): void {
-    this.coach.done();
-    this.actionsEvent.set(event);
-    this.actionsOpen.set(true);
-  }
-
-  protected openPeople(event: EventCardDto): void {
-    this.actionsOpen.set(false);
-    this.peopleEvent.set(event);
-    this.peopleOpen.set(true);
-  }
-
-  protected openInvite(event: EventCardDto): void {
-    this.inviteEvent.set(event);
-    this.inviteOpen.set(true);
+    return event.id === this.nights()[0]?.id ? this.coach.peek() : 0;
   }
 }

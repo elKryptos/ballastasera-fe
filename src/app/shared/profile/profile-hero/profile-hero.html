@@ -15,7 +15,7 @@
       <app-person-avatar class="avatar" [userId]="view().userId" [name]="view().displayName" [url]="view().avatarUrl"
         loading="eager" />
       @if (lookingForPartner()) {
-      <span class="dot" role="img" aria-label="Cerca qualcuno con cui ballare"></span>
+      <span class="dot" role="img" aria-label="Cerca un partner di ballo"></span>
       }
       <ng-content select="[avatarAction]" />
     </div>

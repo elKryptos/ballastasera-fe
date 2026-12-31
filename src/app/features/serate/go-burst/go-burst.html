@@ -1,45 +1,45 @@
 @switch (part()) {
-@case ('back') {
-<span class="fx-flash"></span>
-@if (kind() === 'REGULAR') {
-<span class="fx-rays"></span>
-}
-@if (kind() === 'CONCERT') {
-@for (bar of eqBars; track $index) {
-<span class="fx-eq" [style]="bar.style"></span>
-}
-<span class="fx-beam fx-beam-left"></span>
-<span class="fx-beam fx-beam-right"></span>
-}
-<span class="fx-wave"></span>
-<span class="fx-wave fx-wave-2"></span>
-@if (kind() === 'CONCERT') {
-<span class="fx-wave fx-wave-3"></span>
-}
-}
+  @case ('back') {
+    <span class="fx-flash"></span>
+    @if (kind() === 'REGULAR') {
+      <span class="fx-rays"></span>
+    }
+    @if (kind() === 'CONCERT') {
+      @for (bar of eqBars; track $index) {
+        <span class="fx-eq" [style]="bar.style"></span>
+      }
+      <span class="fx-beam fx-beam-left"></span>
+      <span class="fx-beam fx-beam-right"></span>
+    }
+    <span class="fx-wave"></span>
+    <span class="fx-wave fx-wave-2"></span>
+    @if (kind() === 'CONCERT') {
+      <span class="fx-wave fx-wave-3"></span>
+    }
+  }
 
-@case ('front') {
-@if (kind() === 'REGULAR') {
-<span class="fx-shine"></span>
-}
-}
+  @case ('front') {
+    @if (kind() === 'REGULAR') {
+      <span class="fx-shine"></span>
+    }
+  }
 
-@case ('out') {
-@for (piece of pieces[kind()] ?? []; track $index) {
-<span class="fx-p" [style]="piece.at"><span [class]="piece.cls" [style]="piece.style"></span></span>
-}
-@if (kind() === 'CONCERT') {
-@for (n of notes; track $index) {
-<span class="fx-p" [style]="n.at">
-  <span class="fx-note" [style]="n.style">
-    <svg viewBox="0 0 10 11" [style]="n.svg"><path [attr.d]="note" fill="currentColor" /></svg>
-  </span>
-</span>
-}
-}
-@if (signs()) {
-<span class="fx-stamp">CI VAI!</span>
-<span class="fx-plus">+1</span>
-}
-}
+  @case ('out') {
+    @for (piece of pieces[kind()] ?? []; track $index) {
+      <span class="fx-p" [style]="piece.at"
+        ><span [class]="piece.cls" [style]="piece.style"></span
+      ></span>
+    }
+    @if (glyphs[kind()]; as glyph) {
+      @for (way of glyph.ways; track $index) {
+        <span class="fx-p" [style]="way.at">
+          <span class="fx-note" [style]="way.style">
+            <svg [attr.viewBox]="glyph.box" [style]="way.svg">
+              <path [attr.d]="glyph.path" fill="currentColor" />
+            </svg>
+          </span>
+        </span>
+      }
+    }
+  }
 }

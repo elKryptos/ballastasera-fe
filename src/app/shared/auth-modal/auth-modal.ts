@@ -14,6 +14,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
+import { reducedMotion } from '../../core/utils/reduced-motion';
 
 type Step = 'form' | 'done';
 
@@ -97,7 +98,7 @@ export class AuthModal {
     this.appleTaps.update((taps) => taps + 1);
 
     const button = this.appleButton()?.nativeElement;
-    if (!button || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!button || reducedMotion()) return;
     button.animate(
       [
         { transform: 'translateX(0)' },

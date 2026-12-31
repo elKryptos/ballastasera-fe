@@ -7,17 +7,17 @@ import { PersonAvatar } from '../../../shared/person-avatar/person-avatar';
 import { Sheet } from '../../../shared/sheet/sheet';
 
 /**
- * "Cerco qualcuno" turned on from a Serate row (canvas, «Serate · Cerco qualcuno, spiegato»): never at
+ * "Cerco partner" turned on from a Serate row (canvas, «Serate · Cerco qualcuno, spiegato»): never at
  * once, always through this, which says what it does — the green dot by the viewer's name in «Chi ci
  * va» and on their profile, shown as they'll be seen, for this night only. With a private profile
  * nobody would see it: it says so and leads to Il tuo account, or turns it on anyway, saved for when
- * the profile is public. Turning it off needs nothing (GoingChips).
+ * the profile is public. Turning it off needs nothing (injectPartnerToggle).
  */
 @Component({
   selector: 'app-partner-confirm',
   imports: [PersonAvatar, RouterLink, Sheet],
   template: `
-    <app-sheet [(open)]="open" title="Cerchi qualcuno con cui ballare?" [subtitle]="subtitle()">
+    <app-sheet [(open)]="open" title="Cerchi un partner di ballo?" [subtitle]="subtitle()">
       <div class="flex flex-col gap-3.5 px-1 pb-1">
         @if (isPrivate()) {
         <div class="flex gap-2.5 rounded-2xl border border-(--ev-price)/35 bg-(--ev-price)/8 p-3">
@@ -44,7 +44,7 @@ import { Sheet } from '../../../shared/sheet/sheet';
             </span>
             <span class="flex min-w-0 flex-col">
               <span class="truncate text-[0.9375rem] font-extrabold">{{ me.displayName }}</span>
-              <span class="text-[0.8125rem] font-bold text-(--ev-partner)">cerca qualcuno con cui ballare</span>
+              <span class="text-[0.8125rem] font-bold text-(--ev-partner)">cerca un partner di ballo</span>
             </span>
           </div>
         </div>
@@ -68,7 +68,7 @@ import { Sheet } from '../../../shared/sheet/sheet';
           </a>
           } @else {
           <button type="button" class="action flex-1 bg-(--ev-partner) text-(--ev-on-partner)" (click)="confirm()">
-            Sì, cerco qualcuno
+            Sì, cerco partner
           </button>
           }
         </div>
@@ -100,7 +100,7 @@ export class PartnerConfirm {
 
   readonly open = model(false);
   readonly event = input.required<EventCardDto>();
-  /** "Sì, cerco qualcuno", or "Accendilo lo stesso" with a private profile. */
+  /** "Sì, cerco partner", or "Accendilo lo stesso" with a private profile. */
   readonly confirmed = output<void>();
 
   protected readonly me = this.auth.currentUser;

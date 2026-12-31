@@ -18,6 +18,7 @@ import { CityEventsService } from '../../../core/services/city-events.service';
 import { EventsService } from '../../../core/services/events.service';
 import { inDateRange } from '../../../core/utils/event-filters';
 import { injectPageShare } from '../../../core/utils/page-share';
+import { loadFlyer } from '../../../core/utils/story-canvas';
 import { SidebarPushDirective } from '../../../shared/directives/sidebar-push.directive';
 import { CARD_FONTS, FRAMES, MAX_CAROUSEL_CARDS, drawCard, flyersOf } from './cards';
 import { Kind, frameOf } from './deck';
@@ -328,17 +329,9 @@ export class SocialPosts {
     this.lesson.set((event.target as HTMLSelectElement).value);
   }
 
-  /** Through fetch, not an <img>: the site's own <img>s cache the flyers
-   * without CORS headers, and a canvas that drew one of those can't be
-   * exported any more. `no-store` asks the API again, with them. */
+  /** Null if it can't be had: the row shows the title's initial instead. */
   private async loadFlyer(url: string): Promise<void> {
-    let flyer: ImageBitmap | null = null;
-    try {
-      const response = await fetch(url, { mode: 'cors', cache: 'no-store' });
-      if (response.ok) flyer = await createImageBitmap(await response.blob());
-    } catch {
-      // Left null: the row shows the title's initial instead.
-    }
+    const flyer = await loadFlyer(url);
     this.flyers.update((flyers) => new Map(flyers).set(url, flyer));
   }
 

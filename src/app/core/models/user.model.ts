@@ -151,6 +151,6 @@ export interface UserProfileDto {
   lastEventTogetherId: string | null;
   lastEventTogetherTitle: string | null;
   lastEventTogetherStartAt: string | null;
-  /** "Cerco qualcuno con cui ballare" at a night on now or in the next 24 hours. */
+  /** "Cerco un partner di ballo" at a night on now or in the next 24 hours. */
   lookingForPartnerToday: boolean;
 }

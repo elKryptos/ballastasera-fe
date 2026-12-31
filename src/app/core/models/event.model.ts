@@ -175,7 +175,7 @@ export interface EventAttendeeDto {
   displayName: string;
   avatarUrl: string | null;
   instagram: string | null;
-  /** "Cerco qualcuno con cui ballare" at this night (social). */
+  /** "Cerco un partner di ballo" at this night (social). */
   lookingForPartner?: boolean;
   /** The viewer's relation with them; null signed out (social). */
   relation?: SocialRelation | null;

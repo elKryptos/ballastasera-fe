@@ -1,6 +1,5 @@
 @let night = event();
-<!-- The flyer and what's done on its corners: the ✓ at the bottom (it leaps only when just said), the ♥ at
-    the top. -->
+<!-- The flyer and what's done on its corners. -->
 <ng-template #flyer>
   @if (night.flyerUrl; as url) {
   <img [src]="url" [alt]="'Locandina: ' + night.title" draggable="false" decoding="async"
@@ -10,18 +9,7 @@
     <app-event-pin-icon [type]="night.eventType" [size]="40" />
   </span>
   }
-  @if (going()) {
-  <span class="mark-go" [class.mark-go-panel]="mode() === 'panel'" [class.leap]="celebrate() || moves()" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 12.5l4 4L18 8" />
-    </svg>
-  </span>
-  }
-  @if (liked()) {
-  <span class="mark-like" [class.leap]="likePop()" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
-  </span>
-  }
+  <app-flyer-marks [size]="mode() === 'panel' ? 'panel' : 'card'" [going]="going()" [liked]="liked()" [fresh]="fresh()" />
 </ng-template>
 
 <!-- Its time: a special night's pill stands for it, LIVE beside it once it's on. -->
@@ -54,8 +42,9 @@
 <ng-template #afters>
   @if (socialEnabled) {
   <div [class]="mode() === 'panel' ? 'contents' : 'flex gap-2'">
-    <button type="button" class="after after-partner" [attr.aria-pressed]="partner().on()" [disabled]="partner().saving()"
-      (click)="togglePartner()">
+    <button #partnerButton type="button" class="after after-partner" [class.go-jump]="partnerPop()"
+      [attr.aria-pressed]="partner().on()" [disabled]="partner().saving()"
+      (click)="partnerToggle.press()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
         aria-hidden="true">
         <circle cx="9" cy="8" r="3.5" />
@@ -63,7 +52,7 @@
         <circle cx="17" cy="9" r="2.5" />
         <path d="M16 14.2c2.8.3 5 2.6 5 5.8" />
       </svg>
-      {{ partner().on() ? 'Cerchi qualcuno' : 'Cerco qualcuno' }}
+      {{ partner().on() ? 'Cerchi partner' : 'Cerco partner' }}
     </button>
     <button type="button" class="after after-invite" aria-haspopup="dialog" (click)="inviteRequested.emit()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
@@ -97,7 +86,7 @@
   <div class="relative flex gap-3.5">
     <button type="button" class="absolute inset-0 cursor-pointer rounded-[0.875rem]" aria-expanded="true"
       [attr.aria-label]="night.title + ', ' + time() + ': chiudi'" (click)="collapsed.emit()"></button>
-    <span class="pointer-events-none relative h-43 w-33 shrink-0"><ng-container [ngTemplateOutlet]="flyer" /></span>
+    <span class="pointer-events-none relative h-43 w-33 shrink-0" data-flyer><ng-container [ngTemplateOutlet]="flyer" /></span>
     <span class="pointer-events-none relative flex min-h-43 min-w-0 flex-1 flex-col">
       <span class="flex items-center justify-between gap-2">
         <ng-container *ngTemplateOutlet="when; context: { $implicit: 'text-[1.875rem] leading-8' }" />
@@ -162,9 +151,9 @@
   }
 
   <div class="flex shrink-0 gap-2">
-    <button type="button" class="go-cta" [class.go-on]="going()" [class.go-jump]="celebrate()"
+    <button #goButton type="button" class="go-cta" [class.go-on]="going()" [class.go-jump]="celebrate()"
       [class.go-soft]="mode() === 'panel'" [attr.aria-pressed]="going()"
-      (click)="goingToggled.emit($any($event.currentTarget))">
+      (click)="goingToggled.emit(goButton)">
       <svg viewBox="0 0 24 24" class="size-5.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="9" />
@@ -172,14 +161,14 @@
       </svg>
       {{ going() ? 'Ci vai' : 'Ci vado' }}
     </button>
-    <button type="button" class="square text-(--ev-like)" [attr.aria-pressed]="liked()"
-      [attr.aria-label]="liked() ? 'Non mi piace più' : 'Mi piace'" (click)="likeToggled.emit()">
+    <button #likeButton type="button" class="square square-like" [class.go-jump]="likePop()" [class.go-soft]="mode() === 'panel'" [attr.aria-pressed]="liked()"
+      [attr.aria-label]="liked() ? 'Non mi piace più' : 'Mi piace'" (click)="likeToggled.emit(likeButton)">
       <svg viewBox="0 0 24 24" class="size-5.5" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor"
         stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+        <path [attr.d]="heart" />
       </svg>
     </button>
-    <button type="button" class="square" [attr.aria-label]="pageShare.copied() ? 'Link copiato' : 'Condividi'" (click)="share()">
+    <button type="button" class="square" aria-label="Condividi" aria-haspopup="dialog" (click)="shareRequested.emit()">
       <svg viewBox="0 0 24 24" class="size-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
         stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3v12" />
@@ -224,7 +213,6 @@
   </div>
 </div>
 
-<!-- Made the first time it's wanted, then kept (its closing slide needs it there). -->
-@if (confirmMade()) {
-<app-partner-confirm [(open)]="confirmOpen" [event]="night" (confirmed)="turnPartnerOn()" />
+@if (partnerToggle.confirmMade()) {
+<app-partner-confirm [(open)]="partnerToggle.confirmOpen" [event]="night" (confirmed)="turnPartnerOn()" />
 }

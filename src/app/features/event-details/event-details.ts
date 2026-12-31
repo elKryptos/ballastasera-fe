@@ -10,13 +10,13 @@ import {
   lucideCopy,
   lucideHeart,
   lucideMaximize2,
-  lucideNavigation,
   lucideShare2,
   lucideTag,
   lucideUsers,
   lucideX,
 } from '@ng-icons/lucide';
 import { FEATURE_FLAGS } from '../../core/config/feature-flags';
+import { DIRECTIONS_PATH } from '../../core/config/icons';
 import { EVENT_TYPE_LABELS, VENUE_TYPE_LABELS } from '../../core/config/map-pins';
 import { FeatureFlagService } from '../../core/services/feature-flag.service';
 import { injectGoBack } from '../../core/routing/go-back';
@@ -123,7 +123,6 @@ const CROWD_FACES = 3;
       lucideCopy,
       lucideHeart,
       lucideMaximize2,
-      lucideNavigation,
       lucideShare2,
       lucideTag,
       lucideUsers,
@@ -178,6 +177,7 @@ export class EventDetails {
    * it, so a liked heart is filled through an arbitrary variant on the inner
    * svg. Its colour follows the button's. */
   protected readonly heartIconClass = computed(() => (this.liked() ? '[&_svg]:fill-current' : ''));
+  protected readonly directions = DIRECTIONS_PATH;
   /** «Condividi»: the night's card for the stories and its link (NightShare); null until it's first wanted. */
   protected readonly sharedNight = signal<SharedNight | null>(null);
   protected readonly shareOpen = signal(false);

@@ -7,10 +7,10 @@ import {
   lucideCheck,
   lucideCopy,
   lucideMaximize2,
-  lucideNavigation,
   lucideShare2,
   lucideX,
 } from '@ng-icons/lucide';
+import { DIRECTIONS_PATH } from '../../core/config/icons';
 import { VENUE_PIN_COLORS, VENUE_PIN_GLYPHS, VENUE_TYPE_LABELS } from '../../core/config/map-pins';
 import { injectGoBack } from '../../core/routing/go-back';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
@@ -67,7 +67,6 @@ const ACTION_COLUMNS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-c
       lucideCheck,
       lucideCopy,
       lucideMaximize2,
-      lucideNavigation,
       lucideShare2,
       lucideX,
     }),
@@ -87,6 +86,8 @@ export class VenueDetails {
     const venue = this.venue();
     return venue ? venueTown(venue) : '';
   });
+
+  protected readonly directions = DIRECTIONS_PATH;
 
   /** The logo's lightbox, opened by tapping the logo. */
   protected readonly logoOpen = signal(false);

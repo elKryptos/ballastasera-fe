@@ -1,6 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { HEART_PATH } from '../../../core/config/icons';
+import { DIRECTIONS_PATH, HEART_PATH } from '../../../core/config/icons';
 import { EVENT_TYPE_LABELS, PIN_COLORS, PIN_GRADIENTS } from '../../../core/config/map-pins';
 import { EventCardDto } from '../../../core/models/event.model';
 import {
@@ -52,6 +52,7 @@ export class EventMapCard {
   readonly likeToggled = output<void>();
 
   protected readonly heart = HEART_PATH;
+  protected readonly directions = DIRECTIONS_PATH;
 
   /** Who's going, the visitor first once they are. */
   protected readonly faces = injectFacesSeenBy(this.event, this.going);

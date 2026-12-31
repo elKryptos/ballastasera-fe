@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DIRECTIONS_PATH } from '../../../core/config/icons';
 import { VENUE_TYPE_LABELS } from '../../../core/config/map-pins';
 import { VenueMapPinDto } from '../../../core/models/venue.model';
 import { addressLine, googleMapsUrl } from '../../../core/utils/event-format';
@@ -23,6 +24,8 @@ export class VenueMapCard {
   readonly detailsEnabled = input(false);
 
   readonly closed = output<void>();
+
+  protected readonly directions = DIRECTIONS_PATH;
 
   /** "Scuola · 1,2 km". */
   protected readonly typeLine = computed(() => {

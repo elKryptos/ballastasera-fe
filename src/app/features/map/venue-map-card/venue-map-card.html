@@ -58,8 +58,8 @@
       class="flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl border border-(--ev-edge) bg-(--ev-raised) text-[0.9375rem] font-bold text-(--ev-text)"
       [class]="detailsEnabled() ? 'w-14' : 'flex-1'" aria-label="Portami lì (Google Maps)" title="Portami lì">
       <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 11l18-8-8 18-2-8z" />
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path [attr.d]="directions" />
       </svg>
       @if (!detailsEnabled()) {
       Portami lì

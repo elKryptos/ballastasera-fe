@@ -165,7 +165,7 @@ closed it takes nothing. */
   height: 2.875rem;
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--ev-sky);
+  color: var(--ev-text);
   text-decoration: none;
 }
 

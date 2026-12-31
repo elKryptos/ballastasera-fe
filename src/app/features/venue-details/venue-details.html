@@ -101,7 +101,10 @@
       <a [href]="place.directionsUrl" target="_blank" rel="noopener noreferrer"
         class="flex items-center justify-center rounded-[1.125rem] border border-(--ev-primary) bg-(--ev-primary) font-bold text-(--ev-on-primary)"
         [class]="actionsLayout().stacked ? 'flex-col gap-1.5 px-1 py-3 text-xs' : 'h-13 gap-2 text-sm'">
-        <ng-icon name="lucideNavigation" class="size-5.5" />
+        <svg viewBox="0 0 24 24" class="size-5.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path [attr.d]="directions" />
+        </svg>
         Indicazioni
       </a>
       }

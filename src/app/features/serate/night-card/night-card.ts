@@ -3,7 +3,7 @@ import { AnimationCallbackEvent, Component, ElementRef, computed, inject, input,
 import { RouterLink } from '@angular/router';
 import { danceStyleNameColor } from '../../../core/config/dance-styles';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
-import { HEART_PATH } from '../../../core/config/icons';
+import { DIRECTIONS_PATH, HEART_PATH } from '../../../core/config/icons';
 import { EventCardDto } from '../../../core/models/event.model';
 import { FeatureFlagService } from '../../../core/services/feature-flag.service';
 import { addressShort, formatClock, formatPrice, googleMapsUrl, isLiveAt, isPriceKnown, priceColor } from '../../../core/utils/event-format';
@@ -125,6 +125,7 @@ export class NightCard {
   });
   protected readonly peopleOpens = computed(() => this.showsPeople && this.count() > 0);
   protected readonly heart = HEART_PATH;
+  protected readonly directions = DIRECTIONS_PATH;
   protected readonly rides = ['Offro passaggio', 'Cerco passaggio'];
 
   protected readonly partnerToggle = injectPartnerToggle(this.partner);

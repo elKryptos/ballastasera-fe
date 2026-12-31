@@ -196,13 +196,13 @@
   <app-submitter-credit class="-my-1.5 shrink-0" [submitter]="submitter" />
   }
 
-  <!-- The way there (Google Maps, by the address alone) and the night's own page: links in a colour of
-      their own (.foot, --ev-sky), apart from the title's white, the venue's teal, the price's gold and the rose. -->
+  <!-- The way there (Google Maps, by the address alone) and the night's own page: both in the
+      text's colour (.foot), «Portami lì» with its sign in the venue's teal. -->
   <div class="-mb-2.5 flex shrink-0 border-t border-(--ev-edge)">
     <a class="foot" [href]="mapsUrl()" target="_blank" rel="noopener noreferrer" draggable="false"
       [attr.aria-label]="'Portami lì con Google Maps: ' + night.title">
-      <svg viewBox="0 0 24 24" class="size-4.25 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
-        stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" /></svg>
+      <svg viewBox="0 0 24 24" class="size-4.25 shrink-0 text-(--ev-place)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true"><path [attr.d]="directions" /></svg>
       Portami lì
     </a>
     <a class="foot" [routerLink]="['/evento', night.id]" draggable="false">

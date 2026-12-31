@@ -1606,9 +1606,6 @@ app-contribute-sheet {
   their scrolling row. */
   --ev-float-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   --ev-link: var(--color-rose-lit);
-  /* The way on from a night (its card's «Portami lì», «Apri la serata»): the rail's sky (--drawer-sky),
-  a colour of its own there, apart from the rose the ♥ and Ci vado already wear. */
-  --ev-sky: #6aa8ff;
   --ev-error: #ff8fab;
   /* Round buttons floating over a picture or the page (the event page's
   back and share): frosted glass, lighter than the ground, so they read on a
@@ -1666,7 +1663,6 @@ app-contribute-sheet {
   --ev-shadow: 0 8px 24px rgba(40, 30, 80, 0.16);
   --ev-float-shadow: 0 2px 8px rgba(40, 30, 80, 0.18);
   --ev-link: #be123c;
-  --ev-sky: #1d4ed8;
   --ev-error: #9f1239;
   --ev-glass: rgba(255, 255, 255, 0.82);
   --ev-glass-edge: rgba(29, 38, 64, 0.14);

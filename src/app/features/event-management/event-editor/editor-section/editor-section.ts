@@ -22,7 +22,7 @@ import { Component, input } from '@angular/core';
         }
       </h2>
       @if (badge(); as badge) {
-      <span class="shrink-0 rounded-lg bg-[#6aa8ff]/16 px-2 py-0.5 text-[0.6875rem] font-extrabold text-[#6aa8ff]">{{ badge }}</span>
+      <span class="shrink-0 rounded-lg bg-(--ev-sky)/16 px-2 py-0.5 text-[0.6875rem] font-extrabold text-(--ev-sky)">{{ badge }}</span>
       }
     </div>
     <ng-content />

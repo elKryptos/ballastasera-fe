@@ -13,6 +13,7 @@ import { upcomingCityOf } from '../../../../core/utils/upcoming-city';
 import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
 import { UpcomingCityNote } from '../../../../shared/upcoming-city-note/upcoming-city-note';
 import { EVENT_MANAGEMENT_CONTEXT } from '../../event-management.context';
+import { EventStatusBadge } from '../../event-status-badge/event-status-badge';
 
 /** The 409's night may be someone else's: the same venue proposed twice is one (D14). */
 const WITHDRAW_ERRORS = {
@@ -25,7 +26,7 @@ const WITHDRAW_ERRORS = {
  * it's just gone (D16). */
 @Component({
   selector: 'app-proposed-venues',
-  imports: [RouterLink, ConfirmSheet, UpcomingCityNote],
+  imports: [RouterLink, ConfirmSheet, EventStatusBadge, UpcomingCityNote],
   host: { class: 'flex flex-col gap-2.5' },
   templateUrl: './proposed-venues.html',
 })

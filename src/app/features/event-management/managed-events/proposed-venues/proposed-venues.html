@@ -19,13 +19,13 @@
         </span>
       </p>
       @if (venue.status === 'PENDING') {
-      <span class="mt-0.5 self-start rounded-lg border border-amber/55 px-2 py-0.5 text-[0.6875rem] font-extrabold text-amber">In attesa</span>
+      <app-event-status-badge class="mt-0.5 self-start" status="PENDING" label="In attesa" />
       @if (upcomingCity(venue); as city) {
       <!-- The form leads here once it's sent (D21): checked or not, it isn't out until its city opens. -->
       <app-upcoming-city-note class="mt-0.5" [city]="city.name">compare sulla mappa quando apriamo la città.</app-upcoming-city-note>
       }
       } @else {
-      <span class="mt-0.5 self-start rounded-lg bg-mint/16 px-2 py-0.5 text-[0.6875rem] font-extrabold text-mint">Pubblicato</span>
+      <app-event-status-badge class="mt-0.5 self-start" status="PUBLISHED" label="Pubblicato" />
       }
     </div>
     @if (venue.status === 'PENDING') {

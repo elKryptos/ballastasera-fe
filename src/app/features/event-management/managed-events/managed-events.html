@@ -37,7 +37,7 @@
     <app-organizer-filter class="mt-2.5 self-start" (organizerChange)="onOrganizer($event)" />
     } @else {
     @if (!proposing && organizer(); as organizer) {
-    <p class="mt-1 text-[0.8125rem] font-bold text-mint">{{ organizer.name }}</p>
+    <p class="mt-1 text-[0.8125rem] font-bold text-(--ev-mint)">{{ organizer.name }}</p>
     }
     <h1 class="mt-1 font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.02em]">{{ context.title }}</h1>
 

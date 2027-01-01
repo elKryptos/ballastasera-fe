@@ -1577,6 +1577,12 @@ app-contribute-sheet {
   /* "Cerco partner": the green of the dot by a name in «Chi ci va» (--color-mint), for its button, the mark
   on a flyer, the words; ink on it. Darker by day, to read as text on the paper. */
   --ev-partner: var(--color-mint);
+  /* Small text, links and labels, deep enough by day to read at 11 px on their own tint
+  (>= 4.5:1): mint («Pubblicata»), sky («Solo admin»), and what waits («In revisione»), filled only by day. */
+  --ev-mint: var(--color-mint);
+  --ev-sky: #6aa8ff;
+  --ev-waiting: var(--color-amber);
+  --ev-waiting-bg: transparent;
   --ev-on-partner: var(--color-ink);
   --ev-price: #fbbf24;
   /* "Gratis", where a price would be: green, apart from the mint of --ev-place. */
@@ -1651,6 +1657,10 @@ app-contribute-sheet {
   --ev-like: #be123c;
   --ev-like-bg: rgba(224, 36, 92, 0.12);
   --ev-partner: #0f766e;
+  --ev-mint: #0b5f58;
+  --ev-sky: #1d4ed8;
+  --ev-waiting: #9a3412;
+  --ev-waiting-bg: rgba(194, 65, 12, 0.14);
   --ev-on-partner: #ffffff;
   --ev-price: #b45309;
   --ev-free: #15803d;

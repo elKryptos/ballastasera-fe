@@ -80,14 +80,18 @@ export class PlaceSection {
   /** A city in arrivo (D21), picked by whoever proposes a night or the edited one's: said to wait for it. */
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.store.cities(), this.cityId()));
 
-  private readonly required = [this.controls.venueId, this.controls.address, this.controls.cityId];
-  /** Each field's own events, as in ScheduleSection.missing: the form's come before they're touched. */
-  protected readonly showErrors = toSignal(
-    merge(...this.required.map((control) => control.events)).pipe(
+  /** What may be said to be missing, each on its own: the city just picked doesn't ask for the venue yet.
+   * Each field's own events, as in ScheduleSection.missing: the form's come before they're touched. */
+  protected readonly touched = toSignal(
+    merge(this.controls.venueId.events, this.controls.address.events, this.controls.cityId.events).pipe(
       startWith(null),
-      map(() => this.required.some((control) => control.touched)),
+      map(() => ({
+        venue: this.controls.venueId.touched,
+        address: this.controls.address.touched,
+        city: this.controls.cityId.touched,
+      })),
     ),
-    { initialValue: false },
+    { requireSync: true },
   );
 
   /** Another city picked by hand: the venue belongs to the last one, so it goes and is searched again. */

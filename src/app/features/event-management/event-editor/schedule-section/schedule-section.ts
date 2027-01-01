@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { map, merge, startWith } from 'rxjs';
-import { scheduleEndNote } from '../../../../core/utils/event-schedule';
+import { scheduleEndNote, usualStart } from '../../../../core/utils/event-schedule';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore } from '../event-editor-form.store';
 import { DayPicker } from './day-picker/day-picker';
@@ -33,6 +33,11 @@ export class ScheduleSection {
     ),
     { initialValue: null },
   );
+
+  private readonly day = toSignal(this.controls.date.valueChanges, { initialValue: this.controls.date.value });
+  protected readonly start = toSignal(this.controls.start.valueChanges, { initialValue: this.controls.start.value });
+  /** Where the times' lists open: Sunday's nights often start in the afternoon. */
+  protected readonly usualStart = computed(() => usualStart(this.day()));
 
   private readonly required = [this.controls.date, this.controls.start, this.controls.end];
   /** The day or a time is missing. A congress's last day has a message of its own. Each field's own events:

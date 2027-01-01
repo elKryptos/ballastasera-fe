@@ -102,18 +102,17 @@ describe('PlaceSection', () => {
   });
 
   it('drops the venue when another city is picked by hand', async () => {
-    // The select's list asks for both as it opens; jsdom has neither.
-    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-    Element.prototype.scrollIntoView ??= () => undefined;
     await pickOrganizer(ZOO);
     (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#editor-city')!.click();
     await fixture.whenStable();
     document.querySelectorAll<HTMLElement>('[role=option]')[1].click();
     await fixture.whenStable();
-    vi.unstubAllGlobals();
     expect(store.form.controls.cityId.value).toBe(2);
     expect(store.venue()).toBeNull();
     expect(store.form.controls.venueId.value).toBe('');
+    // Nor asked for at once: there was no time to search it.
+    expect(store.form.controls.cityId.touched).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role=alert]')).toBeNull();
   });
 
   it('asks for the venue when it is saved without one', async () => {

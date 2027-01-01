@@ -8,7 +8,7 @@
     </div>
     <div class="flex flex-col gap-1.5">
       <label for="editor-start" class="text-[0.8125rem] font-bold text-lead">Inizia alle *</label>
-      <app-time-select fieldId="editor-start" [control]="controls.start" />
+      <app-time-select fieldId="editor-start" [control]="controls.start" [opensAt]="usualStart()" />
     </div>
     <div class="flex flex-col gap-1.5">
       <label for="editor-end-date" class="text-[0.8125rem] font-bold text-lead">Al giorno *</label>
@@ -16,7 +16,7 @@
     </div>
     <div class="flex flex-col gap-1.5">
       <label for="editor-end" class="text-[0.8125rem] font-bold text-lead">Finisce alle *</label>
-      <app-time-select fieldId="editor-end" [control]="controls.end" />
+      <app-time-select fieldId="editor-end" [control]="controls.end" [opensAt]="usualStart()" />
     </div>
   </div>
   } @else {
@@ -28,7 +28,7 @@
   <div class="grid grid-cols-2 gap-2.5">
     <div class="flex flex-col gap-1.5">
       <label for="editor-start" class="text-[0.8125rem] font-bold text-lead">Inizia alle *</label>
-      <app-time-select fieldId="editor-start" [control]="controls.start" />
+      <app-time-select fieldId="editor-start" [control]="controls.start" [opensAt]="usualStart()" />
     </div>
     <div class="flex flex-col gap-1.5">
       <!-- A proposed night may not say when it ends (D20): its page shows the start only. -->
@@ -39,7 +39,8 @@
         Finisce alle *
         }
       </label>
-      <app-time-select fieldId="editor-end" [control]="controls.end" [emptyLabel]="store.endOptional() ? 'Non lo so' : undefined" />
+      <app-time-select fieldId="editor-end" [control]="controls.end" [after]="start()"
+        [opensAt]="start() ? undefined : usualStart()" [emptyLabel]="store.endOptional() ? 'Non lo so' : undefined" />
     </div>
   </div>
   }

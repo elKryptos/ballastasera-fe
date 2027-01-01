@@ -77,13 +77,11 @@
   <p class="text-[0.8125rem] leading-[1.4] text-muted">Da qui la serata può solo passare a un altro locale.</p>
   }
 
-  @if (showErrors()) {
-  @if (store.form.hasError('venueRequired')) {
+  @if (touched().venue && store.form.hasError('venueRequired')) {
   <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli il locale.</p>
-  } @else if (store.form.hasError('addressRequired')) {
+  } @else if (touched().address && store.form.hasError('addressRequired')) {
   <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Inserisci l'indirizzo.</p>
-  } @else if (controls.cityId.invalid) {
+  } @else if (touched().city && controls.cityId.invalid) {
   <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli la città.</p>
-  }
   }
 </app-editor-section>

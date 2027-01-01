@@ -9,13 +9,6 @@ const CITIES = [
 ] as CityDto[];
 
 describe('CitySelect', () => {
-  beforeEach(() => {
-    // The select's list asks for both as it opens; jsdom has neither.
-    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-    Element.prototype.scrollIntoView ??= () => undefined;
-  });
-  afterEach(() => vi.unstubAllGlobals());
-
   async function open(value: number | '' | null = '') {
     const control = new FormControl<number | '' | null>(value);
     const fixture = TestBed.createComponent(CitySelect);

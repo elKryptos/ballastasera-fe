@@ -1477,8 +1477,8 @@ above. Global rather than in each component: they're read by components of
 all three, the dialog included. The nights' management (features/event-management:
 its list, a night's page and its form) is on it too, and so are the social pages (profiles, Amici, Avvisi, the
 admin's reports and bans), the Tu tab, the toast and "Dove balli?" (shared/city-picker, mounted by the navbar,
-outside every page), and the forms' select lists and calendars (.ev-overlay), in an overlay. By day the brand tokens switch to the
-basemap's paper palette, same values as the daytime sidebar's, and the few
+outside every page), and the forms' select lists and calendars (.ev-overlay), in an overlay. By day the
+brand tokens switch to the basemap's paper palette, same values as the daytime sidebar's, and the few
 colours that don't follow from them get their own. */
 app-map,
 app-event-list,

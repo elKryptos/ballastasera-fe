@@ -16,8 +16,9 @@ export interface EventSchedule {
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/** Where the times' list starts: the evening, when most nights do. */
-const FIRST_SLOT_HOUR = 18;
+/** Most nights start at 21 or 22, Sunday's often in the afternoon. */
+const USUAL_START = '21:00';
+const SUNDAY_START = '16:00';
 const SLOT_MINUTES = 15;
 
 /** A local day as the form keeps it: yyyy-MM-dd. */
@@ -32,18 +33,20 @@ export function dayDate(day: string): Date | null {
   return new Date(year, month - 1, date);
 }
 
-/** The times a night can start or end at: every quarter of an hour, from the evening round to the
- * next afternoon (18:00 … 17:45). A saved time off the quarters (21:10) is kept, in its place. */
+/** The times a night can start or end at: every quarter of an hour round the clock, 00:00 … 23:45. A saved
+ * time off the quarters (21:10) is kept, in its place. */
 export function timeSlots(keep?: string | null): string[] {
   const slots = Array.from({ length: (24 * 60) / SLOT_MINUTES }, (_, i) => {
-    const minutes = (FIRST_SLOT_HOUR * 60 + i * SLOT_MINUTES) % (24 * 60);
+    const minutes = i * SLOT_MINUTES;
     return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
   });
   if (!keep || !/^\d{2}:\d{2}$/.test(keep) || slots.includes(keep)) return slots;
-  // After the last slot that comes before it on the evening-first clock.
-  const order = (time: string) => (time < `${pad(FIRST_SLOT_HOUR)}:00` ? '1' : '0') + time;
-  const at = slots.findIndex((slot) => order(slot) > order(keep));
-  return at === -1 ? [...slots, keep] : [...slots.slice(0, at), keep, ...slots.slice(at)];
+  return [...slots, keep].sort();
+}
+
+/** When a night of that day (yyyy-MM-dd) usually starts: where the times' list opens with none picked. */
+export function usualStart(day: string): string {
+  return dayDate(day)?.getDay() === 0 ? SUNDAY_START : USUAL_START;
 }
 
 /** The local day and time of an instant, as the form keeps them. */

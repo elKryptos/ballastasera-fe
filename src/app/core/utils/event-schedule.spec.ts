@@ -12,6 +12,7 @@ import {
   scheduleRange,
   scheduleStart,
   timeSlots,
+  usualStart,
 } from './event-schedule';
 
 const HOUR = 60 * 60 * 1000;
@@ -87,12 +88,11 @@ describe('event schedule', () => {
     expect(dayDate('')).toBeNull();
   });
 
-  it('offers every quarter of an hour, from the evening on', () => {
+  it('offers every quarter of an hour, round the clock', () => {
     const slots = timeSlots();
     expect(slots).toHaveLength(96);
-    expect(slots.slice(0, 3)).toEqual(['18:00', '18:15', '18:30']);
-    expect(slots).toContain('02:00');
-    expect(slots.at(-1)).toBe('17:45');
+    expect(slots.slice(0, 3)).toEqual(['00:00', '00:15', '00:30']);
+    expect(slots.at(-1)).toBe('23:45');
   });
 
   it('keeps a saved time off the quarters, in its place', () => {
@@ -101,8 +101,13 @@ describe('event schedule', () => {
     expect(late.slice(late.indexOf('21:00'), late.indexOf('21:00') + 3)).toEqual(['21:00', '21:10', '21:15']);
     const night = timeSlots('01:05');
     expect(night.slice(night.indexOf('01:00'), night.indexOf('01:00') + 3)).toEqual(['01:00', '01:05', '01:15']);
-    const lastOne = timeSlots('17:50');
-    expect(lastOne.at(-1)).toBe('17:50');
+    expect(timeSlots('23:50').at(-1)).toBe('23:50');
     expect(timeSlots('21:30')).toHaveLength(96);
+  });
+
+  it('opens the times in the afternoon on a Sunday, in the evening otherwise', () => {
+    expect(usualStart('2026-11-15')).toBe('16:00');
+    expect(usualStart('2026-11-14')).toBe('21:00');
+    expect(usualStart('')).toBe('21:00');
   });
 });

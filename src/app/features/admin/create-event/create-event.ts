@@ -58,7 +58,6 @@ const FLYER_PROCESSING_MIN_MS = 5000;
   ],
   providers: [provideIcons({ lucideImage, lucideUpload, lucideRefreshCw, lucideFileWarning })],
   templateUrl: './create-event.html',
-  styleUrl: './create-event.css',
 })
 export class CreateEvent {
   private readonly fb = inject(FormBuilder);

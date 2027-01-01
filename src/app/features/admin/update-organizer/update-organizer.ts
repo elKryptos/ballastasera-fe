@@ -12,7 +12,6 @@ import { ORGANIZER_TYPE_LABELS, ORGANIZER_TYPES } from '../../../core/config/org
   selector: 'app-update-organizer',
   imports: [ReactiveFormsModule, HlmSelectImports, SidebarPushDirective],
   templateUrl: './update-organizer.html',
-  styleUrl: './update-organizer.css',
 })
 export class UpdateOrganizer {
   private readonly fb = inject(FormBuilder);

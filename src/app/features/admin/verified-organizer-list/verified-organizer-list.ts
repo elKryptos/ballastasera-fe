@@ -15,7 +15,6 @@ import { instagramHandle, instagramUrl } from '../../../core/utils/event-format'
   selector: 'app-verified-organizer-list',
   imports: [HlmAlertDialogImports, BrnAlertDialogContent, HlmButton, SidebarPushDirective],
   templateUrl: './verified-organizer-list.html',
-  styleUrl: './verified-organizer-list.css',
 })
 export class VerifiedOrganizerList {
   private readonly admin = inject(AdminService);

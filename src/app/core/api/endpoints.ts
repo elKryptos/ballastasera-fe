@@ -78,12 +78,10 @@ export const endpoints = {
     list: '/rest/cities',
     /** The cities "in arrivo": not open yet (isActive false), shown apart in "Dove balli?". Public. */
     upcoming: '/rest/cities/upcoming',
-    detail: (id: number) => `rest/cities/${id}`,
   },
 
   danceStyles: {
     list: '/rest/dance-styles',
-    details: (id: number) => `/rest/dance-styles/${id}`,
   },
 
   // The catalogue is created and edited by the admin (see admin.createVenue/updateVenue); users only
@@ -125,15 +123,6 @@ export const endpoints = {
     inviteFriends: (id: string) => `/rest/events/${id}/invites/friends`,
   },
 
-  eventSeries: {
-    detail: (id: string) => `/rest/event-series/${id}`,
-    create: '/rest/event-series',
-    update: (id: string) => `/rest/event-series/${id}`,
-    delete: (id: string) => `/rest/event-series/${id}`,
-    removeVenue: (id: string) => `/rest/event-series/${id}/venue`,
-    generateOccurrences: (id: string) => `/rest/event-series/${id}/occurrences`,
-  },
-
   organizerRequests: {
     create: '/rest/organizer-requests',
     me: '/rest/organizer-requests/me',
@@ -148,10 +137,7 @@ export const endpoints = {
     myOrganizers: '/rest/organizers/me',
     myEvents: '/rest/organizers/me/events',
     update: (id: string) => `/rest/organizers/${id}`,
-    list: '/rest/organizers',
-    events: (id: string) => `/rest/organizers/${id}/events`,
     venues: (id: string) => `/rest/organizers/${id}/venues`,
-    eventSeries: (id: string) => `/rest/organizers/${id}/event-series`,
     delete: (id: string) => `/rest/organizers/${id}`,
     logo: (id: string) => `/rest/organizers/${id}/logo`,
     release: (id: string) => `/rest/organizers/${id}/release`,

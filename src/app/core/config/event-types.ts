@@ -5,7 +5,6 @@ import { VenueType } from '../models/venue.model';
  * (see EventEditorFormStore.allowedKinds), and the map gives them a pin of their own (MapPinIcons),
  * the lists a ring and a pill (specialNightBadge). */
 export type SpecialEventType = Extract<EventType, 'CONGRESS' | 'CONCERT'>;
-export type RegularEventType = Exclude<EventType, SpecialEventType>;
 export const SPECIAL_EVENT_TYPES: readonly SpecialEventType[] = ['CONGRESS', 'CONCERT'];
 
 export function isSpecialEventType(type: EventType): type is SpecialEventType {

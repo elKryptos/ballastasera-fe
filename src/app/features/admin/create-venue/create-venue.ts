@@ -29,7 +29,6 @@ import { VenueLogoEditor } from '../venue-logo-editor/venue-logo-editor';
   ],
   providers: [provideIcons({ lucideImage })],
   templateUrl: './create-venue.html',
-  styleUrl: './create-venue.css',
 })
 export class CreateVenue {
   private readonly fb = inject(FormBuilder);

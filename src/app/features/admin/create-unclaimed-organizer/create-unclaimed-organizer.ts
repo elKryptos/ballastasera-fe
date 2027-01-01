@@ -12,7 +12,6 @@ import { ORGANIZER_TYPE_LABELS, ORGANIZER_TYPES } from '../../../core/config/org
   selector: 'app-create-unclaimed-organizer',
   imports: [ReactiveFormsModule, HlmSelectImports, SidebarPushDirective],
   templateUrl: './create-unclaimed-organizer.html',
-  styleUrl: './create-unclaimed-organizer.css',
 })
 export class CreateUnclaimedOrganizer {
   private readonly fb = inject(FormBuilder);

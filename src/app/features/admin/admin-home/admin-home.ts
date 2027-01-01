@@ -14,7 +14,6 @@ interface AdminOption {
   selector: 'app-admin-home',
   imports: [RouterLink, SidebarPushDirective],
   templateUrl: './admin-home.html',
-  styleUrl: './admin-home.css',
 })
 export class AdminHome {
   protected readonly options: AdminOption[] = [

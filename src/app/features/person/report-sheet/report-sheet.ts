@@ -29,8 +29,6 @@ export class ReportSheet {
   readonly open = model(false);
   readonly userId = input.required<string>();
   readonly firstName = input.required<string>();
-  /** Already blocked: no "Blocca anche". */
-  readonly blocked = input(false);
   readonly reported = output<ReportResult>();
 
   protected readonly reasons = REPORT_REASONS.map((value) => ({ value, label: REPORT_REASON_LABELS[value] }));
@@ -65,7 +63,7 @@ export class ReportSheet {
     const reason = this.reason();
     if (!reason || !this.canSend()) return;
     const userId = this.userId();
-    const block = this.alsoBlock() && !this.blocked();
+    const block = this.alsoBlock();
     const steps = [];
     if (!this.reportSent()) {
       const report = this.follows.report(userId, { reason, note: this.note().trim() || null });

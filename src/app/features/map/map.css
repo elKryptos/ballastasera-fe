@@ -15,9 +15,7 @@ boundaries — and into Leaflet's DOM, which styles.css reads them from. */
   /* Frosted panel: opaque enough (with a 20px backdrop blur) that text stays
   legible over any map tile without a text-shadow halo. */
   --map-glass: rgba(32, 27, 50, 0.66);
-  --map-glass-border: rgba(255, 255, 255, 0.1);
   --map-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-  --map-text: #f4f1fa;
   --map-muted: #aba5bd;
   /* "Too many events" notice: amber-tinted glass, so it reads as a warning
   without borrowing an error pink. Text >= 4.5:1 in both themes. */
@@ -30,9 +28,7 @@ boundaries — and into Leaflet's DOM, which styles.css reads them from. */
   color-scheme: light;
   --map-land: #fbf8f3; /* light.json's background */
   --map-glass: rgba(255, 255, 255, 0.66);
-  --map-glass-border: rgba(255, 255, 255, 0.85);
   --map-shadow: 0 16px 40px rgba(40, 30, 80, 0.14);
-  --map-text: #1e1b2e;
   --map-muted: #5e5a6b;
   --map-alert: rgba(254, 243, 199, 0.85);
   --map-alert-border: rgba(217, 119, 6, 0.35);

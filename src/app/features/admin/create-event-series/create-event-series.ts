@@ -38,7 +38,6 @@ const toIsoDate = (date: Date): string =>
   ],
   providers: [provideIcons({ lucideCalendarDays, lucideFileWarning, lucideImage })],
   templateUrl: './create-event-series.html',
-  styleUrl: './create-event-series.css',
 })
 export class CreateEventSeries {
   private readonly fb = inject(FormBuilder);

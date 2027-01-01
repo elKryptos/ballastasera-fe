@@ -7,9 +7,23 @@
   <article class="flex items-start gap-3 rounded-[1.125rem] border border-line bg-(--ev-raised) p-3">
     <div class="flex min-w-0 grow flex-col gap-0.75">
       <h3 class="text-[0.9375rem] leading-tight font-extrabold">{{ venue.name }}</h3>
-      <p class="text-[0.8125rem] text-lead">{{ typeLabels[venue.type] }} · {{ addressPrimary(venue.address) }}</p>
+      <p class="flex flex-wrap items-center gap-x-3.5 gap-y-0.5 text-sm">
+        <span class="text-lead">{{ typeLabels[venue.type] }}</span>
+        <span class="flex min-w-0 items-center gap-1.25 font-semibold text-(--ev-place)">
+          <svg viewBox="0 0 24 24" class="size-3.75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+            <circle cx="12" cy="9.5" r="2.5" />
+          </svg>
+          {{ addressPrimary(venue.address) }}
+        </span>
+      </p>
       @if (venue.status === 'PENDING') {
-      <span class="mt-0.5 self-start rounded-lg bg-bone/12 px-2 py-0.5 text-[0.6875rem] font-extrabold text-lead">In attesa</span>
+      <span class="mt-0.5 self-start rounded-lg border border-amber/55 px-2 py-0.5 text-[0.6875rem] font-extrabold text-amber">In attesa</span>
+      @if (upcomingCity(venue); as city) {
+      <!-- The form leads here once it's sent (D21): checked or not, it isn't out until its city opens. -->
+      <app-upcoming-city-note class="mt-0.5" [city]="city.name">compare sulla mappa quando apriamo la città.</app-upcoming-city-note>
+      }
       } @else {
       <span class="mt-0.5 self-start rounded-lg bg-mint/16 px-2 py-0.5 text-[0.6875rem] font-extrabold text-mint">Pubblicato</span>
       }

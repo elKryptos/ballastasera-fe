@@ -85,10 +85,11 @@ function endsAfterStart(group: AbstractControl<EventSchedule>): ValidationErrors
   return range && range.endAt <= range.startAt ? { endsBeforeStart: true } : null;
 }
 
-/** A congress (spansDays) runs over days: it needs the day it ends on. */
-function endDayWhenOverDays(form: AbstractControl): ValidationErrors | null {
-  const { eventType, schedule } = form.getRawValue();
-  return eventType && spansDays(eventType) && !schedule.endDate ? { endDateRequired: true } : null;
+/** A congress (spansDays) runs over days: it needs the day it ends on. On the day's own control, so the
+ * field shows it's missing; the kind is read through its parents, not there yet when first checked. */
+function endDayWhenOverDays(control: AbstractControl<string>): ValidationErrors | null {
+  const kind = control.parent?.parent?.get('eventType')?.value as EventType | '' | undefined;
+  return kind && spansDays(kind) ? Validators.required(control) : null;
 }
 
 /** A venue picked, or an address typed: whichever "Dove" says. A venue being added (newVenue, enabled
@@ -176,7 +177,7 @@ export class EventEditorFormStore {
           date: ['', [Validators.required]],
           start: ['', [Validators.required]],
           end: ['', [this.endRule]],
-          endDate: [''],
+          endDate: ['', [endDayWhenOverDays]],
         },
         { validators: [this.startRule, endsAfterStart] },
       ),
@@ -194,7 +195,7 @@ export class EventEditorFormStore {
       instagram: ['', [optionalInstagram]],
       whatsapp: ['', [Validators.pattern(PHONE_PATTERN)]],
     },
-    { validators: [placeChosen, priceWhenPaid, endDayWhenOverDays] },
+    { validators: [placeChosen, priceWhenPaid] },
   );
 
   private readonly changes = trackChanges(this.form, () => this.content());
@@ -325,7 +326,8 @@ export class EventEditorFormStore {
       if (!locked && eventType.disabled) eventType.enable();
     });
 
-    // titleRule, stylesRule, startRule and endRule read the scope, "Dove" and the kind: checked again when one changes.
+    // titleRule, stylesRule, startRule, endRule and endDayWhenOverDays read the scope, "Dove" and the kind:
+    // checked again when one changes.
     effect(() => {
       this.scope();
       this.placeMode();
@@ -334,6 +336,7 @@ export class EventEditorFormStore {
         this.form.controls.title.updateValueAndValidity();
         this.form.controls.danceStyleIds.updateValueAndValidity();
         this.form.controls.schedule.controls.end.updateValueAndValidity();
+        this.form.controls.schedule.controls.endDate.updateValueAndValidity();
       });
     });
 

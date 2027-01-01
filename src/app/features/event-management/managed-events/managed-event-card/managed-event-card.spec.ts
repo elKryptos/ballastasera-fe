@@ -48,6 +48,13 @@ describe('ManagedEventCard', () => {
     expect(text().match(/Segnalata da/g)).toHaveLength(1);
   });
 
+  it.each(['admin', 'organizer', 'submitter'] as const)("wears its weekday's colour for the %s", async (variant) => {
+    await render(variant);
+    // 18/12/2026 is a Friday.
+    const card = (fixture.nativeElement as HTMLElement).querySelector('a')!;
+    expect(card.style.getPropertyValue('--day')).toBe('var(--ev-day-5)');
+  });
+
   it('shows whoever proposed it where it stands, not who sent it', async () => {
     await render('submitter');
     expect(text()).toContain('In revisione');

@@ -1,10 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
-import { catchError, map, of, startWith, switchMap, tap } from 'rxjs';
+import { catchError, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { VenuesSummaryDto } from '../../../../core/models/venue.model';
 import { OrganizersService } from '../../../../core/services/organizers.service';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
+import { UpcomingCityNote } from '../../../../shared/upcoming-city-note/upcoming-city-note';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore, PlaceMode } from '../event-editor-form.store';
 import { AddressSearch } from '../../../../shared/address-search/address-search';
@@ -28,7 +29,7 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 @Component({
   selector: 'app-place-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm],
+  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm, UpcomingCityNote],
   // "Altro indirizzo" and a venue being added write their address into the night's own fields.
   providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(EventEditorFormStore).form.controls }],
   templateUrl: './place-section.html',
@@ -79,10 +80,12 @@ export class PlaceSection {
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.store.cities(), this.cityId()));
   protected readonly cityLabel = cityChoiceLabel;
 
+  private readonly required = [this.controls.venueId, this.controls.address, this.controls.cityId];
+  /** Each field's own events, as in ScheduleSection.missing: the form's come before they're touched. */
   protected readonly showErrors = toSignal(
-    this.store.form.events.pipe(
+    merge(...this.required.map((control) => control.events)).pipe(
       startWith(null),
-      map(() => this.controls.venueId.touched || this.controls.address.touched || this.controls.cityId.touched),
+      map(() => this.required.some((control) => control.touched)),
     ),
     { initialValue: false },
   );

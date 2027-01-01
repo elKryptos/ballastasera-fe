@@ -264,10 +264,10 @@ describe('EventEditorFormStore', () => {
       schedule.patchValue({ date: FUTURE_DAY, start: '18:00', end: '09:00' });
       TestBed.tick();
       expect(store.overDays()).toBe(true);
-      expect(store.form.hasError('endDateRequired')).toBe(true);
+      expect(schedule.controls.endDate.hasError('required')).toBe(true);
 
       schedule.controls.endDate.setValue(FUTURE_DAY);
-      expect(store.form.hasError('endDateRequired')).toBe(false);
+      expect(schedule.controls.endDate.hasError('required')).toBe(false);
       expect(schedule.hasError('endsBeforeStart')).toBe(true);
       const lastDay = `${new Date().getFullYear() + 1}-11-16`;
       schedule.controls.endDate.setValue(lastDay);
@@ -288,7 +288,7 @@ describe('EventEditorFormStore', () => {
       schedule.patchValue({ date: FUTURE_DAY, start: '21:30', end: '01:00' });
       TestBed.tick();
       expect(store.overDays()).toBe(false);
-      expect(store.form.hasError('endDateRequired')).toBe(false);
+      expect(schedule.controls.endDate.hasError('required')).toBe(false);
       // FUTURE_DAY is the 14th: 01:00 is the 15th's.
       expect(new Date(store.createBody().endAt).getDate()).toBe(15);
       expect(store.createBody().eventType).toBe('CONCERT');

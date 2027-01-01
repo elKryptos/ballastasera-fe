@@ -1529,7 +1529,8 @@ app-contribute-sheet {
   --ev-pick: #8ab4ff;
   --ev-on-pick: #0d1a33;
   /* Serate's days, one colour per weekday, always the same (0 = domenica, as Date.getDay): blu, lilla,
-  verde, ciano, oro, arancio on to orchidea. Only on a day's block, its dot and its name (.ev-day-block). */
+  verde, ciano, oro, arancio on to orchidea. Only on a day's block, its dot and its name (.ev-day-block), and on a
+  managed night's date and time (managed-event-card). */
   --ev-day-1: #8ab4ff;
   --ev-day-2: #c4a7ff;
   --ev-day-3: #86efac;

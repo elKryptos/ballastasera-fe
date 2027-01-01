@@ -1,9 +1,11 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { EMPTY, catchError, exhaustMap, finalize, switchMap, take, timer } from 'rxjs';
+import { EMPTY, catchError, exhaustMap, finalize, of, switchMap, take, timer } from 'rxjs';
 import { isVenueBound } from '../../../core/config/organizer-types';
+import { CityDto } from '../../../core/models/city.model';
 import { EventDetailDto } from '../../../core/models/event.model';
+import { CitiesService } from '../../../core/services/cities.service';
 import { EventManagementService } from '../../../core/services/event-management.service';
 import { EventsService } from '../../../core/services/events.service';
 import { formatClock, isOverAt } from '../../../core/utils/event-format';
@@ -88,6 +90,18 @@ export class ManagedEvent {
   protected readonly toReview = computed(
     () => this.context.scope !== 'submitter' && this.event()?.status === 'PENDING' && !this.ended(),
   );
+  /** The cities in arrivo, for whoever proposed the night. Failing to load, the page just says «In revisione». */
+  private readonly upcomingCities = toSignal(
+    this.context.scope === 'submitter' ? inject(CitiesService).getUpcomingOrNone() : of<CityDto[]>([]),
+    { initialValue: [] },
+  );
+  /** The city a proposed night waits for (D21), being in arrivo: approval alone won't put it out. By name,
+   * the night doesn't carry its city's id. */
+  protected readonly waitingCity = computed(() => {
+    const event = this.event();
+    if (event?.status !== 'PENDING' || this.ended()) return null;
+    return this.upcomingCities().find((city) => city.name === event.cityName)?.name ?? null;
+  });
   /** Its public page answers only once it's out, cancelled ones included (D8): a waiting night isn't there. */
   protected readonly isPublic = computed(() => {
     const status = this.event()?.status;

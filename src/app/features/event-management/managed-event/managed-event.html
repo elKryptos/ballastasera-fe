@@ -68,10 +68,21 @@
       } @else {
       <!-- D8: its page answers «non trovata» until it's out. -->
       <p class="flex flex-col justify-center rounded-[0.875rem] border border-dashed border-line px-3 py-2.5 text-xs leading-snug text-lead">
-        Visibile dopo l'approvazione
+        {{ waitingCity() ? 'Visibile quando apriamo ' + waitingCity() : "Visibile dopo l'approvazione" }}
       </p>
       }
     </div>
+
+    @if (waitingCity(); as city) {
+    <!-- Where the form leads once it's sent (D21): approved or not, nobody sees it until its city opens. -->
+    <section role="status" class="mt-3.5 rounded-[1.125rem] border border-amber/45 p-3.5">
+      <h2 class="text-[0.9375rem] font-extrabold">{{ city }} è in arrivo</h2>
+      <p class="mt-1 text-[0.8125rem] leading-[1.45] text-amber">
+        La tua serata è salvata, ma non è ancora pubblica: esce quando apriamo la città. Intanto la trovi in
+        «{{ context.listLabel }}» e puoi modificarla.
+      </p>
+    </section>
+    }
 
     @if (toReview()) {
     <app-event-review class="mt-3.5" [event]="event" (published)="onNightChanged($event)" (changed)="onNightChanged($event)" />

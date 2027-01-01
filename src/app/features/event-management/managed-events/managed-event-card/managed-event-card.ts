@@ -27,6 +27,8 @@ export class ManagedEventCard {
   readonly now = input.required<number>();
 
   protected readonly date = computed(() => dateBadge(this.event().startAt));
+  /** Its weekday's colour, as on Serate (--ev-day-0…6, 0 = Sunday). */
+  protected readonly dayColor = computed(() => `var(--ev-day-${new Date(this.event().startAt).getDay()})`);
   protected readonly time = computed(() => formatClock(this.event().startAt));
   protected readonly place = computed(() => this.event().venueName ?? addressPrimary(this.event().address));
   protected readonly ended = computed(() => isOverAt(this.event(), this.now()));

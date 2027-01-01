@@ -112,6 +112,12 @@ describe('PlaceSection', () => {
     expect(store.form.controls.venueId.value).toBe('');
   });
 
+  it('asks for the venue when it is saved without one', async () => {
+    store.form.markAllAsTouched();
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role=alert]')?.textContent).toBe('Scegli il locale.');
+  });
+
   it('leaves "Altro indirizzo" alone', async () => {
     store.form.controls.placeMode.setValue('address');
     await pickOrganizer(ZOO);

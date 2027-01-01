@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { map, startWith } from 'rxjs';
+import { map, merge, startWith } from 'rxjs';
 import { scheduleEndNote } from '../../../../core/utils/event-schedule';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore } from '../event-editor-form.store';
@@ -34,10 +34,13 @@ export class ScheduleSection {
     { initialValue: null },
   );
 
+  private readonly required = [this.controls.date, this.controls.start, this.controls.end];
+  /** The day or a time is missing. A congress's last day has a message of its own. Each field's own events:
+   * markAllAsTouched tells the group before its fields are touched, and not again after. */
   protected readonly missing = toSignal(
-    this.schedule.events.pipe(
+    merge(...this.required.map((control) => control.events)).pipe(
       startWith(null),
-      map(() => Object.values(this.controls).some((control) => control.invalid && control.touched)),
+      map(() => this.required.some((control) => control.invalid && control.touched)),
     ),
     { initialValue: false },
   );

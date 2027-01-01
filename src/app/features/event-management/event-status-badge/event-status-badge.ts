@@ -11,11 +11,12 @@ const BY_STATUS: Record<EventStatus, Badge> = {
   PUBLISHED: { label: 'Pubblicata', classes: 'bg-mint/16 text-mint' },
   CANCELLED: { label: 'Annullata', classes: 'bg-rose-lit/16 text-(--ev-like)' },
   DRAFT: { label: 'Bozza', classes: 'bg-bone/12 text-lead' },
-  PENDING: { label: 'In revisione', classes: 'bg-bone/12 text-lead' },
+  PENDING: { label: 'In revisione', classes: 'border border-amber/55 text-amber' },
 };
 
 /** Where a night stands, as the canvas marks it: "Pubblicata", "Annullata", or "Passata" once it's
- * over and wasn't cancelled. Small on the lists' cards, bigger over a night's title. */
+ * over and wasn't cancelled. Amber while it waits for the review. Small on the lists' cards, bigger over a
+ * night's title. */
 @Component({
   selector: 'app-event-status-badge',
   host: { class: 'inline-flex' },

@@ -51,9 +51,9 @@
           </div>
           }
           @if (upcomingCity(); as city) {
-          <p class="text-[0.8125rem] leading-snug text-muted" role="status">
-            {{ city.name }} è in arrivo: il locale resta in attesa e compare sulla mappa quando apriamo la città.
-          </p>
+          <app-upcoming-city-note role="status" boxed [city]="city.name">
+            il locale resta in attesa e compare sulla mappa quando apriamo la città.
+          </app-upcoming-city-note>
           }
 
           <!-- Made anew by «Annulla»: its search and the pasted point keep what was typed. -->

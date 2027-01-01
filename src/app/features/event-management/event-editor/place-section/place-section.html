@@ -11,9 +11,9 @@
   </div>
   }
   @if (upcomingCity(); as city) {
-  <p class="text-[0.8125rem] leading-snug text-muted" role="status">
-    {{ city.name }} è in arrivo: la serata resta in attesa e la pubblichiamo quando apriamo la città.
-  </p>
+  <app-upcoming-city-note role="status" boxed [city]="city.name">
+    la serata resta in attesa e la pubblichiamo quando apriamo la città.
+  </app-upcoming-city-note>
   }
 
   @if (canLeaveVenue()) {

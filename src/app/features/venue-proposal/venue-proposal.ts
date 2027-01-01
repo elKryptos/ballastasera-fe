@@ -22,6 +22,7 @@ import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { ProposedVenueFields, proposedVenueControls, proposedVenueIdentity } from '../../shared/proposed-venue-fields/proposed-venue-fields';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
 import { FormDock } from '../../shared/form-dock/form-dock';
+import { UpcomingCityNote } from '../../shared/upcoming-city-note/upcoming-city-note';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management/event-management.context';
 
 /** The refusals the backend gives a proposed venue, in the user's words (the duplicate is said apart). */
@@ -57,6 +58,7 @@ type ProposalForm = VenueProposal['form'];
     AddressSearch,
     FormDock,
     AuthModal,
+    UpcomingCityNote,
   ],
   providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(VenueProposal).form.controls }],
   host: { class: 'block min-h-dvh bg-ground text-(--ev-text)' },

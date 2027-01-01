@@ -1,12 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { VENUE_TYPE_LABELS } from '../../../../core/config/map-pins';
+import { CityDto } from '../../../../core/models/city.model';
 import { VenueDetailDto } from '../../../../core/models/venue.model';
+import { CitiesService } from '../../../../core/services/cities.service';
 import { VenuesService } from '../../../../core/services/venues.service';
 import { apiErrorMessage } from '../../../../core/utils/api-errors';
 import { addressPrimary } from '../../../../core/utils/event-format';
 import { PendingAction } from '../../../../core/utils/pending-action';
+import { upcomingCityOf } from '../../../../core/utils/upcoming-city';
 import { ConfirmSheet } from '../../../../shared/confirm-sheet/confirm-sheet';
+import { UpcomingCityNote } from '../../../../shared/upcoming-city-note/upcoming-city-note';
 import { EVENT_MANAGEMENT_CONTEXT } from '../../event-management.context';
 
 /** The 409's night may be someone else's: the same venue proposed twice is one (D14). */
@@ -20,7 +25,7 @@ const WITHDRAW_ERRORS = {
  * it's just gone (D16). */
 @Component({
   selector: 'app-proposed-venues',
-  imports: [RouterLink, ConfirmSheet],
+  imports: [RouterLink, ConfirmSheet, UpcomingCityNote],
   host: { class: 'flex flex-col gap-2.5' },
   templateUrl: './proposed-venues.html',
 })
@@ -32,6 +37,8 @@ export class ProposedVenues {
   protected readonly loadFailed = signal(false);
   protected readonly typeLabels = VENUE_TYPE_LABELS;
   protected readonly addressPrimary = addressPrimary;
+  /** The cities in arrivo. Failing to load, a venue there just says «In attesa». */
+  private readonly upcomingCities = toSignal(inject(CitiesService).getUpcomingOrNone(), { initialValue: [] });
 
   /** «Ritira»: asked first in a bottom sheet. */
   protected readonly withdrawing = signal<VenueDetailDto | null>(null);
@@ -42,6 +49,11 @@ export class ProposedVenues {
       next: (venues) => this.proposals.set(venues),
       error: () => this.loadFailed.set(true),
     });
+  }
+
+  /** The city a waiting venue waits for, when it's one in arrivo (D21). */
+  protected upcomingCity(venue: VenueDetailDto): CityDto | null {
+    return upcomingCityOf(this.upcomingCities(), venue.cityId);
   }
 
   protected askToWithdraw(venue: VenueDetailDto): void {

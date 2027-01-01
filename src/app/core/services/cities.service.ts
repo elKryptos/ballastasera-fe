@@ -40,11 +40,16 @@ export class CitiesService {
     return this.upcoming$;
   }
 
+  /** Those in arrivo for a notice that can do without them: none when they fail to load. */
+  getUpcomingOrNone(): Observable<CityDto[]> {
+    return this.upcoming$.pipe(catchError(() => of<CityDto[]>([])));
+  }
+
   /** Where a night can be proposed (D21): the active cities first, then those in arrivo, each by name as the
    * backend sends them. One in arrivo keeps its nights waiting until the admin opens it, and they tell it's
    * time to. Those in arrivo failing to load leaves the active ones: the forms work on. */
   getProposable(): Observable<CityDto[]> {
-    return combineLatest([this.cities$, this.upcoming$.pipe(catchError(() => of<CityDto[]>([])))]).pipe(
+    return combineLatest([this.cities$, this.getUpcomingOrNone()]).pipe(
       map(([active, upcoming]) => [...active, ...upcoming]),
     );
   }

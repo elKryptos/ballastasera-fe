@@ -19,6 +19,8 @@ describe('CitiesService', () => {
         ),
       ],
     });
-    expect(await firstValueFrom(TestBed.inject(CitiesService).getProposable())).toEqual([MILANO]);
+    const cities = TestBed.inject(CitiesService);
+    expect(await firstValueFrom(cities.getProposable())).toEqual([MILANO]);
+    expect(await firstValueFrom(cities.getUpcomingOrNone())).toEqual([]);
   });
 });

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { EventDetailDto } from '../../../core/models/event.model';
+import { CitiesService } from '../../../core/services/cities.service';
 import { EventManagementService } from '../../../core/services/event-management.service';
 import { EventsService } from '../../../core/services/events.service';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management.context';
@@ -55,5 +56,46 @@ describe('ManagedEvent, while its flyer is converted', () => {
   it('drops a read older than what is on screen', async () => {
     const shown = await afterAPoll({ title: 'Quello di prima', updatedAt: '2026-12-28T09:59:00Z' });
     expect(shown).toBe('Salsa Point|2026-12-28T10:00:00Z');
+  });
+});
+
+/** Where the form leads once a proposed night is sent. */
+describe('ManagedEvent, a proposed night waiting', () => {
+  const startAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+  const WAITING = {
+    ...NIGHT, flyerStatus: null, startAt, endAt: null, cityName: 'Bari', address: 'Via Roma 1', eventType: 'EVENT',
+    danceStyles: ['Salsa'], free: true, price: null, organizer: null, venue: null, goingCount: 0, likesCount: 0,
+  } as unknown as EventDetailDto;
+
+  const shown = async (event: EventDetailDto, upcoming: unknown[]) => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'e1' }) } } },
+        {
+          provide: EVENT_MANAGEMENT_CONTEXT,
+          useValue: { scope: 'submitter', basePath: '/le-tue-segnalazioni', listLabel: 'Le tue segnalazioni' },
+        },
+        { provide: EventManagementService, useValue: { getManaged: () => of(event) } },
+        { provide: EventsService, useValue: {} },
+        { provide: CitiesService, useValue: { getUpcomingOrNone: () => of(upcoming) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ManagedEvent);
+    await fixture.whenStable();
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  };
+
+  it('says it waits for its city to open, not just for the approval (D21)', async () => {
+    const text = await shown(WAITING, [{ id: 2, name: 'Bari', isActive: false }]);
+    expect(text).toContain('Bari è in arrivo');
+    expect(text).toContain('Visibile quando apriamo Bari');
+    expect(text).not.toContain("Visibile dopo l'approvazione");
+  });
+
+  it('only waits for the approval in an open city', async () => {
+    const text = await shown({ ...WAITING, cityName: 'Milano' }, [{ id: 2, name: 'Bari', isActive: false }]);
+    expect(text).not.toContain('è in arrivo');
+    expect(text).toContain("Visibile dopo l'approvazione");
   });
 });

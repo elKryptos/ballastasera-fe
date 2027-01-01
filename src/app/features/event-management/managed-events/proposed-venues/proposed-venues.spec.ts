@@ -3,12 +3,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { VenueDetailDto } from '../../../../core/models/venue.model';
+import { CitiesService } from '../../../../core/services/cities.service';
 import { VenuesService } from '../../../../core/services/venues.service';
 import { EVENT_MANAGEMENT_CONTEXT } from '../../event-management.context';
 import { ProposedVenues } from './proposed-venues';
 
-const WAITING = { id: 'v1', name: 'Salsa Academy', type: 'SCHOOL', address: 'Via Roma 1, Milano', status: 'PENDING' } as VenueDetailDto;
-const OUT = { id: 'v2', name: 'Tropical', type: 'CLUB', address: 'Via Po 2, Milano', status: 'ACTIVE' } as VenueDetailDto;
+const WAITING = { id: 'v1', name: 'Salsa Academy', type: 'SCHOOL', address: 'Via Roma 1, Milano', status: 'PENDING', cityId: 1 } as VenueDetailDto;
+const OUT = { id: 'v2', name: 'Tropical', type: 'CLUB', address: 'Via Po 2, Milano', status: 'ACTIVE', cityId: 1 } as VenueDetailDto;
 
 describe('ProposedVenues', () => {
   let fixture: ComponentFixture<ProposedVenues>;
@@ -19,6 +20,7 @@ describe('ProposedVenues', () => {
       providers: [
         provideRouter([]),
         { provide: EVENT_MANAGEMENT_CONTEXT, useValue: { basePath: '/le-tue-segnalazioni' } },
+        { provide: CitiesService, useValue: { getUpcomingOrNone: () => of([{ id: 2, name: 'Bari', isActive: false }]) } },
         { provide: VenuesService, useValue: { getMyProposals: () => of(venues), cancelProposal } },
       ],
     });
@@ -76,6 +78,16 @@ describe('ProposedVenues', () => {
     await confirm();
     expect(text()).toContain('Salsa Academy');
     expect(text()).toContain('una serata in programma');
+  });
+
+  it('says a waiting one is out only once its city opens (D21)', async () => {
+    await render([{ ...WAITING, cityId: 2 }]);
+    expect(text()).toContain('Bari è in arrivo: compare sulla mappa');
+  });
+
+  it('says nothing of the city when it is open', async () => {
+    await render([WAITING]);
+    expect(text()).not.toContain('è in arrivo');
   });
 
   it('says so when there are none yet', async () => {

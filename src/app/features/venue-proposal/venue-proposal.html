@@ -38,13 +38,7 @@
           } @else if (cities().length > 1) {
           <div class="flex flex-col gap-1.5">
             <label for="proposal-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
-            <select id="proposal-city" class="request-input" [formControl]="controls.cityId"
-              [attr.aria-invalid]="controls.cityId.invalid && controls.cityId.touched">
-              <option [ngValue]="''" disabled>Scegli la città</option>
-              @for (city of cities(); track city.id) {
-              <option [ngValue]="city.id">{{ cityLabel(city) }}</option>
-              }
-            </select>
+            <app-city-select fieldId="proposal-city" [control]="controls.cityId" [cities]="cities()" />
             @if (controls.cityId.invalid && controls.cityId.touched) {
             <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli la città.</p>
             }

@@ -1477,7 +1477,7 @@ above. Global rather than in each component: they're read by components of
 all three, the dialog included. The nights' management (features/event-management:
 its list, a night's page and its form) is on it too, and so are the social pages (profiles, Amici, Avvisi, the
 admin's reports and bans), the Tu tab, the toast and "Dove balli?" (shared/city-picker, mounted by the navbar,
-outside every page). By day the brand tokens switch to the
+outside every page), and the forms' select lists and calendars (.ev-overlay), in an overlay. By day the brand tokens switch to the
 basemap's paper palette, same values as the daytime sidebar's, and the few
 colours that don't follow from them get their own. */
 app-map,
@@ -1507,7 +1507,8 @@ app-serate,
 app-holidays,
 app-toast,
 app-city-picker,
-app-contribute-sheet {
+app-contribute-sheet,
+.ev-overlay {
   /* The ink of these pages' cards, one step above the charcoal ground (25/11), like the light theme's
   own swap below; everything else on them is mixed from it. */
   --color-ink: #252122;
@@ -1634,7 +1635,7 @@ app-contribute-sheet {
   --ev-invert-link: #be123c;
 }
 
-:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-venue-proposal, app-pending-venues, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast, app-city-picker, app-contribute-sheet) {
+:root[data-theme='light'] :is(app-map, app-event-list, app-event-details, app-venue-details, app-school-list, app-my-nights, app-organizer-request, app-organizer-requests, app-organizer-welcome, app-account, app-organizer-profile, app-managed-events, app-managed-event, app-event-editor, app-venue-proposal, app-pending-venues, app-my-profile, app-person, app-friends, app-notifications, app-reports, app-banned-users, app-you, app-serate, app-holidays, app-toast, app-city-picker, app-contribute-sheet, .ev-overlay) {
   --color-ground: #fbf8f3;
   --color-ink: #fbf8f3;
   --color-ink-2: #f5ede1;
@@ -2623,6 +2624,18 @@ dialog, etc.) render in the site's ink/rose/amber theme. */
   --sidebar-accent-foreground: var(--color-ink);
   --sidebar-border: var(--color-line);
   --sidebar-ring: var(--color-amber);
+}
+
+/* A form's select list (shared/select-field.ts) and its calendar (hlm-date-picker): they open in an overlay
+outside the page, so they're on the --ev-* tokens by a class of their own, and Spartan's colours are said
+again on them. Its --primary stays :root's: rose with night ink in both themes. */
+.ev-overlay {
+  --popover: var(--ev-surface);
+  --popover-foreground: var(--ev-text);
+  --foreground: var(--ev-text);
+  --accent: var(--ev-tag-bg);
+  --accent-foreground: var(--ev-text);
+  --muted-foreground: var(--color-muted);
 }
 
 /* Spartan's calendar (the nights' form, "Giorno") with days big enough for a

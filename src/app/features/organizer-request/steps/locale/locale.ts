@@ -2,9 +2,10 @@ import { Component, computed, inject } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideInfo, lucideMapPin } from '@ng-icons/lucide';
+import { lucideInfo, lucideMapPin } from '@ng-icons/lucide';
 import { isVenueBound } from '../../../../core/config/organizer-types';
 import { OrganizerRequestFormStore, requestStepUrl } from '../../organizer-request-form.store';
+import { CitySelect } from '../../../../shared/city-select/city-select';
 import { RequestField } from '../../../../shared/request-field/request-field';
 import { RequestStepShell } from '../../request-step/request-step';
 
@@ -12,8 +13,8 @@ import { RequestStepShell } from '../../request-step/request-step';
  * creates the venue from this address when approving. */
 @Component({
   selector: 'app-request-locale',
-  imports: [ReactiveFormsModule, NgIcon, RequestField, RequestStepShell],
-  providers: [provideIcons({ lucideChevronDown, lucideInfo, lucideMapPin })],
+  imports: [ReactiveFormsModule, NgIcon, CitySelect, RequestField, RequestStepShell],
+  providers: [provideIcons({ lucideInfo, lucideMapPin })],
   host: { class: 'block' },
   templateUrl: './locale.html',
 })

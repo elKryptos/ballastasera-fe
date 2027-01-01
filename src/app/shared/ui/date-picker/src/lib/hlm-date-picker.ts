@@ -52,7 +52,7 @@ export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
     >
       <ng-content />
 
-      <hlm-popover-content class="w-fit p-0" *hlmPopoverPortal="let ctx">
+      <hlm-popover-content class="ev-overlay w-fit p-0" *hlmPopoverPortal="let ctx">
         <ng-content select="[hlmDatePickerHeader]" />
         <hlm-calendar
           class="rounded-none border-0"

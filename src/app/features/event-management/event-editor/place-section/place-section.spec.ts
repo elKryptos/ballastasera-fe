@@ -102,11 +102,15 @@ describe('PlaceSection', () => {
   });
 
   it('drops the venue when another city is picked by hand', async () => {
+    // The select's list asks for both as it opens; jsdom has neither.
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    Element.prototype.scrollIntoView ??= () => undefined;
     await pickOrganizer(ZOO);
-    const select = (fixture.nativeElement as HTMLElement).querySelector<HTMLSelectElement>('#editor-city')!;
-    select.selectedIndex = 2;
-    select.dispatchEvent(new Event('change'));
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('#editor-city')!.click();
     await fixture.whenStable();
+    document.querySelectorAll<HTMLElement>('[role=option]')[1].click();
+    await fixture.whenStable();
+    vi.unstubAllGlobals();
     expect(store.form.controls.cityId.value).toBe(2);
     expect(store.venue()).toBeNull();
     expect(store.form.controls.venueId.value).toBe('');

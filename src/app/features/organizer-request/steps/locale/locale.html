@@ -8,15 +8,7 @@
     </app-request-field>
 
     <app-request-field label="Città" fieldId="request-city" [control]="controls.venueCityId" error="Scegli la città.">
-      <div class="relative">
-        <select id="request-city" formControlName="venueCityId" class="request-input">
-          <option [ngValue]="null" disabled>Scegli…</option>
-          @for (city of store.cities(); track city.id) {
-          <option [ngValue]="city.id">{{ city.name }}</option>
-          }
-        </select>
-        <ng-icon name="lucideChevronDown" size="1.125rem" class="pointer-events-none absolute top-3.75 right-3.5 text-muted" aria-hidden="true" />
-      </div>
+      <app-city-select fieldId="request-city" [control]="controls.venueCityId" [cities]="store.cities()" />
     </app-request-field>
   </div>
 

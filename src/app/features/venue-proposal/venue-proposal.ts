@@ -15,12 +15,13 @@ import { apiErrorMessage, existingVenueId } from '../../core/utils/api-errors';
 import { PendingAction } from '../../core/utils/pending-action';
 import { sessionDraft } from '../../core/utils/session-draft';
 import { trackChanges } from '../../core/utils/track-changes';
-import { cityChoiceLabel, upcomingCityOf } from '../../core/utils/upcoming-city';
+import { upcomingCityOf } from '../../core/utils/upcoming-city';
 import { ADDRESS_FIELDS } from '../../shared/address-search/address-fields';
 import { AddressSearch } from '../../shared/address-search/address-search';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
 import { ProposedVenueFields, proposedVenueControls, proposedVenueIdentity } from '../../shared/proposed-venue-fields/proposed-venue-fields';
 import { SidebarPushDirective } from '../../shared/directives/sidebar-push.directive';
+import { CitySelect } from '../../shared/city-select/city-select';
 import { FormDock } from '../../shared/form-dock/form-dock';
 import { UpcomingCityNote } from '../../shared/upcoming-city-note/upcoming-city-note';
 import { EVENT_MANAGEMENT_CONTEXT } from '../event-management/event-management.context';
@@ -58,6 +59,7 @@ type ProposalForm = VenueProposal['form'];
     AddressSearch,
     FormDock,
     AuthModal,
+    CitySelect,
     UpcomingCityNote,
   ],
   providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(VenueProposal).form.controls }],
@@ -122,7 +124,6 @@ export class VenueProposal {
   );
   /** One in arrivo is labelled so, and picked, said to wait for it (D21). */
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.cities(), this.cityId()));
-  protected readonly cityLabel = cityChoiceLabel;
 
   protected readonly sending = new PendingAction();
   protected readonly invalidOnSend = signal(false);

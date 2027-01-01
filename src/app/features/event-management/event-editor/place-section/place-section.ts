@@ -5,6 +5,7 @@ import { catchError, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { VenuesSummaryDto } from '../../../../core/models/venue.model';
 import { OrganizersService } from '../../../../core/services/organizers.service';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
+import { CitySelect } from '../../../../shared/city-select/city-select';
 import { UpcomingCityNote } from '../../../../shared/upcoming-city-note/upcoming-city-note';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore, PlaceMode } from '../event-editor-form.store';
@@ -13,7 +14,7 @@ import { ADDRESS_FIELDS } from '../../../../shared/address-search/address-fields
 import { NewVenueForm } from './new-venue-form/new-venue-form';
 import { OwnVenues } from './own-venues/own-venues';
 import { VenueSearch } from './venue-search/venue-search';
-import { cityChoiceLabel, upcomingCityOf } from '../../../../core/utils/upcoming-city';
+import { upcomingCityOf } from '../../../../core/utils/upcoming-city';
 
 const PLACE_CHOICES: Choice<PlaceMode>[] = [
   { value: 'venue', label: 'In un locale' },
@@ -29,7 +30,7 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 @Component({
   selector: 'app-place-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm, UpcomingCityNote],
+  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm, CitySelect, UpcomingCityNote],
   // "Altro indirizzo" and a venue being added write their address into the night's own fields.
   providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(EventEditorFormStore).form.controls }],
   templateUrl: './place-section.html',
@@ -78,7 +79,6 @@ export class PlaceSection {
   );
   /** A city in arrivo (D21), picked by whoever proposes a night or the edited one's: said to wait for it. */
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.store.cities(), this.cityId()));
-  protected readonly cityLabel = cityChoiceLabel;
 
   private readonly required = [this.controls.venueId, this.controls.address, this.controls.cityId];
   /** Each field's own events, as in ScheduleSection.missing: the form's come before they're touched. */

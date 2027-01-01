@@ -170,26 +170,20 @@ describe('EventEditorFormStore', () => {
       expect(eventType.value).toBe('CONGRESS');
     });
 
-    it("leaves a school's kind to a lesson or a social: a lesson, unless one of them is already chosen", () => {
-      store.startCreate('admin', null, [MILANO]);
-      const { eventType } = store.form.controls;
+    it("takes a school's kind as any other venue's, over a social picked by hand", () => {
       const SCHOOL_VENUE = { ...VENUE, id: 'v2', type: 'SCHOOL' } as const;
-      store.pickVenue(VENUE);
-      TestBed.tick();
-      store.pickVenue(SCHOOL_VENUE);
-      TestBed.tick();
-      expect(eventType.value).toBe('SCHOOL');
-      expect(eventType.enabled).toBe(true);
-
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
+      const { eventType } = store.form.controls;
       eventType.setValue('EVENT');
       store.pickVenue(SCHOOL_VENUE);
       TestBed.tick();
-      expect(eventType.value).toBe('EVENT');
-      expect(store.venueEventType()).toBeNull();
-      expect(store.schoolEventTypes()).toEqual(['EVENT', 'SCHOOL']);
+      expect(eventType.value).toBe('SCHOOL');
+      expect(eventType.disabled).toBe(true);
 
+      store.scope.set('admin');
+      expect(store.allowedKinds()).toEqual(['SCHOOL', 'CONGRESS', 'CONCERT']);
       store.form.controls.placeMode.setValue('address');
-      expect(store.schoolEventTypes()).toBeNull();
+      expect(store.venueEventType()).toBeNull();
     });
 
     it('frees the kind, as it was left, without a venue', () => {
@@ -219,6 +213,51 @@ describe('EventEditorFormStore', () => {
 
   describe('rules', () => {
     beforeEach(() => store.startCreate('admin', null, [MILANO]));
+
+    it("keeps the venue's address and the one typed apart, each back with its side of \"Dove\"", () => {
+      const { address, latitude, longitude, placeMode } = store.form.controls;
+      const spot = () => [address.value, latitude.value, longitude.value];
+      store.startCreate('organizer', ORGANIZER, [MILANO]);
+      store.pickVenue(VENUE);
+      placeMode.setValue('address');
+      TestBed.tick();
+      expect(spot()).toEqual(['', null, null]);
+      expect(store.form.hasError('addressRequired')).toBe(true);
+
+      store.form.patchValue({ address: 'Piazza Duomo 1', latitude: 45.46, longitude: 9.18 });
+      placeMode.setValue('venue');
+      TestBed.tick();
+      expect(store.venue()?.id).toBe('v1');
+      expect(spot()).toEqual([VENUE.address, VENUE.latitude, VENUE.longitude]);
+
+      // A venue left with "Cambia" doesn't lend its address either.
+      store.clearVenue();
+      placeMode.setValue('address');
+      expect(spot()).toEqual(['Piazza Duomo 1', 45.46, 9.18]);
+      store.pickVenue(VENUE);
+      expect(spot()).toEqual([VENUE.address, VENUE.latitude, VENUE.longitude]);
+    });
+
+    it("opens a saved night's other side of \"Dove\" empty, and gives its own back", () => {
+      const { address, placeMode } = store.form.controls;
+      store.pickVenue({ ...VENUE, address: 'Via Roma 1' });
+      placeMode.setValue('address');
+      store.startEdit('organizer', { ...EVENT, venue: null, address: 'Piazza Duomo 1' } as unknown as EventDetailDto, [MILANO], STYLES);
+      expect(address.value).toBe('Piazza Duomo 1');
+      placeMode.setValue('venue');
+      expect(address.value).toBe('');
+      placeMode.setValue('address');
+      expect(address.value).toBe('Piazza Duomo 1');
+    });
+
+    it('leaves the address typed for a venue being added at "Altro indirizzo"', () => {
+      store.pickVenue(VENUE);
+      store.startAddingVenue();
+      store.form.controls.address.setValue('Via Roma 1');
+      store.form.controls.placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.form.controls.address.value).toBe('Via Roma 1');
+    });
 
     it('wants a venue, or an address, as "Dove" says', () => {
       expect(store.form.hasError('venueRequired')).toBe(true);
@@ -623,17 +662,38 @@ describe('EventEditorFormStore', () => {
       expect(store.form.controls.schedule.controls.end.hasError('required')).toBe(true);
     });
 
-    it('is a «Serata» of the venue\'s kind, a social anywhere else, at a school too', () => {
+    it('is a «Serata» of the venue\'s kind, a school\'s too, a social anywhere else', () => {
       fillProposal();
       expect(store.allowedKinds()).toEqual(['CLUB', 'CONGRESS', 'CONCERT']);
       store.pickVenue({ ...VENUE, id: 'v2', type: 'SCHOOL' });
       TestBed.tick();
-      expect(store.allowedKinds()[0]).toBe('EVENT');
-      expect(store.form.controls.eventType.value).toBe('EVENT');
+      expect(store.allowedKinds()[0]).toBe('SCHOOL');
+      expect(store.form.controls.eventType.value).toBe('SCHOOL');
+      expect(store.submissionBody().eventType).toBeNull();
       store.form.controls.eventType.setValue('CONCERT');
       store.form.controls.placeMode.setValue('address');
       TestBed.tick();
       expect(store.form.controls.eventType.value).toBe('CONCERT');
+    });
+
+    it('shows the pin its place gives it: the disco ball without one, its own for a congress', () => {
+      const { eventType, newVenue, placeMode } = store.form.controls;
+      expect([store.placeKind(), store.pinKind()]).toEqual([null, 'CLUB']);
+      store.pickVenue({ ...VENUE, type: 'SCHOOL' });
+      TestBed.tick();
+      expect([store.placeKind(), store.pinKind()]).toEqual(['SCHOOL', 'SCHOOL']);
+
+      store.startAddingVenue();
+      TestBed.tick();
+      expect([store.placeKind(), store.pinKind()]).toEqual([null, 'CLUB']);
+      newVenue.controls.type.setValue('BAR');
+      expect(store.pinKind()).toBe('BAR');
+
+      placeMode.setValue('address');
+      TestBed.tick();
+      expect(store.pinKind()).toBe('EVENT');
+      eventType.setValue('CONGRESS');
+      expect([store.serataKind(), store.pinKind()]).toEqual(['EVENT', 'CONGRESS']);
     });
 
     it('says who organizes at the venue, and leaves the title to it only there', () => {

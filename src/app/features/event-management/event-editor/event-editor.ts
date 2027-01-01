@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,6 +29,7 @@ import { editableBySubmitter } from '../submitter-lock';
 import { FlyerPicker } from './flyer-picker/flyer-picker';
 import { BasicsSection } from './basics-section/basics-section';
 import { ContactsSection } from './contacts-section/contacts-section';
+import { DescriptionSection } from './description-section/description-section';
 import { EntrySection } from './entry-section/entry-section';
 import { EventEditorFormStore } from './event-editor-form.store';
 import { OrganizerSection } from './organizer-section/organizer-section';
@@ -62,6 +64,8 @@ interface SavedNight {
 @Component({
   selector: 'app-event-editor',
   imports: [
+    NgTemplateOutlet,
+    DescriptionSection,
     ReactiveFormsModule,
     RouterLink,
     SidebarPushDirective,

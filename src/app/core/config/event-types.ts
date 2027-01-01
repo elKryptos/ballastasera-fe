@@ -24,9 +24,9 @@ export function spansDays(type: EventType): boolean {
  * in the order the form shows it. RESTAURANT after the canvas's own: it isn't on the canvas, but
  * older nights have it. The map's legend has its own, shorter words (EVENT_TYPE_LABELS in map-pins.ts). */
 export const EVENT_TYPE_CHOICES: { value: EventType; label: string }[] = [
-  { value: 'EVENT', label: 'Serata / social' },
-  { value: 'SCHOOL', label: 'Lezione o stage' },
-  { value: 'CLUB', label: 'Club' },
+  { value: 'EVENT', label: 'Social' },
+  { value: 'SCHOOL', label: 'Scuola' },
+  { value: 'CLUB', label: 'Discoteca' },
   { value: 'BAR', label: 'Bar' },
   { value: 'RESTAURANT', label: 'Ristorante' },
   { value: 'CONGRESS', label: 'Congresso / festival' },
@@ -38,8 +38,8 @@ export const REGULAR_EVENT_TYPES: readonly EventType[] = EVENT_TYPE_CHOICES.map(
   (type) => !isSpecialEventType(type),
 );
 
-/** The night's kind at a venue, taken from it and locked in the nights' form (a school's, only the
- * default: see SCHOOL_VENUE_EVENT_TYPES). A venue has no EVENT (a social), but a generic place
+/** The night's kind at a venue, taken from it and locked in the nights' form: the pin says what place it
+ * is, a school's too, whatever is danced there. A venue has no EVENT (a social), but a generic place
  * (OTHER: a hall, a theatre, a square) most often holds one. */
 export const EVENT_TYPE_OF_VENUE: Record<VenueType, EventType> = {
   CLUB: 'CLUB',
@@ -48,7 +48,3 @@ export const EVENT_TYPE_OF_VENUE: Record<VenueType, EventType> = {
   SCHOOL: 'SCHOOL',
   OTHER: 'EVENT',
 };
-
-/** A school holds lessons and socials alike: at one, the night is one of these two, picked by hand.
- * At any other venue the kind is the venue's (EVENT_TYPE_OF_VENUE). */
-export const SCHOOL_VENUE_EVENT_TYPES: readonly EventType[] = ['EVENT', 'SCHOOL'];

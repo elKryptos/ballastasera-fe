@@ -1,11 +1,10 @@
 import { Service, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, NonNullableFormBuilder, ValidationErrors, Validators } from '@angular/forms';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Subject, catchError, distinctUntilChanged, of, skip, startWith, switchMap } from 'rxjs';
 import {
   EVENT_TYPE_OF_VENUE,
   REGULAR_EVENT_TYPES,
-  SCHOOL_VENUE_EVENT_TYPES,
   SPECIAL_EVENT_TYPES,
   isSpecialEventType,
   spansDays,
@@ -33,6 +32,13 @@ import { proposedVenueControls, proposedVenueIdentity } from '../../../shared/pr
 
 /** Where a night is held: one of the venues, or an address of its own. */
 export type PlaceMode = 'venue' | 'address';
+/** An address and its point on the map. */
+interface Spot {
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+const NO_SPOT: Spot = { address: '', latitude: null, longitude: null };
 
 function entryOf(event: Pick<EventDetailDto, 'free' | 'price'>): EntryMode {
   if (event.free) return 'free';
@@ -226,13 +232,29 @@ export class EventEditorFormStore {
   );
   /** The venue the night is held at, if "Dove" says it's at one. */
   private readonly heldAt = computed(() => (this.placeMode() === 'venue' ? this.venue() : null));
-  /** At a school only a lesson or a social can be picked (SCHOOL_VENUE_EVENT_TYPES). Null elsewhere. */
-  readonly schoolEventTypes = computed(() => (this.heldAt()?.type === 'SCHOOL' ? SCHOOL_VENUE_EVENT_TYPES : null));
-  /** At any other venue the night's kind is the venue's (EVENT_TYPE_OF_VENUE) and can't be picked by
-   * hand. Null without one (at an address of its own, or after "Cambia"). */
+  /** At a venue the night's kind is the venue's (EVENT_TYPE_OF_VENUE) and can't be picked by hand.
+   * Null without one (at an address of its own, or after "Cambia"). */
   readonly venueEventType = computed(() => {
     const venue = this.heldAt();
-    return venue && !this.schoolEventTypes() ? EVENT_TYPE_OF_VENUE[venue.type] : null;
+    return venue ? EVENT_TYPE_OF_VENUE[venue.type] : null;
+  });
+  private readonly newVenueType = toSignal(this.form.controls.newVenue.controls.type.valueChanges, {
+    initialValue: this.form.controls.newVenue.controls.type.value,
+  });
+  /** The kind the place gives a proposed night, as the backend will (D3b): the venue's, the one being
+   * added too, or a social at an address of its own. Null until there's a place. */
+  readonly placeKind = computed((): EventType | null => {
+    if (this.placeMode() === 'address') return 'EVENT';
+    if (!this.addingVenue()) return this.venueEventType();
+    const type = this.newVenueType();
+    return type ? EVENT_TYPE_OF_VENUE[type] : null;
+  });
+  /** The pin of a proposed «Serata»: its place's, the disco ball until there's one. */
+  readonly serataKind = computed((): EventType => this.placeKind() ?? 'CLUB');
+  /** The pin a proposed night will have on the map: a congress's or a concert's own, else its «Serata»'s. */
+  readonly pinKind = computed((): EventType => {
+    const kind = this.kind();
+    return kind && isSpecialEventType(kind) ? kind : this.serataKind();
   });
   /** The special kinds (SPECIAL_EVENT_TYPES) this form can hold: all of them for the admin, and for
    * whoever proposes a night (the admin reviews it before it's out); for an organizer only the one
@@ -248,18 +270,13 @@ export class EventEditorFormStore {
       }
     }
   });
-  /** The kinds that can be picked: the venue's (or a school's two), else every regular one, and the
+  /** The kinds that can be picked: the venue's, else every regular one, and the
    * special kinds on top, at a venue too: a congress or a concert is held in a club or a hall all the
    * same. A single one is locked in. Whoever proposes a night picks only «Serata» (the first: the
-   * venue's kind, else a social, at a school too), a congress or a concert. */
+   * venue's kind, else a social), a congress or a concert. */
   readonly allowedKinds = computed((): readonly EventType[] => {
     const venueKind = this.venueEventType();
-    const own =
-      this.proposing()
-        ? [venueKind ?? 'EVENT']
-        : venueKind
-          ? [venueKind]
-          : (this.schoolEventTypes() ?? REGULAR_EVENT_TYPES);
+    const own = venueKind ? [venueKind] : this.proposing() ? (['EVENT'] as const) : REGULAR_EVENT_TYPES;
     return [...own, ...this.specialKinds()];
   });
   /** Whoever proposes a night at a venue may leave its title empty (titleRule): the form says so. */
@@ -275,11 +292,21 @@ export class EventEditorFormStore {
     return detail ? { name: detail.organizerName } : null;
   });
   private readonly venuePicked$ = new Subject<string>();
+  /** The address, with its point, of the side of "Dove" not on screen: the venue's while at "Altro
+   * indirizzo", the one typed there while at a venue. Both are written in the same fields. */
+  private otherSpot: Spot = NO_SPOT;
 
   constructor() {
     this.form.controls.newVenue.disable();
 
-    // Off to "Altro indirizzo": no venue to add any more. What was typed stays, the address too.
+    // Right away and not in an effect: whoever sets "Dove" together with an address (a saved night, a
+    // draft, a picked venue) writes the address after it.
+    const { placeMode } = this.form.controls;
+    placeMode.valueChanges
+      .pipe(startWith(placeMode.value), distinctUntilChanged(), skip(1))
+      .subscribe((mode) => this.swapSpot(mode));
+
+    // Off to "Altro indirizzo": no venue to add any more. What was typed stays, the address too (swapSpot).
     effect(() => {
       if (this.placeMode() !== 'venue' && this.addingVenue()) untracked(() => this.stopAddingVenue());
     });
@@ -305,9 +332,8 @@ export class EventEditorFormStore {
       this.prefill(this.form.controls.whatsapp, venue?.whatsapp || organizer?.phone || '');
     });
 
-    // The venue's kind while the night is held there, locked when it's the only one allowed. At a
-    // school a lesson or a social, a lesson unless one of them is already chosen; a special kind
-    // already chosen stays. Free again, as it was left, without a venue. Changed only when it differs,
+    // The venue's kind while the night is held there, locked when it's the only one allowed; a special
+    // kind already chosen stays. Free again, as it was left, without a venue. Changed only when it differs,
     // so a saved night that already fits isn't sent again. A proposed night is a «Serata» (the first
     // kind) unless it's a congress or a concert, at an address too.
     effect(() => {
@@ -393,6 +419,7 @@ export class EventEditorFormStore {
       instagram: event.instagramUrl ? instagramHandle(event.instagramUrl) : '',
       whatsapp: phoneOf(event.whatsappUrl),
     });
+    this.otherSpot = NO_SPOT;
     this.form.controls.organizerId.disable();
     // Not for a venue still PENDING: nobody organizes there yet, and the public detail is a 404.
     // Nor for one already asked for: «Annulla» comes back here.
@@ -515,6 +542,19 @@ export class EventEditorFormStore {
     if (eventType.value === kind) return;
     eventType.setValue(kind);
     eventType.markAsDirty();
+  }
+
+  /** From a venue to "Altro indirizzo" and back, each with its own address: a venue's isn't left in the
+   * field, and it's there again with the venue. The one typed for a venue being added is the user's: it stays. */
+  private swapSpot(mode: PlaceMode): void {
+    if (mode === 'address' && this.addingVenue()) return;
+    const { address, latitude, longitude } = this.form.controls;
+    const { address: otherAddress, latitude: otherLatitude, longitude: otherLongitude } = this.otherSpot;
+    this.otherSpot = { address: address.value, latitude: latitude.value, longitude: longitude.value };
+    // The point last: another address drops it (AddressSearch).
+    address.setValue(otherAddress);
+    latitude.setValue(otherLatitude);
+    longitude.setValue(otherLongitude);
   }
 
   /** "Cambia": the venue goes, its address stays until another is picked. */

@@ -1,4 +1,4 @@
-<app-editor-section title="Quando" sectionId="editor-schedule" [step]="2">
+<app-editor-section title="Quando" sectionId="editor-schedule" [step]="store.proposing() ? 3 : 2">
   @if (store.overDays()) {
   <!-- A congress runs over days: the day and time it starts, the day and time it ends. -->
   <div class="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2.5">

@@ -41,6 +41,48 @@ describe('BasicsSection', () => {
     expect(tip?.querySelector('svg')).not.toBeNull();
   });
 
+  it('shows each kind under its map pin, «Serata» under the one its place gives it', async () => {
+    const { fixture, root, store } = await open();
+    const tiles = () => [...root.querySelectorAll<HTMLElement>('app-choice-group [role=radio]')];
+    const serataPin = () => tiles()[0].querySelector('.map-pin-wrap')?.className;
+    expect(tiles().map((tile) => tile.textContent?.trim())).toEqual(['Serata', 'Congresso', 'Concerto']);
+    expect(serataPin()).toContain('map-pin-wrap--club');
+    expect(root.textContent).toContain('Il pin cambia con il locale che scegli in «Dove».');
+
+    store.venue.set({ id: 'v1', name: 'Scuola Ritmo', address: 'Via Verdi 9', type: 'SCHOOL' });
+    await fixture.whenStable();
+    expect(serataPin()).toContain('map-pin-wrap--school');
+    expect(root.textContent).toContain('Sulla mappa: Scuola, come il locale. È un congresso o un concerto? Sceglilo qui.');
+
+    tiles()[1].click();
+    await fixture.whenStable();
+    expect(store.form.controls.eventType.value).toBe('CONGRESS');
+    expect(root.querySelectorAll('app-moving-event-pin').length).toBe(1);
+    expect(tiles()[1].querySelector('.map-pin-rays')).not.toBeNull();
+    expect(root.textContent).toContain('Un congresso dura più giorni');
+
+    tiles()[2].click();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Sulla mappa: Concerto, anche se il locale è una scuola.');
+    store.form.controls.placeMode.setValue('address');
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Sulla mappa: Concerto.');
+  });
+
+  it('asks a proposed night for its title last, its description apart; the others as they were', async () => {
+    const { fixture, root, store } = await open();
+    const fields = () => [...root.querySelectorAll('#editor-title, app-choice-group, app-style-picker, #editor-description')].map(
+      (field) => field.id || field.tagName.toLowerCase(),
+    );
+    expect(fields()).toEqual(['app-choice-group', 'app-style-picker', 'editor-title']);
+    expect(root.querySelector('h2')?.textContent).toContain('2');
+
+    store.scope.set('organizer');
+    await fixture.whenStable();
+    expect(fields()).toEqual(['editor-title', 'app-choice-group', 'app-style-picker', 'editor-description']);
+    expect(root.querySelector('h2')?.textContent).toContain('1');
+  });
+
   it('asks for a style when the form is sent without one, until it has it', async () => {
     const { fixture, store, alerts } = await open();
     expect(alerts()).toEqual([]);

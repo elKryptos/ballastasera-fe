@@ -5,12 +5,15 @@ import { catchError, map, merge, of, startWith, switchMap, tap } from 'rxjs';
 import { VenuesSummaryDto } from '../../../../core/models/venue.model';
 import { OrganizersService } from '../../../../core/services/organizers.service';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
+import { EventPinIcon } from '../../../../shared/event-filters/pin-icons';
 import { CitySelect } from '../../../../shared/city-select/city-select';
 import { UpcomingCityNote } from '../../../../shared/upcoming-city-note/upcoming-city-note';
 import { EditorSection } from '../editor-section/editor-section';
 import { EventEditorFormStore, PlaceMode } from '../event-editor-form.store';
 import { AddressSearch } from '../../../../shared/address-search/address-search';
 import { ADDRESS_FIELDS } from '../../../../shared/address-search/address-fields';
+import { addressShort } from '../../../../core/utils/event-format';
+import { pinKindLabel } from '../pin-kind-label';
 import { NewVenueForm } from './new-venue-form/new-venue-form';
 import { OwnVenues } from './own-venues/own-venues';
 import { VenueSearch } from './venue-search/venue-search';
@@ -22,7 +25,7 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 ];
 
 /**
- * "3 · Dove": a venue, or an address of its own. A CLUB or a VENUE publishing for itself only picks
+ * "Dove", the first block of a proposed night and the third of the others: a venue, or an address of its own. A CLUB or a VENUE publishing for itself only picks
  * among its venues (D12). Everyone else chooses the city, then searches the venues in it or types
  * an address; an organizer sees their own venues first. A picked venue gives the night its address,
  * its city and its point on the map.
@@ -30,7 +33,7 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 @Component({
   selector: 'app-place-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm, CitySelect, UpcomingCityNote],
+  imports: [ReactiveFormsModule, EditorSection, ChoiceGroup, VenueSearch, OwnVenues, AddressSearch, NewVenueForm, CitySelect, UpcomingCityNote, EventPinIcon],
   // "Altro indirizzo" and a venue being added write their address into the night's own fields.
   providers: [{ provide: ADDRESS_FIELDS, useFactory: () => inject(EventEditorFormStore).form.controls }],
   templateUrl: './place-section.html',
@@ -39,6 +42,10 @@ export class PlaceSection {
   protected readonly store = inject(EventEditorFormStore);
   protected readonly controls = this.store.form.controls;
   protected readonly placeChoices = PLACE_CHOICES;
+  /** The street and the town: no CAP, region nor country. */
+  protected readonly shortAddress = addressShort;
+  /** A proposed night's pin, in words: shown with the place that gives it. */
+  protected readonly pinLabel = computed(() => pinKindLabel(this.store.pinKind()));
 
   /** With a single city there's nothing to choose: it's already set. */
   protected readonly chooseCity = computed(() => !this.store.venueBound() && this.store.cities().length > 1);

@@ -66,6 +66,26 @@ describe('PlaceSection', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Via Zoo 1');
   });
 
+  it("says a venue's street and town only, and leaves \"Altro indirizzo\" empty after it", async () => {
+    const root = fixture.nativeElement as HTMLElement;
+    store.pickVenue({ ...ZOO_VENUE, address: 'Via Zoo 1, 20131, Milan, Lombardy, Italy' });
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Via Zoo 1, Milano');
+    expect(root.textContent).not.toMatch(/20131|Lombardy|Italy/);
+    // What's saved is the whole address.
+    expect(store.form.controls.address.value).toBe('Via Zoo 1, 20131, Milan, Lombardy, Italy');
+
+    store.form.controls.placeMode.setValue('address');
+    await fixture.whenStable();
+    expect(root.querySelector<HTMLInputElement>('#editor-address')!.value).toBe('');
+    expect(root.querySelector('app-map-preview')).toBeNull();
+
+    store.form.controls.placeMode.setValue('venue');
+    await fixture.whenStable();
+    expect(store.form.getRawValue()).toEqual(expect.objectContaining({ venueId: 'v1', latitude: 45, longitude: 9 }));
+    expect(root.textContent).toContain('Via Zoo 1, Milano');
+  });
+
   it('picks nothing for an organizer with several venues or none', async () => {
     await pickOrganizer(TWO);
     expect(store.form.controls.venueId.value).toBe('');

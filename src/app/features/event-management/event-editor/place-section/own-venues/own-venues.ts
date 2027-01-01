@@ -1,5 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { VenuesSummaryDto } from '../../../../../core/models/venue.model';
+import { addressShort } from '../../../../../core/utils/event-format';
 import { EventEditorFormStore } from '../../event-editor-form.store';
 
 /** The organizer's own venues, the ones the admin linked to their page, to pick with a tap. The only
@@ -18,7 +19,7 @@ import { EventEditorFormStore } from '../../event-editor-form.store';
         <circle cx="12" cy="9.5" r="2.5" />
       </svg>
       <span class="text-sm leading-[1.4] text-lead">
-        <b class="text-(--ev-text)">{{ venue.name }}</b><br />{{ venue.address }}
+        <b class="text-(--ev-text)">{{ venue.name }}</b><br />{{ shortAddress(venue.address) }}
       </span>
     </button>
     } @empty {
@@ -35,6 +36,8 @@ import { EventEditorFormStore } from '../../event-editor-form.store';
 })
 export class OwnVenues {
   private readonly store = inject(EventEditorFormStore);
+  /** The street and the town: no CAP, region nor country. */
+  protected readonly shortAddress = addressShort;
 
   /** Undefined while loading. */
   readonly venues = input<VenuesSummaryDto[] | undefined>();

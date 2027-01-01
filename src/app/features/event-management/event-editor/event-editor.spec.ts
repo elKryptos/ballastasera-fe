@@ -87,6 +87,7 @@ describe('EventEditor, editing a night', () => {
     page.store.form.controls.title.setValue('Titolo nuovo');
     page.store.form.controls.title.markAsDirty();
     page.store.form.controls.placeMode.setValue('address');
+    page.store.form.controls.address.setValue('Piazza Duomo 1, Milano');
     TestBed.tick();
     page.save();
     expect(removeVenue).toHaveBeenCalled();

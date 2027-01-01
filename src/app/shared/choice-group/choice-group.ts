@@ -1,7 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, booleanAttribute, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
-import { VenuePinIcon } from '../event-filters/pin-icons';
+import { EventPinIcon, VenuePinIcon } from '../event-filters/pin-icons';
+import { MovingEventPin } from '../moving-event-pin/moving-event-pin';
 
 export interface Choice<T> {
   value: T;
@@ -10,13 +13,16 @@ export interface Choice<T> {
   color?: string;
   /** The kind of venue whose map badge goes over the label, in the "tiles" look. */
   pin?: VenueType;
+  /** The night's map pin over the label, in the "pins" look: it moves as on the map once picked. */
+  eventPin?: EventType;
 }
 
 /** The looks of SerataNuova.dc.html: "Che tipo di serata" (two columns), chips that wrap, and "Dove" /
  * "Ingresso" (the two halves of a switch). With colours, each half has a dot of its own, kept once it's
  * filled, so picking moves nothing. Tiles are «Che cos'è» (chosen on 01/01 in Claude Design, B): a venue's
- * kinds in one row, each under its badge from the map, ticked once picked. */
-type Appearance = 'grid' | 'chips' | 'segmented' | 'tiles';
+ * kinds in one row, each under its badge from the map, ticked once picked. Pins are a proposed night's «Tipo» (Claude Design, A):
+ * the same tiles, taller, under the nights' own pins. */
+type Appearance = 'grid' | 'chips' | 'segmented' | 'tiles' | 'pins';
 
 /** The picked option's colour: sky blue in the nights' form, which keeps rose for «Pubblica serata»;
  * inverted (cream by night, ink by day) in "Il tuo account". */
@@ -29,6 +35,8 @@ const BUTTON: Record<Appearance, string> = {
   chips: 'h-11 rounded-xl border px-3.5 text-sm font-bold',
   segmented: 'flex h-10 items-center justify-center gap-1.5 rounded-[0.625rem] text-sm font-bold [--choice:var(--ev-pick)]',
   tiles: 'flex h-19.5 flex-col items-center justify-center gap-1.75 rounded-[0.625rem] px-0.5 text-[0.8125rem] font-bold',
+  // The room over the pin is for a congress's rays and fireworks and a concert's waves and notes, whole.
+  pins: 'flex h-26 flex-col items-center justify-end gap-1.5 overflow-hidden rounded-[0.625rem] px-0.5 pb-3 text-[0.8125rem] font-bold',
 };
 /** Picked, in sky blue or in the option's own colour. Whole class strings, so Tailwind finds them. */
 const ON: Record<Appearance, string> = {
@@ -36,6 +44,7 @@ const ON: Record<Appearance, string> = {
   chips: 'border-(--ev-pick) bg-(--ev-pick) text-(--ev-on-pick)',
   segmented: 'bg-(--choice) text-(--ev-on-pick)',
   tiles: 'bg-(--ev-pick)/14 text-(--ev-text) inset-ring-2 inset-ring-(--ev-pick)',
+  pins: 'bg-(--ev-pick)/14 text-(--ev-text) inset-ring-2 inset-ring-(--ev-pick)',
 };
 /** Picked, inverted: the same in every look. */
 const ON_INVERT = 'border-(--ev-invert-bg) bg-(--ev-invert-bg) text-(--ev-invert-text)';
@@ -44,20 +53,23 @@ const OFF: Record<Appearance, string> = {
   chips: 'border-line bg-(--ev-surface) text-lead',
   segmented: 'text-lead',
   tiles: 'text-(--ev-text)',
+  pins: 'text-(--ev-text)',
 };
 const GROUP: Record<Appearance, string> = {
   grid: 'grid grid-cols-2 gap-1.5',
   chips: 'flex flex-wrap gap-1.5',
-  segmented: 'grid auto-cols-fr grid-flow-col gap-1.5 rounded-[0.875rem] bg-(--ev-surface) p-1',
+  // As wide as each other, unless a label needs more («A pagamento» on a phone): never on two lines.
+  segmented: 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-1.5 rounded-[0.875rem] bg-(--ev-surface) p-1',
   // As wide as each other, but never narrower than their word: on a small phone «Bar» gives way to «Ristorante».
   tiles: 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col gap-0.5 rounded-[0.875rem] bg-(--ev-surface) p-1',
+  pins: 'grid auto-cols-fr grid-flow-col gap-0.5 rounded-[0.875rem] bg-(--ev-surface) p-1',
 };
 
 /** A form control picked by tapping: one value. */
 @Component({
   selector: 'app-choice-group',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ChoiceGroup), multi: true }],
-  imports: [VenuePinIcon],
+  imports: [NgTemplateOutlet, EventPinIcon, MovingEventPin, VenuePinIcon],
   host: { class: 'block' },
   templateUrl: './choice-group.html',
 })

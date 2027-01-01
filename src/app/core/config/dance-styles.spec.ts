@@ -1,4 +1,4 @@
-import { danceStyleColor, danceStyleNameColor, inDanceStyleOrder } from './dance-styles';
+import { danceStyleNameColor, inDanceStyleOrder } from './dance-styles';
 
 const style = (slug: string, id = 0) => ({ id, slug, name: slug });
 
@@ -24,11 +24,6 @@ describe('dance styles', () => {
       'cha-cha-cha',
       'nuovo-stile',
     ]);
-  });
-
-  it('gives each listed style its colour, none to the others', () => {
-    expect(danceStyleColor(style('rueda-de-casino'))).toBe('var(--ev-style-rueda-de-casino)');
-    expect(danceStyleColor(style('nuovo-stile'))).toBeUndefined();
   });
 
   it('finds the colour from the name a night lists, sky blue for one without its own', () => {

@@ -1,0 +1,23 @@
+<div role="group" [attr.aria-labelledby]="labelledBy()" class="flex flex-wrap gap-1 rounded-[0.875rem] bg-(--ev-surface) p-1">
+  @for (style of styles(); track style.id) {
+  @let on = picked().includes(style.id);
+  <button type="button" [attr.aria-pressed]="on" [disabled]="disabled()" [style.--style]="colorOf(style.name)"
+    class="flex h-11 flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-[0.625rem] px-2.5 text-sm font-bold disabled:cursor-default disabled:opacity-50"
+    [class]="on ? 'bg-(--style) text-(--ev-on-pick)' : 'text-lead'"
+    (click)="toggle(style.id)">
+    <span class="flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+      @if (on) {
+      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3"
+        stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      } @else {
+      <span class="size-2 rounded-full bg-(--style)"></span>
+      }
+    </span>
+    {{ style.name }}
+  </button>
+  } @empty {
+  <p class="p-2.5 text-sm text-muted">
+    {{ styles() ? 'Non riusciamo a caricare gli stili: ricarica la pagina.' : 'Caricamento stili…' }}
+  </p>
+  }
+</div>

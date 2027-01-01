@@ -1,19 +1,19 @@
-<div [attr.role]="multiple() ? 'group' : 'radiogroup'" [attr.aria-label]="label()" [class]="groupClass()">
+<div role="radiogroup" [attr.aria-label]="label()" [class]="groupClass()">
   @for (choice of choices(); track choice.value) {
   @let on = isOn(choice.value);
-  <button type="button" [attr.role]="multiple() ? null : 'radio'" [attr.aria-checked]="multiple() ? null : on"
-    [attr.aria-pressed]="multiple() ? on : null" [disabled]="disabled()"
+  <button type="button" role="radio" [attr.aria-checked]="on" [disabled]="disabled()"
     [class]="buttonClass(on)" [style.--choice]="choice.color" (click)="pick(choice.value)">
-    @if (choice.color && appearance() === 'segmented') {
+    @if (choice.color) {
     <span class="size-2 shrink-0 rounded-full" [class]="on ? 'bg-current' : 'bg-(--choice)'" aria-hidden="true"></span>
     }
-    @if (appearance() === 'tags') {
-    <span class="flex size-3.5 shrink-0 items-center justify-center" aria-hidden="true">
+    @if (choice.pin; as pin) {
+    <span class="relative flex" aria-hidden="true">
+      <app-venue-pin-icon [type]="pin" [size]="36" />
       @if (on) {
-      <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
-        stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-      } @else {
-      <span class="size-2 rounded-full bg-(--choice)"></span>
+      <span class="absolute -right-1.25 -bottom-1 flex size-4.5 items-center justify-center rounded-full border-2 border-(--ev-surface) bg-(--ev-pick)">
+        <svg viewBox="0 0 24 24" class="size-2.5 stroke-(--ev-on-pick)" fill="none" stroke-width="3.5"
+          stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
       }
     </span>
     }

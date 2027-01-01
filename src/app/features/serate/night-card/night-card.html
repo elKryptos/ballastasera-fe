@@ -26,13 +26,12 @@
   </span>
 </ng-template>
 
-<!-- The night's styles: a capsule each, in its own colour (tint and ink, as the form's «Stili»). -->
+<!-- The night's styles: a capsule each, in its own colour. -->
 <ng-template #styleTags let-align>
-  @if (styles().length) {
+  @if (event().danceStyles.length) {
   <span class="flex flex-wrap gap-1" [class]="align">
-    @for (style of styles(); track style.name) {
-    <span class="inline-flex h-5.5 items-center rounded-full px-2.25 text-xs font-bold whitespace-nowrap"
-      [style.color]="style.color" [style.background-color]="style.tint">{{ style.name }}</span>
+    @for (style of event().danceStyles; track style) {
+    <app-dance-style-tag [name]="style" />
     }
   </span>
   }

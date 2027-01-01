@@ -42,7 +42,7 @@ describe('VenueProposal', () => {
         provideRouter([]),
         { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query), paramMap: convertToParamMap(params) } } },
-        { provide: EVENT_MANAGEMENT_CONTEXT, useValue: { basePath: '/le-tue-segnalazioni' } },
+        { provide: EVENT_MANAGEMENT_CONTEXT, useValue: { basePath: '/le-tue-segnalazioni', back: { url: '/', label: 'Serate' } } },
         { provide: AuthService, useValue: { isAuthenticated: signedIn } },
         { provide: CitiesService, useValue: { getProposable: () => of(CITIES) } },
         { provide: VenuesService, useValue: { propose, updateProposal, getMyProposals } },
@@ -183,6 +183,27 @@ describe('VenueProposal', () => {
     expect(page.form.getRawValue()).toEqual(before);
     expect(page.form.controls.cityId.disabled).toBe(true);
     expect(page.form.touched).toBe(false);
+  });
+
+  it('asks for the city once its list is closed without one, with Esc too, until it has it', async () => {
+    open();
+    const fixture = TestBed.createComponent(VenueProposal);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const alerts = () => [...root.querySelectorAll('[role=alert]')].map((one) => one.textContent?.trim());
+    // Another field first, as it's filled in: the form's first touch would refresh the page by itself.
+    root.querySelector<HTMLButtonElement>('[role=radio]')!.click();
+    await fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('#proposal-city')!.click();
+    await fixture.whenStable();
+    expect(alerts()).toEqual([]);
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
+    await fixture.whenStable();
+    expect(alerts()).toEqual(['Scegli la città.']);
+
+    fixture.componentInstance.form.controls.cityId.setValue(1);
+    await fixture.whenStable();
+    expect(alerts()).toEqual([]);
   });
 
   it('has nothing to undo on a new venue', () => {

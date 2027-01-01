@@ -122,6 +122,15 @@ export class VenueProposal {
     this.controls.cityId.valueChanges.pipe(startWith(this.controls.cityId.value)),
     { initialValue: this.controls.cityId.value },
   );
+  /** No city picked yet, and it should be. From the field's own events, as ScheduleSection.missing: its
+   * control is bound inside app-city-select, so touching it there (Esc, a tap outside) wouldn't refresh this page. */
+  protected readonly cityMissing = toSignal(
+    this.controls.cityId.events.pipe(
+      startWith(null),
+      map(() => this.controls.cityId.invalid && this.controls.cityId.touched),
+    ),
+    { initialValue: false },
+  );
   /** One in arrivo is labelled so, and picked, said to wait for it (D21). */
   protected readonly upcomingCity = computed(() => upcomingCityOf(this.cities(), this.cityId()));
 

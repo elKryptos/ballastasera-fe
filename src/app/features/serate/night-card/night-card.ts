@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { AnimationCallbackEvent, Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { danceStyleNameColor } from '../../../core/config/dance-styles';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { DIRECTIONS_PATH, HEART_PATH } from '../../../core/config/icons';
 import { EventCardDto } from '../../../core/models/event.model';
@@ -11,6 +10,7 @@ import { goingWords, injectFacesSeenBy } from '../../../core/utils/going-faces';
 import { PartnerMark } from '../../../core/utils/partner-mark';
 import { specialNightBadge } from '../../../core/utils/special-night';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
+import { DanceStyleTag } from '../../../shared/dance-style-tag/dance-style-tag';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
 import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
 import { SubmitterCredit } from '../../../shared/submitter-credit/submitter-credit';
@@ -31,7 +31,7 @@ import { WhoGoes } from '../who-goes';
  */
 @Component({
   selector: 'app-night-card',
-  imports: [FlyerMarks, NgTemplateOutlet, RouterLink, EventPinIcon, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit, WhoGoes],
+  imports: [DanceStyleTag, FlyerMarks, NgTemplateOutlet, RouterLink, EventPinIcon, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit, WhoGoes],
   templateUrl: './night-card.html',
   styleUrl: './night-card.css',
   // In the panel, a column that lets its flyer shrink to the height left (and no more than its own).
@@ -95,13 +95,6 @@ export class NightCard {
   protected readonly priceKnown = computed(() => isPriceKnown(this.event()));
   protected readonly priceInk = computed(() =>
     this.priceKnown() ? priceColor(this.event()) : 'color-mix(in srgb, var(--ev-price) 55%, var(--ev-soft))',
-  );
-  /** The styles as capsules, each in its colour (tint and ink, as in the form's «Stili»). */
-  protected readonly styles = computed(() =>
-    this.event().danceStyles.map((name) => {
-      const color = danceStyleNameColor(name);
-      return { name, color, tint: `color-mix(in srgb, ${color} 16%, transparent)` };
-    }),
   );
   protected readonly mapsUrl = computed(() => googleMapsUrl(this.event().address));
   protected readonly count = computed(() => this.event().goingCount);

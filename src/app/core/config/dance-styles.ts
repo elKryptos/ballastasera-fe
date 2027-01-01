@@ -22,13 +22,8 @@ export function inDanceStyleOrder(styles: DanceStyleDto[]): DanceStyleDto[] {
   return [...styles].sort((a, b) => rank(a) - rank(b));
 }
 
-/** The style's colour, or undefined for one without its own. */
-export function danceStyleColor(style: DanceStyleDto): string | undefined {
-  return DANCE_STYLE_ORDER.includes(style.slug) ? `var(--ev-style-${style.slug})` : undefined;
-}
-
-/** The same colour from a style's name, as a night's card lists them ("Rueda de casino"); one without its
- * own in the form's sky blue (--ev-pick). */
+/** A style's colour from its name, as a night's card lists them ("Rueda de casino"); one without its own in
+ * the form's sky blue (--ev-pick). */
 export function danceStyleNameColor(name: string): string {
   const slug = name
     .trim()

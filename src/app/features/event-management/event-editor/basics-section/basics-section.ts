@@ -2,16 +2,18 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { catchError, map, of } from 'rxjs';
-import { danceStyleColor, inDanceStyleOrder } from '../../../../core/config/dance-styles';
+import { inDanceStyleOrder } from '../../../../core/config/dance-styles';
+import { DanceStyleDto } from '../../../../core/models/dance-style.model';
 import { DanceStylesService } from '../../../../core/services/dance-styles.service';
-import { RequestField } from '../../../../shared/request-field/request-field';
 import { FormTip } from '../../../../shared/form-tip/form-tip';
+import { RequestField } from '../../../../shared/request-field/request-field';
 import { Choice, ChoiceGroup } from '../../../../shared/choice-group/choice-group';
 import { EditorSection } from '../editor-section/editor-section';
 import { EVENT_TYPE_CHOICES, REGULAR_EVENT_TYPES } from '../../../../core/config/event-types';
 import { EVENT_TYPE_LABELS } from '../../../../core/config/map-pins';
 import { EventType } from '../../../../core/models/event.model';
 import { DESCRIPTION_MAX_LENGTH, EventEditorFormStore } from '../event-editor-form.store';
+import { StylePicker } from './style-picker/style-picker';
 
 /** A proposed night's kinds, each in its colour (--ev-kind-* in styles.css); the first, «Serata», mint. */
 const KIND_COLORS: Partial<Record<EventType, string>> = {
@@ -25,7 +27,7 @@ const KIND_COLORS: Partial<Record<EventType, string>> = {
 @Component({
   selector: 'app-basics-section',
   host: { class: 'block' },
-  imports: [ReactiveFormsModule, EditorSection, RequestField, ChoiceGroup, FormTip],
+  imports: [ReactiveFormsModule, EditorSection, RequestField, ChoiceGroup, FormTip, StylePicker],
   templateUrl: './basics-section.html',
 })
 export class BasicsSection {
@@ -53,19 +55,10 @@ export class BasicsSection {
     const name = this.store.venue()?.name;
     return `Con un titolo la serata si riconosce meglio. Se lo lasci vuoto useremo ${name ? `«${name}»` : 'il nome del locale'}.`;
   });
-  protected readonly styleChoices = toSignal(
+  /** Undefined while they load. */
+  protected readonly styles = toSignal(
     inject(DanceStylesService)
       .getDanceStyles()
-      .pipe(
-        map((styles): Choice<number>[] =>
-          inDanceStyleOrder(styles).map((style) => ({
-            value: style.id,
-            label: style.name,
-            color: danceStyleColor(style),
-          })),
-        ),
-        catchError(() => of<Choice<number>[]>([])),
-      ),
-    { initialValue: [] as Choice<number>[] },
+      .pipe(map(inDanceStyleOrder), catchError(() => of<DanceStyleDto[]>([]))),
   );
 }

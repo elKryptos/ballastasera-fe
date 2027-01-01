@@ -1525,7 +1525,7 @@ app-contribute-sheet,
   /* Text on rose (the selected day): fixed night ink in both themes,
   >= 5.6:1 on #ff4d6d. LIVE badges are white on --color-live instead. */
   --ev-on-rose: #1b1819;
-  /* A form's picked option (choice-group: tipo, stili, Dove, Ingresso): sky blue, so rose stays
+  /* A form's picked option (choice-group: tipo, Dove, Ingresso): sky blue, so rose stays
   the main action's. Night ink on it, ~7.9:1. */
   --ev-pick: #8ab4ff;
   --ev-on-pick: #0d1a33;
@@ -1550,9 +1550,9 @@ app-contribute-sheet,
   surface by night (the veil of a warm day is as light as the surface), with a hairline. */
   --ev-row-picked: color-mix(in srgb, var(--color-bone) 12%, var(--color-ink));
   --ev-row-picked-edge: rgba(253, 242, 236, 0.1);
-  /* A night's styles, one colour each in the form's «Stili» (core/config/dance-styles.ts): salsa rose,
+  /* A night's styles, one colour each (core/config/dance-styles.ts): salsa rose,
   bachata lilla, kizomba oro, reggaeton arancio, rueda verde, merengue ciano, cha cha cha blu.
-  Unpicked as ink on its tint, picked filled with --ev-on-pick on it. */
+  Ink on its own tint (app-dance-style-tag); in the form its dot, then its fill, --ev-on-pick on it. */
   --ev-style-salsa: #ff8fab;
   --ev-style-bachata: #c4a7ff;
   --ev-style-kizomba: #ffd166;

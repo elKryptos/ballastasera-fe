@@ -39,7 +39,7 @@
           <div class="flex flex-col gap-1.5">
             <label for="proposal-city" class="text-[0.8125rem] font-bold text-lead">Città *</label>
             <app-city-select fieldId="proposal-city" [control]="controls.cityId" [cities]="cities()" />
-            @if (controls.cityId.invalid && controls.cityId.touched) {
+            @if (cityMissing()) {
             <p class="text-[0.8125rem] text-(--ev-error)" role="alert">Scegli la città.</p>
             }
           </div>

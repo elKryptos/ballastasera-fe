@@ -230,12 +230,10 @@ export class EventEditorFormStore {
   readonly removesVenue = computed(
     () => this.mode() === 'edit' && this.event()?.venue != null && this.placeMode() === 'address',
   );
-  /** The venue the night is held at, if "Dove" says it's at one. */
-  private readonly heldAt = computed(() => (this.placeMode() === 'venue' ? this.venue() : null));
   /** At a venue the night's kind is the venue's (EVENT_TYPE_OF_VENUE) and can't be picked by hand.
    * Null without one (at an address of its own, or after "Cambia"). */
   readonly venueEventType = computed(() => {
-    const venue = this.heldAt();
+    const venue = this.placeMode() === 'venue' ? this.venue() : null;
     return venue ? EVENT_TYPE_OF_VENUE[venue.type] : null;
   });
   private readonly newVenueType = toSignal(this.form.controls.newVenue.controls.type.valueChanges, {
@@ -270,10 +268,10 @@ export class EventEditorFormStore {
       }
     }
   });
-  /** The kinds that can be picked: the venue's, else every regular one, and the
-   * special kinds on top, at a venue too: a congress or a concert is held in a club or a hall all the
-   * same. A single one is locked in. Whoever proposes a night picks only «Serata» (the first: the
-   * venue's kind, else a social), a congress or a concert. */
+  /** The kinds that can be picked: the venue's, else every regular one, and the special kinds on top, at
+   * a venue too: a congress or a concert is held in a club or a hall all the same. A single one is locked
+   * in. Whoever proposes a night picks only «Serata» (the first: the venue's kind, else a social), a
+   * congress or a concert. */
   readonly allowedKinds = computed((): readonly EventType[] => {
     const venueKind = this.venueEventType();
     const own = venueKind ? [venueKind] : this.proposing() ? (['EVENT'] as const) : REGULAR_EVENT_TYPES;
@@ -337,10 +335,9 @@ export class EventEditorFormStore {
     // so a saved night that already fits isn't sent again. A proposed night is a «Serata» (the first
     // kind) unless it's a congress or a concert, at an address too.
     effect(() => {
-      const venue = this.heldAt();
       const kinds = this.allowedKinds();
       const eventType = this.form.controls.eventType;
-      const fallback = this.proposing() ? kinds[0] : venue && EVENT_TYPE_OF_VENUE[venue.type];
+      const fallback = this.proposing() ? kinds[0] : this.venueEventType();
       if (fallback && !kinds.includes(eventType.value as EventType)) {
         // On a night just opened it's the form's doing: nothing the user has to save or undo.
         const untouched = untracked(() => this.mode() === 'edit' && !this.changed());

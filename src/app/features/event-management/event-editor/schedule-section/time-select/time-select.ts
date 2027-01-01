@@ -7,7 +7,7 @@ import { startWith, switchMap } from 'rxjs';
 import { timeSlots } from '../../../../../core/utils/event-schedule';
 import { SELECT_MENU_CLASS, SELECT_TRIGGER_CLASS } from '../../../../../shared/select-field';
 
-/** "Inizia alle" / "Finisce alle" in "2 · Quando": Spartan's select over the quarters of an hour, round the
+/** "Inizia alle" / "Finisce alle" in "Quando": Spartan's select over the quarters of an hour, round the
  * clock (timeSlots). It opens with the picked one in the middle, or the usual one (opensAt), so there's
  * room to scroll both ways. An end goes on from the start (after): what's past midnight is under «Giorno dopo». */
 @Component({

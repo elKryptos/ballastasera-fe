@@ -1,6 +1,6 @@
 <app-editor-section title="Ingresso" sectionId="editor-entry" [step]="4">
   <!-- (click): only a pick by hand brings the price up, not a saved night or a draft put back. -->
-  <app-choice-group label="Ingresso" appearance="segmented" [choices]="entryChoices" [formControl]="controls.entry"
+  <app-choice-group label="Ingresso" appearance="segmented" fitted [choices]="entryChoices" [formControl]="controls.entry"
     (click)="revealPrice()" />
   @if (store.entry() === 'paid') {
   <div class="flex flex-col gap-1.5">

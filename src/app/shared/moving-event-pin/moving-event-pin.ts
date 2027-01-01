@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import {
+  CONCERT_LIGHTS,
   CONCERT_NOTE,
-  CONCERT_NOTE_COLORS,
   CONGRESS_CONFETTI,
   PIN_COLORS,
   PIN_GLYPH_PARTS,
@@ -14,7 +14,8 @@ import {
 import { EventType } from '../../core/models/event.model';
 import { svgId } from '../../core/utils/svg-id';
 
-/** A congress's fireworks and a concert's notes, as the map's (FIREWORKS and NOTES in map-pin-icons.ts). */
+/** A congress's fireworks and a concert's notes, after the map's (FIREWORKS and NOTES in map-pin-icons.ts):
+ * no spark goes further than the rest and there's a note less, for the room there is. */
 const SPARKS = Array.from({ length: 12 }, (_, i) => ({
   turn: `rotate(${Math.round((i - 5.5) * 15)}deg)`,
   color: CONGRESS_CONFETTI[i % CONGRESS_CONFETTI.length],
@@ -22,14 +23,19 @@ const SPARKS = Array.from({ length: 12 }, (_, i) => ({
 }));
 const NOTES = [-24, 18, -8].map((lean, i) => ({
   turn: `rotate(${lean}deg)`,
-  color: CONCERT_NOTE_COLORS[1 + (i % 2)],
+  color: CONCERT_LIGHTS[i % 2],
   delay: `${i * 1200}ms`,
 }));
 
 /** A night's map pin making its kind's gesture, off the map: the picked «Tipo» of a proposed night. The
  * motion is the map's own, the .map-pin-* rules in styles.css (still with motion off); .map-pins--close is
  * what lets a pin move there. Its still twin is EventPinIcon. Always 30 x 40, as on the map, its rays, waves,
- * sparks and notes a little closer in: a tile has less room than the map. */
+ * sparks and notes a little closer in: a tile has less room than the map.
+ *
+ * NOTE: the pin's markup is here and in MapPinIcons.event() (map-pin-icons.ts) both, on purpose: the map
+ * hands Leaflet a string, with states this one hasn't (live, open, crowned), and sharing it would mean
+ * touching the map. Change a layer or a .map-pin-* class in one and look at the other; the paths, the
+ * colours and the motion are shared already (map-pins.ts, styles.css). */
 @Component({
   selector: 'app-moving-event-pin',
   host: { class: 'map-pins--close isolate block', 'aria-hidden': 'true' },

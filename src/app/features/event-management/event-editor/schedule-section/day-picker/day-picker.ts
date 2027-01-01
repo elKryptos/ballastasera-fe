@@ -17,7 +17,7 @@ function today(): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
-/** "Giorno" in "2 · Quando": Spartan's date picker, a calendar that opens under the button. The form
+/** "Giorno" in "Quando": Spartan's date picker, a calendar that opens under the button. The form
  * keeps the day as yyyy-MM-dd; this turns it into the calendar's Date and back. Days already gone
  * can't be picked. */
 @Component({

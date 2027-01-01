@@ -25,10 +25,10 @@ const PLACE_CHOICES: Choice<PlaceMode>[] = [
 ];
 
 /**
- * "Dove", the first block of a proposed night and the third of the others: a venue, or an address of its own. A CLUB or a VENUE publishing for itself only picks
- * among its venues (D12). Everyone else chooses the city, then searches the venues in it or types
- * an address; an organizer sees their own venues first. A picked venue gives the night its address,
- * its city and its point on the map.
+ * "Dove", the first block of a proposed night and the third of the others: a venue, or an address of
+ * its own. A CLUB or a VENUE publishing for itself only picks among its venues (D12). Everyone else
+ * chooses the city, then searches the venues in it or types an address; an organizer sees their own
+ * venues first. A picked venue gives the night its address, its city and its point on the map.
  */
 @Component({
   selector: 'app-place-section',

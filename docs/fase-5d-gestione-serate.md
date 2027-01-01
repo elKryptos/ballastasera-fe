@@ -55,8 +55,8 @@ Cambios posteriores (22/11/2026):
   dirección (Photon, mapa pequeño, coordenadas a mano con «Il punto non è giusto?»).
   Elegir un local rellena dirección, ciudad y contactos, y pone «Dove» en «In un locale».
 - **Tipo de serata** (`9faf27c`): en un local, el tipo es el del local (`EVENT_TYPE_OF_VENUE`) y
-  queda bloqueado, con el texto «Il tipo lo prende dal locale». En una escuela solo se puede elegir
-  «Serata / social» o «Lezione o stage» (`SCHOOL_VENUE_EVENT_TYPES`); por defecto, «Lezione».
+  queda bloqueado, con el texto «Il tipo lo prende dal locale». Una escuela, como los demás: el pin dice dónde es, no qué se baila
+  (hasta el 01/01/2027 se elegía entre lección y social).
   Con «Altro indirizzo» o tras «Cambia», las 5 opciones vuelven a estar libres. Al editar, si el tipo
   guardado no coincide con el del local, se corrige y se envía al guardar. Solo en el FE: el BE no
   lo comprueba.
@@ -96,8 +96,8 @@ Cambios posteriores (22/11/2026):
       aparece «Cambia»; con varios, sí.
 - [ ] CLUB/VENUE que edita una serata que el admin dejó en una dirección: elige su local, guarda y
       la serata queda en el local.
-- [ ] Tipo de serata: elegir un tipo y después un local Club → pasa a «Club» y queda bloqueado.
-      Local escuela → solo «Serata / social» y «Lezione o stage». «Cambia» o «Altro indirizzo» →
+- [ ] Tipo de serata: elegir un tipo y después un local Club → pasa a «Discoteca» y queda
+      bloqueado. Local escuela → «Scuola», bloqueado también. «Cambia» o «Altro indirizzo» →
       las 5 opciones libres.
 - [ ] Editar una serata cuyo tipo no coincide con el de su local → al guardar se envía el del local.
 - [ ] Anular y eliminar; comprobar la página pública después.

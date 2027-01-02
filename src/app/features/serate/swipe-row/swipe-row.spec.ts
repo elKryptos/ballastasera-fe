@@ -74,6 +74,25 @@ describe('SwipeRow', () => {
 
   afterEach(() => vi.useRealTimers());
 
+  it('wears its venue\'s logo beside the name, the same one bigger once open', () => {
+    const logo = () => fixture.nativeElement.querySelector('app-moving-venue-pin') as HTMLElement | null;
+    fixture.componentRef.setInput('event', { ...NIGHT, eventType: 'CLUB' });
+    fixture.detectChanges();
+    expect(logo()?.dataset['kind']).toBe('CLUB');
+    expect(logo()?.style.width).toBe('18px');
+
+    fixture.componentRef.setInput('expanded', true);
+    fixture.detectChanges();
+    expect(logo()?.dataset['kind']).toBe('CLUB');
+    expect(logo()?.style.width).toBe('40px');
+  });
+
+  it.each([{ eventType: 'CONGRESS' }, { eventType: 'EVENT', venueName: null }])('has no venue logo with %o', (night) => {
+    fixture.componentRef.setInput('event', { ...NIGHT, ...night });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-moving-venue-pin')).toBeNull();
+  });
+
   it('opens on a tap after a slide the phone sent no click for', () => {
     pointer('pointerdown', 0);
     pointer('pointermove', 120);

@@ -26,6 +26,13 @@
   </span>
 </ng-template>
 
+<!-- Its venue's logo, the row's own, as tall as the name and the address. -->
+<ng-template #venueLogo>
+  @if (venueType(); as type) {
+  <app-moving-venue-pin [type]="type" [size]="40" />
+  }
+</ng-template>
+
 <!-- The night's styles: a capsule each, in its own colour. -->
 <ng-template #styleTags let-align>
   @if (event().danceStyles.length) {
@@ -93,10 +100,16 @@
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
       </span>
       <span class="mt-0.75 font-display text-[1.1875rem] leading-5.5 font-extrabold text-pretty">{{ night.title }}</span>
-      @if (night.venueName) {
-      <span class="mt-1.25 text-sm leading-4.5 font-bold text-(--ev-place)">{{ night.venueName }}</span>
-      }
-      <span class="text-[0.8125rem] leading-4.25 text-(--ev-soft)">{{ address() }}</span>
+      <!-- On the smallest phones (320px) the address goes under the logo and the name, all the column wide. -->
+      <span class="flex items-center gap-2.5 max-[359px]:flex-wrap max-[359px]:gap-y-1" [class]="night.venueName ? 'mt-1.25' : ''">
+        <ng-container [ngTemplateOutlet]="venueLogo" />
+        <span class="flex min-w-0 flex-1 flex-col max-[359px]:contents">
+          @if (night.venueName) {
+          <span class="text-sm leading-4.5 font-bold text-(--ev-place) max-[359px]:min-w-0 max-[359px]:flex-1">{{ night.venueName }}</span>
+          }
+          <span class="text-[0.8125rem] leading-4.25 text-(--ev-soft) max-[359px]:basis-full">{{ address() }}</span>
+        </span>
+      </span>
       <span class="mt-auto flex flex-col gap-1.25 pt-1.5">
         <strong class="text-[0.9375rem] leading-4.5" [class]="priceKnown() ? 'font-bold' : 'font-semibold'" [style.color]="priceInk()">{{ price() }}</strong>
         <ng-container *ngTemplateOutlet="styleTags; context: { $implicit: 'justify-start' }" />
@@ -122,10 +135,15 @@
   <div class="flex shrink-0 items-start gap-3.5">
     <div class="min-w-0 flex-1">
       <h2 class="font-display text-[1.5625rem] leading-7.25 font-extrabold text-pretty">{{ night.title }}</h2>
-      @if (night.venueName) {
-      <p class="mt-1.25 text-[0.9375rem] leading-5 font-bold text-(--ev-place)">{{ night.venueName }}</p>
-      }
-      <p class="text-sm leading-4.75 text-(--ev-soft)">{{ address() }}</p>
+      <div class="flex items-center gap-2.5" [class]="night.venueName ? 'mt-1.25' : ''">
+        <ng-container [ngTemplateOutlet]="venueLogo" />
+        <div class="min-w-0 flex-1">
+          @if (night.venueName) {
+          <p class="text-[0.9375rem] leading-5 font-bold text-(--ev-place)">{{ night.venueName }}</p>
+          }
+          <p class="text-sm leading-4.75 text-(--ev-soft)">{{ address() }}</p>
+        </div>
+      </div>
     </div>
     <div class="flex shrink-0 flex-col items-end text-right">
       <ng-container *ngTemplateOutlet="when; context: { $implicit: 'text-[1.8125rem] leading-7.5' }" />

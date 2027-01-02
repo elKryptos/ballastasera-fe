@@ -48,3 +48,12 @@ export const EVENT_TYPE_OF_VENUE: Record<VenueType, EventType> = {
   SCHOOL: 'SCHOOL',
   OTHER: 'EVENT',
 };
+
+/** The kind of venue a night is at, for the venue's logo beside its name: EVENT_TYPE_OF_VENUE read backwards,
+ * the lists carrying the night's kind alone. Null with no venue, and for a special night, whose kind is its
+ * own and says nothing of the place. */
+export function venueTypeOfNight(night: { eventType: EventType; venueName: string | null }): VenueType | null {
+  if (!night.venueName) return null;
+  const types = Object.keys(EVENT_TYPE_OF_VENUE) as VenueType[];
+  return types.find((type) => EVENT_TYPE_OF_VENUE[type] === night.eventType) ?? null;
+}

@@ -35,7 +35,11 @@
       } @else {
       <span class="absolute inset-0 bg-ink/45" aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" class="absolute -top-7 -right-9 size-58 opacity-20" aria-hidden="true">
-        <path [attr.d]="pinGlyphs[venue.type]" fill="#fff" />
+        <g [attr.transform]="glyphFit" fill="#fff">
+          @for (part of glyphParts[venue.type]; track $index) {
+          <path [attr.d]="part" />
+          }
+        </g>
       </svg>
       }
       <span class="absolute inset-0 bg-linear-to-b from-black/20 via-transparent via-40% to-ink" aria-hidden="true"></span>

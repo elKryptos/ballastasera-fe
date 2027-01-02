@@ -8,8 +8,10 @@ import {
   PIN_HEADS,
   PIN_NIGHT,
   PIN_SHAPES,
+  VENUE_GLYPH_FIT,
+  VENUE_GLYPH_PARTS,
   VENUE_PIN_COLORS,
-  VENUE_PIN_GLYPHS,
+  venueGlyphFill,
 } from '../../core/config/map-pins';
 import { svgId } from '../../core/utils/svg-id';
 
@@ -93,13 +95,26 @@ export class EventPinIcon {
 }
 
 /** A venue's round map badge, for the "Sulla mappa" legend, the venue card
- * and the venue page's mini-map. */
+ * and the venue page's mini-map: a neon sign as the event pins', with no point
+ * (a place, not a night). Still; MovingVenuePin makes its glyph's gesture. The
+ * map's own (MapPinIcons.venue()) is the same drawing: change both. */
 @Component({
   selector: 'app-venue-pin-icon',
   template: `
-    <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" aria-hidden="true">
-      <circle cx="12" cy="12" r="11" [attr.fill]="color()" stroke="#fff" stroke-width="2" />
-      <path [attr.d]="glyph()" fill="#fff" />
+    <svg viewBox="0 0 24 24" [attr.width]="size()" [attr.height]="size()" overflow="visible" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.4" fill="none" [attr.stroke]="color()" stroke-width="4.4" opacity="0.25" />
+      <circle cx="12" cy="12" r="10.4" [attr.fill]="night" [attr.stroke]="color()" stroke-width="2" />
+      <!-- Its white-hot core, from the map's size up: smaller it's a smudge. -->
+      @if (size() >= 26) {
+        <circle cx="12" cy="12" r="10.4" fill="none" stroke="#fff" stroke-width="0.6" opacity="0.95" />
+      }
+      @if (!bare()) {
+        <g [attr.transform]="fit">
+          @for (part of glyph(); track $index) {
+            <path [attr.d]="part" [attr.fill]="glyphFill(type(), $index)" />
+          }
+        </g>
+      }
     </svg>
   `,
   host: { class: 'inline-flex shrink-0' },
@@ -107,7 +122,12 @@ export class EventPinIcon {
 export class VenuePinIcon {
   readonly type = input.required<VenueType>();
   readonly size = input(16);
+  /** Its sign with no glyph: MovingVenuePin draws it over, in layers that move. */
+  readonly bare = input(false);
 
-  protected readonly glyph = computed(() => VENUE_PIN_GLYPHS[this.type()]);
+  protected readonly night = PIN_NIGHT;
+  protected readonly fit = VENUE_GLYPH_FIT;
+  protected readonly glyphFill = venueGlyphFill;
+  protected readonly glyph = computed(() => VENUE_GLYPH_PARTS[this.type()]);
   protected readonly color = computed(() => VENUE_PIN_COLORS[this.type()]);
 }

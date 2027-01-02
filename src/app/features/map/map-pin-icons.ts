@@ -17,8 +17,11 @@ import {
   PIN_NIGHT,
   PIN_SHAPES,
   PIN_TYPES,
+  VENUE_GLYPH_FIT,
+  VENUE_GLYPH_PARTS,
   VENUE_PIN_COLORS,
-  VENUE_PIN_GLYPHS,
+  venueGlyphFill,
+  venueGlyphPivot,
 } from '../../core/config/map-pins';
 
 /** Big enough not to pass for the basemap's own transit and POI icons at
@@ -297,9 +300,13 @@ export class MapPinIcons {
     return icon;
   }
 
-  /** Round badge in the type's colour with its glyph — see VENUE_PIN_COLORS.
-   * Selected, it's drawn inverted (white disc, ring and glyph in the type
-   * colour), the same way a selected event pin stands out. */
+  /** Round neon badge in the type's colour with its glyph — see VENUE_PIN_COLORS
+   * (VenuePinIcon is the same drawing off the map: change both).
+   * Selected, it opens as an event pin does: lit whole, its ring white and its
+   * glyph dark, lifted off its light on the ground, the glyph making its
+   * gesture. In the event pin's own layers and classes, so its motion is the
+   * one in styles.css; .map-pin-wrap--venue fits them to the round badge. Only
+   * the open one has layers and moves: a city's venues are still drawings. */
   venue(type: VenueType, selected: boolean): DivIcon {
     const cacheKey = `${type}:${selected ? 'selected' : 'idle'}`;
     const cached = this.venueIcons.get(cacheKey);
@@ -307,12 +314,30 @@ export class MapPinIcons {
 
     const color = VENUE_PIN_COLORS[type];
     const half = VENUE_PIN_SIZE / 2;
+    const svg = (drawing: string) =>
+      `<svg viewBox="0 0 24 24" width="${VENUE_PIN_SIZE}" height="${VENUE_PIN_SIZE}" overflow="visible" xmlns="http://www.w3.org/2000/svg">${drawing}</svg>`;
+    const parts = VENUE_GLYPH_PARTS[type].map(
+      (d, i) => `<path d="${d}" transform="${VENUE_GLYPH_FIT}" fill="${venueGlyphFill(type, i, selected)}"/>`,
+    );
+    const html = selected
+      ? `<span class="map-pin-wrap map-pin-wrap--venue map-pin-wrap--${type.toLowerCase()} map-pin-wrap--selected" style="color:${color}">${LIGHT_FX(true)}` +
+        `<span class="map-pin-body"><span class="map-pin-motion"><span class="map-pin-light"><span class="map-pin-aura"></span>` +
+        svg(`<circle cx="12" cy="12" r="10.6" fill="${color}" stroke="#fff" stroke-width="2"/>`) +
+        parts
+          .map(
+            (part, i) =>
+              `<span class="map-pin-glyph map-pin-glyph--${i}" style="transform-origin:${venueGlyphPivot(type, i)}">${svg(part)}</span>`,
+          )
+          .join('') +
+        `</span></span></span></span>`
+      : svg(
+          `<circle cx="12" cy="12" r="10.4" fill="none" stroke="${color}" stroke-width="4.4" opacity="0.25"/>` +
+            `<circle cx="12" cy="12" r="10.4" fill="${PIN_NIGHT}" stroke="${color}" stroke-width="2"/>` +
+            `<circle cx="12" cy="12" r="10.4" fill="none" stroke="#fff" stroke-width="0.6" opacity="0.95"/>${parts.join('')}`,
+        );
     const icon = this.L.divIcon({
-      className: selected ? 'venue-pin venue-pin--selected' : 'venue-pin',
-      html: `<svg viewBox="0 0 24 24" width="${VENUE_PIN_SIZE}" height="${VENUE_PIN_SIZE}" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="12" cy="12" r="11" fill="${selected ? '#fff' : color}" stroke="${selected ? color : '#fff'}" stroke-width="2"/>
-        <path d="${VENUE_PIN_GLYPHS[type]}" fill="${selected ? color : '#fff'}"/>
-      </svg>`,
+      className: 'venue-pin',
+      html,
       iconSize: [VENUE_PIN_SIZE, VENUE_PIN_SIZE],
       iconAnchor: [half, half],
     });

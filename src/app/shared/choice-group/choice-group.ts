@@ -5,13 +5,14 @@ import { EventType } from '../../core/models/event.model';
 import { VenueType } from '../../core/models/venue.model';
 import { EventPinIcon, VenuePinIcon } from '../event-filters/pin-icons';
 import { MovingEventPin } from '../moving-event-pin/moving-event-pin';
+import { MovingVenuePin } from '../moving-venue-pin/moving-venue-pin';
 
 export interface Choice<T> {
   value: T;
   label: string;
   /** Its own colour in the "segmented" look (a CSS colour, e.g. var(--ev-free)); else sky blue. */
   color?: string;
-  /** The kind of venue whose map badge goes over the label, in the "tiles" look. */
+  /** The kind of venue whose map badge goes over the label, in the "tiles" look: it moves once picked. */
   pin?: VenueType;
   /** The night's map pin over the label, in the "pins" look: it moves as on the map once picked. */
   eventPin?: EventType;
@@ -77,7 +78,7 @@ const FITTED_BUTTON = 'whitespace-nowrap max-[359px]:text-[0.8125rem] max-[359px
 @Component({
   selector: 'app-choice-group',
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ChoiceGroup), multi: true }],
-  imports: [NgTemplateOutlet, EventPinIcon, MovingEventPin, VenuePinIcon],
+  imports: [NgTemplateOutlet, EventPinIcon, MovingEventPin, MovingVenuePin, VenuePinIcon],
   host: { class: 'block' },
   templateUrl: './choice-group.html',
 })

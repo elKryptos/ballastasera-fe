@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { AnimationCallbackEvent, Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { venueTypeOfNight } from '../../../core/config/event-types';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { DIRECTIONS_PATH, HEART_PATH } from '../../../core/config/icons';
 import { EventCardDto } from '../../../core/models/event.model';
@@ -12,6 +13,7 @@ import { specialNightBadge } from '../../../core/utils/special-night';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { DanceStyleTag } from '../../../shared/dance-style-tag/dance-style-tag';
 import { LiveBadge } from '../../../shared/live-badge/live-badge';
+import { MovingVenuePin } from '../../../shared/moving-venue-pin/moving-venue-pin';
 import { SpecialNightPill } from '../../../shared/special-night-pill/special-night-pill';
 import { SubmitterCredit } from '../../../shared/submitter-credit/submitter-credit';
 import { FlyerMarks } from '../flyer-marks';
@@ -31,7 +33,7 @@ import { WhoGoes } from '../who-goes';
  */
 @Component({
   selector: 'app-night-card',
-  imports: [DanceStyleTag, FlyerMarks, NgTemplateOutlet, RouterLink, EventPinIcon, LiveBadge, PartnerConfirm, SpecialNightPill, SubmitterCredit, WhoGoes],
+  imports: [DanceStyleTag, FlyerMarks, NgTemplateOutlet, RouterLink, EventPinIcon, LiveBadge, MovingVenuePin, PartnerConfirm, SpecialNightPill, SubmitterCredit, WhoGoes],
   templateUrl: './night-card.html',
   styleUrl: './night-card.css',
   // In the panel, a column that lets its flyer shrink to the height left (and no more than its own).
@@ -86,6 +88,7 @@ export class NightCard {
   protected readonly live = computed(() => isLiveAt(this.event(), this.now()));
   protected readonly time = computed(() => formatClock(this.event().startAt));
   protected readonly special = computed(() => specialNightBadge(this.event()));
+  protected readonly venueType = computed(() => venueTypeOfNight(this.event()));
   protected readonly address = computed(() => addressShort(this.event().address));
   /** «Prezzo non indicato» here, where there's room to say it (the row says nothing then). */
   protected readonly price = computed(() => formatPrice(this.event()));

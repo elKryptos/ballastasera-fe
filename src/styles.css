@@ -672,6 +672,11 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
       animation: map-pin-clink-back 2.2s ease-in-out infinite;
     }
 
+    /* A house's door lights up (an open venue, MapPinIcons.venue()). */
+    .map-pin-wrap--other .map-pin-glyph--1 {
+      animation: map-pin-lamp 4s ease-in-out infinite;
+    }
+
     /* The star turns. */
     .map-pin-wrap--congress .map-pin-glyph--0 {
       animation: map-pin-spin 6s linear infinite;
@@ -1117,6 +1122,19 @@ live or not, gets the full effect as its reward, with a flash from its tip and a
   }
 }
 
+@keyframes map-pin-lamp {
+  0%,
+  8%,
+  18%,
+  100% {
+    opacity: 1;
+  }
+  5%,
+  11% {
+    opacity: 0.25;
+  }
+}
+
 @keyframes map-pin-jump {
   0%,
   40%,
@@ -1409,16 +1427,26 @@ included) stay the utilities'. */
 global for the same reason as .map-pin-wrap. The className replaces
 Leaflet's default .leaflet-div-icon, so there's no white box to undo. */
 @layer components {
-  .venue-pin svg {
+  /* No shadow: its tube's own soft stroke sets it off the map, and a blur on
+  every badge is what the event pins do without (.map-pin-light svg). */
+  .venue-pin > svg {
     display: block;
-    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
   }
 
-  /* Selected badge: drawn inverted in MapPinIcons.venue(), same size — the
-  inversion alone says it's the one whose card is open. */
-  .venue-pin--selected svg {
-    overflow: visible;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+  /* The open one: an event pin's layers round a badge (VENUE_PIN_SIZE), off
+  the ground as it has no point to stand on, its halo round its middle. */
+  .map-pin-wrap--venue {
+    width: 26px;
+    height: 26px;
+  }
+
+  .map-pin-wrap--venue .map-pin-body {
+    top: -5px;
+    bottom: 5px;
+  }
+
+  .map-pin-wrap--venue .map-pin-light > .map-pin-aura {
+    top: 50%;
   }
 }
 

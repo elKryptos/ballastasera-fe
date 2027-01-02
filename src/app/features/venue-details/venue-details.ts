@@ -11,7 +11,7 @@ import {
   lucideX,
 } from '@ng-icons/lucide';
 import { DIRECTIONS_PATH } from '../../core/config/icons';
-import { VENUE_PIN_COLORS, VENUE_PIN_GLYPHS, VENUE_TYPE_LABELS } from '../../core/config/map-pins';
+import { VENUE_GLYPH_FIT, VENUE_GLYPH_PARTS, VENUE_PIN_COLORS, VENUE_TYPE_LABELS } from '../../core/config/map-pins';
 import { injectGoBack } from '../../core/routing/go-back';
 import { MapViewStateService } from '../../core/services/map-view-state.service';
 import { PageSeo, SeoService, clip } from '../../core/services/seo.service';
@@ -116,7 +116,8 @@ export class VenueDetails {
    * and the ring of the logo's marker on the mini-map. */
   protected readonly pinColors = VENUE_PIN_COLORS;
   /** The type's glyph, drawn large and faint on the cover without a logo. */
-  protected readonly pinGlyphs = VENUE_PIN_GLYPHS;
+  protected readonly glyphParts = VENUE_GLYPH_PARTS;
+  protected readonly glyphFit = VENUE_GLYPH_FIT;
   protected readonly miniMapZoom = MINI_MAP_ZOOM;
   /** «Segnala una serata qui» (communitySubmissions, D18). */
   protected readonly contributeEnabled = inject(FeatureFlagService).isEnabled(FEATURE_FLAGS.communitySubmissions);

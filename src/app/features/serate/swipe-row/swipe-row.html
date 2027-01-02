@@ -80,7 +80,12 @@
           </span>
           <span class="truncate font-bold" [class]="wide() ? 'text-[1.0625rem] leading-5.5' : 'text-base leading-5.25'">{{ night.title }}</span>
           @if (night.venueName) {
-          <span class="truncate text-[0.84375rem] leading-4.5 font-semibold text-(--ev-place)">{{ night.venueName }}</span>
+          <span class="flex min-w-0 items-center gap-1.5 text-[0.84375rem] leading-4.5 font-semibold text-(--ev-place)">
+            @if (venueType(); as type) {
+            <app-moving-venue-pin calm [type]="type" [size]="18" />
+            }
+            <span class="truncate">{{ night.venueName }}</span>
+          </span>
           }
           @if (!wide()) {
           <span class="mt-1 flex h-5 min-w-0 items-center gap-2.25 leading-5">

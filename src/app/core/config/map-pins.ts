@@ -121,49 +121,11 @@ export const PIN_SHAPES: Record<EventType, string> = {
   CONCERT: OUTLINE_CIRCLE,
 };
 
-/** Each type's glyph, drawn white and centred around (12, 12) of a 24-wide box: the venue badges and
- * Serate's SpecialSign draw them as they are; PIN_GLYPHS fits them into the pins' heads. One path each:
- * what the design draws in the pin's colour over the white — the disco ball's seams, the olive — is a
- * gap in the path. */
-export const TYPE_GLYPHS: Record<EventType, string> = {
-  // A couple dancing, holding hands, his other arm raised.
-  EVENT:
-    'M7.6 6.6a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1-3.4 0zM13.2 6.6a1.7 1.7 0 1 1 3.4 0a1.7 1.7 0 1 1-3.4 0z' +
-    'M9.3 8.9 12 15.8H6.6zM13.8 8.9h2.15l1.48-1.87a.6.6 0 0 1 .94.74L16 10.77v5.13h-2.2V11l-3.16.2a.6.6 0 0 1-.08-1.2l3.24-.2z',
-  // Graduation cap.
-  SCHOOL: 'M12 6.5 5 9.5l7 3 7-3zm-4.5 5.2V15c0 1.1 2 2 4.5 2s4.5-.9 4.5-2v-3.3L12 14z',
-  // Disco ball on its string, with a sparkle (a music note passed for a
-  // concert). The ball is drawn as its facets: the seams are the gaps.
-  CLUB:
-    'M11.4 4.6h1.2v2.15h-1.2z' +
-    'M13.15 7.33A5 5 0 0 1 16.58 10.2L14.37 10.2A2.55 5.45 0 0 0 13.15 7.33z' +
-    'M10.85 7.33A2.55 5.45 0 0 0 9.63 10.2L7.42 10.2A5 5 0 0 1 10.85 7.33zM10.52 10.2A1.65 4.55 0 0 1 13.48 10.2z' +
-    'M14.49 11L16.85 11A5 5 0 0 1 16.98 11.8L14.54 11.8A2.55 5.45 0 0 0 14.49 11z' +
-    'M7.15 11L9.51 11A2.55 5.45 0 0 0 9.46 11.8L7.02 11.8A5 5 0 0 1 7.15 11z' +
-    'M10.41 11L13.59 11A1.65 4.55 0 0 1 13.64 11.8L10.36 11.8A1.65 4.55 0 0 1 10.41 11z' +
-    'M14.54 12.6L16.98 12.6A5 5 0 0 1 16.85 13.4L14.49 13.4A2.55 5.45 0 0 0 14.54 12.6z' +
-    'M7.02 12.6L9.46 12.6A2.55 5.45 0 0 0 9.51 13.4L7.15 13.4A5 5 0 0 1 7.02 12.6z' +
-    'M10.36 12.6L13.64 12.6A1.65 4.55 0 0 1 13.59 13.4L10.41 13.4A1.65 4.55 0 0 1 10.36 12.6z' +
-    'M14.37 14.2L16.58 14.2A5 5 0 0 1 13.15 17.07A2.55 5.45 0 0 0 14.37 14.2z' +
-    'M7.42 14.2L9.63 14.2A2.55 5.45 0 0 0 10.85 17.07A5 5 0 0 1 7.42 14.2zM10.52 14.2L13.48 14.2A1.65 4.55 0 0 1 10.52 14.2z' +
-    'M18.2 5.2l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z',
-  // Cocktail glass with an olive (wound the other way: a hole).
-  BAR: 'M7 6h10l-4 5.3V15h2v1H9v-1h2v-3.7zM13.5 7.6a1 1 0 1 0 2 0a1 1 0 1 0-2 0z',
-  // Fork and knife.
-  RESTAURANT:
-    'M7.6 5.8v4a1.6 1.6 0 0 0 1.2 1.6V17h1.4v-5.6A1.6 1.6 0 0 0 11.4 9.8v-4h-.9v3.4h-.6V5.8h-.9v3.4h-.6V5.8z' +
-    'M15.4 5.8c1.9 1 2.1 4.4 1.1 6.4V17h-1.4z',
-  // A star.
-  CONGRESS: 'M12 6.2L13.41 9.86L17.33 10.07L14.28 12.54L15.29 16.33L12 14.2L8.71 16.33L9.72 12.54L6.67 10.07L10.59 9.86z',
-  // Two beamed eighth notes, the note the club's pin left for it. All of it wound the same way, so
-  // the stems over the heads stay filled.
-  CONCERT:
-    'M9.6 7.4L17.6 5.6V7.8L9.6 9.6z' +
-    'M9.6 7.4h1.3v8.2h-1.3zM16.3 5.9h1.3v8.3h-1.3z' +
-    'M5.7 15.6a2.6 1.9 0 1 1 5.2 0a2.6 1.9 0 1 1-5.2 0zM12.4 14.2a2.6 1.9 0 1 1 5.2 0a2.6 1.9 0 1 1-5.2 0z',
-};
+/** A congress's star, white and centred around (12, 12) of a 24-wide box: Serate's SpecialSign. */
+export const CONGRESS_STAR = 'M12 6.2L13.41 9.86L17.33 10.07L14.28 12.54L15.29 16.33L12 14.2L8.71 16.33L9.72 12.54L6.67 10.07L10.59 9.86z';
 
-/** TYPE_GLYPHS fitted into PIN_HEADS (scaled about their middle onto (12, 10.5)), in the parts the map
+/** Each type's glyph, drawn white in its pin's head, about (12, 10.5): one path each part, what the design
+ * draws in the pin's colour over the white — the disco ball's seams, the olive — a gap in it. In the parts the map
  * moves on their own (MapPinIcons, the gestures in styles.css): the
  * couple's two dancers, the disco ball and its sparkle, fork and knife; one part for the rest. */
 export const PIN_GLYPH_PARTS: Record<EventType, readonly string[]> = {
@@ -176,7 +138,7 @@ export const PIN_GLYPH_PARTS: Record<EventType, readonly string[]> = {
   CONCERT: ['M10.56 8.04L15.36 6.96V8.28L10.56 9.36ZM10.56 8.04H11.34V12.96H10.56ZM14.58 7.14H15.36V12.12H14.58ZM8.22 12.96A1.56 1.14 0 1 1 11.34 12.96 1.56 1.14 0 1 1 8.22 12.96ZM12.24 12.12A1.56 1.14 0 1 1 15.36 12.12 1.56 1.14 0 1 1 12.24 12.12Z'],
 };
 
-/** TYPE_GLYPHS fitted into PIN_HEADS, whole: the still pins (EventPinIcon). */
+/** The same glyphs whole: the still pins (EventPinIcon). */
 export const PIN_GLYPHS = Object.fromEntries(
   Object.entries(PIN_GLYPH_PARTS).map(([type, parts]) => [type, parts.join('')]),
 ) as Record<EventType, string>;
@@ -249,24 +211,45 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
  * pointed pins, so a permanent place never reads as an event. The types they
  * share with EventType reuse its colour and glyph — a school is violet with a
  * graduation cap whether it's the place or one of its events; OTHER (halls,
- * theatres, squares...) gets a neutral slate and a building glyph. Glyphs are
- * the same paths as TYPE_GLYPHS, which fit the badge's 24x24 viewBox. */
+ * theatres, squares...) gets a moonlight blue, no event's, and a building glyph. In the event
+ * pins' neon since v2 (canvas «Pines de locales v2», A): a tube in this colour
+ * round a night disc. Their glyphs are VENUE_GLYPH_PARTS. */
 export const VENUE_PIN_COLORS: Record<VenueType, string> = {
   SCHOOL: PIN_COLORS.SCHOOL,
   CLUB: PIN_COLORS.CLUB,
   BAR: PIN_COLORS.BAR,
   RESTAURANT: PIN_COLORS.RESTAURANT,
-  OTHER: '#64748b', // slate: white glyph stays >= 4.5:1
+  OTHER: '#a9c1ea', // moonlight: a grey tube looked switched off
 };
 
-export const VENUE_PIN_GLYPHS: Record<VenueType, string> = {
-  SCHOOL: TYPE_GLYPHS.SCHOOL,
-  CLUB: TYPE_GLYPHS.CLUB,
-  BAR: TYPE_GLYPHS.BAR,
-  RESTAURANT: TYPE_GLYPHS.RESTAURANT,
-  // House with a door.
-  OTHER: 'M12 6.5 6 11.5V17h4v-3.5h4V17h4v-5.5z',
+/** The glyphs in the parts that move on their own (MovingVenuePin): the event pins' own, and a house with
+ * its door, which lights up. Where those are, in the pins' heads: VENUE_GLYPH_FIT brings them to the badge. */
+export const VENUE_GLYPH_PARTS: Record<VenueType, readonly string[]> = {
+  SCHOOL: PIN_GLYPH_PARTS.SCHOOL,
+  CLUB: PIN_GLYPH_PARTS.CLUB,
+  BAR: PIN_GLYPH_PARTS.BAR,
+  RESTAURANT: PIN_GLYPH_PARTS.RESTAURANT,
+  OTHER: ['M12 6.1 7.2 10.1V14.5h3.2v-2.8h3.2v2.8h3.2v-4.4z', 'M10.8 12.1h2.4v2.4h-2.4z'],
 };
+
+/** From the pins' heads, about (12, 10.5), to the middle of the badge's 24x24 box, and bigger. */
+const VENUE_GLYPH_SCALE = 1.35;
+export const VENUE_GLYPH_FIT = `translate(12 12) scale(${VENUE_GLYPH_SCALE}) translate(-12 -10.5)`;
+
+/** White, but for the house's door: a light on. On the lit badge (the map's open one) in night, the door paler. */
+export function venueGlyphFill(type: VenueType, part: number, lit = false): string {
+  if (type === 'OTHER' && part === 1) return lit ? '#fff3c4' : PARTY_GOLD;
+  return lit ? PIN_NIGHT : '#fff';
+}
+
+/** Where a part turns, as a transform-origin over the badge: PIN_GLYPH_PIVOTS' point, brought there too. */
+export function venueGlyphPivot(type: VenueType, part: number): string {
+  if (type === 'OTHER') return '50% 50%';
+  const [x, y] = PIN_GLYPH_PIVOTS[type][part].split(' ').map(parseFloat);
+  const across = 12 + VENUE_GLYPH_SCALE * ((x / 100) * 24 - 12);
+  const down = 12 + VENUE_GLYPH_SCALE * ((y / 100) * 32 - 10.5);
+  return `${((across / 24) * 100).toFixed(1)}% ${((down / 24) * 100).toFixed(1)}%`;
+}
 
 /** Every VenueType, in the order the legend shows them. */
 export const VENUE_TYPES: VenueType[] = ['SCHOOL', 'CLUB', 'BAR', 'RESTAURANT', 'OTHER'];

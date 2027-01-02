@@ -8,9 +8,11 @@
     }
     @if (choice.pin; as pin) {
     <span class="relative flex" aria-hidden="true">
-      <app-venue-pin-icon [type]="pin" [size]="36" />
       @if (on) {
+      <app-moving-venue-pin [type]="pin" [size]="36" />
       <ng-container [ngTemplateOutlet]="tick" />
+      } @else {
+      <app-venue-pin-icon [type]="pin" [size]="36" />
       }
     </span>
     }

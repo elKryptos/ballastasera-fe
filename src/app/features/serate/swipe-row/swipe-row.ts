@@ -15,6 +15,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { venueTypeOfNight } from '../../../core/config/event-types';
 import { FEATURE_FLAGS } from '../../../core/config/feature-flags';
 import { HEART_PATH } from '../../../core/config/icons';
 import { EventCardDto } from '../../../core/models/event.model';
@@ -28,6 +29,7 @@ import { injectPartnerMark } from '../../../core/utils/partner-mark';
 import { reducedMotion } from '../../../core/utils/reduced-motion';
 import { EventPinIcon } from '../../../shared/event-filters/pin-icons';
 import { EventPrice } from '../../../shared/event-price/event-price';
+import { MovingVenuePin } from '../../../shared/moving-venue-pin/moving-venue-pin';
 import { FlyerMarks } from '../flyer-marks';
 import { injectFreshMarks } from '../fresh-marks';
 import { GoBurst, GoBurstKind } from '../go-burst/go-burst';
@@ -65,6 +67,7 @@ const RESIZE_MS = 320;
     FlyerMarks,
     GoBurst,
     LiveBadge,
+    MovingVenuePin,
     SpecialNightPill,
     SpecialSign,
     NightCard,
@@ -131,6 +134,8 @@ export class SwipeRow {
   protected readonly when = computed(() => (this.live() ? 'dalle ' : '') + formatClock(this.event().startAt));
   /** On the first line, after the time. */
   protected readonly town = computed(() => addressTown(this.event().address));
+  /** Its venue's logo, beside the name. */
+  protected readonly venueType = computed(() => venueTypeOfNight(this.event()));
   /** A price, or nothing in the row (the card says «Prezzo non indicato»). */
   protected readonly hasPrice = computed(() => isPriceKnown(this.event()));
   /** For a screen reader: what the row's tap opens. */

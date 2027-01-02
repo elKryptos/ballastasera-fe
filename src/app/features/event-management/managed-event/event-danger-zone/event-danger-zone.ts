@@ -52,6 +52,8 @@ export class EventDangerZone {
   });
 
   protected ask(action: 'cancel' | 'delete' | null): void {
+    this.cancelling.error.set(null);
+    this.deleting.error.set(null);
     this.asking.set(action);
   }
 

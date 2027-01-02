@@ -18,7 +18,7 @@
       <app-flyer-cover [flyerUrl]="flyerShown()" [title]="event.title"
         [disabled]="readOnly() || flyerUpload.busy() || flyerRemoval.busy() || flyerProcessing()"
         [removable]="canRemoveFlyer() && !readOnly()"
-        (fileSelected)="changeFlyer($event)" (removeRequested)="askingFlyerRemoval.set(true)" />
+        (fileSelected)="changeFlyer($event)" (removeRequested)="askToRemoveFlyer()" />
       <div class="flex min-w-0 flex-col gap-1.5">
         <app-event-status-badge class="self-start" size="md" [status]="event.status" [ended]="ended()" />
         <h1 class="font-display text-[1.625rem] leading-[1.1] font-extrabold tracking-[-0.02em]">{{ event.title }}</h1>

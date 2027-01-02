@@ -28,6 +28,18 @@ describe('PendingVenueCard', () => {
     await fixture.whenStable();
   });
 
+  // jsdom's <dialog> has no showModal: the open attribute is enough here (as in night-card.spec).
+  const { showModal, close } = HTMLDialogElement.prototype;
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+  afterAll(() => Object.assign(HTMLDialogElement.prototype, { showModal, close }));
+
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
   const page = () => fixture.componentInstance as unknown as { approve(): void; delete(): void };
 
@@ -67,5 +79,23 @@ describe('PendingVenueCard', () => {
     await fixture.whenStable();
     expect(reviewed).toBe(0);
     expect((fixture.componentInstance as unknown as { deleting: { error(): string } }).deleting.error()).toContain('«Da rivedere»');
+  });
+
+  it('asks afresh when opened again after a refusal', async () => {
+    admin.deleteVenue.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    const card = fixture.nativeElement as HTMLElement;
+    const tap = async (label: string, within: string) => {
+      [...card.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((b) => b.textContent?.trim() === label)!.click();
+      await fixture.whenStable();
+    };
+    await tap('Elimina Salsa Academy', 'footer');
+    await tap('Elimina il locale', 'dialog[open]');
+    expect(card.querySelector('dialog[open] [role="alert"]')?.textContent).toContain('«Da rivedere»');
+
+    await tap('Torna indietro', 'dialog[open]');
+    expect(card.querySelector('dialog[open]')).toBeNull();
+    await tap('Elimina Salsa Academy', 'footer');
+    expect(card.querySelector('dialog[open]')).not.toBeNull();
+    expect(card.querySelector('[role="alert"]')).toBeNull();
   });
 });

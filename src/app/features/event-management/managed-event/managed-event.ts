@@ -191,6 +191,11 @@ export class ManagedEvent {
     });
   }
 
+  protected askToRemoveFlyer(): void {
+    this.flyerRemoval.error.set(null);
+    this.askingFlyerRemoval.set(true);
+  }
+
   /** Confirmed in the sheet: the flyer comes off (admin or organizer endpoint, by scope) and the
    * cover falls back to the title on the gradient, as the public page falls back to the logo. */
   protected removeFlyer(): void {

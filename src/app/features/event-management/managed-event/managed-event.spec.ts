@@ -1,6 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { EventDetailDto } from '../../../core/models/event.model';
 import { CitiesService } from '../../../core/services/cities.service';
 import { EventManagementService } from '../../../core/services/event-management.service';
@@ -97,5 +98,55 @@ describe('ManagedEvent, a proposed night waiting', () => {
     const text = await shown({ ...WAITING, cityName: 'Milano' }, [{ id: 2, name: 'Bari', isActive: false }]);
     expect(text).not.toContain('è in arrivo');
     expect(text).toContain("Visibile dopo l'approvazione");
+  });
+});
+
+/** Taking the flyer off, asked first in a sheet. */
+describe('ManagedEvent, its flyer taken off', () => {
+  // jsdom's <dialog> has no showModal: the open attribute is enough here (as in night-card.spec).
+  const { showModal, close } = HTMLDialogElement.prototype;
+  beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+  afterAll(() => Object.assign(HTMLDialogElement.prototype, { showModal, close }));
+
+  it('asks afresh when opened again after a refusal', async () => {
+    const night = {
+      ...NIGHT, status: 'PUBLISHED', flyerStatus: 'READY', flyerUrl: '/flyer.webp', endAt: null, cityName: 'Milano',
+      startAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), address: 'Via Roma 1', eventType: 'EVENT',
+      danceStyles: ['Salsa'], free: true, price: null, organizer: null, venue: null, goingCount: 0, likesCount: 0,
+    } as unknown as EventDetailDto;
+    const deleteFlyer = () => throwError(() => new HttpErrorResponse({ status: 404 }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 'e1' }) } } },
+        { provide: EVENT_MANAGEMENT_CONTEXT, useValue: { scope: 'admin', basePath: '/admin/serate', listLabel: 'Serate' } },
+        { provide: EventManagementService, useValue: { getManaged: () => of(night), deleteFlyer } },
+        { provide: EventsService, useValue: {} },
+        { provide: CitiesService, useValue: { getUpcomingOrNone: () => of([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ManagedEvent);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const tap = async (label: string, within: string) => {
+      [...page.querySelectorAll<HTMLButtonElement>(`${within} button`)].find((b) => b.textContent?.trim() === label)!.click();
+      await fixture.whenStable();
+    };
+    await tap('Togli il flyer', 'app-flyer-cover');
+    await tap('Togli il flyer', 'dialog[open]');
+    expect(page.querySelector('dialog[open] [role="alert"]')?.textContent).toContain('non esiste più');
+
+    await tap('Torna indietro', 'dialog[open]');
+    expect(page.querySelector('dialog[open]')).toBeNull();
+    await tap('Togli il flyer', 'app-flyer-cover');
+    expect(page.querySelector('dialog[open]')).not.toBeNull();
+    expect(page.querySelector('dialog[open] [role="alert"]')).toBeNull();
   });
 });

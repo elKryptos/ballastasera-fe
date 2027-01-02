@@ -56,6 +56,11 @@ export class PendingVenueCard {
     );
   }
 
+  protected askToDelete(): void {
+    this.deleting.error.set(null);
+    this.askingDelete.set(true);
+  }
+
   protected delete(): void {
     this.deleting.run(this.admin.deleteVenue(this.venue().id), {
       complete: () => {

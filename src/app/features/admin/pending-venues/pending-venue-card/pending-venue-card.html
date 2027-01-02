@@ -27,7 +27,7 @@
       class="flex h-11 items-center rounded-[0.875rem] border border-line px-4 text-sm font-bold text-(--ev-text) no-underline">
       Modifica<span class="sr-only"> {{ venue.name }}</span>
     </a>
-    <button type="button" (click)="askingDelete.set(true)"
+    <button type="button" (click)="askToDelete()"
       class="h-11 cursor-pointer rounded-[0.875rem] border border-rose-lit/50 px-4 text-sm font-extrabold text-(--ev-like)">
       Elimina<span class="sr-only"> {{ venue.name }}</span>
     </button>
